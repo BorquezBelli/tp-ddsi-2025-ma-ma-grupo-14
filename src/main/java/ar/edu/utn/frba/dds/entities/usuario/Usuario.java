@@ -7,6 +7,7 @@ public class Usuario{
     private String nombre;
     private String apellido;
     private LocalDateTime fechaDeNacimiento;
+    private IRol rol;
 
 
 }
