@@ -26,11 +26,11 @@ public class Usuario{ // Clase que representa el contexto (el usuario)
     }
 
     public void navergarHecho(Hecho hecho) {
-        //todo
+        System.out.printf("Titulo: %s - Descripcion: %s - Categoría: %s - Ubicacion: ( %f ; %f ) - Fecha: %s %n",hecho.getTitulo(),hecho.getDescripcion(),hecho.getCategoria().getNombre(),hecho.getUbicacion().getLatitud(),hecho.getUbicacion().getLongitud(),hecho.getFechaAcontecimiento().toString());
     }
 
     public void navegarColeccion(Coleccion coleccion) {
-        //todo
+        coleccion.getHechos().forEach(this::navergarHecho);//navegar un hecho NO MODIFICA un hecho, por eso accedemos directamente
     }
 
 

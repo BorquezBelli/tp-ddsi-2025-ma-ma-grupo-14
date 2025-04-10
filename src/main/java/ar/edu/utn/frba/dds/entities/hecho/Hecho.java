@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+@Getter
 public class Hecho {
-    @Getter
     private String titulo;
     private String descripcion;
     private Categoria categoria;

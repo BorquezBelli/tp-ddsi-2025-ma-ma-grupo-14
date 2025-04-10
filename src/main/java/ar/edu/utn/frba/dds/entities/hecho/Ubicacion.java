@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.dds.entities.hecho;
 
-public class Ubicacion {
-    private String latitud;
-    private String longitud;
+import lombok.Getter;
+
+@Getter
+public class Ubicacion { //no son strings las coordenas, son numeros
+    private double latitud;
+    private double longitud;
 }
