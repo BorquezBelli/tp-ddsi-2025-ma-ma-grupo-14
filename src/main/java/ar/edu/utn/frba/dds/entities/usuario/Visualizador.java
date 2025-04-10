@@ -2,18 +2,16 @@ package ar.edu.utn.frba.dds.entities.usuario;
 
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 
-public class Visualizador implements IRol{
-
-    private final Usuario usuario;
+public class Visualizador extends Rol{
 
     public Visualizador(Usuario usuario) {
-        this.usuario = usuario;
+        super(usuario);//sintaxis solo valida para constructores
     }
 
     @Override
     public void subirHecho(Hecho hecho) {
-        //TODO subir un hecho al sistema
-        usuario.setRol(new Contribuyente(usuario)); // Cambia el estado
+       super.subirHecho(hecho);
+       usuario.setRol(new Contribuyente(usuario));
     }
 
     @Override

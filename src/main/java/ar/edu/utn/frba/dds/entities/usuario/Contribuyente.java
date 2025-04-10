@@ -2,21 +2,19 @@ package ar.edu.utn.frba.dds.entities.usuario;
 
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 
-public class Contribuyente implements IRol {
-
-    private final Usuario usuario;
+public class Contribuyente extends Rol {
 
     public Contribuyente(Usuario usuario) {
-        this.usuario = usuario;
+        super(usuario); //sintaxis solo valida para constructores
     }
 
     @Override
     public void subirHecho(Hecho hecho) {
-        //TODO subir un hecho al sistema
+        super.subirHecho(hecho);
     }
 
     @Override
     public void solicitarEliminacion(Hecho hecho) {
-        //TODO subir un hecho al sistema
+        super.solicitarEliminacion(hecho);
     }
 }

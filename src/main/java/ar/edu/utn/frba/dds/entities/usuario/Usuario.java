@@ -7,11 +7,10 @@ import java.time.LocalDateTime;
 
 public class Usuario{ // Clase que representa el contexto (el usuario)
 
-
     @Setter @Getter private String nombre;
     @Setter @Getter private String apellido;
     @Setter @Getter private LocalDateTime fechaDeNacimiento;
-    @Setter @Getter private IRol rol;
+    @Setter @Getter private Rol rol;
 
     public Usuario() {
         this.rol = new Visualizador(this); // Estado inicial
