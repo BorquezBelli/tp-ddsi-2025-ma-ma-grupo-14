@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.entities.Hecho;
+package ar.edu.utn.frba.dds.entities.hecho;
 
 public enum Origen {
     CARGA_MANUAL,

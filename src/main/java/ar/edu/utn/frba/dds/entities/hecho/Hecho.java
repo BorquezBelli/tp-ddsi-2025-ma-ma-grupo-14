@@ -1,9 +1,8 @@
-package ar.edu.utn.frba.dds.entities.Hecho;
+package ar.edu.utn.frba.dds.entities.hecho;
 
 import ar.edu.utn.frba.dds.entities.coleccion.Criterio;
 import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
 import lombok.Getter;
-import lombok.Setter;
 
 import java.util.Date;
 import java.util.List;

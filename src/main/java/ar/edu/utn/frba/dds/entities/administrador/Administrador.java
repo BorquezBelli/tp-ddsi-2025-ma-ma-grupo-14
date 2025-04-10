@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.entities.administrador;
 
-import ar.edu.utn.frba.dds.entities.Hecho.Hecho;
-import ar.edu.utn.frba.dds.entities.Hecho.SolicitudDeEliminacion;
+import ar.edu.utn.frba.dds.entities.hecho.Hecho;
+import ar.edu.utn.frba.dds.entities.hecho.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.entities.coleccion.Criterio;
 import ar.edu.utn.frba.dds.entities.fuente.Fuente;

@@ -1,14 +1,12 @@
 package ar.edu.utn.frba.dds.entities.coleccion;
 
-import ar.edu.utn.frba.dds.entities.Hecho.Hecho;
+import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.administrador.Administrador;
 import ar.edu.utn.frba.dds.entities.fuente.Fuente;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
