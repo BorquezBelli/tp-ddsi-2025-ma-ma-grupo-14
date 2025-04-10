@@ -14,7 +14,7 @@ public class Contribuyente extends Rol {
     }
 
     @Override
-    public void solicitarEliminacion(Hecho hecho) {
-        super.solicitarEliminacion(hecho);
+    public void solicitarEliminacion(Hecho hecho, String justificacion) {
+        super.solicitarEliminacion(hecho,justificacion);
     }
 }

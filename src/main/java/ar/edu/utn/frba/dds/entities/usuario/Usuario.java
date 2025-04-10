@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.entities.usuario;
 
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
+import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDateTime;
@@ -20,8 +21,16 @@ public class Usuario{ // Clase que representa el contexto (el usuario)
         rol.subirHecho(hecho);
     }
 
-    public void solicitarEliminacion(Hecho hecho) {
-        rol.solicitarEliminacion(hecho);
+    public void solicitarEliminacion(Hecho hecho, String justificacion) {
+        rol.solicitarEliminacion(hecho,justificacion);
+    }
+
+    public void navergarHecho(Hecho hecho) {
+        //todo
+    }
+
+    public void navegarColeccion(Coleccion coleccion) {
+        //todo
     }
 
 
