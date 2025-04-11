@@ -4,6 +4,10 @@ import lombok.Getter;
 
 @Getter
 public class Ubicacion { //no son strings las coordenas, son numeros
-    private double latitud;
-    private double longitud;
+    private String latitud;
+    private String longitud;
+    public Ubicacion(String latitud, String longitud) {
+        this.latitud = latitud;
+        this.longitud = longitud;
+    }
 }

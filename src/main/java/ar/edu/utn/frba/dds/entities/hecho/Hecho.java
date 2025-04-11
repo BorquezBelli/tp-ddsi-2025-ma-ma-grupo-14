@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.entities.coleccion.Criterio;
 import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
 import lombok.Getter;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -16,17 +17,23 @@ public class Hecho {
     private Ubicacion ubicacion;
     private List<Etiqueta> etiquetas;
     private ContenidoMultimedia contenidoMultimedia;
-    private Date fechaAcontecimiento;
+    private LocalDate fechaAcontecimiento;
     private Origen origen;
     private Boolean eliminado;
     private List<SolicitudDeEliminacion> solicitudesDeEliminacion;
 
-    public Hecho() {//por ahora asi queda el constructor
+    public Hecho(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fechaAcontecimiento) {
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.categoria = categoria;
+        this.ubicacion = ubicacion;
+        this.fechaAcontecimiento = fechaAcontecimiento;
         this.solicitudesDeEliminacion = new ArrayList<SolicitudDeEliminacion>();
     }
 
     public boolean cumpleCriterio(Criterio criterioDePertenencia) {
     //    criterioDePertenencia.getCaracteristicas().stream().forAll(caracteristica -> this.cumple(caracteristica));
+        return true; //TODO:tiene que devolver si se cumple o no
     }
 
     public boolean cumple(ICaracteristica caracteristica) {
