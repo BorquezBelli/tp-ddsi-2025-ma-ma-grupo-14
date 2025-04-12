@@ -19,9 +19,6 @@ public class Visualizador extends Rol{
 
     @Override
     public void solicitarEliminacion(Hecho hecho, String justificacion) {
-        //TODO debemos romper y catchear error
-        // en realidad primero debemos saber si una solicitud de eliminacion cuenta como pieza de informacion
-        // ya que en ese caso, no deberíamos romper, si no que deberíamos subir la solicitud de informacion normalmente
-        // y ademas setear el rol de contribuyente al usuario
+        throw new UnsupportedOperationException("Los visualizadores no pueden solicitar eliminaciones");
     }
 }

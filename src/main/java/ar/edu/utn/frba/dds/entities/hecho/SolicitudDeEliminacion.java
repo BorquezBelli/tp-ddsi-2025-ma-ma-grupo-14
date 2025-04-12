@@ -6,6 +6,7 @@ import lombok.Setter;
 public class SolicitudDeEliminacion {
     @Getter private String justificacion;
     @Getter private Hecho hecho;
+    private Integer longMinCaracteres;
 
     public SolicitudDeEliminacion(Hecho hecho, String justificacion) { //no queremos dejar crear solicitudes de menos de 500 caracteres
         if(!this.validarJustificacion(justificacion))
@@ -17,4 +18,14 @@ public class SolicitudDeEliminacion {
     private boolean validarJustificacion(String justificacion) {
         return justificacion!=null && justificacion.length()>=500;
     }
+
+    public boolean serEvaluada(Boolean fueAceptada){
+        if(!hecho.getEliminado()){
+            if(fueAceptada){ //si fue aceptada la solicitud, hay que marcar el hecho como eliminado
+                hecho.setEliminado(true);
+            }
+        }
+        return hecho.eliminarSolicitudDeEliminacion(this);
+    }
+
 }

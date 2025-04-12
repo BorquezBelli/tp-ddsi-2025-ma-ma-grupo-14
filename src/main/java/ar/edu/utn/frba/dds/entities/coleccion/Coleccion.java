@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -16,32 +17,32 @@ public class Coleccion {
     private String titulo;
     private String descripcion;
     private Fuente fuente;
-    private List<Hecho> hechos;
     private Criterio criterioDePertenencia;
     private List<Hecho> hechosDeLaFuente;
-    private Administrador administradorCreador;
 
-    public Coleccion(String titulo, String descripcion, Fuente fuente, Criterio criterioDePertenencia, Administrador administrador){
+
+    public Coleccion(String titulo, String descripcion, Fuente fuente, Criterio criterioDePertenencia){
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.fuente = fuente;
-        this.hechos = new ArrayList<>();
         this.hechosDeLaFuente = new ArrayList<>();
         this.criterioDePertenencia = criterioDePertenencia;
-        this.administradorCreador = administrador;
-        this.filtrarFuentePorCriterio();
+        this.obtenerHechos();
     }
 
     public void cambiarCriterio(Criterio nuevoCriterio){
         this.criterioDePertenencia = nuevoCriterio;
-        this.filtrarFuentePorCriterio();
+        this.obtenerHechos();
     }
 
-    public List<Hecho> filtrarFuentePorCriterio(){
-        this.hechosDeLaFuente = administradorCreador.retornarHechosDeFuente(this.fuente);
-        this.hechos = this.hechosDeLaFuente.stream().filter(hecho -> hecho.cumpleCriterio(this.criterioDePertenencia)).collect(Collectors.toList());
-        return this.hechos; //Este retorno es para los TEST
+    public List<Hecho> obtenerHechos(){
+        this.hechosDeLaFuente = fuente.retornarHechosDeFuente().stream().filter(hecho -> !hecho.getEliminado()).collect(Collectors.toList());
+        return this.hechosDeLaFuente.stream().filter(hecho -> hecho.cumpleCriterio(this.criterioDePertenencia)).collect(Collectors.toList());
     }
 
 
+
+    public List<Hecho> devolverColeccionFiltrada(ICaracteristica ... caracteristicas) {
+        return this.obtenerHechos().stream().filter(hecho -> Arrays.stream(caracteristicas).allMatch(hecho::cumple)).collect(Collectors.toList());
+    }
 }

@@ -27,4 +27,6 @@ public abstract class Rol {//es abstracta aunque no tenga metodos abstractos, es
         }
 
     }
+
+
 }

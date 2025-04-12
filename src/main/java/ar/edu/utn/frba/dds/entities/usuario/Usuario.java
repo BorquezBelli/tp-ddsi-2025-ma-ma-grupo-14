@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.entities.usuario;
 
+import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
 import lombok.Getter;
@@ -30,9 +31,12 @@ public class Usuario{ // Clase que representa el contexto (el usuario)
     }
 
     public void navegarColeccion(Coleccion coleccion) {
-        coleccion.getHechos().forEach(this::navergarHecho);//navegar un hecho NO MODIFICA un hecho, por eso accedemos directamente
+        coleccion.obtenerHechos().forEach(this::navergarHecho);//navegar un hecho NO MODIFICA un hecho, por eso accedemos directamente
     }
 
+    public void navegarColeccionAplicandoFiltro(Coleccion coleccion, ICaracteristica... caracteristicas){
+        coleccion.devolverColeccionFiltrada(caracteristicas).forEach(this::navergarHecho);
+    }
 
 }
 

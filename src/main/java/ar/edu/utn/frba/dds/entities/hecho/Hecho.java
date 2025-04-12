@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.entities.hecho;
 import ar.edu.utn.frba.dds.entities.coleccion.Criterio;
 import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -19,7 +20,7 @@ public class Hecho {
     private ContenidoMultimedia contenidoMultimedia;
     private LocalDate fechaAcontecimiento;
     private Origen origen;
-    private Boolean eliminado;
+    @Setter private Boolean eliminado;
     private List<SolicitudDeEliminacion> solicitudesDeEliminacion;
 
     public Hecho(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fechaAcontecimiento) {
@@ -28,12 +29,12 @@ public class Hecho {
         this.categoria = categoria;
         this.ubicacion = ubicacion;
         this.fechaAcontecimiento = fechaAcontecimiento;
+        this.eliminado=false;
         this.solicitudesDeEliminacion = new ArrayList<SolicitudDeEliminacion>();
     }
 
     public boolean cumpleCriterio(Criterio criterioDePertenencia) {
-    //    criterioDePertenencia.getCaracteristicas().stream().forAll(caracteristica -> this.cumple(caracteristica));
-        return true; //TODO:tiene que devolver si se cumple o no
+        return criterioDePertenencia.getCaracteristicas().stream().allMatch(this::cumple);
     }
 
     public boolean cumple(ICaracteristica caracteristica) {
@@ -43,5 +44,10 @@ public class Hecho {
     public void addSolicitudDeEliminacion(SolicitudDeEliminacion solicitudDeEliminacion) {
             solicitudesDeEliminacion.add(solicitudDeEliminacion);
     }
+
+    public boolean eliminarSolicitudDeEliminacion(SolicitudDeEliminacion solicitudDeEliminacion) {
+        return solicitudesDeEliminacion.remove(solicitudDeEliminacion);
+    }
+
 }
 

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.entities.coleccion;
 
 import lombok.Getter;
 import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 public class Criterio {

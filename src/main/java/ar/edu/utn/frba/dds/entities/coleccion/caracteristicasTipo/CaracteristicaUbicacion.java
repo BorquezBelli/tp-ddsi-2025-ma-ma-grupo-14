@@ -13,7 +13,7 @@ public class CaracteristicaUbicacion  implements ICaracteristica {
     @Override
     public boolean esCumplidaPor(Hecho hecho) {
         Ubicacion ubicacionHecho = hecho.getUbicacion();
-        return ubicacion.getLatitud() == ubicacionHecho.getLatitud() &&
-               ubicacion.getLongitud() == ubicacionHecho.getLongitud();
+        return ubicacion.getLatitud().equalsIgnoreCase(hecho.getUbicacion().getLatitud()) &&
+               ubicacion.getLatitud().equalsIgnoreCase(hecho.getUbicacion().getLongitud());
     }
 }
