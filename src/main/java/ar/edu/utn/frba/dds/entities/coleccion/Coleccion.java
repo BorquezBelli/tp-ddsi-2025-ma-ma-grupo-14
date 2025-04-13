@@ -19,17 +19,15 @@ public class Coleccion {
     private Criterio criterioDePertenencia;
 
 
-    public Coleccion(String titulo,Fuente fuente, Criterio criterioDePertenencia){
+    public Coleccion(String titulo,String descripcion, Fuente fuente, Criterio criterioDePertenencia){
         this.titulo = titulo;
-        //this.descripcion = descripcion; LA DESCRIPCION NO ES COMPLETAMENTE NECESARIA -> SE PUEDE SETEAR PERO NO HACE FALTA QUE SEA PARAMETRO
+        this.descripcion = descripcion;
         this.fuente = fuente;
         this.criterioDePertenencia = criterioDePertenencia;
-        //this.obtenerHechos(); // esto que hace?
     }
 
     public void cambiarCriterio(Criterio nuevoCriterio){ //los criterios los crean los administradores por afuera
         this.criterioDePertenencia = nuevoCriterio;
-        //this.obtenerHechos();
     }
 
     public List<Hecho> obtenerHechos(){ //devuelve los hechos de la fuente que cumplen con el criterio de pertenencia

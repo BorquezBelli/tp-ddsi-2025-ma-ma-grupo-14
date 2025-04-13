@@ -26,8 +26,8 @@ public class Administrador {
         return criterio;
     };
 
-    public Coleccion crearColeccion(String titulo,FuenteEstatica fuente, Criterio criterioDePertenencia){
-        return new Coleccion(titulo,fuente, criterioDePertenencia);
+    public Coleccion crearColeccion(String titulo,String descripcion, FuenteEstatica fuente, Criterio criterioDePertenencia){
+        return new Coleccion(titulo,descripcion, fuente, criterioDePertenencia);
     };
 
     public List<Hecho> importarHechos(FuenteEstatica fuenteImportadora){
