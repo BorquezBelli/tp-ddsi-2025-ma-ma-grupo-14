@@ -6,9 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 @Getter
 public class Hecho {
@@ -16,7 +14,7 @@ public class Hecho {
     private String descripcion;
     private Categoria categoria;
     private Ubicacion ubicacion;
-    private List<Etiqueta> etiquetas;
+    private Set<Etiqueta> etiquetas;
     private ContenidoMultimedia contenidoMultimedia;
     private LocalDate fecha;
     private Origen origen;
@@ -31,7 +29,7 @@ public class Hecho {
         this.fecha = fechaAcontecimiento;
         this.eliminado=false;
         this.solicitudesDeEliminacion = new ArrayList<SolicitudDeEliminacion>();
-        this.etiquetas = new ArrayList<Etiqueta>();
+        this.etiquetas = new HashSet<>();
     }
 
     public boolean cumpleCriterio(Criterio criterioDePertenencia) {
