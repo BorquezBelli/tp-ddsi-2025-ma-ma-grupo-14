@@ -6,6 +6,7 @@ import java.util.List;
 
 @Getter
 public class Criterio {
+
     private List<ICaracteristica> caracteristicas;
 
     public Criterio(){

@@ -35,7 +35,7 @@ public class Usuario{ // Clase que representa el contexto (el usuario)
     }
 
     public void navegarColeccionAplicandoFiltro(Coleccion coleccion, ICaracteristica... caracteristicas){
-        coleccion.devolverColeccionFiltrada(caracteristicas).forEach(this::navergarHecho);
+        coleccion.obtenerHechosFiltrados(caracteristicas).forEach(this::navergarHecho);
     }
 
 }
