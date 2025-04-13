@@ -4,8 +4,12 @@ import lombok.Getter;
 
 @Getter
 public class Categoria {
-    String nombre;
+    private String nombre;
     public Categoria(String nombre) {
         this.nombre = nombre;
+    }
+
+    public boolean esLaMismaCategoriaQue(Categoria otraCategoria){
+        return this.nombre.equals(otraCategoria.getNombre());
     }
 }

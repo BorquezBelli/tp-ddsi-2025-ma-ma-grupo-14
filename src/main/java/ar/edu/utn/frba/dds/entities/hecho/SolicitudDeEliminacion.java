@@ -6,7 +6,7 @@ import lombok.Setter;
 public class SolicitudDeEliminacion {
     @Getter private String justificacion;
     @Getter private Hecho hecho;
-    private Integer longMinCaracteres;
+    private Integer longMinCaracteres=500;
 
     public SolicitudDeEliminacion(Hecho hecho, String justificacion) { //no queremos dejar crear solicitudes de menos de 500 caracteres
         if(!this.validarJustificacion(justificacion))
@@ -16,7 +16,7 @@ public class SolicitudDeEliminacion {
     }
 
     private boolean validarJustificacion(String justificacion) {
-        return justificacion!=null && justificacion.length()>=500;
+        return justificacion!=null && justificacion.length()>=longMinCaracteres;
     }
 
     public boolean serEvaluada(Boolean fueAceptada){

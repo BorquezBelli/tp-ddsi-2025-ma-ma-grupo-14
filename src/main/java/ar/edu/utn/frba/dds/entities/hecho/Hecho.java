@@ -35,7 +35,7 @@ public class Hecho {
     }
 
     public boolean cumpleCriterio(Criterio criterioDePertenencia) {
-        return criterioDePertenencia.obtenerCaracteristicas().stream().allMatch(this::cumple);
+        return criterioDePertenencia.cumpleCriterio(this);
     }
 
     public boolean cumple(ICaracteristica caracteristica) {
@@ -51,7 +51,7 @@ public class Hecho {
     }
 
     public boolean esDeCategoria(Categoria unaCategoria) {
-        return unaCategoria.getNombre().equals(this.categoria.getNombre());
+        return categoria.esLaMismaCategoriaQue(unaCategoria);
     }
 
     public boolean tieneDescripcion(String unaDescripcion) {
@@ -60,11 +60,7 @@ public class Hecho {
 
     public boolean tieneEtiqueta(Etiqueta etiqueta) {
         return etiquetas.contains(etiqueta); //comparamos a exactamente esa etiqueta, o sea, usamos identidad
-        //por identificador seria
-        //if(unHecho.getEtiquetas().isEmpty()){//no estoy seguro si un hecho puede no tener etiquetas
-        //    return false;
-        //}
-        //return unHecho.getEtiquetas().stream().anyMatch(unaEtiqueta -> unaEtiqueta.getNombreEtiqueta().equalsIgnoreCase(this.etiquetaCaracteristica));
+        //por identificador seria: return unHecho.getEtiquetas().stream().anyMatch(unaEtiqueta -> unaEtiqueta.getNombreEtiqueta().equalsIgnoreCase(this.etiquetaCaracteristica));
     }
 
     public void agregarEtiqueta(Etiqueta etiqueta) {
@@ -83,8 +79,20 @@ public class Hecho {
     }
 
     public boolean ocurrioEn(Ubicacion unaUbicacion) {
-        return unaUbicacion.getLatitud().equals(this.ubicacion.getLatitud()) && unaUbicacion.getLongitud().equals(this.ubicacion.getLongitud());
+        return this.ubicacion.esElMismoLugarQue(unaUbicacion);
     }
+
+    public String getNombreDeCategoria(){
+        return categoria.getNombre();
+    }
+
+    public double getLatitud(){
+        return ubicacion.getLatitud();
+    }
+    public double getLongitud(){
+        return ubicacion.getLongitud();
+    }
+
 
 
 }

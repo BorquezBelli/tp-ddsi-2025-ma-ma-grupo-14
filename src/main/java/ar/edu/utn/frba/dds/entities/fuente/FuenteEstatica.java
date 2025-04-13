@@ -17,7 +17,7 @@ public class FuenteEstatica extends Fuente {
 
     private String ubicacionArchivo=null; //puede ser una direccion en el sistema o un url, distinguibles por http
 
-    FuenteEstatica(String ubicacionArchivo) {
+    public FuenteEstatica(String ubicacionArchivo) {
         this.ubicacionArchivo = ubicacionArchivo;
         hechos=leerArchivo();
     }

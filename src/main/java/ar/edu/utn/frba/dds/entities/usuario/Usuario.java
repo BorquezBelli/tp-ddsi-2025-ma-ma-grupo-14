@@ -27,7 +27,7 @@ public class Usuario{ // Clase que representa el contexto (el usuario)
     }
 
     public void navergarHecho(Hecho hecho) {
-        System.out.printf("Titulo: %s - Descripcion: %s - Categoría: %s - Ubicacion: ( %f ; %f ) - Fecha: %s %n",hecho.getTitulo(),hecho.getDescripcion(),hecho.getCategoria().getNombre(),hecho.getUbicacion().getLatitud(),hecho.getUbicacion().getLongitud(),hecho.getFechaAcontecimiento().toString());
+        System.out.printf("Titulo: %s - Descripcion: %s - Categoría: %s - Ubicacion: ( %f ; %f ) - Fecha: %s %n",hecho.getTitulo(),hecho.getDescripcion(),hecho.getNombreDeCategoria(),hecho.getLatitud(),hecho.getLongitud(),hecho.getFecha().toString());
     }
 
     public void navegarColeccion(Coleccion coleccion) {
