@@ -6,7 +6,7 @@ import lombok.Setter;
 
 import java.util.List;
 
-public class Fuente {
+public abstract class Fuente { //es una clase abstracta porque no se instancia
     @Getter @Setter public String nombre;
     public List<Hecho> hechos;
     public List<Hecho> obtenerHechos(){
