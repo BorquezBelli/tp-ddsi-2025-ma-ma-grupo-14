@@ -1,10 +1,13 @@
 package ar.edu.utn.frba.dds.entities.hecho;
 
-import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
-import lombok.Getter;
+import lombok.Setter;
 
-@Getter
+@Setter
 public class Etiqueta {
-    String nombreEtiqueta;
-    Coleccion hechosEtiquetados;
+    private String nombre;
+    private String descripcion;
+
+    public Etiqueta(String nombre) {
+        this.nombre = nombre;
+    }
 }

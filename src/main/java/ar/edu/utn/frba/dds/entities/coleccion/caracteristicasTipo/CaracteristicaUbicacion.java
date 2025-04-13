@@ -10,10 +10,13 @@ import lombok.Getter;
 
 public class CaracteristicaUbicacion  implements ICaracteristica {
     Ubicacion ubicacion;
+
+    public CaracteristicaUbicacion(Ubicacion ubicacion) {
+        this.ubicacion = ubicacion;
+    }
+
     @Override
     public boolean esCumplidaPor(Hecho hecho) {
-        Ubicacion ubicacionHecho = hecho.getUbicacion();
-        return ubicacion.getLatitud().equalsIgnoreCase(hecho.getUbicacion().getLatitud()) &&
-               ubicacion.getLatitud().equalsIgnoreCase(hecho.getUbicacion().getLongitud());
+        return hecho.ocurrioEn(ubicacion);
     }
 }

@@ -13,6 +13,10 @@ public class CaracteristicaTitulo implements ICaracteristica {
 
     @Override
     public boolean esCumplidaPor(Hecho unHecho){
-        return this.titulo.equalsIgnoreCase(unHecho.getTitulo());
+        return unHecho.esDeTitulo(titulo);
+    }
+
+    public CaracteristicaTitulo(String titulo) {
+        this.titulo = titulo;
     }
 }

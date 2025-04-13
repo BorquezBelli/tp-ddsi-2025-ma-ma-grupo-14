@@ -8,8 +8,12 @@ import lombok.Getter;
 public class CaracteristicaDescripcion  implements ICaracteristica {
     String descripcion;
 
+    public CaracteristicaDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
     @Override
     public boolean esCumplidaPor(Hecho unHecho){
-        return descripcion.equals(unHecho.getDescripcion());
+        return unHecho.tieneDescripcion(descripcion);
     }
 }

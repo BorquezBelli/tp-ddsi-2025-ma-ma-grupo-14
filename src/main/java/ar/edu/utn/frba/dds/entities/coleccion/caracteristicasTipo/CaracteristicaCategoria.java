@@ -10,9 +10,12 @@ import lombok.Getter;
 public class CaracteristicaCategoria implements ICaracteristica {
     Categoria categoria;
 
+    public CaracteristicaCategoria(Categoria categoria) {
+        this.categoria = categoria;
+    }
+
     @Override
     public boolean esCumplidaPor(Hecho unHecho){
-        Categoria categoria_hecho = unHecho.getCategoria();
-        return categoria.getNombre().equals(categoria_hecho.getNombre());
+        return unHecho.esDeCategoria(categoria);
     }
 }

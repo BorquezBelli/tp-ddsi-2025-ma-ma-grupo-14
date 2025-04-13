@@ -18,7 +18,7 @@ public abstract class Rol {//es abstracta aunque no tenga metodos abstractos, es
         SolicitudDeEliminacion solicitudDeEliminacion;
         try{
             solicitudDeEliminacion = new SolicitudDeEliminacion(hecho,justificacion);
-            hecho.addSolicitudDeEliminacion(solicitudDeEliminacion);
+            hecho.agregarSolicitudDeEliminacion(solicitudDeEliminacion);
         } catch (IllegalArgumentException  e) {
             //todo advertencia de que una justificacion debe tener al menos 500 caracteres: reintentar o cancelar
             boolean repetir=true; //queda implementacion para mas adelante, le preguntamos al usuario si quiere intentar de nuevo o no

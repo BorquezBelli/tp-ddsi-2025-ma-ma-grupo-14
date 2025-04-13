@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.entities.coleccion;
 
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
-import ar.edu.utn.frba.dds.entities.fuente.FuenteEstatica;
+import ar.edu.utn.frba.dds.entities.fuente.Fuente;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,11 +15,11 @@ import java.util.stream.Collectors;
 public class Coleccion {
     private String titulo;
     private String descripcion;
-    private FuenteEstatica fuente;
+    private Fuente fuente;
     private Criterio criterioDePertenencia;
 
 
-    public Coleccion(String titulo,FuenteEstatica fuente, Criterio criterioDePertenencia){
+    public Coleccion(String titulo,Fuente fuente, Criterio criterioDePertenencia){
         this.titulo = titulo;
         //this.descripcion = descripcion; LA DESCRIPCION NO ES COMPLETAMENTE NECESARIA -> SE PUEDE SETEAR PERO NO HACE FALTA QUE SEA PARAMETRO
         this.fuente = fuente;

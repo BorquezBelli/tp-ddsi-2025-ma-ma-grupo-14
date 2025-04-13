@@ -10,8 +10,12 @@ import lombok.Getter;
 public class CaracteristicaOrigen implements ICaracteristica {
     Origen origen;
 
+    public CaracteristicaOrigen(Origen origen) {
+        this.origen = origen;
+    }
+
     @Override
     public boolean esCumplidaPor(Hecho unHecho){
-        return this.origen == unHecho.getOrigen();
+        return unHecho.esDeOrigen(origen);
     }
 }

@@ -12,9 +12,13 @@ import lombok.Getter;
 public class CaracteristicaFecha  implements ICaracteristica {
     LocalDate fecha;
 
+    public CaracteristicaFecha(LocalDate fecha) {
+        this.fecha = fecha;
+    }
+
     @Override
     public boolean esCumplidaPor(Hecho unHecho){
-        return this.fecha.equals(unHecho.getFechaAcontecimiento());
+        return unHecho.ocurrioElDia(fecha);
     }
 
 }
