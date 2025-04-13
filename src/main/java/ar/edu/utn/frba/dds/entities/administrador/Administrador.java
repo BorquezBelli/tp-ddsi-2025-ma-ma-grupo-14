@@ -5,7 +5,7 @@ import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.hecho.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.entities.coleccion.Criterio;
-import ar.edu.utn.frba.dds.entities.fuente.Fuente;
+import ar.edu.utn.frba.dds.entities.fuente.FuenteEstatica;
 import lombok.Getter;
 
 import java.util.List;
@@ -26,14 +26,12 @@ public class Administrador {
         return criterio;
     };
 
-    public Coleccion crearColeccion(String titulo, String descripcion, Fuente fuente, Criterio criterioDePertenencia){
-        Coleccion coleccionCreada = new Coleccion(titulo, descripcion, fuente, criterioDePertenencia);
-        return coleccionCreada;
+    public Coleccion crearColeccion(String titulo, String descripcion, FuenteEstatica fuente, Criterio criterioDePertenencia){
+        return new Coleccion(titulo, descripcion, fuente, criterioDePertenencia);
     };
-    public List<Hecho> importarHechos(Fuente fuenteImportadora){
-        List<Hecho> hechosImportados = fuenteImportadora.retornarHechosDeFuente();
-        //TODO: agregar los hechos importados a la lista general de hechos (pertenece al main)
-        return hechosImportados;
+
+    public List<Hecho> importarHechos(FuenteEstatica fuenteImportadora){
+        return fuenteImportadora.obtenerHechos();
     }
 
     public boolean evaluarSolicitudDeEliminacion(SolicitudDeEliminacion solicitudAEvaluar, Boolean fueAceptada){

@@ -7,5 +7,5 @@ public class Contribuyente extends Rol {
     public Contribuyente(Usuario usuario) {
         super(usuario); //sintaxis solo valida para constructores
     }
-    
+
 }

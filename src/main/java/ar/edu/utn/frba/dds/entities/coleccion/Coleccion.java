@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.dds.entities.coleccion;
 
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
-import ar.edu.utn.frba.dds.entities.administrador.Administrador;
-import ar.edu.utn.frba.dds.entities.fuente.Fuente;
+import ar.edu.utn.frba.dds.entities.fuente.FuenteEstatica;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,12 +15,12 @@ import java.util.stream.Collectors;
 public class Coleccion {
     private String titulo;
     private String descripcion;
-    private Fuente fuente;
+    private FuenteEstatica fuente;
     private Criterio criterioDePertenencia;
     private List<Hecho> hechosDeLaFuente;
 
 
-    public Coleccion(String titulo, String descripcion, Fuente fuente, Criterio criterioDePertenencia){
+    public Coleccion(String titulo, String descripcion, FuenteEstatica fuente, Criterio criterioDePertenencia){
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.fuente = fuente;
