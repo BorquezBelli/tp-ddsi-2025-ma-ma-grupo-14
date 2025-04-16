@@ -2,6 +2,8 @@ package ar.edu.utn.frba.dds.entities.coleccion;
 
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.fuente.Fuente;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,7 +12,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-
+@Builder
+@AllArgsConstructor
 @Getter @Setter
 public class Coleccion {
     private String titulo;
@@ -18,12 +21,15 @@ public class Coleccion {
     private Fuente fuente;
     private Criterio criterioDePertenencia;
 
-
-    public Coleccion(String titulo,String descripcion, Fuente fuente, Criterio criterioDePertenencia){
-        this.titulo = titulo;
-        this.descripcion = descripcion;
-        this.fuente = fuente;
-        this.criterioDePertenencia = criterioDePertenencia;
+//La ventaja del metodo of es que puede incluir lógica adicional (si es necesario) antes de devolver la instancia,
+// mientras que el constructor solo inicializa los valores. UTIL PARA EL CRITERIO DE PERTENENCIA
+    public static Coleccion of(String titulo, String descripcion, Fuente fuente, Criterio criterioDePertenencia) {
+        return Coleccion.builder()
+                .titulo(titulo)
+                .descripcion(descripcion)
+                .fuente(fuente)
+                .criterioDePertenencia(criterioDePertenencia)
+                .build();
     }
 
     public void cambiarCriterio(Criterio nuevoCriterio){ //los criterios los crean los administradores por afuera
