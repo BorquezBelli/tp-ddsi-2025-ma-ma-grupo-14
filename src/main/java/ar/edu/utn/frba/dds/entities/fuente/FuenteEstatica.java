@@ -1,15 +1,47 @@
 package ar.edu.utn.frba.dds.entities.fuente;
+import ar.edu.utn.frba.dds.entities.hecho.Hecho;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import lombok.Getter;
 
 @Getter
 public class FuenteEstatica extends Fuente {
+    private final String rutaArchivo;
 
-    private String ubicacionArchivo=null; //puede ser una direccion en el sistema o un url, distinguibles por http
-
-    public FuenteEstatica(String ubicacionArchivo) {
-        this.ubicacionArchivo = ubicacionArchivo;
-        hechos=SistemaDeArchivos.leerArchivo(ubicacionArchivo);
+    public FuenteEstatica(String rutaArchivo) {
+        this.rutaArchivo = rutaArchivo;
+        hechos = this.leerArchivo(); //es un HASH SET
     }
 
+    public Set<Hecho> leerArchivo() {
+        // Leer el CSV usando SistemaDeArchivos
+        List<Hecho> hechosLeidos = SistemaDeArchivos.leerArchivo(rutaArchivo);
+        //es Lista (contiene repetidos) que vamos a mapear y transformar en HashSet
+
+        // mapa para manejar duplicados por título
+        Map<String, Hecho> hechosPorTitulo = new HashMap<>();
+
+        // piso los que tienen titulo duplicado
+        for (Hecho hecho : hechosLeidos) {
+            hechosPorTitulo.put(hecho.getTitulo(), hecho);
+        }
+
+        // Devuelve un conjunto con los hechos únicos
+        return new HashSet<>(hechosPorTitulo.values());
+    }
+
+    /*
+
+Propósito: Lee el CSV usando SistemaDeArchivos y devuelve un Set<Hecho>, sobrescribiendo hechos con títulos repetidos.
+
+Method obtenerHechos: ¿como lo hace?
+Llama a SistemaDeArchivos.leerArchivo para obtener la lista de hechos.
+Usa un HashMap para almacenar hechos con el título como clave, sobrescribiendo los duplicados.
+Convierte los valores del mapa en un HashSet para devolver un conjunto.
+*/
 }

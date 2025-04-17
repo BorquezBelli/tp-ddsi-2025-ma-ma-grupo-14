@@ -9,6 +9,7 @@ import lombok.Setter;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Builder
@@ -31,11 +32,12 @@ public class Coleccion {
                 .build();
     }
 
-    public List<Hecho> obtenerHechos(){ //devuelve los hechos de la fuente que cumplen con el criterio de pertenencia
-        return fuente.obtenerHechos().stream().filter(hecho -> !hecho.getEliminado()).filter(hecho -> hecho.cumpleCriterio(this.criterioDePertenencia)).collect(Collectors.toList());
+    public Set<Hecho> obtenerHechos(){ //devuelve los hechos de la fuente que cumplen con el criterio de pertenencia
+        return fuente.obtenerHechos().stream().filter(hecho -> !hecho.getEliminado()).filter(hecho -> hecho.cumpleCriterio(this.criterioDePertenencia)).collect(Collectors.toSet());
     }
 
-    public List<Hecho> obtenerHechosFiltrados(ICaracteristica ... caracteristicas) {
-        return this.obtenerHechos().stream().filter(hecho -> Arrays.stream(caracteristicas).allMatch(hecho::cumple)).collect(Collectors.toList());
+    public Set<Hecho> obtenerHechosFiltrados(ICaracteristica ... caracteristicas) {
+        return this.obtenerHechos().stream().filter(hecho -> Arrays.stream(caracteristicas).allMatch(hecho::cumple)).collect(Collectors.toSet());
     }
+
 }

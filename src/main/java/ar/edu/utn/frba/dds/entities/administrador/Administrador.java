@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.entities.administrador;
 
 import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
+import ar.edu.utn.frba.dds.entities.fuente.Fuente;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.hecho.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
@@ -9,6 +10,7 @@ import ar.edu.utn.frba.dds.entities.fuente.FuenteEstatica;
 import lombok.Getter;
 
 import java.util.List;
+import java.util.Set;
 
 public class Administrador {
     @Getter
@@ -26,11 +28,11 @@ public class Administrador {
         return criterio;
     };
 
-    public Coleccion crearColeccion(String titulo,String descripcion, FuenteEstatica fuente, Criterio criterioDePertenencia){
+    public Coleccion crearColeccion(String titulo,String descripcion, Fuente fuente, Criterio criterioDePertenencia){
         return new Coleccion(titulo,descripcion, fuente, criterioDePertenencia);
     };
 
-    public List<Hecho> importarHechos(FuenteEstatica fuenteImportadora){
+    public Set<Hecho> importarHechos(Fuente fuenteImportadora){
         return fuenteImportadora.obtenerHechos();
     }
 
