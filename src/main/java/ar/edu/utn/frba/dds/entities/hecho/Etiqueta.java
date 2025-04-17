@@ -12,4 +12,8 @@ public class Etiqueta {
     public Etiqueta(String nombre) {
         this.nombre = nombre;
     }
+
+    public boolean esLaMismaEtiquetaQue(Etiqueta etiqueta){
+        return this.nombre.equals(etiqueta.getNombre());
+    }
 }

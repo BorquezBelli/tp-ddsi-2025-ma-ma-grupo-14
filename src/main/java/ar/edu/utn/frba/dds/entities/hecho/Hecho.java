@@ -57,8 +57,10 @@ public class Hecho {
     }
 
     public boolean tieneEtiqueta(Etiqueta etiqueta) {
-        return etiquetas.contains(etiqueta); //comparamos a exactamente esa etiqueta, o sea, usamos identidad
-        //por identificador seria: return unHecho.getEtiquetas().stream().anyMatch(unaEtiqueta -> unaEtiqueta.getNombreEtiqueta().equalsIgnoreCase(this.etiquetaCaracteristica));
+        //return etiquetas.contains(etiqueta); //comparamos a exactamente esa etiqueta, o sea, usamos identidad
+        //por identificador seria:
+        return etiquetas.stream().anyMatch(unaEtiqueta -> unaEtiqueta.esLaMismaEtiquetaQue(etiqueta));
+
     }
 
     public void agregarEtiqueta(Etiqueta etiqueta) {
