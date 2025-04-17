@@ -5,11 +5,12 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.List;
+import java.util.Set;
 
 public abstract class Fuente { //es una clase abstracta porque no se instancia
     @Getter @Setter public String nombre;
-    public List<Hecho> hechos;
-    public List<Hecho> obtenerHechos(){
+    public Set<Hecho> hechos;
+    public Set<Hecho> obtenerHechos(){
         return hechos;
     }
 

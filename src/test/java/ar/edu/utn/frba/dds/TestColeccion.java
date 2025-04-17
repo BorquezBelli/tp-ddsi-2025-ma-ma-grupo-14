@@ -15,6 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -62,7 +63,7 @@ public class TestColeccion {
         Assertions.assertNotEquals(coleccion.obtenerHechos(), this.cambiarCriterio());
     }
 
-    public List<Hecho> cambiarCriterio(){
+    public Set<Hecho> cambiarCriterio(){
         coleccion.setCriterioDePertenencia(criterioDePertenenciaTornadoYLluvia);
         return coleccion.obtenerHechos();
     }

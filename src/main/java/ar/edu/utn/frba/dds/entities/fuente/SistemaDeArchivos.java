@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.entities.fuente;
 
 import ar.edu.utn.frba.dds.entities.hecho.Categoria;
+import ar.edu.utn.frba.dds.entities.hecho.CategoriaFactory;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.hecho.Ubicacion;
 import lombok.Getter;
@@ -46,7 +47,7 @@ public class SistemaDeArchivos {
                 if(descripcionHecho.contains(",")){
                     descripcionHecho = "\""+descripcionHecho+"\"";
                 }
-                Categoria categoriaHecho = new Categoria(hechosCSV.get(2));
+                Categoria categoriaHecho = CategoriaFactory.getCategoria(hechosCSV.get(2));
                 Double latitudHecho = Double.parseDouble(hechosCSV.get(3));
                 Double longitudHecho = Double.parseDouble(hechosCSV.get(4));
                 Ubicacion ubicacionHecho = new Ubicacion(latitudHecho,longitudHecho);

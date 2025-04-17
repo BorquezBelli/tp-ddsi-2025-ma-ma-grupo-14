@@ -12,8 +12,8 @@ public class Ubicacion {
         this.latitud = latitud;
         this.longitud = longitud;
     }
-
     public boolean esElMismoLugarQue(Ubicacion otraUbiacion){
         return Objects.equals(this.latitud, otraUbiacion.latitud) && Objects.equals(this.longitud, otraUbiacion.longitud);
     }
+
 }
