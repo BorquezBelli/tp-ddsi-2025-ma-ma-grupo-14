@@ -3,8 +3,11 @@ package ar.edu.utn.frba.dds.entities.usuario;
 import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
+import ar.edu.utn.frba.dds.entities.usuario.rol.Rol;
+import ar.edu.utn.frba.dds.entities.usuario.rol.RolFactory;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.time.LocalDateTime;
 
 public class Usuario{ // Clase que representa el contexto (el usuario)
@@ -15,28 +18,24 @@ public class Usuario{ // Clase que representa el contexto (el usuario)
     @Setter @Getter private Rol rol;
 
     public Usuario() {
-        this.rol = new Visualizador(this); // Estado inicial
+        this.rol = RolFactory.createVisualizador(); // Estado inicial
     }
 
     public void subirHecho(Hecho hecho) {
-        rol.subirHecho(hecho);
+        rol.subirHecho(this, hecho);
     }
 
     public void solicitarEliminacion(Hecho hecho, String justificacion) {
         rol.solicitarEliminacion(hecho,justificacion);
     }
 
-    public void navergarHecho(Hecho hecho) {
-        System.out.printf("Titulo: %s - Descripcion: %s - Categoría: %s - Ubicacion: ( %f ; %f ) - Fecha: %s %n",hecho.getTitulo(),hecho.getDescripcion(),hecho.getNombreDeCategoria(),hecho.getLatitud(),hecho.getLongitud(),hecho.getFecha().toString());
+    public void navegarColeccion(Coleccion coleccion,ICaracteristica... caracteristicas) {
+        rol.navegarColeccion(coleccion,caracteristicas);
     }
 
-    public void navegarColeccion(Coleccion coleccion) {
-        coleccion.obtenerHechos().forEach(this::navergarHecho);//navegar un hecho NO MODIFICA un hecho, por eso accedemos directamente
+    public void navegarHecho(Hecho hecho) {
+        rol.navegarHecho(hecho);
     }
 
-    public void navegarColeccionAplicandoFiltro(Coleccion coleccion, ICaracteristica... caracteristicas){
-        coleccion.obtenerHechosFiltrados(caracteristicas).forEach(this::navergarHecho);
-    }
 
 }
-
