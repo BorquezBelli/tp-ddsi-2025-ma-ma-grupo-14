@@ -18,17 +18,15 @@ import java.util.stream.Collectors;
 public class Coleccion {
     private String titulo;
     private String descripcion;
-    private Fuente fuente;
+    @Setter private Fuente fuente;
     @Setter private Criterio criterioDePertenencia;
 
 //La ventaja del metodo of es que puede incluir lógica adicional (si es necesario) antes de devolver la instancia,
 // mientras que el constructor solo inicializa los valores. UTIL PARA EL CRITERIO DE PERTENENCIA
-    public static Coleccion of(String titulo, String descripcion, Fuente fuente, Criterio criterioDePertenencia) {
+    public static Coleccion of(String titulo, String descripcion) {
         return Coleccion.builder()
                 .titulo(titulo)
                 .descripcion(descripcion)
-                .fuente(fuente)
-                .criterioDePertenencia(criterioDePertenencia)
                 .build();
     }
 

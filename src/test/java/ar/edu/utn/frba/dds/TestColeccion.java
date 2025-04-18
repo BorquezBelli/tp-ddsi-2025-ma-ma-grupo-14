@@ -28,8 +28,9 @@ public class TestColeccion {
     public void setUp(){
         //hardcodeado... mockear?
         this.fuente = new FuenteEstatica("src/main/java/ar/edu/utn/frba/dds/entities/fuente/desastres_naturales_argentina.csv");
-        this.coleccion = Coleccion.of("Desapariciones vinculadas a crímenes de odio", "descripcion", fuente, null);
-        this.criterioDePertenencia = new Criterio();
+        this.coleccion = Coleccion.of("Desapariciones vinculadas a crímenes de odio", "descripcion");
+        coleccion.setFuente(fuente);
+
     }
 
     @Test
@@ -50,7 +51,7 @@ public class TestColeccion {
     public void SeCreaLaColeccion(){
         Assertions.assertFalse(coleccion.obtenerHechos().isEmpty());
     }
-    
+
 
 
 }
