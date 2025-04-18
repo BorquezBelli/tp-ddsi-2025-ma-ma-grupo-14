@@ -3,7 +3,7 @@ package ar.edu.utn.frba.dds.entities.usuario.rol;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
-import ar.edu.utn.frba.dds.entities.usuario.Usuario;
+import ar.edu.utn.frba.dds.entities.usuario.Participante;
 import ar.edu.utn.frba.dds.entities.usuario.permiso.IPermiso;
 
 import java.util.HashSet;
@@ -26,7 +26,7 @@ public abstract class Rol {
         permisos.add(permisoEspecifico);
     }
 
-    public abstract void subirHecho(Usuario usuario, Hecho hecho);
+    public abstract void subirHecho(Participante participante, Hecho hecho);
     public abstract void navegarColeccion(Coleccion coleccion, ICaracteristica... caracteristicas);
     public abstract void solicitarEliminacion(Hecho hecho, String justificacion);
     public abstract void navegarHecho(Hecho hecho);

@@ -18,7 +18,7 @@ public class Contribuyente extends Rol {
     }
 
     @Override
-    public void subirHecho(Usuario usuario, Hecho hecho) {
+    public void subirHecho(Participante participante, Hecho hecho) {
         //TODO Subir hecho
     }
 

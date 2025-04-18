@@ -10,14 +10,14 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-public class Usuario{ // Clase que representa el contexto (el usuario)
+public class Participante{ // Clase que representa el contexto (el usuario)
 
     @Setter @Getter private String nombre;
     @Setter @Getter private String apellido;
     @Setter @Getter private LocalDateTime fechaDeNacimiento;
     @Setter @Getter private Rol rol;
 
-    public Usuario() {
+    public Participante() {
         this.rol = RolFactory.createVisualizador(); // Estado inicial
     }
 
