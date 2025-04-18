@@ -45,13 +45,12 @@ public class TestColeccion {
         //Assertions.assertTrue(coleccion.contains(fuente));
     }
 
-    /*Mas tarde sigo sobre esta prueba
     @Test
     @DisplayName("Se prueba la coleccion devuelva los hechos")
     public void SeCreaLaColeccion(){
         Assertions.assertTrue(coleccion.obtenerHechos().isEmpty());
     }
 
-     */
+
 
 }
