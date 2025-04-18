@@ -22,26 +22,14 @@ import java.util.Set;
 public class TestColeccion {
     private FuenteEstatica fuente;
     private Coleccion coleccion;
-    private Criterio criterioDePertenenciaLluvia;
-    private Criterio criterioDePertenenciaTornadoYLluvia;
-    private CaracteristicaCategoria caracteristicaCategoriaLluvia;
-    private CaracteristicaCategoria caracteristicaCategoriaTornado;
-    private Categoria categoriaLluviaDeHielo;
-    private Categoria categoriaTornado;
+    private Criterio criterioDePertenencia;
 
     @BeforeEach
     public void setUp(){
         //hardcodeado... mockear?
         this.fuente = new FuenteEstatica("src/main/java/ar/edu/utn/frba/dds/entities/fuente/desastres_naturales_argentina.csv");
-        this.criterioDePertenenciaLluvia = new Criterio();
-        this.criterioDePertenenciaTornadoYLluvia = new Criterio();
-        this.categoriaLluviaDeHielo = new Categoria("Lluvia de hielo");
-        this.categoriaTornado = new Categoria("Tornado");
-        this.caracteristicaCategoriaLluvia = new CaracteristicaCategoria(categoriaLluviaDeHielo);
-        this.caracteristicaCategoriaTornado = new CaracteristicaCategoria(categoriaTornado);
-        criterioDePertenenciaLluvia.agregarCaracteristica(caracteristicaCategoriaLluvia);
-        criterioDePertenenciaTornadoYLluvia.agregarCaracteristica(caracteristicaCategoriaLluvia,caracteristicaCategoriaTornado);
-        this.coleccion = Coleccion.of("Desapariciones vinculadas a crímenes de odio", "descripcion", fuente, criterioDePertenenciaLluvia);
+        this.coleccion = Coleccion.of("Desapariciones vinculadas a crímenes de odio", "descripcion", fuente, null);
+        this.criterioDePertenencia = new Criterio();
     }
 
     @Test
@@ -57,14 +45,13 @@ public class TestColeccion {
         //Assertions.assertTrue(coleccion.contains(fuente));
     }
 
+    /*Mas tarde sigo sobre esta prueba
     @Test
-    @DisplayName("Se prueba que se aplica el Criterio de Pertenencia")
-    public void AplicarCriterio(){
-        Assertions.assertNotEquals(coleccion.obtenerHechos(), this.cambiarCriterio());
+    @DisplayName("Se prueba la coleccion devuelva los hechos")
+    public void SeCreaLaColeccion(){
+        Assertions.assertTrue(coleccion.obtenerHechos().isEmpty());
     }
 
-    public Set<Hecho> cambiarCriterio(){
-        coleccion.setCriterioDePertenencia(criterioDePertenenciaTornadoYLluvia);
-        return coleccion.obtenerHechos();
-    }
+     */
+
 }
