@@ -34,7 +34,7 @@ public class Coleccion {
 
     public Set<Hecho> obtenerHechos(){ //devuelve los hechos de la fuente que cumplen con el criterio de pertenencia
             return fuente.obtenerHechos().stream()
-                    .filter(Hecho::getEliminado)  // Filtro base para todos los casos
+                    .filter(hecho -> !hecho.getEliminado())  // Filtro base para todos los casos
                     .filter(hecho -> criterioDePertenencia == null || // Aca agrego que si el criterio de pertenencia es nulo no se aplica filtro y si hay criterio se aplica que cumplan con el criterio
                             hecho.cumpleCriterio(this.criterioDePertenencia))
                     .collect(Collectors.toSet());

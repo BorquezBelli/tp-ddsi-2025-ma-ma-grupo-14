@@ -48,7 +48,7 @@ public class TestColeccion {
     @Test
     @DisplayName("Se prueba la coleccion devuelva los hechos")
     public void SeCreaLaColeccion(){
-        Assertions.assertTrue(coleccion.obtenerHechos().isEmpty());
+        Assertions.assertTrue(!coleccion.obtenerHechos().isEmpty());
     }
 
 
