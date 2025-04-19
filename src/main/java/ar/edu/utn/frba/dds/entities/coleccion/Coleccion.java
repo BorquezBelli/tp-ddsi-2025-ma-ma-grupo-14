@@ -2,8 +2,6 @@ package ar.edu.utn.frba.dds.entities.coleccion;
 
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.fuente.Fuente;
-import ar.edu.utn.frba.dds.entities.usuario.Contribuyente;
-import ar.edu.utn.frba.dds.entities.usuario.Participante;
 import ar.edu.utn.frba.dds.entities.usuario.rol.Rol;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -42,6 +40,10 @@ public class Coleccion {
         }else{
             return this.obtenerHechos().stream().filter(hecho -> Arrays.stream(caracteristicas).allMatch(hecho::cumple)).collect(Collectors.toSet());
         }
+    }
+
+    public void agregarCaracteristicaACriterioDePertenencia(ICaracteristica caracteristica){
+        this.criterioDePertenencia.agregarCaracteristica(caracteristica);
     }
 
     public void serNavegada(Rol rol, ICaracteristica... caracteristicas){
