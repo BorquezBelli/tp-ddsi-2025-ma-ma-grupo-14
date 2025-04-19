@@ -35,5 +35,9 @@ public class CaracteristicaFactory {
             return new CaracteristicaUbicacion(ubicacion);
     }
 
+    public static CaracteristicaIntervaloDeTiempo crearCaracteristicaIntervaloDeTiempo(LocalDate fechaBase,LocalDate fechaFinal){
+            return new CaracteristicaIntervaloDeTiempo(fechaBase,fechaFinal);
+    }
+
 
 }

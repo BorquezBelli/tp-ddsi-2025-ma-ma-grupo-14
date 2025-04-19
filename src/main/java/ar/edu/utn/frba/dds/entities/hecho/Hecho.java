@@ -85,6 +85,7 @@ public class Hecho {
     public double getLongitud(){
         return ubicacion.getLongitud();
     }
+    public boolean ocurrioEntreFechas(LocalDate fechaBase, LocalDate fechaFinal){return this.fecha.isAfter(fechaBase) && this.fecha.isBefore(fechaFinal);}
 
 }
 
