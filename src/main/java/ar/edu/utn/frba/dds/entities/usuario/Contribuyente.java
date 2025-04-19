@@ -24,11 +24,7 @@ public class Contribuyente extends Rol {
 
     @Override
     public void navegarColeccion(Coleccion coleccion, ICaracteristica... caracteristicas) {
-        if(caracteristicas == null || caracteristicas.length == 0){
-            coleccion.obtenerHechos().forEach(this::navegarHecho);//TODO arreglar
-        }else{
-            coleccion.obtenerHechos(caracteristicas).forEach(this::navegarHecho);
-        }
+        coleccion.serNavegada(this,caracteristicas);
     }
 
     @Override

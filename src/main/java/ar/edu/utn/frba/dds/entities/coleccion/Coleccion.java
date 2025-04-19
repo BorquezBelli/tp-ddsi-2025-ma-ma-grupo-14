@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.fuente.Fuente;
 import ar.edu.utn.frba.dds.entities.usuario.Contribuyente;
 import ar.edu.utn.frba.dds.entities.usuario.Participante;
+import ar.edu.utn.frba.dds.entities.usuario.rol.Rol;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -41,5 +42,9 @@ public class Coleccion {
         }else{
             return this.obtenerHechos().stream().filter(hecho -> Arrays.stream(caracteristicas).allMatch(hecho::cumple)).collect(Collectors.toSet());
         }
+    }
+
+    public void serNavegada(Rol rol, ICaracteristica... caracteristicas){
+        this.obtenerHechos(caracteristicas).forEach(rol::navegarHecho);
     }
 }
