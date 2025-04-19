@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.entities.hecho;
 
 import ar.edu.utn.frba.dds.entities.coleccion.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
+import ar.edu.utn.frba.dds.entities.hecho.solicitudDeEliminacion.SolicitudDeEliminacion;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -45,9 +46,7 @@ public class Hecho {
     public void agregarSolicitudDeEliminacion(SolicitudDeEliminacion solicitudDeEliminacion) {
             solicitudesDeEliminacion.add(solicitudDeEliminacion);
     }
-    public boolean eliminarSolicitudDeEliminacion(SolicitudDeEliminacion solicitudDeEliminacion) {
-        return solicitudesDeEliminacion.remove(solicitudDeEliminacion);
-    }
+
     public boolean esDeCategoria(Categoria unaCategoria) {
         //antes estaba asi: return categoria.esLaMismaCategoriaQue(unaCategoria);
        return categoria.equals(unaCategoria);

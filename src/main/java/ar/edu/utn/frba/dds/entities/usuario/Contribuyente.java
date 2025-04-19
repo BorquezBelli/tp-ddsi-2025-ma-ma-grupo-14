@@ -3,7 +3,7 @@ package ar.edu.utn.frba.dds.entities.usuario;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
-import ar.edu.utn.frba.dds.entities.hecho.SolicitudDeEliminacion;
+import ar.edu.utn.frba.dds.entities.hecho.solicitudDeEliminacion.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.entities.usuario.permiso.PermisoFactory;
 import ar.edu.utn.frba.dds.entities.usuario.rol.Rol;
 

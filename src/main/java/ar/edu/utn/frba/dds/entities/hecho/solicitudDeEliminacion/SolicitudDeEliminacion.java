@@ -1,0 +1,49 @@
+package ar.edu.utn.frba.dds.entities.hecho.solicitudDeEliminacion;
+
+import ar.edu.utn.frba.dds.entities.hecho.Hecho;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+public class SolicitudDeEliminacion {
+    @Getter private String justificacion;
+    @Getter private Hecho hecho;
+
+    private LocalDateTime fechaYHoraDeCreacion;
+    private LocalDateTime fechaYHoraDeEvaluacion = null;
+
+    private Integer longMinCaracteres=500;
+    @Getter @Setter EstadoDeSolicitud estado;
+    public SolicitudDeEliminacion(Hecho hecho, String justificacion) { //no queremos dejar crear solicitudes de menos de 500 caracteres
+        if(!this.validarJustificacion(justificacion))
+            throw new IllegalArgumentException("La justificacion debe ser de al menos 500 caracteres");
+        this.justificacion = justificacion;
+        this.hecho = hecho;
+        this.fechaYHoraDeCreacion = LocalDateTime.now();
+        this.estado = EstadoDeSolicitud.PENDIENTE;
+    }
+
+    private boolean validarJustificacion(String justificacion) {
+        return justificacion!=null && justificacion.length()>=longMinCaracteres;
+    }
+
+    public boolean serEvaluada(Boolean fueAceptada,LocalDateTime fechaYHoraDeEvaluacion){
+        this.fechaYHoraDeEvaluacion = fechaYHoraDeEvaluacion; //tiene mas sentido que se pase la fecha now y no por parametros, pero nosotros para las pruebas lo hacemos asi
+
+        if (Objects.requireNonNull(this.estado) == EstadoDeSolicitud.PENDIENTE) {
+            if (!hecho.getEliminado()) {
+                if(fueAceptada){
+                    hecho.setEliminado(true); //SI FUE ACEPTADA, LO MARCA COMO ELIMINADO, SI NO, SOBREESCRIBE UN FALSE
+                    this.setEstado(EstadoDeSolicitud.ACEPTADA);
+                }else{
+                    this.setEstado(EstadoDeSolicitud.RECHAZADA);
+                }
+            }
+        }
+
+        return fueAceptada;
+    }
+
+}
