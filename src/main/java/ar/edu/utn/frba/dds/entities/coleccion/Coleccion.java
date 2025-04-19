@@ -2,6 +2,8 @@ package ar.edu.utn.frba.dds.entities.coleccion;
 
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.fuente.Fuente;
+import ar.edu.utn.frba.dds.entities.usuario.Contribuyente;
+import ar.edu.utn.frba.dds.entities.usuario.Participante;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -29,16 +31,15 @@ public class Coleccion {
                 .build();
     }
 
-    public Set<Hecho> obtenerHechos(){ //devuelve los hechos de la fuente que cumplen con el criterio de pertenencia
-            return fuente.obtenerHechos().stream()
-                    .filter(hecho -> !hecho.getEliminado())  // Filtro base para todos los casos
-                    .filter(hecho -> criterioDePertenencia == null || // Aca agrego que si el criterio de pertenencia es nulo no se aplica filtro y si hay criterio se aplica que cumplan con el criterio
-                            hecho.cumpleCriterio(this.criterioDePertenencia))
-                    .collect(Collectors.toSet());
+    public Set<Hecho> obtenerHechos(ICaracteristica... caracteristicas){ //devuelve los hechos de la fuente que cumplen con el criterio de pertenencia
+        if(caracteristicas == null || caracteristicas.length == 0){
+           return fuente.obtenerHechos().stream()
+                   .filter(hecho -> !hecho.getEliminado())  // Filtro base para todos los casos
+                   .filter(hecho -> criterioDePertenencia == null || // Aca agrego que si el criterio de pertenencia es nulo no se aplica filtro y si hay criterio se aplica que cumplan con el criterio
+                           hecho.cumpleCriterio(this.criterioDePertenencia))
+                   .collect(Collectors.toSet());
+        }else{
+            return this.obtenerHechos().stream().filter(hecho -> Arrays.stream(caracteristicas).allMatch(hecho::cumple)).collect(Collectors.toSet());
+        }
     }
-
-    public Set<Hecho> obtenerHechosFiltrados(ICaracteristica ... caracteristicas) {
-        return this.obtenerHechos().stream().filter(hecho -> Arrays.stream(caracteristicas).allMatch(hecho::cumple)).collect(Collectors.toSet());
-    }
-
 }

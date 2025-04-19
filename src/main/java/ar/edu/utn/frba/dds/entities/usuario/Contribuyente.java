@@ -27,7 +27,7 @@ public class Contribuyente extends Rol {
         if(caracteristicas == null || caracteristicas.length == 0){
             coleccion.obtenerHechos().forEach(this::navegarHecho);//TODO arreglar
         }else{
-            coleccion.obtenerHechosFiltrados(caracteristicas).forEach(this::navegarHecho);
+            coleccion.obtenerHechos(caracteristicas).forEach(this::navegarHecho);
         }
     }
 
