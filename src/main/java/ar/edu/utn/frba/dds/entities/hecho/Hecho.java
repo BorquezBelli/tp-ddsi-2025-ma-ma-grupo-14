@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.entities.hecho;
 
-import ar.edu.utn.frba.dds.entities.coleccion.Criterio;
+import ar.edu.utn.frba.dds.entities.coleccion.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,7 +34,7 @@ public class Hecho {
         this.etiquetas = new HashSet<>();
     }
 
-    public boolean cumpleCriterio(Criterio criterioDePertenencia) {
+    public boolean cumpleCriterio(CriterioDePertenencia criterioDePertenencia) {
         return criterioDePertenencia.cumpleCriterio(this);
     }
 

@@ -8,7 +8,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -19,7 +18,7 @@ public class Coleccion {
     private String titulo;
     private String descripcion;
     @Setter private Fuente fuente;
-    @Setter private Criterio criterioDePertenencia;
+    @Setter private CriterioDePertenencia criterioDePertenencia;
 
 //La ventaja del metodo of es que puede incluir lógica adicional (si es necesario) antes de devolver la instancia,
 // mientras que el constructor solo inicializa los valores. UTIL PARA EL CRITERIO DE PERTENENCIA

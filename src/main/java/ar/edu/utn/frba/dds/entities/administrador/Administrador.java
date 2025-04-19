@@ -5,11 +5,9 @@ import ar.edu.utn.frba.dds.entities.fuente.Fuente;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.hecho.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
-import ar.edu.utn.frba.dds.entities.coleccion.Criterio;
-import ar.edu.utn.frba.dds.entities.fuente.FuenteEstatica;
+import ar.edu.utn.frba.dds.entities.coleccion.CriterioDePertenencia;
 import lombok.Getter;
 
-import java.util.List;
 import java.util.Set;
 
 public class Administrador {
@@ -20,15 +18,15 @@ public class Administrador {
         this.nombre = nombre;
     }
 
-    public Criterio crearCriterioDePertenencia(ICaracteristica... caracteristica){
-        Criterio criterio = new Criterio();
+    public CriterioDePertenencia crearCriterioDePertenencia(ICaracteristica... caracteristica){
+        CriterioDePertenencia criterioDePertenencia = new CriterioDePertenencia();
         for (ICaracteristica c : caracteristica) {
-            criterio.agregarCaracteristica(c);
+            criterioDePertenencia.agregarCaracteristica(c);
         }
-        return criterio;
+        return criterioDePertenencia;
     };
 
-    public Coleccion crearColeccion(String titulo,String descripcion, Fuente fuente, Criterio criterioDePertenencia){
+    public Coleccion crearColeccion(String titulo,String descripcion, Fuente fuente, CriterioDePertenencia criterioDePertenencia){
         return new Coleccion(titulo,descripcion, fuente, criterioDePertenencia);
     };
 

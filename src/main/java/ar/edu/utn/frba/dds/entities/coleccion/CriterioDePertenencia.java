@@ -6,11 +6,11 @@ import lombok.Getter;
 import java.util.*;
 
 @Getter
-public class Criterio {
+public class CriterioDePertenencia {
 
     private Set<ICaracteristica> caracteristicas;
 
-    public Criterio(){
+    public CriterioDePertenencia(){
         this.caracteristicas = new HashSet<>();
     }
 
