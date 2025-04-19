@@ -35,7 +35,6 @@ public class Coleccion {
                     .filter(hecho -> criterioDePertenencia == null || // Aca agrego que si el criterio de pertenencia es nulo no se aplica filtro y si hay criterio se aplica que cumplan con el criterio
                             hecho.cumpleCriterio(this.criterioDePertenencia))
                     .collect(Collectors.toSet());
-
     }
 
     public Set<Hecho> obtenerHechosFiltrados(ICaracteristica ... caracteristicas) {

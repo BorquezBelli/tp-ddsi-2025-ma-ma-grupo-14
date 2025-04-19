@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.entities.administrador;
 
 import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
 import ar.edu.utn.frba.dds.entities.fuente.Fuente;
+import ar.edu.utn.frba.dds.entities.hecho.Etiqueta;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.hecho.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
@@ -38,5 +39,8 @@ public class Administrador {
         return solicitudAEvaluar.serEvaluada(fueAceptada);
     };
 
+    public void etiquetarHecho(Hecho hecho, Etiqueta etiqueta){
+        hecho.agregarEtiqueta(etiqueta);
+    }
 
 }
