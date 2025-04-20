@@ -4,6 +4,6 @@ import lombok.Getter;
 
 public class PermisoSolicitarEliminacion implements IPermiso {
 
-   @Getter private static final String descripcion="Permiso para subir solicitudes de eliminacion a hechos del sistema";
+   @Getter private final String descripcion="Permiso para subir solicitudes de eliminacion a hechos del sistema";
 
 }

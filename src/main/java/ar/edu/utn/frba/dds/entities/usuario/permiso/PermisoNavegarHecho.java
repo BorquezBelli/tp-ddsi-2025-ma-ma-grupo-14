@@ -4,5 +4,5 @@ import lombok.Getter;
 
 public class PermisoNavegarHecho implements IPermiso {
 
-    @Getter private static final String descripcion="Permiso para navegar un hecho";
+    @Getter private final String descripcion="Permiso para navegar un hecho";
 }

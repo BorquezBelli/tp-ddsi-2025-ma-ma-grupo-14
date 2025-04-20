@@ -11,14 +11,14 @@ public class SolicitudDeEliminacion {
     @Getter private String justificacion;
     @Getter private Hecho hecho;
 
-    private LocalDateTime fechaYHoraDeCreacion;
+    @Getter LocalDateTime fechaYHoraDeCreacion;
     private LocalDateTime fechaYHoraDeEvaluacion = null;
 
     private Integer longMinCaracteres=500;
     @Getter @Setter EstadoDeSolicitud estado;
     public SolicitudDeEliminacion(Hecho hecho, String justificacion) { //no queremos dejar crear solicitudes de menos de 500 caracteres
         if(!this.validarJustificacion(justificacion))
-            throw new IllegalArgumentException("La justificacion debe ser de al menos 500 caracteres");
+            throw new IllegalArgumentException("La justificacion debe ser de al menos " + this.longMinCaracteres + " caracteres");
         this.justificacion = justificacion;
         this.hecho = hecho;
         this.fechaYHoraDeCreacion = LocalDateTime.now();
@@ -44,6 +44,10 @@ public class SolicitudDeEliminacion {
         }
 
         return fueAceptada;
+    }
+
+    public void modificarLongMinDeCaracteres(Integer longitudNueva){
+        this.longMinCaracteres = longitudNueva;
     }
 
 }

@@ -86,6 +86,9 @@ public class Hecho {
     }
     public boolean ocurrioEntreFechas(LocalDate fechaBase, LocalDate fechaFinal){return this.fecha.isAfter(fechaBase) && this.fecha.isBefore(fechaFinal);}
 
+    public void mostrarse(){
+        System.out.printf("Titulo: %s - Descripcion: %s - Categoría: %s - Ubicacion: ( %f ; %f ) - Fecha: %s %n",this.getTitulo(),this.getDescripcion(),this.getNombreDeCategoria(),this.getLatitud(),this.getLongitud(),this.getFecha().toString());
+    }
 }
 
 /*

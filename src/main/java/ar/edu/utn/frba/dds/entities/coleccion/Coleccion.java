@@ -38,7 +38,9 @@ public class Coleccion {
                            hecho.cumpleCriterio(this.criterioDePertenencia))
                    .collect(Collectors.toSet());
         }else{
-            return this.obtenerHechos().stream().filter(hecho -> Arrays.stream(caracteristicas).allMatch(hecho::cumple)).collect(Collectors.toSet());
+            Set<Hecho> hechosAux=this.obtenerHechos();
+            Set<Hecho> aux2 = hechosAux.stream().filter(hecho -> Arrays.stream(caracteristicas).allMatch(hecho::cumple)).collect(Collectors.toSet());
+            return aux2;
         }
     }
 

@@ -41,12 +41,6 @@ public class SistemaDeArchivos {
                 List<String> hechosCSV = SistemaDeArchivos.interpreteDeLineas(lineaCSV);
                 String tituloHecho = hechosCSV.get(0);
                 String descripcionHecho = hechosCSV.get(1);
-                if(tituloHecho.contains(",")){
-                    tituloHecho = "\""+tituloHecho+"\"";
-                }
-                if(descripcionHecho.contains(",")){
-                    descripcionHecho = "\""+descripcionHecho+"\"";
-                }
                 Categoria categoriaHecho = CategoriaFactory.getCategoria(hechosCSV.get(2));
                 Double latitudHecho = Double.parseDouble(hechosCSV.get(3));
                 Double longitudHecho = Double.parseDouble(hechosCSV.get(4));

@@ -30,7 +30,7 @@ public class Visualizador extends Rol {
 
     @Override
     public void navegarHecho(Hecho hecho) {
-        System.out.printf("Titulo: %s - Descripcion: %s - Categoría: %s - Ubicacion: ( %f ; %f ) - Fecha: %s %n",hecho.getTitulo(),hecho.getDescripcion(),hecho.getNombreDeCategoria(),hecho.getLatitud(),hecho.getLongitud(),hecho.getFecha().toString());
+        hecho.mostrarse();
     }
 
     @Override
