@@ -20,7 +20,7 @@ public class FuenteEstatica extends Fuente {
 
     public Set<Hecho> leerArchivo() {
         // Leer el CSV usando SistemaDeArchivos
-        List<Hecho> hechosLeidos = SistemaDeArchivos.leerArchivo(rutaArchivo);
+        List<Hecho> hechosLeidos = SistemaDeArchivos.leerArchivoCSV(rutaArchivo);
         //es Lista (contiene repetidos) que vamos a mapear y transformar en HashSet
 
         // mapa para manejar duplicados por título

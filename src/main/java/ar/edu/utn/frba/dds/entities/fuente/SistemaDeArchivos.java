@@ -18,27 +18,34 @@ public class SistemaDeArchivos {
     @Getter
     private static String ubicacionHechosEliminados= Paths.get("2025-tpa-ma-ma-grupo-14","src","main","java","ar","edu","utn","frba","dds","entities","fuente","hechos_eliminados.csv").toAbsolutePath().toString();
 
-    public static List<String> interpreteDeLineas(String linea){
-        if(!linea.contains("\"")){
-           return List.of(linea.split(","));
+    public static List<String> parserCSV(String linea, char delimitador, char subdivision){
+        List<String> camposAretornar = new ArrayList<>();
+        Integer i = 0;
+        Integer inicio;
+        while(i<linea.length()){
+            if(linea.charAt(i)==subdivision){
+                inicio=++i;
+                while(linea.charAt(i)!=subdivision){i++;}
+                camposAretornar.add(linea.substring(inicio,i));
+                i++;
+            } else if(linea.charAt(i)==delimitador){i++;}
+            else {
+                inicio=i;
+                while(linea.charAt(i)!=delimitador && i!=linea.length()-1){i++;}
+                if(i+1==linea.length()){i++;}
+                camposAretornar.add(linea.substring(inicio,i));
+                i++;
+            }
         }
-        if(linea.startsWith("\"")) {
-            linea = linea.replaceFirst("\"", "");
-        }
-        String textos = linea.replaceAll(",-[0-9].*", "");
-        String numeros = linea.replaceAll("[0-9A-Za-z \"].*[a-zA-Z\\.],","");
-        List<String> textosSeparados = new ArrayList<>(List.of(textos.split("\",\"|,\"|\\.,|\",")));
-        List<String> numerosSeparados = List.of(numeros.split(","));
-        textosSeparados.addAll(numerosSeparados);
-        return textosSeparados;
+        return camposAretornar;
     }
-    public static List<Hecho> leerArchivo(String direccionArchivo) {
+    public static List<Hecho> leerArchivoCSV(String direccionArchivo) {
         List<Hecho> hechosAretornar = new ArrayList<>();
         try (Scanner scanner = new Scanner(new File(direccionArchivo))) { //estructura para procesar CSVs
             scanner.nextLine();
             while (scanner.hasNextLine()) {
                 String lineaCSV = scanner.nextLine();
-                List<String> hechosCSV = SistemaDeArchivos.interpreteDeLineas(lineaCSV);
+                List<String> hechosCSV = SistemaDeArchivos.parserCSV(lineaCSV,',','\"');
                 String tituloHecho = hechosCSV.get(0);
                 String descripcionHecho = hechosCSV.get(1);
                 Categoria categoriaHecho = CategoriaFactory.getCategoria(hechosCSV.get(2));
@@ -67,6 +74,6 @@ public class SistemaDeArchivos {
                 bufferEscritura.write(tituloHecho+sep+descripcionHecho+sep+categoriaHecho+sep+latitudHecho+sep+longitudHecho+sep+fechaHecho+"\n");
             }
         } catch (IOException e) { throw new RuntimeException(e); }
-        return SistemaDeArchivos.leerArchivo(SistemaDeArchivos.ubicacionHechosEliminados);
+        return SistemaDeArchivos.leerArchivoCSV(SistemaDeArchivos.ubicacionHechosEliminados);
     }
 }
