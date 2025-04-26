@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-public class SistemaDeArchivos {
+public class LectorDeCSV {
     @Getter
     private static String ubicacionHechosEliminados= Paths.get("2025-tpa-ma-ma-grupo-14","src","main","java","ar","edu","utn","frba","dds","entities","fuente","hechos_eliminados.csv").toAbsolutePath().toString();
 
@@ -45,7 +45,7 @@ public class SistemaDeArchivos {
             scanner.nextLine();
             while (scanner.hasNextLine()) {
                 String lineaCSV = scanner.nextLine();
-                List<String> hechosCSV = SistemaDeArchivos.parserCSV(lineaCSV,',','\"');
+                List<String> hechosCSV = LectorDeCSV.parserCSV(lineaCSV,',','\"');
                 String tituloHecho = hechosCSV.get(0);
                 String descripcionHecho = hechosCSV.get(1);
                 Categoria categoriaHecho = CategoriaFactory.getCategoria(hechosCSV.get(2));
@@ -61,7 +61,7 @@ public class SistemaDeArchivos {
         return hechosAretornar;
     }
     public static List<Hecho> actualizarHechosEliminados(List<Hecho> hechosAeliminar) {
-        try(FileWriter apendice = new FileWriter(SistemaDeArchivos.ubicacionHechosEliminados, true);
+        try(FileWriter apendice = new FileWriter(LectorDeCSV.ubicacionHechosEliminados, true);
         BufferedWriter bufferEscritura = new BufferedWriter(apendice);){
             for (Hecho hecho : hechosAeliminar) {
                 String tituloHecho = hecho.getTitulo();
@@ -74,6 +74,6 @@ public class SistemaDeArchivos {
                 bufferEscritura.write(tituloHecho+sep+descripcionHecho+sep+categoriaHecho+sep+latitudHecho+sep+longitudHecho+sep+fechaHecho+"\n");
             }
         } catch (IOException e) { throw new RuntimeException(e); }
-        return SistemaDeArchivos.leerArchivoCSV(SistemaDeArchivos.ubicacionHechosEliminados);
+        return LectorDeCSV.leerArchivoCSV(LectorDeCSV.ubicacionHechosEliminados);
     }
 }

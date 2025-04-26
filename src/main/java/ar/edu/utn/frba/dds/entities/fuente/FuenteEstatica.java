@@ -19,8 +19,8 @@ public class FuenteEstatica extends Fuente {
     }
 
     public Set<Hecho> leerArchivo() {
-        // Leer el CSV usando SistemaDeArchivos
-        List<Hecho> hechosLeidos = SistemaDeArchivos.leerArchivoCSV(rutaArchivo);
+        // Leer el CSV usando LectorDeCSV
+        List<Hecho> hechosLeidos = LectorDeCSV.leerArchivoCSV(rutaArchivo);
         //es Lista (contiene repetidos) que vamos a mapear y transformar en HashSet
 
         // mapa para manejar duplicados por título
@@ -37,10 +37,10 @@ public class FuenteEstatica extends Fuente {
 
     /*
 
-Propósito: Lee el CSV usando SistemaDeArchivos y devuelve un Set<Hecho>, sobrescribiendo hechos con títulos repetidos.
+Propósito: Lee el CSV usando LectorDeCSV y devuelve un Set<Hecho>, sobrescribiendo hechos con títulos repetidos.
 
 Method obtenerHechos: ¿como lo hace?
-Llama a SistemaDeArchivos.leerArchivo para obtener la lista de hechos.
+Llama a LectorDeCSV.leerArchivo para obtener la lista de hechos.
 Usa un HashMap para almacenar hechos con el título como clave, sobrescribiendo los duplicados.
 Convierte los valores del mapa en un HashSet para devolver un conjunto.
 */

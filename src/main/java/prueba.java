@@ -1,4 +1,4 @@
-import ar.edu.utn.frba.dds.entities.fuente.SistemaDeArchivos;
+import ar.edu.utn.frba.dds.entities.fuente.LectorDeCSV;
 
 import java.io.File;
 import java.io.IOException;
@@ -11,7 +11,7 @@ public class prueba {
         System.out.println("Hello, World!");
         String directorioActualDeTrabajo = System.getProperty("user.dir");
         System.out.println(directorioActualDeTrabajo);
-        SistemaDeArchivos.leerArchivoCSV("src/main/java/ar/edu/utn/frba/dds/entities/fuente/desastres_naturales_argentina.csv");
+        LectorDeCSV.leerArchivoCSV("src/main/java/ar/edu/utn/frba/dds/entities/fuente/desastres_naturales_argentina.csv");
     }
 }
 
