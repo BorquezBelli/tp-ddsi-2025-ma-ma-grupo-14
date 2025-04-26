@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.entities.coleccion.CaracteristicaFactory;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.entities.coleccion.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.entities.fuente.FuenteEstatica;
+import ar.edu.utn.frba.dds.entities.fuente.FuenteEstaticaFactory;
 import ar.edu.utn.frba.dds.entities.fuente.SistemaDeArchivos;
 import ar.edu.utn.frba.dds.entities.hecho.Categoria;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
@@ -38,7 +39,7 @@ public class TestColeccion {
     public void setUp(){
         //hardcodeado... mockear?
 
-        this.fuente = new FuenteEstatica("src/test/java/ar/edu/utn/frba/dds/resource/prueba.csv");
+        this.fuente= FuenteEstaticaFactory.crearFuenteEstaticaPorCSV("Una fuente","src/test/java/ar/edu/utn/frba/dds/resource/prueba.csv");
         this.coleccion = Coleccion.of("Coleccion prueba", "Esto es una prueba"); //Prueba 1.1
 
         coleccion.setFuente(fuente);//Prueba 1.1

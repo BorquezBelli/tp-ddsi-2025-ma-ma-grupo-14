@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds;
 import ar.edu.utn.frba.dds.entities.coleccion.CaracteristicaFactory;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.entities.fuente.FuenteEstatica;
+import ar.edu.utn.frba.dds.entities.fuente.FuenteEstaticaFactory;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.hecho.solicitudDeEliminacion.EstadoDeSolicitud;
 import ar.edu.utn.frba.dds.entities.hecho.solicitudDeEliminacion.SolicitudDeEliminacion;
@@ -23,7 +24,7 @@ public class TestSolicitudes {
 
     @BeforeEach
     public void setUp(){
-        this.fuenteEstatica = new FuenteEstatica("src/test/java/ar/edu/utn/frba/dds/resource/prueba.csv");
+        this.fuenteEstatica= FuenteEstaticaFactory.crearFuenteEstaticaPorCSV("Una fuente","src/test/java/ar/edu/utn/frba/dds/resource/prueba.csv");
         this.coleccion = Coleccion.of("Coleccion prueba", "Esto es una prueba");
         coleccion.setFuente(fuenteEstatica);
         this.contribuyente = new Contribuyente();

@@ -1,4 +1,6 @@
 package ar.edu.utn.frba.dds.entities.fuente;
+import ar.edu.utn.frba.dds.entities.fuente.estrategiasDeObtencionDeHechos.EstrategiaDeObtencionDeHechos;
+import ar.edu.utn.frba.dds.entities.fuente.estrategiasDeObtencionDeHechos.EstrategiaDeObtencionDeHechosPorCSV;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 
 import java.util.HashMap;
@@ -14,38 +16,19 @@ import lombok.Setter;
 public class FuenteEstatica{
 
     @Setter private String nombre;
-    private Set<Hecho> hechos;
-    private final String rutaArchivo;
+    @Getter Set<Hecho> hechos;
+    // le paso la ruta a estrategia csv
 
-    public FuenteEstatica(String rutaArchivo) {
-        this.rutaArchivo = rutaArchivo;
-        hechos = this.leerArchivo(); //es un HASH SET
+    @Setter private EstrategiaDeObtencionDeHechos estrategiaDeObtencionDeHechos;
+
+    public FuenteEstatica(String nombre,EstrategiaDeObtencionDeHechos estrategiaDeObtencionDeHechos) {
+        this.nombre = nombre;
+        this.estrategiaDeObtencionDeHechos = estrategiaDeObtencionDeHechos;
+        hechos = estrategiaDeObtencionDeHechos.obtenerHechos(); // le paso la lectura inicial a la estrategia csv
     }
 
-    public Set<Hecho> leerArchivo() {
-        // Leer el CSV usando LectorDeCSV
-        List<Hecho> hechosLeidos = LectorDeCSV.leerArchivoCSV(rutaArchivo);
-        //es Lista (contiene repetidos) que vamos a mapear y transformar en HashSet
 
-        // mapa para manejar duplicados por título
-        Map<String, Hecho> hechosPorTitulo = new HashMap<>();
+    // le quito el metodo obtener hechos y se lo paso a la estrategia
 
-        // piso los que tienen titulo duplicado
-        for (Hecho hecho : hechosLeidos) {
-            hechosPorTitulo.put(hecho.getTitulo(), hecho);
-        }
 
-        // Devuelve un conjunto con los hechos únicos
-        return new HashSet<>(hechosPorTitulo.values());
-    }
-
-    /*
-
-Propósito: Lee el CSV usando LectorDeCSV y devuelve un Set<Hecho>, sobrescribiendo hechos con títulos repetidos.
-
-Method obtenerHechos: ¿como lo hace?
-Llama a LectorDeCSV.leerArchivo para obtener la lista de hechos.
-Usa un HashMap para almacenar hechos con el título como clave, sobrescribiendo los duplicados.
-Convierte los valores del mapa en un HashSet para devolver un conjunto.
-*/
 }

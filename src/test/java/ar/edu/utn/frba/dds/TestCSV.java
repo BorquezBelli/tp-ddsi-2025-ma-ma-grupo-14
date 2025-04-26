@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds;
 
 import ar.edu.utn.frba.dds.entities.administrador.Administrador;
 import ar.edu.utn.frba.dds.entities.fuente.FuenteEstatica;
+import ar.edu.utn.frba.dds.entities.fuente.FuenteEstaticaFactory;
 import ar.edu.utn.frba.dds.entities.hecho.Categoria;
 import ar.edu.utn.frba.dds.entities.hecho.CategoriaFactory;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
@@ -24,7 +25,7 @@ public class TestCSV {
 @Test
 @DisplayName("2 Importacion de hechos por CSV")
 public void importarHechosPorCSV(){
-    fuente = new FuenteEstatica("src/test/java/ar/edu/utn/frba/dds/resource/prueba.csv");
+    this.fuente= FuenteEstaticaFactory.crearFuenteEstaticaPorCSV("Una fuente","src/test/java/ar/edu/utn/frba/dds/resource/prueba.csv");
     this.administrador = new Administrador("Administrador");
     hechosImportados = administrador.importarHechos(fuente);
     hechosImportados.forEach(Hecho::mostrarse);
