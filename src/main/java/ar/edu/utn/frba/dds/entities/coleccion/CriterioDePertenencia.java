@@ -8,18 +8,18 @@ import java.util.*;
 @Getter
 public class CriterioDePertenencia {
 
-    private Set<ICaracteristica> caracteristicas;
+    private Set<ICondicion> condiciones;
 
     public CriterioDePertenencia(){
-        this.caracteristicas = new HashSet<>();
+        this.condiciones = new HashSet<>();
     }
 
-    public boolean agregarCaracteristica(ICaracteristica ... caracteristicas){
-        return this.caracteristicas.addAll(Arrays.asList(caracteristicas));//devuelve true si lo metio bien
+    public boolean agregarCondiciones(ICondicion ... condiciones){
+        return this.condiciones.addAll(Arrays.asList(condiciones));//devuelve true si lo metio bien
     }
 
     public boolean cumpleCriterio(Hecho unHecho){
-      return this.caracteristicas.stream().allMatch(unHecho::cumple);
+      return this.condiciones.stream().allMatch(unHecho::cumple);
     }
 
 }

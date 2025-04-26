@@ -1,20 +1,14 @@
 package ar.edu.utn.frba.dds;
 
-import ar.edu.utn.frba.dds.entities.administrador.Administrador;
-import ar.edu.utn.frba.dds.entities.coleccion.CaracteristicaFactory;
+import ar.edu.utn.frba.dds.entities.coleccion.CondicionFactory;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.entities.coleccion.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.entities.fuente.FuenteEstatica;
 import ar.edu.utn.frba.dds.entities.fuente.FuenteEstaticaFactory;
-import ar.edu.utn.frba.dds.entities.fuente.SistemaDeArchivos;
-import ar.edu.utn.frba.dds.entities.hecho.Categoria;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.hecho.Etiqueta;
 import ar.edu.utn.frba.dds.entities.hecho.CategoriaFactory;
-import ar.edu.utn.frba.dds.entities.usuario.Participante;
 import ar.edu.utn.frba.dds.entities.usuario.Visualizador;
-import ar.edu.utn.frba.dds.entities.usuario.rol.Rol;
-import ar.edu.utn.frba.dds.TestSolicitudes;
 import lombok.Getter;
 import lombok.Setter;
 import org.junit.jupiter.api.Assertions;
@@ -77,10 +71,10 @@ public class TestColeccion {
         visualizador.navegarColeccion(this.coleccion, null);
         this.criterioDePertenencia = new CriterioDePertenencia();
         coleccion.setCriterioDePertenencia(this.criterioDePertenencia);//   01/01/2000 01/01/2010
-        coleccion.agregarCaracteristicaACriterioDePertenencia(CaracteristicaFactory.crearCaracteristicaIntervaloDeTiempo(fechaInicial,fechaFinal));
+        coleccion.getCriterioDePertenencia().agregarCondiciones(CondicionFactory.crearCondicionIntervaloDeTiempo(fechaInicial,fechaFinal));
         System.out.printf("-------------------------------------------------\n");
         visualizador.navegarColeccion(this.coleccion, null);
-        coleccion.agregarCaracteristicaACriterioDePertenencia(CaracteristicaFactory.crearCaracteristicaCategoria(CategoriaFactory.getCategoria("Caída de aeronave")));
+        coleccion.getCriterioDePertenencia().agregarCondiciones(CondicionFactory.crearCondicionCategoria(CategoriaFactory.getCategoria("Caída de aeronave")));
         System.out.printf("-------------------------------------------------\n");
         visualizador.navegarColeccion(this.coleccion, null);
     }
@@ -88,7 +82,7 @@ public class TestColeccion {
     @Test
     @DisplayName("1.3 Aplicar filtros del visualizador")
     public void AplicarFiltro(){
-        visualizador.navegarColeccion(coleccion, CaracteristicaFactory.crearCaracteristicaCategoria(CategoriaFactory.getCategoria("Caída de aeronave")), CaracteristicaFactory.crearCaracteristicaTitulo("un titulo"));
+        visualizador.navegarColeccion(coleccion, CondicionFactory.crearCondicionCategoria(CategoriaFactory.getCategoria("Caída de aeronave")), CondicionFactory.crearCondicionTitulo("un titulo"));
     }
 
     @Test
@@ -96,7 +90,7 @@ public class TestColeccion {
     public void AgregarEtiqueta(){
         Etiqueta primerEtiqueta = new Etiqueta ("Olavarría");
         Etiqueta segundaEtiqueta = new Etiqueta ("Grave");
-        Hecho unHecho = coleccion.obtenerHechos(CaracteristicaFactory.crearCaracteristicaTitulo("Caída de aeronave impacta en Olavarría")).iterator().next();
+        Hecho unHecho = coleccion.obtenerHechos(CondicionFactory.crearCondicionTitulo("Caída de aeronave impacta en Olavarría")).iterator().next();
         unHecho.agregarEtiqueta(primerEtiqueta);
         unHecho.agregarEtiqueta(segundaEtiqueta);
         boolean contieneEtiquetas = unHecho.getEtiquetas().stream().anyMatch(unaEtiqueta->unaEtiqueta.esLaMismaEtiquetaQue(primerEtiqueta)) &&

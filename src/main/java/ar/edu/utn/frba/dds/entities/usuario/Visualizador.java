@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.entities.usuario;
 
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
-import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
+import ar.edu.utn.frba.dds.entities.coleccion.ICondicion;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.usuario.permiso.PermisoFactory;
 import ar.edu.utn.frba.dds.entities.usuario.rol.Rol;
@@ -24,8 +24,8 @@ public class Visualizador extends Rol {
     }
 
     @Override
-    public void navegarColeccion(Coleccion coleccion, ICaracteristica... caracteristicas) {
-        coleccion.serNavegada(this,caracteristicas);
+    public void navegarColeccion(Coleccion coleccion, ICondicion... condiciones) {
+        coleccion.serNavegada(this,condiciones);
     }
 
     @Override

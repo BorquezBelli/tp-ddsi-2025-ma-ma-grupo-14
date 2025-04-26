@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.entities.usuario;
 
-import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
+import ar.edu.utn.frba.dds.entities.coleccion.ICondicion;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.entities.usuario.rol.Rol;
@@ -29,8 +29,8 @@ public class Participante{ // Clase que representa el contexto (el usuario)
         rol.solicitarEliminacion(hecho,justificacion);
     }
 
-    public void navegarColeccion(Coleccion coleccion,ICaracteristica... caracteristicas) {
-        rol.navegarColeccion(coleccion,caracteristicas);
+    public void navegarColeccion(Coleccion coleccion, ICondicion... condiciones) {
+        rol.navegarColeccion(coleccion,condiciones);
     }
 
     public void navegarHecho(Hecho hecho) {

@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.entities.usuario.rol;
 
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
-import ar.edu.utn.frba.dds.entities.coleccion.ICaracteristica;
+import ar.edu.utn.frba.dds.entities.coleccion.ICondicion;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.usuario.Participante;
 import ar.edu.utn.frba.dds.entities.usuario.permiso.IPermiso;
@@ -27,7 +27,7 @@ public abstract class Rol {
     }
 
     public abstract void subirHecho(Participante participante, Hecho hecho);
-    public abstract void navegarColeccion(Coleccion coleccion, ICaracteristica... caracteristicas);
+    public abstract void navegarColeccion(Coleccion coleccion, ICondicion... condiciones);
     public abstract void solicitarEliminacion(Hecho hecho, String justificacion);
     public abstract void navegarHecho(Hecho hecho);
 }

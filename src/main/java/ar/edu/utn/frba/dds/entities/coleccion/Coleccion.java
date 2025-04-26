@@ -30,8 +30,8 @@ public class Coleccion {
                 .build();
     }
 
-    public Set<Hecho> obtenerHechos(ICaracteristica... caracteristicas){ //devuelve los hechos de la fuente que cumplen con el criterio de pertenencia
-        if(caracteristicas == null || caracteristicas.length == 0){
+    public Set<Hecho> obtenerHechos(ICondicion... condiciones){ //devuelve los hechos de la fuente que cumplen con el criterio de pertenencia
+        if(condiciones == null || condiciones.length == 0){
            return fuente.getHechos().stream()
                    .filter(hecho -> !hecho.getEliminado())  // Filtro base para todos los casos
                    .filter(hecho -> criterioDePertenencia == null || // Aca agrego que si el criterio de pertenencia es nulo no se aplica filtro y si hay criterio se aplica que cumplan con el criterio
@@ -39,16 +39,12 @@ public class Coleccion {
                    .collect(Collectors.toSet());
         }else{
             Set<Hecho> hechosAux=this.obtenerHechos();
-            Set<Hecho> aux2 = hechosAux.stream().filter(hecho -> Arrays.stream(caracteristicas).allMatch(hecho::cumple)).collect(Collectors.toSet());
+            Set<Hecho> aux2 = hechosAux.stream().filter(hecho -> Arrays.stream(condiciones).allMatch(hecho::cumple)).collect(Collectors.toSet());
             return aux2;
         }
     }
 
-    public void agregarCaracteristicaACriterioDePertenencia(ICaracteristica caracteristica){
-        this.criterioDePertenencia.agregarCaracteristica(caracteristica);
-    }
-
-    public void serNavegada(Rol rol, ICaracteristica... caracteristicas){
-        this.obtenerHechos(caracteristicas).forEach(rol::navegarHecho);
+    public void serNavegada(Rol rol, ICondicion... condiciones){
+        this.obtenerHechos(condiciones).forEach(rol::navegarHecho);
     }
 }
