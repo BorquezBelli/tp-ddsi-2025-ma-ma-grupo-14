@@ -18,7 +18,7 @@ public class SolicitudDeEliminacion {
     @Getter @Setter EstadoDeSolicitud estado;
     public SolicitudDeEliminacion(Hecho hecho, String justificacion) { //no queremos dejar crear solicitudes de menos de 500 caracteres
         if(!this.validarJustificacion(justificacion))
-            throw new IllegalArgumentException("La justificacion debe ser de al menos " + longMinCaracteres + " caracteres");
+            throw new JustificacionInvalidaException("La justificacion debe ser de al menos " + longMinCaracteres + " caracteres");
         this.justificacion = justificacion;
         this.hecho = hecho;
         this.fechaYHoraDeCreacion = LocalDateTime.now();
