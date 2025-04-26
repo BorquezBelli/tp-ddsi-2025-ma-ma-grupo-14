@@ -1,14 +1,14 @@
 package ar.edu.utn.frba.dds;
 
-import ar.edu.utn.frba.dds.entities.coleccion.CaracteristicaFactory;
 import ar.edu.utn.frba.dds.entities.coleccion.Coleccion;
+import ar.edu.utn.frba.dds.entities.coleccion.CondicionFactory;
 import ar.edu.utn.frba.dds.entities.fuente.FuenteEstatica;
 import ar.edu.utn.frba.dds.entities.fuente.FuenteEstaticaFactory;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
 import ar.edu.utn.frba.dds.entities.hecho.solicitudDeEliminacion.EstadoDeSolicitud;
 import ar.edu.utn.frba.dds.entities.hecho.solicitudDeEliminacion.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.entities.usuario.Contribuyente;
-import ar.edu.utn.frba.dds.entities.usuario.Visualizador;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -35,7 +35,7 @@ public class TestSolicitudes {
     @DisplayName("Rechazo y luego acepto solicitud de eliminacion: Probamos que el estado de la solicitud sea RECHAZADA y luego ACEPTADA")
     public void EvaluarSolicitudDeEliminacion(){
 
-        Hecho hecho = coleccion.obtenerHechos(CaracteristicaFactory.crearCaracteristicaTitulo("Brote de enfermedad contagiosa causa estragos en San Lorenzo, Santa Fe")).iterator().next();
+        Hecho hecho = coleccion.obtenerHechos(CondicionFactory.crearCondicionTitulo("Brote de enfermedad contagiosa causa estragos en San Lorenzo, Santa Fe")).iterator().next();
 
         this.solicitudDeEliminacion1 = new SolicitudDeEliminacion(hecho,"Java es un lenguaje de programación poderoso y multiplataforma, creado en 1995. Su lema \"Write Once, Run Anywhere\" lo hace ideal para desarrollo web, móvil y empresarial. Con una sintaxis clara y orientación a objetos, Java es perfecto para principiantes y expertos. Sus frameworks como Spring y herramientas como Maven optimizan el trabajo. La JVM garantiza seguridad y portabilidad. Aprender Java abre puertas en Android, Big Data y cloud computing. Empresas como Netflix, LinkedIn y Uber lo usan. Domina conceptos como herencia, polimorfismo y threads. Practica con proyectos reales: APIs, microservicios o apps Android. La comunidad Java es gigante: foros, cursos y certificaciones oficiales de Oracle te ayudarán. ¡Java es futuro!");
         hecho.agregarSolicitudDeEliminacion(this.solicitudDeEliminacion1);

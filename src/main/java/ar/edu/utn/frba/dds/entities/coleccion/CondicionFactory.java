@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.entities.coleccion;
 
-import ar.edu.utn.frba.dds.entities.coleccion.caracteristicasTipo.*;
+import ar.edu.utn.frba.dds.entities.coleccion.condicionesTipo.*;
 import ar.edu.utn.frba.dds.entities.hecho.Categoria;
 import ar.edu.utn.frba.dds.entities.hecho.Etiqueta;
 import ar.edu.utn.frba.dds.entities.hecho.Origen;

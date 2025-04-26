@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.entities.coleccion.caracteristicasTipo;
+package ar.edu.utn.frba.dds.entities.coleccion.condicionesTipo;
 
 import ar.edu.utn.frba.dds.entities.coleccion.ICondicion;
 import ar.edu.utn.frba.dds.entities.hecho.Etiqueta;
