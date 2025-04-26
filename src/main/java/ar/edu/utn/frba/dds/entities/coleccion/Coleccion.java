@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.entities.coleccion;
 
+import ar.edu.utn.frba.dds.entities.fuente.FuenteEstatica;
 import ar.edu.utn.frba.dds.entities.hecho.Hecho;
-import ar.edu.utn.frba.dds.entities.fuente.Fuente;
 import ar.edu.utn.frba.dds.entities.usuario.rol.Rol;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 public class Coleccion {
     private String titulo;
     private String descripcion;
-    @Setter private Fuente fuente;
+    @Setter private FuenteEstatica fuente;
     @Setter private CriterioDePertenencia criterioDePertenencia;
 
 //La ventaja del metodo of es que puede incluir lógica adicional (si es necesario) antes de devolver la instancia,
@@ -32,7 +32,7 @@ public class Coleccion {
 
     public Set<Hecho> obtenerHechos(ICaracteristica... caracteristicas){ //devuelve los hechos de la fuente que cumplen con el criterio de pertenencia
         if(caracteristicas == null || caracteristicas.length == 0){
-           return fuente.obtenerHechos().stream()
+           return fuente.getHechos().stream()
                    .filter(hecho -> !hecho.getEliminado())  // Filtro base para todos los casos
                    .filter(hecho -> criterioDePertenencia == null || // Aca agrego que si el criterio de pertenencia es nulo no se aplica filtro y si hay criterio se aplica que cumplan con el criterio
                            hecho.cumpleCriterio(this.criterioDePertenencia))

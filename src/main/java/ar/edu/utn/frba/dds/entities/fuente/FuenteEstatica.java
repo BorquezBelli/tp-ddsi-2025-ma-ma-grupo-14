@@ -8,9 +8,13 @@ import java.util.Map;
 import java.util.Set;
 
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
-public class FuenteEstatica extends Fuente {
+public class FuenteEstatica{
+
+    @Setter private String nombre;
+    private Set<Hecho> hechos;
     private final String rutaArchivo;
 
     public FuenteEstatica(String rutaArchivo) {
