@@ -1,7 +1,8 @@
 package dds.ar.utn.agregador.models.entities.hechos;
 
 public enum Origen {
-    CARGA_MANUAL,
-    DATASET,
-    CONTRIBUYENTE
+    FuenteEstatica,
+    FuenteDinamica,
+    FuenteProxy,
+    Manual//esto es que lo carga un admin
 }

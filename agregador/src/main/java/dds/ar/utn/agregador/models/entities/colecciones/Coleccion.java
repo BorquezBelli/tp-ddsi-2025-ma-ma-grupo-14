@@ -1,29 +1,32 @@
 package dds.ar.utn.agregador.models.entities.colecciones;
 
-import dds.ar.utn.agregador.models.entities.Fuente;
+
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import lombok.*;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
+@Setter
+
 public class Coleccion {
     private String titulo;
+    private Long id;
     private String descripcion;
     private List<Hecho> hechos;
-    private List<Fuente> fuentes;
+    private String handle;
     private CriterioDePertenencia criterioDePertenencia; //usar solo en refresco
 
 //La ventaja del metodo of es que puede incluir lógica adicional (si es necesario) antes de devolver la instancia,
 // mientras que el constructor solo inicializa los valores. UTIL PARA EL CRITERIO DE PERTENENCIA
-    public static Coleccion of(String titulo, String descripcion) {
+    public static Coleccion of(Long id, String titulo, String descripcion) {
         return Coleccion.builder()
+                .id(id)
                 .titulo(titulo)
                 .descripcion(descripcion)
                 .build();

@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 public class SolicitudDeEliminacion {
     @Getter private String justificacion;
     @Getter private Hecho hecho;
-    @Getter private Long id;
+    @Setter @Getter private Long id;
 
     @Getter LocalDateTime fechaYHoraDeCreacion;
     private LocalDateTime fechaYHoraDeEvaluacion = null;

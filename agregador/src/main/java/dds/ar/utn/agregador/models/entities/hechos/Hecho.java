@@ -19,14 +19,15 @@ public class Hecho {
     private Categoria categoria;
     private Ubicacion ubicacion;
     private LocalDate fecha;
+    private String id;
 
     private Set<Etiqueta> etiquetas;
     private ContenidoMultimedia contenidoMultimedia;
     private Origen origen;
     private Boolean eliminado;
 
-    public static Hecho of(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fecha) {
-        return builder().titulo(titulo).descripcion(descripcion).categoria(categoria).ubicacion(ubicacion).fecha(fecha).eliminado(false).etiquetas(new HashSet<>()).build();
+    public static Hecho of(String id, String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fecha) {
+        return builder().id(id).titulo(titulo).descripcion(descripcion).categoria(categoria).ubicacion(ubicacion).fecha(fecha).eliminado(false).etiquetas(new HashSet<>()).build();
     }
     //metodos auxiliares
     public boolean cumple(ICondicion condicion) {
