@@ -2,10 +2,12 @@ package dds.ar.utn.agregador.models.repositories.impl;
 
 import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Repository
 public class ColeccionRepository implements IColeccionRepository {
 
     private final List<Coleccion> colecciones;

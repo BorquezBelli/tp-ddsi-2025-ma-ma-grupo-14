@@ -2,11 +2,13 @@ package dds.ar.utn.agregador.models.repositories.impl;
 
 import dds.ar.utn.agregador.models.entities.hechos.Categoria;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
+@Repository
 public class CategoriaRepository implements ICategoriaRepository {
 
     private final Map<String,Categoria> categorias;

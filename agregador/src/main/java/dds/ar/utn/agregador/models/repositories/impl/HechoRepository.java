@@ -2,10 +2,12 @@ package dds.ar.utn.agregador.models.repositories.impl;
 
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Repository
 public class HechoRepository implements IHechoRepository {
 
     private final List<Hecho> hechos;
