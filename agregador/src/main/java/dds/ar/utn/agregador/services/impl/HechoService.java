@@ -13,6 +13,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 import org.springframework.beans.factory.annotation.Value;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -39,33 +40,55 @@ public class HechoService implements IHechoService {
         return List.of();
     }
 
-
-    public Mono<List<IHechoInputDTOExternal>> getAllHechosEstatica(){
+    public List<IHechoInputDTOExternal> getAllHechosEstatica(){
         return clienteFuenteEstatica
                 .get()
                 .uri("/api/hechos")
                 .retrieve()
                 .bodyToMono(ListaDeHechosInputDTO.class)
-                .map(ListaDeHechosInputDTO::getHechos);
+                .map(ListaDeHechosInputDTO::getHechos)
+                .block();
     }
 
-    public Mono<List<IHechoInputDTOExternal>> getAllHechosDinamica(){
+    public List<IHechoInputDTOExternal> getAllHechosDinamica(){
         return clienteFuenteDinamica
                 .get()
                 .uri("/api/hechos")
                 .retrieve()
                 .bodyToMono(ListaDeHechosInputDTO.class)
-                .map(ListaDeHechosInputDTO::getHechos);
+                .map(ListaDeHechosInputDTO::getHechos)
+                .block();
     }
 
-    public Mono<List<IHechoInputDTOExternal>> getAllHechosProxy(){
+    public List<IHechoInputDTOExternal> getAllHechosProxy(){
         return clienteFuenteProxy
                 .get()
                 .uri("/api/hechos")
                 .retrieve()
                 .bodyToMono(ListaDeHechosInputDTO.class)
-                .map(ListaDeHechosInputDTO::getHechos);
+                .map(ListaDeHechosInputDTO::getHechos)
+                .block();
     }
+
+    public List<IHechoInputDTOExternal> getAllHechos() {
+        List<IHechoInputDTOExternal> hechosEstatica = getAllHechosEstatica();
+        List<IHechoInputDTOExternal> hechosDinamica = getAllHechosDinamica();
+        List<IHechoInputDTOExternal> hechosProxy = getAllHechosProxy();
+
+        List<IHechoInputDTOExternal> allHechos = new ArrayList<>();
+        allHechos.addAll(hechosEstatica);
+        allHechos.addAll(hechosDinamica);
+        allHechos.addAll(hechosProxy);
+
+        return allHechos;
+    }
+
+    public void saveAllHechos(){
+        List<IHechoInputDTOExternal> allHechos = getAllHechos();
+        hechoRepository.saveAllHechos(allHechos);
+    }
+
+    //okey, ya tengo la lista con todos los hechos, ahora, la tengo que guardar en el repositorio
 
     @Override
     public void etiquetar(String id, EtiquetaInputDTO etiquetaOutputDTO) {
