@@ -15,12 +15,17 @@ public class SolicitudDeEliminacionController {
 
     //se puede tener un seeder de solicitudes
     @PutMapping
-    public SolicitudOutputDTO crear(SolicitudInputDTO solicitudInputDTO) {
+    public SolicitudOutputDTO crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
         return solicitudDeEliminacionService.crear(solicitudInputDTO);
     }
 
     @PutMapping("/id")
     public void evaluar(@RequestParam Long id, @RequestBody boolean evaluacion) {
         solicitudDeEliminacionService.evaluar(id, evaluacion);
+    }
+
+    @GetMapping("/id")
+    public SolicitudOutputDTO findById(@RequestParam Long id) {
+        return solicitudDeEliminacionService.findById(id);
     }
 }

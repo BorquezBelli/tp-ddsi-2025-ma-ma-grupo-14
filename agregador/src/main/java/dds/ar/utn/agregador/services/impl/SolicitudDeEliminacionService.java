@@ -22,4 +22,9 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     public void evaluar(Long id, boolean evaluacion) {
 
     }
+
+    @Override
+    public SolicitudOutputDTO findById(Long id) {
+        return null;
+    }
 }
