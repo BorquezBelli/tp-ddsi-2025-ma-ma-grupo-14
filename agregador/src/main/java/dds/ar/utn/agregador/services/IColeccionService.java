@@ -10,9 +10,9 @@ import java.util.List;
 public interface IColeccionService {
 
     public List<ColeccionOutputDTO> findAll();
-    public ColeccionOutputDTO findById(Long id);
+    public ColeccionOutputDTO findById(String id);
     public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO);
-    public void eliminar(Long id);
-    public List<HechoOutputDTO> navegarColeccion(Long id, CondicionInputDTO... condicionesInputDTO);
-    public void establecerCriterioDePertenencia(Long id, CondicionInputDTO... condicionesInputDTO );//para este ver bien como se usar query params
+    public void eliminar(String id);
+    public List<HechoOutputDTO> navegarColeccion(String id, CondicionInputDTO... condicionesInputDTO);
+    public void establecerCriterioDePertenencia(String id, CondicionInputDTO... condicionesInputDTO );//para este ver bien como se usar query params
 }

@@ -23,13 +23,13 @@ public class HechoController {
         return hechoService.findAll();
     }
 
-    @PutMapping("/id/etiquetas")
-    public void etiquetar(@RequestParam String id, @RequestBody EtiquetaInputDTO etiquetaOutputDTO) {
+    @PutMapping("/{id}/etiquetas")
+    public void etiquetar(@PathVariable String id, @RequestBody EtiquetaInputDTO etiquetaOutputDTO) {
         hechoService.etiquetar(id, etiquetaOutputDTO);
     }
 
-    @GetMapping("/id")
-    public HechoOutputDTO findById(@RequestParam String id) {
+    @GetMapping("/{id}")
+    public HechoOutputDTO findById(@PathVariable String id) {
         return hechoService.findById(id);
     }
 
@@ -38,8 +38,8 @@ public class HechoController {
         return hechoService.crear(hechoInputDTO);
     }
 
-    @DeleteMapping("/id")
-    public void eliminar(@RequestParam String id) {
+    @DeleteMapping("/{id}")
+    public void eliminar(@PathVariable String id) {
         hechoService.eliminar(id);
     }
 }

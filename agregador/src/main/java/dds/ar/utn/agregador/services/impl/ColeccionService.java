@@ -25,7 +25,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public ColeccionOutputDTO findById(Long id) {
+    public ColeccionOutputDTO findById(String id) {
         Coleccion coleccion = coleccionRepository.findById(id);
         return coleccionOutputDTO(coleccion);
     }
@@ -37,17 +37,17 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public void eliminar(Long id) {
+    public void eliminar(String id) {
 
     }
 
     @Override
-    public List<HechoOutputDTO> navegarColeccion(Long id, CondicionInputDTO... condicionesInputDTO) {
+    public List<HechoOutputDTO> navegarColeccion(String id, CondicionInputDTO... condicionesInputDTO) {
         return List.of();
     }
 
     @Override
-    public void establecerCriterioDePertenencia(Long id, CondicionInputDTO... condicionesInputDTO) {
+    public void establecerCriterioDePertenencia(String id, CondicionInputDTO... condicionesInputDTO) {
 
     }
 

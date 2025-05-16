@@ -24,8 +24,8 @@ public class ColeccionController {
         return coleccionService.findAll();
     }
 
-    @GetMapping("/id")
-    public ColeccionOutputDTO findById(@RequestParam Long id) {
+    @GetMapping("/{id}")
+    public ColeccionOutputDTO findById(@PathVariable String id) {
         return coleccionService.findById(id);
     }
 
@@ -34,18 +34,18 @@ public class ColeccionController {
         return coleccionService.crear(coleccionInputDTO);
     }
 
-    @DeleteMapping("/id")
-    public void eliminarColeccion(@RequestParam Long id) {
+    @DeleteMapping("/{id}")
+    public void eliminarColeccion(@PathVariable String id) {
         coleccionService.eliminar(id);
     }
 
-    @GetMapping("/id/hechos")
-    public List<HechoOutputDTO> navegarColeccion(@RequestParam Long id,@RequestBody CondicionInputDTO... condicionesInputDTO) {
+    @GetMapping("/{id}/hechos")
+    public List<HechoOutputDTO> navegarColeccion(@PathVariable String id,@RequestBody CondicionInputDTO... condicionesInputDTO) {
         return coleccionService.navegarColeccion(id, condicionesInputDTO);
     }
 
-    @PatchMapping("/id/criterio")
-    public void establecerCriterio(@RequestParam Long id,@RequestBody CondicionInputDTO... condicionesInputDTO) {
+    @PatchMapping("/{id}/criterio")
+    public void establecerCriterio(@PathVariable String id,@RequestBody CondicionInputDTO... condicionesInputDTO) {
         coleccionService.establecerCriterioDePertenencia(id,condicionesInputDTO);
     }
 }

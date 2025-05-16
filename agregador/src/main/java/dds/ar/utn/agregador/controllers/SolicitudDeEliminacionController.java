@@ -19,13 +19,13 @@ public class SolicitudDeEliminacionController {
         return solicitudDeEliminacionService.crear(solicitudInputDTO);
     }
 
-    @PutMapping("/id")
-    public void evaluar(@RequestParam Long id, @RequestBody boolean evaluacion) {
+    @PutMapping("/{id}")
+    public void evaluar(@PathVariable Long id, @RequestBody boolean evaluacion) {
         solicitudDeEliminacionService.evaluar(id, evaluacion);
     }
 
-    @GetMapping("/id")
-    public SolicitudOutputDTO findById(@RequestParam Long id) {
+    @GetMapping("/{id}")
+    public SolicitudOutputDTO findById(@PathVariable Long id) {
         return solicitudDeEliminacionService.findById(id);
     }
 }

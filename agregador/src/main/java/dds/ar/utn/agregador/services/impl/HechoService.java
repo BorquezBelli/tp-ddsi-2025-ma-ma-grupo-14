@@ -1,12 +1,17 @@
 package dds.ar.utn.agregador.services.impl;
 
+import dds.ar.utn.agregador.models.dto.externals.inputs.IHechoInputDTOExternal;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.HechoInputDTO;
+import dds.ar.utn.agregador.models.dto.externals.inputs.ListaDeHechosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 
@@ -16,9 +21,50 @@ public class HechoService implements IHechoService {
     @Autowired
     private IHechoRepository hechoRepository;
 
+    private WebClient clienteFuenteEstatica;
+    private WebClient clienteFuenteDinamica;
+    private WebClient clienteFuenteProxy;
+
+    public HechoService(WebClient.Builder clientBuilder,
+                        @Value("${fuenteEstatica.port}") int fuenteEstaticaPort,
+                        @Value("${fuenteDinamica.port}") int fuenteDinamicaPort,
+                        @Value("${fuenteProxy.port}") int fuenteProxyPort) {
+        this.clienteFuenteEstatica = clientBuilder.baseUrl("http://localhost:" + fuenteEstaticaPort).build();
+        this.clienteFuenteDinamica = clientBuilder.baseUrl("http://localhost:" + fuenteDinamicaPort).build();
+        this.clienteFuenteProxy = clientBuilder.baseUrl("http://localhost:" + fuenteProxyPort).build();
+    }
+
     @Override
     public List<HechoOutputDTO> findAll() {
         return List.of();
+    }
+
+
+    public Mono<List<IHechoInputDTOExternal>> getAllHechosEstatica(){
+        return clienteFuenteEstatica
+                .get()
+                .uri("/api/hechos")
+                .retrieve()
+                .bodyToMono(ListaDeHechosInputDTO.class)
+                .map(ListaDeHechosInputDTO::getHechos);
+    }
+
+    public Mono<List<IHechoInputDTOExternal>> getAllHechosDinamica(){
+        return clienteFuenteDinamica
+                .get()
+                .uri("/api/hechos")
+                .retrieve()
+                .bodyToMono(ListaDeHechosInputDTO.class)
+                .map(ListaDeHechosInputDTO::getHechos);
+    }
+
+    public Mono<List<IHechoInputDTOExternal>> getAllHechosProxy(){
+        return clienteFuenteProxy
+                .get()
+                .uri("/api/hechos")
+                .retrieve()
+                .bodyToMono(ListaDeHechosInputDTO.class)
+                .map(ListaDeHechosInputDTO::getHechos);
     }
 
     @Override

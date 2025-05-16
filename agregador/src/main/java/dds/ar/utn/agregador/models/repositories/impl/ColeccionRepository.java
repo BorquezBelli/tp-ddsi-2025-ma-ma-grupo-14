@@ -17,13 +17,13 @@ public class ColeccionRepository implements IColeccionRepository {
     }
 
     @Override
-    public Coleccion findById(Long id) {
+    public Coleccion findById(String id) {
         return this.colecciones.stream().filter(c -> c.getId().equals(id)).findFirst().orElse(null);
     }
 
     @Override
     public void save(Coleccion coleccion) {
-        coleccion.setId((long) this.colecciones.size());
+        //todo establecer string alfanumerico
         this.colecciones.add(coleccion);
     }
 
