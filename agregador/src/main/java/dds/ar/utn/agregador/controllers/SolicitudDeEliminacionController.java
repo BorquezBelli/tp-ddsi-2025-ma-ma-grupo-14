@@ -1,4 +1,26 @@
 package dds.ar.utn.agregador.controllers;
 
+import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
+import dds.ar.utn.agregador.services.ISolicitudDeEliminacionService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/solicitudesDeEliminacion")
 public class SolicitudDeEliminacionController {
+
+    @Autowired
+    private ISolicitudDeEliminacionService solicitudDeEliminacionService;
+
+    //se puede tener un seeder de solicitudes
+    @PutMapping
+    public SolicitudOutputDTO crear(SolicitudInputDTO solicitudInputDTO) {
+        return solicitudDeEliminacionService.crear(solicitudInputDTO);
+    }
+
+    @PutMapping("/id")
+    public void evaluar(@RequestParam Long id, @RequestBody boolean evaluacion) {
+        solicitudDeEliminacionService.evaluar(id, evaluacion);
+    }
 }

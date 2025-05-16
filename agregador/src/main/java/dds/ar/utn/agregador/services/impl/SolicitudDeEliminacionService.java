@@ -19,7 +19,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     }
 
     @Override
-    public SolicitudOutputDTO evaluar(Long id, boolean evaluacion) {
-        return null;
+    public void evaluar(Long id, boolean evaluacion) {
+
     }
 }

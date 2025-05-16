@@ -6,5 +6,5 @@ import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
 public interface ISolicitudDeEliminacionService {
 
     public SolicitudOutputDTO crear(SolicitudInputDTO solicitudInputDTO);
-    public SolicitudOutputDTO evaluar(Long id,boolean evaluacion);
+    public void evaluar(Long id,boolean evaluacion);
 }
