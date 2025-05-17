@@ -51,7 +51,8 @@ public class DesastresNaturalesAPIService implements IDesastresNaturalesAPIServi
 
     private List<Hecho> convertirDTOsAHechos(List<DesastresNaturalesAPIHechoDTO> dtos) {
         return dtos.stream()
-                .map(dto -> Hecho.of(dto.getId(),
+                .map(dto -> Hecho.of(
+                                dto.getId(), //ESTE ID LO VOY A TENER QUE MODIFICAR TODO
                                 dto.getTitulo(),
                                 dto.getDescripcion(),
                                 dto.getCategoria(),
