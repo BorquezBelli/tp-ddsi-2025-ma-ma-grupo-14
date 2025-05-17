@@ -1,9 +1,9 @@
 package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
-import dds.ar.utn.proxy.models.repositories.IHechosRepository;
+import dds.ar.utn.proxy.services.IDesastresNaturalesAPIService;
 import dds.ar.utn.proxy.services.IHechoService;
-import org.springframework.beans.factory.annotation.Autowired;
+import dds.ar.utn.proxy.services.IMetaMapaService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -11,10 +11,16 @@ import java.util.List;
 @Service
 public class HechoService implements IHechoService {
 
-    @Autowired
-    private IHechosRepository hechosRepository;
+    private final IDesastresNaturalesAPIService apiService;
+    private final IMetaMapaService metaMapaService;
+
+    public HechoService(IDesastresNaturalesAPIService apiService, IMetaMapaService metaMapaService) {
+        this.apiService = apiService;
+        this.metaMapaService = metaMapaService;
+    }
 
     @Override
-    public List<HechoOutputDTO> buscarTodos() {return List.of();//TODO
+    public List<HechoOutputDTO> buscarTodos(){
+        return apiService.obtenerTodos();
     }
 }
