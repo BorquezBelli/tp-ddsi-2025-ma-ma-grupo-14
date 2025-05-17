@@ -1,7 +1,6 @@
 package dds.ar.utn.agregador.models.repositories.impl;
 
 
-import dds.ar.utn.agregador.models.dto.externals.inputs.IHechoInputDTOExternal;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import org.springframework.stereotype.Repository;
@@ -24,22 +23,32 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public void save(Hecho unHecho) {
-        this.hechos.add(unHecho);
+    public void save(Hecho hechoNuevo) {
+        Hecho hechoViejo = this.findById(hechoNuevo.getId());
+        if(hechoViejo!=null) {
+            hechoNuevo.setEtiquetas(hechoViejo.getEtiquetas());
+            //NO HACE FALTA SETEAR ELIMINADO PORQUE NO HAY FORMA QUE UN HECHO QUE LLEGA DE UNA FUENTE ESTE ELIMINADO
+            delete(hechoViejo);
+        }else{
+            hechos.add(hechoNuevo);
+        }
     }
 
-    @Override
-    public void saveAllHechos(List<IHechoInputDTOExternal> allHechos) {
-        List<Hecho> todosLosHechos = convertirAHechos(allHechos);
-        todosLosHechos.forEach(this::save);
+    /*
+    public Clima save(Clima clima) {
+        if (clima.getId() == null) {
+            Long id = idGenerator.getAndIncrement();
+            clima.setId(id);
+            climas.put(id, clima);
+            ciudadToId.put(clima.getCiudad(), id);
+        } else {
+            climas.put(clima.getId(), clima);
+            ciudadToId.put(clima.getCiudad(), clima.getId());
+        }
+        return clima;
     }
+    */
 
-    @Override
-    public List<Hecho> convertirAHechos(List<IHechoInputDTOExternal> allHechos){
-        List<Hecho> todosLosHechos = new ArrayList<>();
-        //convertir a hecho de alguna manera
-        //va, capaz no hace falta convertir a hecho, capaz el repo puede guardar objetos de una interfaz hecho, qcy lo veo mañana
-    }
 
     @Override
     public void delete(Hecho unHecho) {
@@ -50,4 +59,15 @@ public class HechoRepository implements IHechoRepository {
     public List<Hecho> findAll() {
         return hechos;
     }
+
+    @Override
+    public List<Hecho> findByEliminado() {
+        return List.of();
+    }
 }
+
+/*
+    public void delete(Hecho unHecho);
+    public List<Hecho> findAll();
+    public List<Hecho> findByEliminado();
+*/

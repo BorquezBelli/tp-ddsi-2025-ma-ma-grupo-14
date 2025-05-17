@@ -1,8 +1,7 @@
 package dds.ar.utn.agregador.models.entities.hechos;
 
-import dds.ar.utn.agregador.models.entities.colecciones.CriterioDePertenencia;
 import dds.ar.utn.agregador.models.entities.colecciones.ICondicion;
-import dds.ar.utn.agregador.models.entities.solicitudes.SolicitudDeEliminacion;
+import dds.ar.utn.agregador.models.entities.hechos.origen.Origen;
 import lombok.*;
 
 import java.time.LocalDate;

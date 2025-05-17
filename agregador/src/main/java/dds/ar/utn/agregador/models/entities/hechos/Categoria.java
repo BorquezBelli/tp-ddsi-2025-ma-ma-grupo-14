@@ -9,11 +9,8 @@ import lombok.*;
 @AllArgsConstructor
 
 public class Categoria {
-
     private String nombre;
-
     public static Categoria of(String nombre,Long id) {
         return Categoria.builder().nombre(nombre).build();
     }
-
 }

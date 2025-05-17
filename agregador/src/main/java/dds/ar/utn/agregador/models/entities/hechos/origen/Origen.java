@@ -1,4 +1,4 @@
-package dds.ar.utn.agregador.models.entities.hechos;
+package dds.ar.utn.agregador.models.entities.hechos.origen;
 
 public enum Origen {
     FuenteEstatica,

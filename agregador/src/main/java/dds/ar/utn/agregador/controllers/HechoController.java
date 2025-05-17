@@ -35,7 +35,7 @@ public class HechoController {
 
     @PutMapping
     public HechoOutputDTO crear(@RequestBody HechoInputDTO hechoInputDTO) {
-        return hechoService.crear(hechoInputDTO);
+        return hechoService.crearManualmente(hechoInputDTO);
     }
 
     @DeleteMapping("/{id}")
