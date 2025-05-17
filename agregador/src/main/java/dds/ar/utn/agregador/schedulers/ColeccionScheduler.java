@@ -1,0 +1,21 @@
+package dds.ar.utn.agregador.schedulers;
+
+import dds.ar.utn.agregador.services.IColeccionService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
+
+public class ColeccionScheduler {
+
+    private final IColeccionService coleccionService;
+    private static final Logger logger = LoggerFactory.getLogger(ColeccionScheduler.class);
+
+    public ColeccionScheduler(IColeccionService coleccionService) {
+        this.coleccionService = coleccionService;
+    }
+
+    @Scheduled(fixedRate = 3600000)//debe ser cada una hora
+    public void actualizarColecciones() {
+        coleccionService.actualizarColecciones();//esto NO es ni de respuesta asincronica ni trabaja asincronicamente
+    }
+}
