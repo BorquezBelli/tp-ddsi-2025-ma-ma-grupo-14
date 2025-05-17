@@ -21,13 +21,14 @@ public class DesastresNaturalesAPIService implements IDesastresNaturalesAPIServi
     private final String apiKey;
 
     public DesastresNaturalesAPIService(
+                                        WebClient.Builder webClientBuilder,
                                         IDesastresNaturalesAPIRepository desastresNaturalesAPIRepository,
                                         @Value("${api.desastresNaturales.url}") String urlBaseApi,
                                         @Value("${api.desastresNaturales.key}") String apiKey){
 
         this.desastresNaturalesAPIRepository = desastresNaturalesAPIRepository;
         this.apiKey = apiKey;
-        this.webClient = WebClient.builder().baseUrl(urlBaseApi).build();
+        this.webClient = webClientBuilder.baseUrl(urlBaseApi).build();
     }
 
     @Override
@@ -39,7 +40,8 @@ public class DesastresNaturalesAPIService implements IDesastresNaturalesAPIServi
 
     private List<Hecho> obtenerHechosDeAPI(){
         return webClient.get()
-                .uri(uriBuilder -> uriBuilder.path("/api/desastres").queryParam("Authorization",apiKey).build())
+                .uri(uriBuilder -> uriBuilder.path("/api/desastres").build())
+                .header("Authorization",apiKey)
                 .retrieve()
                 .bodyToMono(DesastresNaturalesAPIHechosResponseDTO.class)
                 .map(DesastresNaturalesAPIHechosResponseDTO::getHechosDTOS)
