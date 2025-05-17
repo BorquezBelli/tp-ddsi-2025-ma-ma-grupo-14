@@ -2,6 +2,7 @@ package dds.ar.utn.agregador.services.impl;
 
 import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
+import dds.ar.utn.agregador.services.IDetectorDeSpam;
 import dds.ar.utn.agregador.services.impl.DetectorSpamBasico;
 import dds.ar.utn.agregador.models.repositories.ISolicitudDeEliminacionRepository;
 import dds.ar.utn.agregador.services.ISolicitudDeEliminacionService;
@@ -14,10 +15,21 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     @Autowired
     private ISolicitudDeEliminacionRepository solicitudDeEliminacionRepository;
 
+    private final IDetectorDeSpam detectorDeSpam;
+
+    public SolicitudDeEliminacionService(IDetectorDeSpam detectorDeSpam) {
+        this.detectorDeSpam = detectorDeSpam;
+    }
 
     @Override
     public SolicitudOutputDTO crear(SolicitudInputDTO solicitudInputDTO) {
-        return null;
+        if(this.detectorDeSpam.esSpam(solicitudInputDTO.getJustificacion()))
+            return null;
+        else{
+            //crear solicitud
+            //devolver solicitud
+            return null;
+        }
     }
 
     @Override

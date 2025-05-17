@@ -1,11 +1,13 @@
 package dds.ar.utn.agregador.services.impl;
 
 import dds.ar.utn.agregador.services.IDetectorDeSpam;
+import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
+@Component
 public class DetectorSpamBasico implements IDetectorDeSpam {
     private final Set<String> PALABRAS_RELLENO = new HashSet<>(Arrays.asList(
             "a", "de", "la", "al", "el", "los", "las", "un", "una", "y",
