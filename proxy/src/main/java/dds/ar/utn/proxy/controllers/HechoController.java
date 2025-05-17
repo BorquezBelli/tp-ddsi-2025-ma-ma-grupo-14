@@ -13,8 +13,11 @@ import java.util.List;
 @RequestMapping("proxy/hechos")
 public class HechoController {
 
-    @Autowired
-    private IHechoService hechoService;
+    private final IHechoService hechoService;
+
+    public HechoController(IHechoService hechoService){
+        this.hechoService = hechoService;
+    }
 
     @GetMapping
     public List<HechoOutputDTO> buscarTodos(){return this.hechoService.buscarTodos();}
