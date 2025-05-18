@@ -1,7 +1,7 @@
 package dds.ar.utn.agregador.controllers;
 
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.ICondicionInputDTO;
+import dds.ar.utn.agregador.models.dto.inputs.CondicionInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.services.IColeccionService;
@@ -24,9 +24,9 @@ public class ColeccionController {
         return coleccionService.findAll();
     }
 
-    @GetMapping("/{handle}")
-    public ColeccionOutputDTO findByHandle(@PathVariable String handle) {
-        return coleccionService.findByHandle(handle);
+    @GetMapping("/{id}")
+    public ColeccionOutputDTO findById(@PathVariable String id) {
+        return coleccionService.findById(id);
     }
 
     @PutMapping()
@@ -34,18 +34,18 @@ public class ColeccionController {
         return coleccionService.crear(coleccionInputDTO);
     }
 
-    @DeleteMapping("/{handle}")
-    public void eliminarColeccion(@PathVariable String handle) {
-        coleccionService.eliminar(handle);
+    @DeleteMapping("/{id}")
+    public void eliminarColeccion(@PathVariable String id) {
+        coleccionService.eliminar(id);
     }
 
-    @GetMapping("/{handle}/hechos")
-    public List<HechoOutputDTO> navegarColeccion(@PathVariable String handle,@RequestBody ICondicionInputDTO... condicionesInputDTO) {
-        return coleccionService.navegarColeccion(handle, condicionesInputDTO);
+    @GetMapping("/{id}/hechos")
+    public List<HechoOutputDTO> navegarColeccion(@PathVariable String id,@RequestBody CondicionInputDTO... condicionesInputDTO) {
+        return coleccionService.navegarColeccion(id, condicionesInputDTO);
     }
 
-    @PatchMapping("/{handle}/criterio")
-    public void establecerCriterio(@PathVariable String handle,@RequestBody ICondicionInputDTO... condicionesInputDTO) {//todo cuidado con esto, como sabe a que clase instanciar? posiblemente tenga solucion con query params
-        coleccionService.establecerCriterioDePertenencia(handle,condicionesInputDTO);
+    @PatchMapping("/{id}/criterio")
+    public void establecerCriterio(@PathVariable String id,@RequestBody CondicionInputDTO... condicionesInputDTO) {
+        coleccionService.establecerCriterioDePertenencia(id,condicionesInputDTO);
     }
 }

@@ -1,7 +1,7 @@
 package dds.ar.utn.agregador.models.entities.colecciones.condicionesTipo;
 
 import dds.ar.utn.agregador.models.entities.colecciones.ICondicion;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Etiqueta;
+import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import lombok.Getter;
 

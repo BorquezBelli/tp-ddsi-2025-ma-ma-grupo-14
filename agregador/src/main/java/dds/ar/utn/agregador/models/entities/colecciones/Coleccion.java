@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 
 public class Coleccion {
     private String titulo;
+    private String id;
     private String descripcion;
     private List<Hecho> hechos;
     private String handle;
@@ -23,9 +24,9 @@ public class Coleccion {
 
 //La ventaja del metodo of es que puede incluir lógica adicional (si es necesario) antes de devolver la instancia,
 // mientras que el constructor solo inicializa los valores. UTIL PARA EL CRITERIO DE PERTENENCIA
-    public static Coleccion of(String handle, String titulo, String descripcion) {
+    public static Coleccion of(String id, String titulo, String descripcion) {
         return Coleccion.builder()
-                .handle(handle)
+                .id(id)
                 .titulo(titulo)
                 .descripcion(descripcion)
                 .build();
@@ -36,15 +37,6 @@ public class Coleccion {
            return hechos;
         }else{//obtener solo los hechos que cumplan todas las condiciones
             return hechos.stream().filter(hecho-> Arrays.stream(condiciones).allMatch(hecho::cumple)).collect(Collectors.toList());
-        }
-    }
-
-    public void agregarSiSiCumpleCriterio(Hecho hecho){
-        if(criterioDePertenencia != null){
-            if(criterioDePertenencia.cumpleCriterio(hecho))
-                hechos.add(hecho);
-        }else{
-            hechos.add(hecho);
         }
     }
 

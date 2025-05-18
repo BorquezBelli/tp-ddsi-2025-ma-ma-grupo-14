@@ -1,10 +1,10 @@
 package dds.ar.utn.agregador.models.entities.colecciones;
 
 import dds.ar.utn.agregador.models.entities.colecciones.condicionesTipo.*;
-import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Categoria;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Etiqueta;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Origen;
-import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.hechos.Categoria;
+import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
+import dds.ar.utn.agregador.models.entities.hechos.origen.Origen;
+import dds.ar.utn.agregador.models.entities.hechos.Ubicacion;
 
 
 import java.time.LocalDate;
