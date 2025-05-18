@@ -51,6 +51,11 @@ public class ColeccionService implements IColeccionService {
 
     }
 
+    @Override
+    public void actualizarColecciones() {
+
+    }
+
     private ColeccionOutputDTO coleccionOutputDTO(Coleccion coleccion) {
         return new ColeccionOutputDTO(coleccion.getTitulo(), coleccion.getDescripcion());
     }

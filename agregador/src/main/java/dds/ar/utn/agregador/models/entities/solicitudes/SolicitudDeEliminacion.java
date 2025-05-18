@@ -1,6 +1,5 @@
 package dds.ar.utn.agregador.models.entities.solicitudes;
 
-import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import lombok.*;
 
