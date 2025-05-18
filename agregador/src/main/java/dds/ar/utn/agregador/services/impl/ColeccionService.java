@@ -88,18 +88,14 @@ public class ColeccionService implements IColeccionService {
 
     public ICondicion obtenerCondicion(ICondicionInputDTO condicionInputDTO){
         if(condicionInputDTO instanceof CondicionCategoriaInputDTO){
-            Categoria categoria = categoriaRepository.findByNombre(((CondicionCategoriaInputDTO) condicionInputDTO).getCategoria());
+            Categoria categoria = categoriaRepository.findByNameAndSaveIfNotExist(((CondicionCategoriaInputDTO) condicionInputDTO).getCategoria());
             return CondicionFactory.crearCondicionCategoria(categoria);
-            //asumo que la categoria ya existe
         }
         if(condicionInputDTO instanceof CondicionDescripcionInputDTO){
             return CondicionFactory.crearCondicionDescripcion(((CondicionDescripcionInputDTO) condicionInputDTO).getDescripcion());
         }
         if(condicionInputDTO instanceof CondicionEtiquetaInputDTO){
-            Etiqueta etiqueta = Etiqueta.of(null, ((CondicionEtiquetaInputDTO) condicionInputDTO).getIdEtiqueta());
-            //para que me interesa el nombre si yo comparo por id
-            //ahi hay un error
-            //todo ver eso
+            Etiqueta etiqueta = Etiqueta.of(((CondicionEtiquetaInputDTO) condicionInputDTO).getNombre());
             return CondicionFactory.crearCondicionEtiqueta(etiqueta);
         }
         if(condicionInputDTO instanceof CondicionIntervaloDeTiempoInputDTO){

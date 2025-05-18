@@ -104,7 +104,7 @@ public class HechoService implements IHechoService {
         HechoData data = new HechoData(
                 hDTO.getTitulo(),
                 hDTO.getDescripcion(),
-                categoriaRepository.findByNombre(hDTO.getCategoria()),
+                categoriaRepository.findByNameAndSaveIfNotExist(hDTO.getCategoria()),
                 Ubicacion.of(hDTO.getLatitud(),hDTO.getLongitud()),
                 LocalDate.parse(hDTO.getFecha(), DateTimeFormatter.ofPattern("yyyy-MM-dd")),
                 ContenidoMultimedia.of(TipoContenidoMultimediaTransformer.transform(hDTO.getTipoContenidoMultimedia()),hDTO.getPath())

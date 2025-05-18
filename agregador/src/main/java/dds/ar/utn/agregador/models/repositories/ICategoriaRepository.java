@@ -10,5 +10,6 @@ public interface ICategoriaRepository {
     public void save (String nombre);
     public void delete(String nombre);
     public Collection<Categoria> findAll();
+    public Categoria findByNameAndSaveIfNotExist(String nombre);
 
 }
