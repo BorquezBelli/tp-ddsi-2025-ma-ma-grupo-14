@@ -5,5 +5,5 @@ import lombok.Data;
 
 @Data
 public class CondicionEtiquetaInputDTO implements ICondicionInputDTO {
-    private Long idEtiqueta;
+    private String nombre;
 }
