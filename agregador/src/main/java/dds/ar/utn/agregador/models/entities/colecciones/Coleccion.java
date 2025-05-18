@@ -39,4 +39,13 @@ public class Coleccion {
         }
     }
 
+    public void agregarSiSiCumpleCriterio(Hecho hecho){
+        if(criterioDePertenencia != null){
+            if(criterioDePertenencia.cumpleCriterio(hecho))
+                hechos.add(hecho);
+        }else{
+            hechos.add(hecho);
+        }
+    }
+
 }

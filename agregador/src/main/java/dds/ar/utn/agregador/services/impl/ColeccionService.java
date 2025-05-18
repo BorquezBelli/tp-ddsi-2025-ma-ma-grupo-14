@@ -9,12 +9,14 @@ import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
 import dds.ar.utn.agregador.models.entities.colecciones.CondicionFactory;
 import dds.ar.utn.agregador.models.entities.colecciones.CriterioDePertenencia;
 import dds.ar.utn.agregador.models.entities.colecciones.ICondicion;
+import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.OriginTransformer;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
+import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,9 @@ public class ColeccionService implements IColeccionService {
 
     @Autowired
     private static ICategoriaRepository categoriaRepository;
+
+    @Autowired
+    private IHechoRepository hechoRepository;
 
     @Override
     public List<ColeccionOutputDTO> findAll() {
@@ -114,7 +119,12 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public void actualizarColecciones() {
-
+        List<Coleccion> colecciones = coleccionRepository.findAll();
+        colecciones.forEach(coleccion -> {
+           List<Hecho> hechos= hechoRepository.findAll();//tené en cuenta que en el repo de hechos NO estan los hechos proxy
+           hechos.forEach(coleccion::agregarSiSiCumpleCriterio);
+           coleccionRepository.save(coleccion); //todo preguntar si ahora con listas como persistencia, esta linea es medio al pedo, no?
+        });
     }
 
     private ColeccionOutputDTO coleccionOutputDTO(Coleccion coleccion) {
