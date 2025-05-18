@@ -45,7 +45,7 @@ public class ColeccionController {
     }
 
     @PatchMapping("/{handle}/criterio")
-    public void establecerCriterio(@PathVariable String handle,@RequestBody ICondicionInputDTO... condicionesInputDTO) {
+    public void establecerCriterio(@PathVariable String handle,@RequestBody ICondicionInputDTO... condicionesInputDTO) {//todo cuidado con esto, como sabe a que clase instanciar? posiblemente tenga solucion con query params
         coleccionService.establecerCriterioDePertenencia(handle,condicionesInputDTO);
     }
 }
