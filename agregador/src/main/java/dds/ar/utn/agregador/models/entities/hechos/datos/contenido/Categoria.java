@@ -10,7 +10,7 @@ import lombok.*;
 
 public class Categoria {
     private String nombre; //este es el nombre normalizado
-    public static Categoria of(String nombre,Long id) {
+    public static Categoria of(String nombre) {
         return Categoria.builder().nombre(nombre).build();
     }
 }

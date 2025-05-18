@@ -9,12 +9,18 @@ import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
 import dds.ar.utn.agregador.models.entities.colecciones.CondicionFactory;
 import dds.ar.utn.agregador.models.entities.colecciones.CriterioDePertenencia;
 import dds.ar.utn.agregador.models.entities.colecciones.ICondicion;
-import dds.ar.utn.agregador.models.entities.colecciones.condicionesTipo.CondicionCategoria;
+import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Categoria;
+import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Etiqueta;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.OriginTransformer;
+import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
 import dds.ar.utn.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 
@@ -24,6 +30,9 @@ public class ColeccionService implements IColeccionService {
 
     @Autowired
     private IColeccionRepository coleccionRepository;
+
+    @Autowired
+    private static ICategoriaRepository categoriaRepository;
 
     @Override
     public List<ColeccionOutputDTO> findAll() {
@@ -61,7 +70,7 @@ public class ColeccionService implements IColeccionService {
                 .toArray(ICondicion[]::new);
         CriterioDePertenencia criterioDePertenencia = new CriterioDePertenencia();
         if(criterioDePertenencia.agregarCondiciones(condiciones)){
-
+            coleccionRepository.findByHandle(handle).setCriterioDePertenencia(criterioDePertenencia);
             return true;
         }else{
             return false;
@@ -69,33 +78,38 @@ public class ColeccionService implements IColeccionService {
     }
 
     public static ICondicion obtenerCondicion(ICondicionInputDTO condicionInputDTO){
-        //todo obtener condicion
         if(condicionInputDTO instanceof CondicionCategoriaInputDTO){
-            return CondicionFactory.crearCondicionCategoria()
+            Categoria categoria = categoriaRepository.findByNombre(((CondicionCategoriaInputDTO) condicionInputDTO).getCategoria());
+            return CondicionFactory.crearCondicionCategoria(categoria);
+            //asumo que la categoria ya existe
         }
         if(condicionInputDTO instanceof CondicionDescripcionInputDTO){
+            return CondicionFactory.crearCondicionDescripcion(((CondicionDescripcionInputDTO) condicionInputDTO).getDescripcion());
         }
         if(condicionInputDTO instanceof CondicionEtiquetaInputDTO){
-
+            Etiqueta etiqueta = Etiqueta.of(null, ((CondicionEtiquetaInputDTO) condicionInputDTO).getIdEtiqueta());
+            //para que me interesa el nombre si yo comparo por id
+            //ahi hay un error
+            //todo ver eso
+            return CondicionFactory.crearCondicionEtiqueta(etiqueta);
         }
         if(condicionInputDTO instanceof CondicionIntervaloDeTiempoInputDTO){
-
+            return CondicionFactory.crearCondicionIntervaloDeTiempo(
+                    LocalDate.parse(((CondicionIntervaloDeTiempoInputDTO) condicionInputDTO).getFechaBase(),DateTimeFormatter.ofPattern("yyyy-MM-dd")),
+                    LocalDate.parse(((CondicionIntervaloDeTiempoInputDTO) condicionInputDTO).getFechaFinal(),DateTimeFormatter.ofPattern("yyyy-MM-dd")));
         }
         if(condicionInputDTO instanceof CondicionOrigenInputDTO){
-
+            return CondicionFactory.crearCondicionOrigen(OriginTransformer.transform(((CondicionOrigenInputDTO) condicionInputDTO).getOrigen()));
         }
         if(condicionInputDTO instanceof CondicionTituloInputDTO){
-
+            return CondicionFactory.crearCondicionTitulo(((CondicionTituloInputDTO) condicionInputDTO).getTitulo());
         }
         if(condicionInputDTO instanceof CondicionUbicacionInputDTO){
-
+            double latitud = ((CondicionUbicacionInputDTO) condicionInputDTO).getLatitud();
+            double longitud = ((CondicionUbicacionInputDTO) condicionInputDTO).getLongitud();
+            return CondicionFactory.crearCondicionUbicacion(Ubicacion.of(latitud,longitud));
         }
         return null;
-    }
-
-    @Override
-    public void actualizarColecciones(){
-
     }
 
     @Override
