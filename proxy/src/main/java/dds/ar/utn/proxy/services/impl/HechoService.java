@@ -37,19 +37,19 @@ public class HechoService implements IHechoService {
         return hechoRepository.findAll().stream().map(this::convertirHechosADTOs).toList();
     }
 
-    //Seguramente este metodo sea medio un GOD method pero mas adelante lo soluciono. Ahora lo importante es la logica
+    //Me parece que voy a tener que separar la logica de obtencion. Lo dejo anotado porq por ahora no lo necesito porq son cambios chicos, pero si se agregan mas APIS probablemente lo tenga que separar
     private List<Hecho> obtenerHechosDeTodasLasFuentes() {
         return servicioExternoConfig.getIntancias().stream()
                 .flatMap(instancia -> {
                     try {
                         return webClient.get()
-                                .uri(instancia.getUrl() + "/hechos")
+                                .uri(construirUriParaInstancia(instancia))
                                 .headers(headers -> {if ("apiDesastresNaturales".equals(instancia.getId())) {
                                         headers.set("Authorization", "Bearer " + instancia.getKey());}})
                                 .retrieve()
                                 .bodyToMono(HechosResponseServiciosExternosDTO.class)
                                 .blockOptional()
-                                .map(dto -> dto.getHechosDTOS().stream()  // Convertir List<HechoDTO> a Stream<Hecho>
+                                .map(dto -> dto.getHechosDTOS().stream()
                                         .map(hechoDTO -> convertirDTOAHecho(hechoDTO, instancia.getId()))  // Convertir cada DTO a Hecho
                                         .collect(Collectors.toList()))
                                 .orElse(Collections.emptyList())
@@ -61,6 +61,10 @@ public class HechoService implements IHechoService {
                     }
                 })
                 .collect(Collectors.toList());
+    }
+
+    private String construirUriParaInstancia (ServicioExternoConfig.Instancia instancia){
+        return instancia.getUrl() + ("apiDesastresNaturales".equals(instancia.getId()) ? "/desastres" : "/hechos");
     }
 
 
