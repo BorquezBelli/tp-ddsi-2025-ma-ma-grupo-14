@@ -1,9 +1,9 @@
-package dds.ar.utn.proxy.models.dtos.external.APIDesastresNaturales;
+package dds.ar.utn.proxy.models.dtos.external.servicioExternos;
 
 import lombok.Data;
 
 @Data
-public class DesastresNaturalesAPIHechoDTO {
+public class HechoServiciosExternosDTO {
     private Long id;
     private String titulo;
     private String descripcion;
@@ -11,4 +11,7 @@ public class DesastresNaturalesAPIHechoDTO {
     private Double latitud;
     private Double longitud;
     private String fecha_hecho;
+    private String tipoContenidoMultimedia;
+    private String path;
+
 }

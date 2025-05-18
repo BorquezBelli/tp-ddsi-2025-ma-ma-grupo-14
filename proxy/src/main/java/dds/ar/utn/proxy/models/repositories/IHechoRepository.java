@@ -4,8 +4,9 @@ import dds.ar.utn.proxy.models.entities.Hecho;
 
 import java.util.List;
 
-public interface IMetaMapaRepository {
-    public void guardarHechos(List<Hecho> listaHechos);
-    public List<Hecho> devolverTodos();
+public interface IHechoRepository {
+    boolean existsByIdOriginalAndFuente(String idFuente);
+    void save(Hecho hecho);
+    public List<Hecho> findAll();
     public Hecho buscarPorId(Long id);
 }
