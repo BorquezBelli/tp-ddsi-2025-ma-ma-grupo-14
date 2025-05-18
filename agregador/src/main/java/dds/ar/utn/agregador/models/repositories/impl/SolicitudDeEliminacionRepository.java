@@ -1,6 +1,7 @@
 package dds.ar.utn.agregador.models.repositories.impl;
 
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import dds.ar.utn.agregador.models.entities.solicitudes.EstadoDeSolicitud;
 import dds.ar.utn.agregador.models.entities.solicitudes.SolicitudDeEliminacion;
 import dds.ar.utn.agregador.models.repositories.ISolicitudDeEliminacionRepository;
 import org.springframework.stereotype.Repository;
@@ -34,6 +35,11 @@ public class SolicitudDeEliminacionRepository implements ISolicitudDeEliminacion
 
     @Override
     public List<SolicitudDeEliminacion> findAll() {
+        return solicitudes;
+    }
+
+    @Override
+    public List<SolicitudDeEliminacion> findByEstado(EstadoDeSolicitud estado) {
         return solicitudes;
     }
 }

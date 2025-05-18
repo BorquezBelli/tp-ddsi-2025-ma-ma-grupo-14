@@ -1,6 +1,9 @@
 package dds.ar.utn.agregador.models.dto.inputs;
 
-public class ColeccionInputDTO {
+import lombok.Data;
 
-    //¿que ingresa el admin cuando crea coleccion?
+@Data
+public class ColeccionInputDTO {
+    private String titulo;
+    private String descripcion;
 }
