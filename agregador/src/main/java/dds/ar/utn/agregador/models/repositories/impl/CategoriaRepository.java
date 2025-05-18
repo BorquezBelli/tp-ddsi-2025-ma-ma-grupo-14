@@ -1,6 +1,6 @@
 package dds.ar.utn.agregador.models.repositories.impl;
 
-import dds.ar.utn.agregador.models.entities.hechos.Categoria;
+import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Categoria;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import org.springframework.stereotype.Repository;
 

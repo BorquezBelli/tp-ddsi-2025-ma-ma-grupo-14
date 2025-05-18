@@ -1,6 +1,6 @@
 package dds.ar.utn.agregador.models.repositories;
 
-import dds.ar.utn.agregador.models.entities.hechos.Categoria;
+import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Categoria;
 
 import java.util.Collection;
 

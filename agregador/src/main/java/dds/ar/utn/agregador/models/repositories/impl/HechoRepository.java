@@ -1,47 +1,43 @@
 package dds.ar.utn.agregador.models.repositories.impl;
 
-
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 
 @Repository
 public class HechoRepository implements IHechoRepository {
 
-    private final List<Hecho> hechos;
+    private final Map<String,Hecho> hechos;
 
     public HechoRepository() {
-        hechos = new ArrayList<Hecho>();
+        hechos = new HashMap<>();
     }
 
     @Override
     public Hecho findById(String id) {
-        return this.hechos.stream().filter(h -> h.getId().equals(id)).findFirst().orElse(null);
+        return hechos.get(id);
     }
 
     @Override
-    public void save(Hecho hechoNuevo) {
-        Hecho hechoViejo = this.findById(hechoNuevo.getId());
-        if(hechoViejo!=null) {
-            hechoNuevo.setEtiquetas(hechoViejo.getEtiquetas());
-            //NO HACE FALTA SETEAR ELIMINADO PORQUE NO HAY FORMA QUE UN HECHO QUE LLEGA DE UNA FUENTE ESTE ELIMINADO
-            delete(hechoViejo);
-        }else{
-            hechos.add(hechoNuevo);
-        }
+    public Hecho save(Hecho hecho) {
+        hechos.put(hecho.getId(), hecho);
+        return hecho;
     }
 
     @Override
-    public void delete(Hecho unHecho) {
-        this.hechos.remove(unHecho);
+    public void delete(Hecho hecho) {
+
     }
 
     @Override
     public List<Hecho> findAll() {
-        return hechos;
+        return new ArrayList<>(hechos.values());
     }
 
     @Override

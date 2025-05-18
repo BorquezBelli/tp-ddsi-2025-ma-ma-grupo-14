@@ -1,6 +1,6 @@
-package dds.ar.utn.agregador.models.entities.hechos;
+package dds.ar.utn.agregador.models.entities.hechos.metaDatos;
 
-import dds.ar.utn.agregador.models.entities.hechos.origen.Origen;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Origen;
 
 public class IDGenerator {
 

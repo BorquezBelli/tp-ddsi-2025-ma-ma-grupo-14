@@ -17,14 +17,20 @@ public class ColeccionRepository implements IColeccionRepository {
     }
 
     @Override
-    public Coleccion findById(String id) {
-        return this.colecciones.stream().filter(c -> c.getId().equals(id)).findFirst().orElse(null);
+    public Coleccion findByHandle(String Handle) {
+        return this.colecciones.stream().filter(h -> h.getHandle().equals(Handle)).findFirst().orElse(null);
     }
 
     @Override
     public void save(Coleccion coleccion) {
-        //todo establecer string alfanumerico
-        this.colecciones.add(coleccion);
+        if(coleccion.getHandle() != null){
+            //pisar la coleccion que ya esta
+        }else{
+            //todo establecer handle(string alfanumerico)
+            colecciones.add(coleccion);
+        }
+        //todo establecer handle(string alfanumerico)
+
     }
 
     @Override
