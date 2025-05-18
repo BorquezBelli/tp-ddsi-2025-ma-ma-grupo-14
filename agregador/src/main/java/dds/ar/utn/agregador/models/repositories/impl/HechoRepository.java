@@ -34,22 +34,6 @@ public class HechoRepository implements IHechoRepository {
         }
     }
 
-    /*
-    public Clima save(Clima clima) {
-        if (clima.getId() == null) {
-            Long id = idGenerator.getAndIncrement();
-            clima.setId(id);
-            climas.put(id, clima);
-            ciudadToId.put(clima.getCiudad(), id);
-        } else {
-            climas.put(clima.getId(), clima);
-            ciudadToId.put(clima.getCiudad(), clima.getId());
-        }
-        return clima;
-    }
-    */
-
-
     @Override
     public void delete(Hecho unHecho) {
         this.hechos.remove(unHecho);
@@ -65,9 +49,3 @@ public class HechoRepository implements IHechoRepository {
         return List.of();
     }
 }
-
-/*
-    public void delete(Hecho unHecho);
-    public List<Hecho> findAll();
-    public List<Hecho> findByEliminado();
-*/

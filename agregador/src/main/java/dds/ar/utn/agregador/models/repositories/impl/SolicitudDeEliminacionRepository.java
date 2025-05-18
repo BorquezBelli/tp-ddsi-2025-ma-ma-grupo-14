@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.models.repositories.impl;
 
+import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.solicitudes.SolicitudDeEliminacion;
 import dds.ar.utn.agregador.models.repositories.ISolicitudDeEliminacionRepository;
 import org.springframework.stereotype.Repository;
