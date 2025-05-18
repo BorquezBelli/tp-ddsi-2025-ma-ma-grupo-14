@@ -20,6 +20,7 @@ import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import java.util.UUID;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -34,7 +35,7 @@ public class ColeccionService implements IColeccionService {
     private IColeccionRepository coleccionRepository;
 
     @Autowired
-    private static ICategoriaRepository categoriaRepository;
+    private ICategoriaRepository categoriaRepository;
 
     @Autowired
     private IHechoRepository hechoRepository;
@@ -53,8 +54,11 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO) {
-        Coleccion coleccion = Coleccion.of(null,coleccionInputDTO.getTitulo(),coleccionInputDTO.getDescripcion());
-        coleccionRepository.save(coleccion);
+
+        String handle = UUID.randomUUID().toString().replaceAll("-", ""); //service genera handle
+        Coleccion coleccion = Coleccion.of(handle,coleccionInputDTO.getTitulo(),coleccionInputDTO.getDescripcion());//service crea coleccion (le pasa handle)
+        coleccionRepository.save(coleccion);//service hace save(coleccion)
+
         return coleccionOutputDTO(coleccion);
     }
 
@@ -71,7 +75,7 @@ public class ColeccionService implements IColeccionService {
     @Override
     public boolean establecerCriterioDePertenencia(String handle, ICondicionInputDTO... condicionesInputDTO) {
         ICondicion[] condiciones = Arrays.stream(condicionesInputDTO)
-                .map(ColeccionService::obtenerCondicion)
+                .map(this::obtenerCondicion)
                 .toArray(ICondicion[]::new);
         CriterioDePertenencia criterioDePertenencia = new CriterioDePertenencia();
         if(criterioDePertenencia.agregarCondiciones(condiciones)){
@@ -82,7 +86,7 @@ public class ColeccionService implements IColeccionService {
         }
     }
 
-    public static ICondicion obtenerCondicion(ICondicionInputDTO condicionInputDTO){
+    public ICondicion obtenerCondicion(ICondicionInputDTO condicionInputDTO){
         if(condicionInputDTO instanceof CondicionCategoriaInputDTO){
             Categoria categoria = categoriaRepository.findByNombre(((CondicionCategoriaInputDTO) condicionInputDTO).getCategoria());
             return CondicionFactory.crearCondicionCategoria(categoria);

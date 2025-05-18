@@ -23,14 +23,15 @@ public class ColeccionRepository implements IColeccionRepository {
 
     @Override
     public void save(Coleccion coleccion) {
-        if(coleccion.getHandle() != null){
-            //pisar la coleccion que ya esta
+        Coleccion coleccionOriginal = this.findByHandle(coleccion.getHandle());
+        if(coleccionOriginal != null){
+            coleccionOriginal.setTitulo(coleccion.getTitulo());
+            coleccionOriginal.setDescripcion(coleccion.getDescripcion());
+            coleccionOriginal.setHechos(coleccion.getHechos());
+            coleccionOriginal.setCriterioDePertenencia(coleccion.getCriterioDePertenencia());
         }else{
-            //todo establecer handle(string alfanumerico)
             colecciones.add(coleccion);
         }
-        //todo establecer handle(string alfanumerico)
-
     }
 
     @Override
