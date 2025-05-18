@@ -4,5 +4,6 @@ import lombok.Data;
 
 @Data
 public class SolicitudInputDTO {
-    private String justificacion;//por ahora se que si o si esto tiene
+    private String justificacion;
+    private String idHecho;
 }

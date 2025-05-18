@@ -45,9 +45,3 @@ public class HechoRepository implements IHechoRepository {
         return List.of();
     }
 }
-
-/*
-    public void delete(Hecho unHecho);
-    public List<Hecho> findAll();
-    public List<Hecho> findByEliminado();
-*/
