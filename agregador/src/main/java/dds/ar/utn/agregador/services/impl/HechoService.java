@@ -6,10 +6,14 @@ import dds.ar.utn.agregador.models.dto.inputs.HechoInputDTO;
 import dds.ar.utn.agregador.models.dto.externals.inputs.ListaDeHechosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.IDGenerator;
-import dds.ar.utn.agregador.models.entities.hechos.Ubicacion;
-import dds.ar.utn.agregador.models.entities.hechos.origen.Origen;
-import dds.ar.utn.agregador.models.entities.hechos.origen.OriginTransformer;
+import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.contenidoMultimedia.ContenidoMultimedia;
+import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.contenidoMultimedia.TipoContenidoMultimediaTransformer;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.IDGenerator;
+import dds.ar.utn.agregador.models.entities.hechos.datos.HechoData;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.MetaInfo;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Origen;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.OriginTransformer;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.IHechoService;
@@ -40,7 +44,6 @@ public class HechoService implements IHechoService {
 
     private final AtomicLong manualIdGenerator = new AtomicLong(0);
 
-
     public HechoService(WebClient.Builder clientBuilder,
                         @Value("${fuenteEstatica.port}") int fuenteEstaticaPort,
                         @Value("${fuenteDinamica.port}") int fuenteDinamicaPort,
@@ -70,8 +73,8 @@ public class HechoService implements IHechoService {
        Long id = manualIdGenerator.incrementAndGet();
 
        //crear nuevo hecho manual a partir del dto
-        //hacer save
-
+        // hacer save
+        return null;
     }
 
     @Override
@@ -94,24 +97,39 @@ public class HechoService implements IHechoService {
                 //ListaDeHechosInputDTO es la clase que contiene la lista, NO una lista
     }
 
-    public List<Hecho> generarListaDeHechos(List<HechoInputDTOExternal> listaHechoInputDTOExternal){
-        return listaHechoInputDTOExternal.stream().map(this::generarHecho).toList();
-    }
-
-    public Hecho generarHecho(HechoInputDTOExternal hDTO){
+    public Hecho obtenerHechoAGuardar(HechoInputDTOExternal hDTO){ //debe devolver una instancia de hecho, o ya esta en repo o es nueva, pero si o si esta actual
         Origen origen = OriginTransformer.transform(hDTO.getOrigen());
         String id = IDGenerator.generateID(hDTO.getId(),origen);
 
-        // esta es la nueva instancia de un hecho con ese id y ese origen, como por ahora los hechos son practicamente data values, no hay problema en pisar instancias viejas
-        return Hecho.of(id,hDTO.getTitulo(),hDTO.getDescripcion(),categoriaRepository.findByNombre(hDTO.getCategoria()), Ubicacion.of(hDTO.getLatitud(),hDTO.getLongitud()), LocalDate.parse(hDTO.getFecha(), DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+        HechoData data = new HechoData(
+                hDTO.getTitulo(),
+                hDTO.getDescripcion(),
+                categoriaRepository.findByNombre(hDTO.getCategoria()),
+                Ubicacion.of(hDTO.getLatitud(),hDTO.getLongitud()),
+                LocalDate.parse(hDTO.getFecha(), DateTimeFormatter.ofPattern("yyyy-MM-dd")),
+                ContenidoMultimedia.of(TipoContenidoMultimediaTransformer.transform(hDTO.getTipoContenidoMultimedia()),hDTO.getPath())
+        );
 
+        Hecho hecho = hechoRepository.findById(id);
+        if(hecho !=null){//si esta creado
+            hecho.setData(data);//pisamos toda la informacion de datos
+            return hecho;
+        }else{//si no esta creado
+            MetaInfo metaData = MetaInfo.of(origen, id); //creo la metadata
+            return Hecho.of(data,metaData);
+        }
+        //el repositorio
+            //si ya existe instancia -> la pisa, pero nosotros justamente nos encargamos de pisarla con la misma instancia (YA ACTUAL)
+            // si no existe, la agrega, y como es nueva ya es actual
+        
     }
 
     @Override
     public Mono<Void> actualizarRepositorio() {
         return Flux.just(clienteFuenteEstatica,clienteFuenteDinamica)
                 .flatMap(this::getHechosDeFuente)
-                .map(this::generarListaDeHechos)
+                //.map(this::generarListaDeHechos)
+                .map(listHDTOExt->listHDTOExt.stream().map(this::obtenerHechoAGuardar).toList())
                 .flatMap(listaDeHechos->{
                     listaDeHechos.forEach(hechoRepository::save);
                     //todo loggeamos que se guardaron todos

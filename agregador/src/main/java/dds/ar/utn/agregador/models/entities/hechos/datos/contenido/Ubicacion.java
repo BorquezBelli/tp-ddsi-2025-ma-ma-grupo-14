@@ -1,4 +1,4 @@
-package dds.ar.utn.agregador.models.entities.hechos;
+package dds.ar.utn.agregador.models.entities.hechos.datos.contenido;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

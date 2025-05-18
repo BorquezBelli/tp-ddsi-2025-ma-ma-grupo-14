@@ -1,7 +1,7 @@
 package dds.ar.utn.agregador.models.entities.colecciones.condicionesTipo;
 
 import dds.ar.utn.agregador.models.entities.colecciones.ICondicion;
-import dds.ar.utn.agregador.models.entities.hechos.Ubicacion;
+import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 
 import lombok.Getter;
