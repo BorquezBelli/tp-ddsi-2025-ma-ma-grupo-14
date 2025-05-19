@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 
 @Repository
@@ -41,7 +42,7 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public List<Hecho> findByEliminado() {
-        return List.of();
+    public List<Hecho> findByEliminado(Boolean eliminado) {
+        return this.findAll().stream().filter(h->h.getEliminado()==eliminado).collect(Collectors.toList());
     }
 }

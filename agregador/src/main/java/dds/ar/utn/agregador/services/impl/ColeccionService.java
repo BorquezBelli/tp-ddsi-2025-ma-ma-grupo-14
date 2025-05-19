@@ -79,6 +79,7 @@ public class ColeccionService implements IColeccionService {
                 .toArray(ICondicion[]::new);
         CriterioDePertenencia criterioDePertenencia = new CriterioDePertenencia();
         if(criterioDePertenencia.agregarCondiciones(condiciones)){
+            //todo verificar que exista la coleccion
             coleccionRepository.findByHandle(handle).setCriterioDePertenencia(criterioDePertenencia);
             return true;
         }else{

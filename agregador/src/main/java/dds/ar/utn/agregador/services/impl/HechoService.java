@@ -26,6 +26,7 @@ import org.springframework.beans.factory.annotation.Value;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -54,8 +55,17 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List<HechoOutputDTO> findAll() {
-        return List.of();
+    public Mono<List<HechoOutputDTO>> findAll() {
+
+        Mono<List<Hecho>> allMonoHechos =this.getHechosDeFuente(clienteFuenteProxy)
+                .map(listaDeHechosProxy->{
+                    List<Hecho> allHechos = hechoRepository.findByEliminado(false);;
+                    allHechos.addAll(listaDeHechosProxy);
+                    return allHechos;
+                });
+
+        return allMonoHechos.map(allHechos->allHechos.stream().map(this::hechoOutputDTO).toList());
+        //pedir los proxy a servicio de proxy / nos pasan los que no estan eliminados
     }
 
     @Override
@@ -87,7 +97,7 @@ public class HechoService implements IHechoService {
         hechoRepository.save(hecho);
     }
 
-    public Mono<List<HechoInputDTOExternal>> getHechosDeFuente(WebClient fuente){
+    private Mono<List<HechoInputDTOExternal>> getHechosDTODeFuente(WebClient fuente){
         return fuente
                 .get()
                 .uri("/api/hechos")
@@ -97,7 +107,7 @@ public class HechoService implements IHechoService {
                 //ListaDeHechosInputDTO es la clase que contiene la lista, NO una lista
     }
 
-    public Hecho obtenerHechoAGuardar(HechoInputDTOExternal hDTO){ //debe devolver una instancia de hecho, o ya esta en repo o es nueva, pero si o si esta actual
+    private Hecho obtenerHechoAGuardar(HechoInputDTOExternal hDTO){ //debe devolver una instancia de hecho, o ya esta en repo o es nueva, pero si o si esta actual
         Origen origen = OriginTransformer.transform(hDTO.getOrigen());
         String id = IDGenerator.generateID(hDTO.getId(),origen);
 
@@ -124,12 +134,15 @@ public class HechoService implements IHechoService {
         
     }
 
+    private Mono<List<Hecho>> getHechosDeFuente(WebClient cliente){
+        return this.getHechosDTODeFuente(cliente)
+                .map(listHDTOExt->listHDTOExt.stream().map(this::obtenerHechoAGuardar).toList());
+    }
+
     @Override
     public Mono<Void> actualizarRepositorio() {
         return Flux.just(clienteFuenteEstatica,clienteFuenteDinamica)
                 .flatMap(this::getHechosDeFuente)
-                //.map(this::generarListaDeHechos)
-                .map(listHDTOExt->listHDTOExt.stream().map(this::obtenerHechoAGuardar).toList())
                 .flatMap(listaDeHechos->{
                     listaDeHechos.forEach(hechoRepository::save);
                     //todo loggeamos que se guardaron todos
@@ -142,6 +155,8 @@ public class HechoService implements IHechoService {
                 .then();
     }
 
-
+    private HechoOutputDTO hechoOutputDTO(Hecho hecho){
+        return HechoOutputDTO.of(hecho);
+    }
 }
 

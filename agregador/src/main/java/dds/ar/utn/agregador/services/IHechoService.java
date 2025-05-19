@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface IHechoService {
 
-    public List<HechoOutputDTO> findAll();
+    public Mono<List<HechoOutputDTO>> findAll();
     public void etiquetar(String id, EtiquetaInputDTO etiquetaOutputDTO );
     public HechoOutputDTO findById(String id);
     public HechoOutputDTO crearManualmente(HechoInputDTO hechoInputDTO);

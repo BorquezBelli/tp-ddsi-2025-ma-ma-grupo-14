@@ -11,5 +11,5 @@ public interface IHechoRepository {
     public Hecho save (Hecho hecho);
     public void delete(Hecho unHecho);
     public List<Hecho> findAll();
-    public List<Hecho> findByEliminado();
+    public List<Hecho> findByEliminado(Boolean eliminado);
 }
