@@ -61,6 +61,10 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     public void evaluar(Long id, boolean evaluacion) {
         SolicitudDeEliminacion solicitud = solicitudDeEliminacionRepository.findById(id);
         solicitud.evaluarSolicitud(evaluacion,null);
+        //no borramos del repositorio porque solo lo marcamos como eliminado, no hacemos un delete
+        if(solicitud.getHecho().getOrigen() == Origen.FuenteProxy ){
+            //todo posible solicitud de eliminacion a proxy
+        }
     }
 
     @Override

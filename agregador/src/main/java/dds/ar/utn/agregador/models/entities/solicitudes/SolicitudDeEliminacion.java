@@ -29,7 +29,6 @@ public class SolicitudDeEliminacion {
 
         if (fueAceptada){
             hecho.setEliminado(true);
-            //por ahora solo se marca como eliminado
             this.setEstado(EstadoDeSolicitud.ACEPTADA);
         }else{
             this.setEstado(EstadoDeSolicitud.RECHAZADA);
