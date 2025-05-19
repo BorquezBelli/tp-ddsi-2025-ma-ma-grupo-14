@@ -14,6 +14,7 @@ import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.OriginTransformer;
+import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
@@ -26,6 +27,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ColeccionService implements IColeccionService {
@@ -68,8 +70,22 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public List<HechoOutputDTO> navegarColeccion(String id, ICondicionInputDTO... condicionesInputDTO) {
-        return List.of();
+    public List<HechoOutputDTO> navegarColeccion(String handle, ICondicionInputDTO... condicionesInputDTO) {
+        ICondicion[] condiciones = condicionesInputDTO == null
+                ? null
+                : Arrays.stream(condicionesInputDTO)
+                    .map(this::obtenerCondicion)
+                    .toArray(ICondicion[]::new);
+        Coleccion coleccion = coleccionRepository.findByHandle(handle);
+        if(coleccion == null){
+            throw new ColeccionNoExisteException("La coleccion con el handle " + handle + " no existe.");
+        }
+        List<Hecho> listaDeHechos = coleccion.obtenerHechos(condiciones);
+        return listaDeHechos == null
+                ? null
+                : listaDeHechos.stream()
+                .map(HechoOutputDTO::of)
+                .toList();
     }
 
     @Override
@@ -79,8 +95,10 @@ public class ColeccionService implements IColeccionService {
                 .toArray(ICondicion[]::new);
         CriterioDePertenencia criterioDePertenencia = new CriterioDePertenencia();
         if(criterioDePertenencia.agregarCondiciones(condiciones)){
-            //todo verificar que exista la coleccion
-            coleccionRepository.findByHandle(handle).setCriterioDePertenencia(criterioDePertenencia);
+            Coleccion coleccion = coleccionRepository.findByHandle(handle);
+            if(coleccion == null){
+                throw new ColeccionNoExisteException("La coleccion con el handle " + handle + " no existe.");
+            }
             return true;
         }else{
             return false;
