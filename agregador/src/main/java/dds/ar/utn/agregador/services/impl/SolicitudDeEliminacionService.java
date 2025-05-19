@@ -30,26 +30,35 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     @Override
     public SolicitudOutputDTO crear(SolicitudInputDTO solicitudInputDTO) {
         if(this.detectorDeSpam.esSpam(solicitudInputDTO.getJustificacion()))
-            return null;
+            return null;//todo devolver excepcion
+        //todo devolver excepcion si no supera minimo 500 caracteres
         else{
-            Hecho hecho = hechoRepository.findById(solicitudInputDTO.getIdHecho());
 
-            if(hecho == null){
-                throw new HechoInvalidoException("El hecho con id " + solicitudInputDTO.getIdHecho() + "no existe dentro del repositorio de hechos.");
+            if( solicitudInputDTO.getIdHecho().charAt(0) == 'e' || solicitudInputDTO.getIdHecho().charAt(0) == 'd' ){
+                Hecho hecho=hechoRepository.findById(solicitudInputDTO.getIdHecho());
+                if(hecho == null)
+                    throw new HechoInvalidoException("El hecho con id " + solicitudInputDTO.getIdHecho() + "no existe dentro del repositorio de hechos.");
+                //if(hecho.getOrigen()!= Origen.FuenteDinamica){
+                //   throw new HechoInvalidoException("El hecho con id " + solicitudInputDTO.getIdHecho() + "no tiene un origen dinamico");
+                //}
+                //se pueden eliminar all types of hechos
+                SolicitudDeEliminacion solicitud = SolicitudDeEliminacion.of(hecho,solicitudInputDTO.getJustificacion(),null);
+                solicitudDeEliminacionRepository.save(solicitud);
+
+                SolicitudOutputDTO solicitudOutputDTO = new SolicitudOutputDTO();
+                solicitudOutputDTO.setIdSolicitud(solicitud.getId());
+                solicitudOutputDTO.setJustificacion(solicitud.getJustificacion());
+                solicitudOutputDTO.setIdHecho(hecho.getId());
+
+                return solicitudOutputDTO;
+
+            }else if(solicitudInputDTO.getIdHecho().charAt(0) == 'p'){
+                return null;
+                //todo si aca nos dicen que debemos eliminarlo de la fuente proxy, aqui hacemos la solicitud
+            }else{
+                throw new HechoInvalidoException("El hecho es de tipo desconocido");
             }
-            if(hecho.getOrigen()!= Origen.FuenteDinamica){
-                throw new HechoInvalidoException("El hecho con id " + solicitudInputDTO.getIdHecho() + "no tiene un origen dinamico");
-            }
 
-            SolicitudDeEliminacion solicitud = SolicitudDeEliminacion.of(hecho,solicitudInputDTO.getJustificacion(),null);
-            solicitudDeEliminacionRepository.save(solicitud);
-
-            SolicitudOutputDTO solicitudOutputDTO = new SolicitudOutputDTO();
-            solicitudOutputDTO.setIdSolicitud(solicitud.getId());
-            solicitudOutputDTO.setJustificacion(solicitud.getJustificacion());
-            solicitudOutputDTO.setIdHecho(hecho.getId());
-
-            return solicitudOutputDTO;
         }
     }
 
