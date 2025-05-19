@@ -54,7 +54,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
             }else if(solicitudInputDTO.getIdHecho().charAt(0) == 'p'){
                 return null;
-                //todo si aca nos dicen que debemos eliminarlo de la fuente proxy, aqui hacemos la solicitud
+                //todo si nos dicen que la fuente es proxy, como guardamos el hecho? falta entender eso, esperar respuesta de eze
             }else{
                 throw new HechoInvalidoException("El hecho es de tipo desconocido");
             }
