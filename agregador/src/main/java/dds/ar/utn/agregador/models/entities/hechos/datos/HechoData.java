@@ -18,7 +18,6 @@ public class HechoData {
     private Ubicacion ubicacion;
     private LocalDate fecha;
     private ContenidoMultimedia contenidoMultimedia; //los estaticos no tendran
-
     // aca pense en separa los HechosData en 2
     // HechoDataE y HechoDataD y que cumplan la misma interfaz, nada mas para que los D tienen posible contenido multimedia
     //pero al interactuar siempre con la interfaz, igualmente teniamos que consultar el origen antes

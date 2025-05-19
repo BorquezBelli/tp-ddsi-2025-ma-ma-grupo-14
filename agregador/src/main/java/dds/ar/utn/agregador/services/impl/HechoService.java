@@ -53,30 +53,10 @@ public class HechoService implements IHechoService {
         this.clienteFuenteProxy = clientBuilder.baseUrl("http://localhost:" + fuenteProxyPort).build();
     }
 
-    @Override
-    public Mono<List<HechoOutputDTO>> findAllHechosDTO() {
-        return this.findAllHechos().map(allHechos->allHechos.stream().map(this::hechoOutputDTO).toList());
-        //importantisimo: devuelve solo los hechos NO eliminados
-    }
-
-    @Override
-    public Mono<List<Hecho>> findAllHechos(){//este metodo obtiene los no eliminados
-        return this.getHechosDeFuente(clienteFuenteProxy)
-                .map(listaDeHechosProxy->{
-                    List<Hecho> allHechos = hechoRepository.findByEliminado(false);;
-                    allHechos.addAll(listaDeHechosProxy);
-                    return allHechos;
-                });
-    }
 
     @Override
     public void etiquetar(String id, EtiquetaInputDTO etiquetaOutputDTO) {
 
-    }
-
-    @Override
-    public HechoOutputDTO findById(String id) {
-        return null;
     }
 
     @Override
@@ -89,23 +69,8 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public void eliminar(String id) {
-
-    }
-
-    @Override
     public void save(Hecho hecho) {
         hechoRepository.save(hecho);
-    }
-
-    private Mono<List<HechoInputDTOExternal>> getHechosDTODeFuente(WebClient fuente){//obtiene todos los hechos de la fuente, suponemos los NO eliminados
-        return fuente
-                .get()
-                .uri("/api/hechos")
-                .retrieve()
-                .bodyToMono(ListaDeHechosInputDTO.class)
-                .map(ListaDeHechosInputDTO::getHechos);
-                //ListaDeHechosInputDTO es la clase que contiene la lista, NO una lista
     }
 
     private Hecho obtenerHechoAGuardar(HechoInputDTOExternal hDTO){ //debe devolver una instancia de hecho, o ya esta en repo o es nueva, pero si o si esta actual
@@ -135,11 +100,6 @@ public class HechoService implements IHechoService {
         
     }
 
-    private Mono<List<Hecho>> getHechosDeFuente(WebClient cliente){
-        return this.getHechosDTODeFuente(cliente)
-                .map(listHDTOExt->listHDTOExt.stream().map(this::obtenerHechoAGuardar).toList());
-    }
-
     @Override
     public Mono<Void> actualizarRepositorio() {
         return Flux.just(clienteFuenteEstatica,clienteFuenteDinamica)
@@ -161,8 +121,48 @@ public class HechoService implements IHechoService {
         return hechoRepository.findAll();
     }
 
-    private HechoOutputDTO hechoOutputDTO(Hecho hecho){
-        return HechoOutputDTO.of(hecho);
+    @Override
+    public Mono<List<HechoOutputDTO>> findAllHechosDTO() { //obtiene DTOS de todos los hechos NO ELIMINADOS + hechos proxy
+        return this.findAllHechos().map(allHechos->allHechos.stream().map(this::hechoOutputDTO).toList());
+        //importantisimo: devuelve solo los hechos NO eliminados
     }
+
+    @Override
+    public Mono<List<Hecho>> findAllHechos(){//este metodo obtiene todos los hechos NO eliminados actuales
+        return this.getHechosDeFuente(clienteFuenteProxy)
+                .map(listaDeHechosProxy->{
+                    List<Hecho> allHechos = hechoRepository.findByEliminado(false);;
+                    allHechos.addAll(listaDeHechosProxy);
+                    return allHechos;
+                });
+    }
+
+    @Override
+    public HechoOutputDTO findById(String id) {
+        //segun el id vemos donde pedimos el hecho, si al repo o servicio proxy
+        return null;
+    }
+
+    private Mono<List<Hecho>> getHechosDeFuente(WebClient cliente){ //obtiene los hechos NO ELIMINADOS de la fuente pasada por parametro
+        return cliente
+                .get()
+                .uri("/api/hechos")
+                .retrieve()
+                .bodyToMono(ListaDeHechosInputDTO.class)
+                .map(ListaDeHechosInputDTO::getHechos) //ListaDeHechosInputDTO es la clase que contiene la lista, NO una lista
+                .map(listHDTOExt->listHDTOExt.stream().map(this::obtenerHechoAGuardar).toList());
+    }
+
+    private HechoOutputDTO hechoOutputDTO(Hecho hecho){
+        return new HechoOutputDTO(
+                hecho.getTitulo(),
+                hecho.getDescripcion(),
+                hecho.getCategoria().getNombre(),
+                String.format("(%s;%s)",hecho.getUbicacion().getLatitud().toString(),hecho.getUbicacion().getLongitud().toString()),
+                hecho.getFecha().toString(),
+                hecho.getContenidoMultimedia().getPath());
+    }
+
+
 }
 

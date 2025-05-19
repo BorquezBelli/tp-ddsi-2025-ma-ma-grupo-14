@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface IHechoService {
 
-    public Mono<List<HechoOutputDTO>> findAllHechosDTO();//este es para el visualizador
+
     //todo ojo, deberiamos poder obtener todos los hechos segun varias condiciones, por eliminado, todos
     //pensarlo bien, porque en verdad pueden haber muchos filtros
     //ahora dejamos la funcion para obtener todos los hechos no eliminados nuestros y los que nos pase la proxy(depende de la fuente si nos pasa todos los eliminados o no)
@@ -19,9 +19,12 @@ public interface IHechoService {
     public void etiquetar(String id, EtiquetaInputDTO etiquetaOutputDTO );
     public HechoOutputDTO findById(String id);
     public HechoOutputDTO crearManualmente(HechoInputDTO hechoInputDTO);
-    public void eliminar(String id);
     public void save(Hecho hecho);
+
+
+    public Mono<List<HechoOutputDTO>> findAllHechosDTO();//este es para el visualizador
+    public Mono<List<Hecho>> findAllHechos();
     public Mono<Void> actualizarRepositorio();
     public List<Hecho> findAllFromRepository();
-    public Mono<List<Hecho>> findAllHechos();
+
 }
