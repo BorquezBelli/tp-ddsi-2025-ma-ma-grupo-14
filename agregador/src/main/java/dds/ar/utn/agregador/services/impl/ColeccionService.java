@@ -1,6 +1,7 @@
 package dds.ar.utn.agregador.services.impl;
 
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
+import dds.ar.utn.agregador.models.dto.inputs.CriterioDePertenenciaInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.ICondicionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.condicionesTipoInputs.*;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
@@ -17,17 +18,20 @@ import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Or
 import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
-import dds.ar.utn.agregador.models.repositories.IHechoRepository;
+
 import dds.ar.utn.agregador.services.IColeccionService;
+import dds.ar.utn.agregador.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
+
 import java.util.UUID;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
+
 
 @Service
 public class ColeccionService implements IColeccionService {
@@ -40,7 +44,7 @@ public class ColeccionService implements IColeccionService {
     private ICategoriaRepository categoriaRepository;
 
     @Autowired
-    private IHechoRepository hechoRepository;
+    private IHechoService hechoService;
 
     @Override
     public List<ColeccionOutputDTO> findAll() {
@@ -55,10 +59,22 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO) {
+    public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO, CriterioDePertenenciaInputDTO criterioDePertenenciaInputDTO) {
+
+        CriterioDePertenencia criterioDePertenencia =null;
+        if(criterioDePertenenciaInputDTO!=null){
+            criterioDePertenencia= new CriterioDePertenencia(); //todo en realidad deberiamos poder meterle condiciones tambien
+        }
 
         String handle = UUID.randomUUID().toString().replaceAll("-", ""); //service genera handle
         Coleccion coleccion = Coleccion.of(handle,coleccionInputDTO.getTitulo(),coleccionInputDTO.getDescripcion());//service crea coleccion (le pasa handle)
+        coleccion.setCriterioDePertenencia(criterioDePertenencia);
+
+        List<Hecho> hechos = hechoService.findAllHechos().block();
+
+        assert hechos != null;
+        hechos.forEach(coleccion::agregarHechoSiCumpleCriterio);
+
         coleccionRepository.save(coleccion);//service hace save(coleccion)
 
         return coleccionOutputDTO(coleccion);
@@ -140,8 +156,8 @@ public class ColeccionService implements IColeccionService {
     public void actualizarColecciones() {
         List<Coleccion> colecciones = coleccionRepository.findAll();
         colecciones.forEach(coleccion -> {
-           List<Hecho> hechos= hechoRepository.findAll();//tené en cuenta que en el repo de hechos NO estan los hechos proxy
-           hechos.forEach(coleccion::agregarSiSiCumpleCriterio);
+           List<Hecho> hechos= hechoService.findAllFromRepository();//tené en cuenta que en el repo de hechos NO estan los hechos proxy
+           hechos.forEach(coleccion::agregarHechoSiCumpleCriterio);
            coleccionRepository.save(coleccion); //todo preguntar si ahora con listas como persistencia, esta linea es medio al pedo, no?
         });
     }

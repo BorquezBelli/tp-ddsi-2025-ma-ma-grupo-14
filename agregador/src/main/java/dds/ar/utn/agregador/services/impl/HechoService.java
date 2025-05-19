@@ -59,6 +59,7 @@ public class HechoService implements IHechoService {
         //importantisimo: devuelve solo los hechos NO eliminados
     }
 
+    @Override
     public Mono<List<Hecho>> findAllHechos(){//este metodo obtiene los no eliminados
         return this.getHechosDeFuente(clienteFuenteProxy)
                 .map(listaDeHechosProxy->{
@@ -153,6 +154,11 @@ public class HechoService implements IHechoService {
                     return Mono.empty();
                 })
                 .then();
+    }
+
+    @Override
+    public List<Hecho> findAllFromRepository() {
+        return hechoRepository.findAll();
     }
 
     private HechoOutputDTO hechoOutputDTO(Hecho hecho){

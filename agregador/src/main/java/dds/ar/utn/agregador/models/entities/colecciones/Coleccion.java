@@ -39,7 +39,7 @@ public class Coleccion {
             return hechos.stream().filter(hecho-> Arrays.stream(condiciones).allMatch(hecho::cumple)).collect(Collectors.toList());
         }
     }
-    public void agregarSiSiCumpleCriterio(Hecho hecho){
+    public void agregarHechoSiCumpleCriterio(Hecho hecho){
         if(criterioDePertenencia != null){
             if(criterioDePertenencia.cumpleCriterio(hecho))
                 hechos.add(hecho);

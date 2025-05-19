@@ -1,9 +1,11 @@
 package dds.ar.utn.agregador.controllers;
 
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
+import dds.ar.utn.agregador.models.dto.inputs.CriterioDePertenenciaInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.ICondicionInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
+import dds.ar.utn.agregador.models.entities.colecciones.CriterioDePertenencia;
 import dds.ar.utn.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -30,8 +32,8 @@ public class ColeccionController {
     }
 
     @PutMapping()
-    public ColeccionOutputDTO crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO) {
-        return coleccionService.crear(coleccionInputDTO);
+    public ColeccionOutputDTO crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO, @RequestBody CriterioDePertenenciaInputDTO criterioDePertenenciaInputDTO) {
+        return coleccionService.crear(coleccionInputDTO,criterioDePertenenciaInputDTO);
     }
 
     @DeleteMapping("/{handle}")

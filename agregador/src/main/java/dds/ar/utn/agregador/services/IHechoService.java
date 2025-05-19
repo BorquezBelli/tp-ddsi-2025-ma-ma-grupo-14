@@ -22,4 +22,6 @@ public interface IHechoService {
     public void eliminar(String id);
     public void save(Hecho hecho);
     public Mono<Void> actualizarRepositorio();
+    public List<Hecho> findAllFromRepository();
+    public Mono<List<Hecho>> findAllHechos();
 }
