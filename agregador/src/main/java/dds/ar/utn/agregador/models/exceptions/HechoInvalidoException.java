@@ -1,4 +1,4 @@
-package dds.ar.utn.agregador.models.entities.solicitudes;
+package dds.ar.utn.agregador.models.exceptions;
 
 public class HechoInvalidoException extends RuntimeException {
     public HechoInvalidoException(String message) {
