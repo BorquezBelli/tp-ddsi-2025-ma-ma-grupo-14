@@ -15,3 +15,7 @@ public class HechoServiciosExternosDTO {
     private String path;
 
 }
+
+//Como METAMAPA y API devuelven cosas muy parecidas, la unica diferencia es que METAMAPA puede entregar un tipo de contenido multimedia y el path y la api NO
+//uso el mismo DTO para los dos. Si no se lee la clave que quiero en el JSON se rellena como NULL asi que no hay problema porq nunca lo voy a usar
+//Para esta entrega no vale la pena separar estos DTOs

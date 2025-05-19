@@ -11,7 +11,7 @@ import java.util.Objects;
 @Repository
 public class HechoRepository implements IHechoRepository {
     private final List<Hecho> hechos = new ArrayList<>();
-
+    private Long ultimoId = 0L; //No me preocupa mucho la logica, en un futuro el ID lo va a poner la BD
 
     @Override
     public boolean existsByIdOriginalAndFuente(String id) {
@@ -31,6 +31,17 @@ public class HechoRepository implements IHechoRepository {
     @Override
     public Hecho buscarPorId(Long id) {
         return hechos.stream().filter(hecho -> Objects.equals(hecho.getIdSistema(), id)).findFirst().orElse(null);
+    }
+
+    //POR AHORA A ESTA FUNCION SE ESTA LLEGANDO DE FORMA SECUENCIAL, ES DECIR NO VA A PASAR QUE DOS HECHOS LLEGUEN AL MISMO TIEPMO,
+    //PERO ESTAR ATENTO A SI LLEGO A IMPLEMENTAR PARALELISMO Y AHI NECESITO HACER UN ATOMIC O ALGO ASI
+    @Override
+    public Hecho persistirSiNoExiste(Hecho hecho) {
+        if (!existsByIdOriginalAndFuente(hecho.getIdFuente())) {
+            hecho.setIdSistema(++ultimoId);  // Generación del ID
+            hechos.add(hecho);
+        }
+        return hecho;
     }
 }
 

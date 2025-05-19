@@ -9,4 +9,5 @@ public interface IHechoRepository {
     void save(Hecho hecho);
     public List<Hecho> findAll();
     public Hecho buscarPorId(Long id);
+    Hecho persistirSiNoExiste(Hecho hecho);
 }

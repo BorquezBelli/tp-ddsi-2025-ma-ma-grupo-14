@@ -8,15 +8,14 @@ import org.springframework.context.annotation.Configuration;
 import java.util.List;
 
 @Configuration
-@ConfigurationProperties(prefix = "externo")
+@ConfigurationProperties(prefix = "metamapa")
 @Getter @Setter
-public class ServicioExternoConfig {
+public class MetamapaExternoConfig {
     private List<Instancia> intancias;
 
     @Getter @Setter
     public static class Instancia {
         private String url;
         private String id;
-        private String key;
     }
 }
