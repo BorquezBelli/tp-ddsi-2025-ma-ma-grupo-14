@@ -33,6 +33,11 @@ public class HechoService implements IHechoService {
         return hechoRepository.findAll().stream().map(this::convertirHechosADTOs).toList();
     }
 
+    @Override
+    public boolean eliminar(Long id) {
+        return this.hechoRepository.delete(id);
+    }
+
 
     private HechoOutputDTO convertirHechosADTOs(Hecho hecho){
         HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();

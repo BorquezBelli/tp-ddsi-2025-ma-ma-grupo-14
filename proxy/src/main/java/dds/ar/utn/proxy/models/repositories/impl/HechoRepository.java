@@ -25,7 +25,7 @@ public class HechoRepository implements IHechoRepository {
 
     @Override
     public List<Hecho> findAll() {
-        return new ArrayList<>(hechos);
+        return this.hechos;
     }
 
     @Override
@@ -42,6 +42,18 @@ public class HechoRepository implements IHechoRepository {
             hechos.add(hecho);
         }
         return hecho;
+    }
+
+    @Override
+    public boolean delete(Long id) {
+        return hechos.stream()
+                .filter(hecho -> Objects.equals(hecho.getIdSistema(), id))
+                .findFirst()
+                .map(hecho -> {
+                    hecho.setEliminado(true);
+                    return true;
+                })
+                .orElse(false);
     }
 }
 
