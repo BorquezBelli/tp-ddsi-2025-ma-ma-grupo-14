@@ -1,16 +1,18 @@
 package dds.ar.utn.agregador.models.dto.outputs;
 
-import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.NoArgsConstructor;
 
-@NoArgsConstructor
+
+import java.time.LocalDate;
+
+
 @AllArgsConstructor
-@Builder
 public class HechoOutputDTO {
 
-    public static HechoOutputDTO of(Hecho hecho){
-        return HechoOutputDTO.builder().build() ;
-    }
+    private String titulo;
+    private String descripcion;
+    private String categoria; //es el string normalizado
+    private String ubicacion;
+    private String fecha;
+    private String contenidoMultimedia;
 }

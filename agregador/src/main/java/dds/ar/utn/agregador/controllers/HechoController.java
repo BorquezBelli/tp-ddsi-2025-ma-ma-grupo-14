@@ -39,8 +39,4 @@ public class HechoController {
         return hechoService.crearManualmente(hechoInputDTO);
     }
 
-    @DeleteMapping("/{id}")
-    public void eliminar(@PathVariable String id) {
-        hechoService.eliminar(id);
-    }
 }
