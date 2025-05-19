@@ -45,12 +45,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
                 SolicitudDeEliminacion solicitud = SolicitudDeEliminacion.of(hecho,solicitudInputDTO.getJustificacion(),null);
                 solicitudDeEliminacionRepository.save(solicitud);
 
-                SolicitudOutputDTO solicitudOutputDTO = new SolicitudOutputDTO();
-                solicitudOutputDTO.setIdSolicitud(solicitud.getId());
-                solicitudOutputDTO.setJustificacion(solicitud.getJustificacion());
-                solicitudOutputDTO.setIdHecho(hecho.getId());
-
-                return solicitudOutputDTO;
+                return solicitudOutputDTO(solicitud);
 
             }else if(solicitudInputDTO.getIdHecho().charAt(0) == 'p'){
                 return null;
@@ -70,6 +65,14 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
     @Override
     public SolicitudOutputDTO findById(Long id) {
-        return null;
+        return solicitudOutputDTO(solicitudDeEliminacionRepository.findById(id));
+    }
+
+    private SolicitudOutputDTO solicitudOutputDTO (SolicitudDeEliminacion solicitudDeEliminacion){
+        SolicitudOutputDTO solicitudOutputDTO = new SolicitudOutputDTO();
+        solicitudOutputDTO.setIdSolicitud(solicitudDeEliminacion.getId());
+        solicitudOutputDTO.setJustificacion(solicitudDeEliminacion.getJustificacion());
+        solicitudOutputDTO.setIdHecho(solicitudDeEliminacion.getHecho().getId());
+        return solicitudOutputDTO;
     }
 }
