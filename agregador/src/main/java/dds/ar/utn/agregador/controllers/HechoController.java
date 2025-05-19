@@ -21,7 +21,7 @@ public class HechoController {
 
     @GetMapping
     public Mono<List<HechoOutputDTO>> findAll() {
-        return hechoService.findAll();
+        return hechoService.findAllHechosDTO();
     }
 
     @PutMapping("/{id}/etiquetas")

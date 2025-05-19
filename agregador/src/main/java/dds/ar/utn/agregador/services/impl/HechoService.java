@@ -26,7 +26,6 @@ import org.springframework.beans.factory.annotation.Value;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -39,9 +38,9 @@ public class HechoService implements IHechoService {
     @Autowired
     private ICategoriaRepository categoriaRepository;
 
-    private WebClient clienteFuenteEstatica;
-    private WebClient clienteFuenteDinamica;
-    private WebClient clienteFuenteProxy;
+    private final WebClient clienteFuenteEstatica;
+    private final WebClient clienteFuenteDinamica;
+    private final WebClient clienteFuenteProxy;
 
     private final AtomicLong manualIdGenerator = new AtomicLong(0);
 
@@ -55,17 +54,18 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> findAll() {
+    public Mono<List<HechoOutputDTO>> findAllHechosDTO() {
+        return this.findAllHechos().map(allHechos->allHechos.stream().map(this::hechoOutputDTO).toList());
+        //importantisimo: devuelve solo los hechos NO eliminados
+    }
 
-        Mono<List<Hecho>> allMonoHechos =this.getHechosDeFuente(clienteFuenteProxy)
+    public Mono<List<Hecho>> findAllHechos(){//este metodo obtiene los no eliminados
+        return this.getHechosDeFuente(clienteFuenteProxy)
                 .map(listaDeHechosProxy->{
                     List<Hecho> allHechos = hechoRepository.findByEliminado(false);;
                     allHechos.addAll(listaDeHechosProxy);
                     return allHechos;
                 });
-
-        return allMonoHechos.map(allHechos->allHechos.stream().map(this::hechoOutputDTO).toList());
-        //pedir los proxy a servicio de proxy / nos pasan los que no estan eliminados
     }
 
     @Override
@@ -97,7 +97,7 @@ public class HechoService implements IHechoService {
         hechoRepository.save(hecho);
     }
 
-    private Mono<List<HechoInputDTOExternal>> getHechosDTODeFuente(WebClient fuente){
+    private Mono<List<HechoInputDTOExternal>> getHechosDTODeFuente(WebClient fuente){//obtiene todos los hechos de la fuente, suponemos los NO eliminados
         return fuente
                 .get()
                 .uri("/api/hechos")
