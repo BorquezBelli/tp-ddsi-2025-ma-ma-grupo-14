@@ -3,6 +3,8 @@ package dds.ar.utn.agregador.services.impl;
 import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Origen;
+import dds.ar.utn.agregador.models.entities.solicitudes.HechoInvalidoException;
 import dds.ar.utn.agregador.models.entities.solicitudes.SolicitudDeEliminacion;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.IDetectorDeSpam;
@@ -32,25 +34,31 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
         if(this.detectorDeSpam.esSpam(solicitudInputDTO.getJustificacion()))
             return null;
         else{
-            SolicitudDeEliminacion solicitud = SolicitudDeEliminacion.of(hechoRepository.findById(solicitudInputDTO.getIdHecho()),solicitudInputDTO.getJustificacion(),null);
+            Hecho hecho = hechoRepository.findById(solicitudInputDTO.getIdHecho());
+
+            if(hecho == null){
+                throw new HechoInvalidoException("El hecho con id " + solicitudInputDTO.getIdHecho() + "no existe dentro del repositorio de hechos.");
+            }
+            if(hecho.getOrigen()!= Origen.FuenteDinamica){
+                throw new HechoInvalidoException("El hecho con id " + solicitudInputDTO.getIdHecho() + "no tiene un origen dinamico");
+            }
+
+            SolicitudDeEliminacion solicitud = SolicitudDeEliminacion.of(hecho,solicitudInputDTO.getJustificacion(),null);
             solicitudDeEliminacionRepository.save(solicitud);
 
             SolicitudOutputDTO solicitudOutputDTO = new SolicitudOutputDTO();
             solicitudOutputDTO.setIdSolicitud(solicitud.getId());
             solicitudOutputDTO.setJustificacion(solicitud.getJustificacion());
-            solicitudOutputDTO.setIdHecho(solicitud.getHecho().getId());
+            solicitudOutputDTO.setIdHecho(hecho.getId());
 
             return solicitudOutputDTO;
         }
     }
 
     @Override
-    public boolean evaluar(Long id, boolean evaluacion) {
+    public void evaluar(Long id, boolean evaluacion) {
         SolicitudDeEliminacion solicitud = solicitudDeEliminacionRepository.findById(id);
-        return evaluacion == solicitud.evaluarSolicitud(evaluacion,null);
-        //interpreto que si la evaluacion fue true, y devuelve true, entonces funciono
-        //interpreto que si la evaluacion fue false, y devuelve false, entonces funciono
-        //si devuelve false cuando fue true entonces no funciono
+        solicitud.evaluarSolicitud(evaluacion,null);
     }
 
     @Override
