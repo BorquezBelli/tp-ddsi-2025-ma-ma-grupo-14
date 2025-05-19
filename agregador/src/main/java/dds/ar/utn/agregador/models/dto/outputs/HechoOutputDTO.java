@@ -1,12 +1,14 @@
 package dds.ar.utn.agregador.models.dto.outputs;
 
+import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.NoArgsConstructor;
 
 
-import java.time.LocalDate;
-
-
+@NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class HechoOutputDTO {
 
     private String titulo;
@@ -15,4 +17,16 @@ public class HechoOutputDTO {
     private String ubicacion;
     private String fecha;
     private String contenidoMultimedia;
+
+    public static HechoOutputDTO of(Hecho hecho){
+        return HechoOutputDTO
+                .builder()
+                .titulo(hecho.getTitulo())
+                .descripcion(hecho.getDescripcion())
+                .categoria(hecho.getCategoria().getNombre())
+                .ubicacion(String.format("(%s;%s)",hecho.getUbicacion().getLatitud().toString(),hecho.getUbicacion().getLongitud().toString()))
+                .fecha(hecho.getFecha().toString())
+                .contenidoMultimedia(hecho.getContenidoMultimedia().getPath())
+                .build();
+    }
 }

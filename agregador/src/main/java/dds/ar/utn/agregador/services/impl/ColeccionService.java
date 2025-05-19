@@ -156,7 +156,7 @@ public class ColeccionService implements IColeccionService {
     public void actualizarColecciones() {
         List<Coleccion> colecciones = coleccionRepository.findAll();
         colecciones.forEach(coleccion -> {
-           List<Hecho> hechos= hechoService.findAllFromRepository();//tené en cuenta que en el repo de hechos NO estan los hechos proxy
+           List<Hecho> hechos= hechoService.findAllEstaticosAndDinamicosFromRepository();//tené en cuenta que en el repo de hechos NO estan los hechos proxy
            hechos.forEach(coleccion::agregarHechoSiCumpleCriterio);
            coleccionRepository.save(coleccion); //todo preguntar si ahora con listas como persistencia, esta linea es medio al pedo, no?
         });

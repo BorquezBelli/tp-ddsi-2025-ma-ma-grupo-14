@@ -117,13 +117,13 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List<Hecho> findAllFromRepository() {
+    public List<Hecho> findAllEstaticosAndDinamicosFromRepository() {
         return hechoRepository.findAll();
     }
 
     @Override
     public Mono<List<HechoOutputDTO>> findAllHechosDTO() { //obtiene DTOS de todos los hechos NO ELIMINADOS + hechos proxy
-        return this.findAllHechos().map(allHechos->allHechos.stream().map(this::hechoOutputDTO).toList());
+        return this.findAllHechos().map(allHechos->allHechos.stream().map(HechoOutputDTO::of).toList());
         //importantisimo: devuelve solo los hechos NO eliminados
     }
 
@@ -151,16 +151,6 @@ public class HechoService implements IHechoService {
                 .bodyToMono(ListaDeHechosInputDTO.class)
                 .map(ListaDeHechosInputDTO::getHechos) //ListaDeHechosInputDTO es la clase que contiene la lista, NO una lista
                 .map(listHDTOExt->listHDTOExt.stream().map(this::obtenerHechoAGuardar).toList());
-    }
-
-    private HechoOutputDTO hechoOutputDTO(Hecho hecho){
-        return new HechoOutputDTO(
-                hecho.getTitulo(),
-                hecho.getDescripcion(),
-                hecho.getCategoria().getNombre(),
-                String.format("(%s;%s)",hecho.getUbicacion().getLatitud().toString(),hecho.getUbicacion().getLongitud().toString()),
-                hecho.getFecha().toString(),
-                hecho.getContenidoMultimedia().getPath());
     }
 
 
