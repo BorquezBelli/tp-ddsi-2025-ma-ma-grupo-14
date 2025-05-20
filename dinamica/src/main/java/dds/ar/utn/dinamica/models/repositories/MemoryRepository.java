@@ -1,4 +1,4 @@
-package dds.ar.utn.dinamica.models.entities.repositories;
+package dds.ar.utn.dinamica.models.repositories;
 
 import org.springframework.stereotype.Repository;
 
