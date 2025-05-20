@@ -5,7 +5,7 @@ import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExte
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
-import dds.ar.utn.proxy.services.IAPIDesastresNaturalesService;
+import dds.ar.utn.proxy.services.IAPIService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 
 @Slf4j //En teoria crea automaticamente un LOG
 @Service
-public class APIService implements IAPIDesastresNaturalesService {
+public class APIService implements IAPIService {
     private final WebClient webClient;
     private final APIExternaConfig apiExternaConfig; //CAMBIAR POR UN CONFIG SOLO PARA APIs
     private final IHechoRepository hechoRepository;

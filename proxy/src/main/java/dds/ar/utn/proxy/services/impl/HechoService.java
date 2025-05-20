@@ -3,7 +3,7 @@ package dds.ar.utn.proxy.services.impl;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
-import dds.ar.utn.proxy.services.IAPIDesastresNaturalesService;
+import dds.ar.utn.proxy.services.IAPIService;
 import dds.ar.utn.proxy.services.IHechoService;
 import dds.ar.utn.proxy.services.IMetamapaService;
 import org.springframework.stereotype.Service;
@@ -14,11 +14,11 @@ import java.util.List;
 public class HechoService implements IHechoService {
 
     private final IHechoRepository hechoRepository;
-    private final IAPIDesastresNaturalesService apiDesastresNaturalesService;
+    private final IAPIService apiDesastresNaturalesService;
     private final IMetamapaService metamapaService;
 
     public HechoService(IHechoRepository hechoRepository,
-                        IAPIDesastresNaturalesService apiDesastresNaturalesService, IMetamapaService metamapaService) {
+                        IAPIService apiDesastresNaturalesService, IMetamapaService metamapaService) {
 
         this.hechoRepository = hechoRepository;
         this.apiDesastresNaturalesService = apiDesastresNaturalesService;
