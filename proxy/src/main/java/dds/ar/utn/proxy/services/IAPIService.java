@@ -5,6 +5,6 @@ import dds.ar.utn.proxy.models.entities.Hecho;
 import java.util.List;
 
 public interface IAPIService {
-    List<Hecho> buscarTodos();
-    Hecho buscarPorID(Long id);
+    List<Hecho> buscarTodosLosHechos();
+    Hecho buscarHechoPorID(Long id);
 }

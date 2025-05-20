@@ -3,7 +3,6 @@ package dds.ar.utn.proxy.services.impl;
 import dds.ar.utn.proxy.models.dtos.output.ColeccionOutputDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Coleccion;
-import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import dds.ar.utn.proxy.services.IAPIService;
 import dds.ar.utn.proxy.services.IColeccionService;
 import dds.ar.utn.proxy.services.IMetamapaService;
@@ -20,13 +19,13 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public List<ColeccionOutputDTO> buscarTodas(String nombreMetamapa) {
-        return this.metamapaService.buscarTodas(nombreMetamapa).stream().map(this::convertirColeccionADTO).toList();
+    public List<ColeccionOutputDTO> buscarTodasLasColeccionesDe(String nombreMetamapa) {
+        return this.metamapaService.buscarTodasLasColecciones(nombreMetamapa).stream().map(this::convertirColeccionADTO).toList();
     }
 
     @Override
-    public List<HechoOutputDTO> buscarTodos(String nombreMetamapa, String handle) {
-        return this.metamapaService.buscarHechosColeccion(nombreMetamapa , handle);
+    public List<HechoOutputDTO> buscarTodosLosHechosDeLaColeccionDe(String nombreMetamapa, String handle) {
+        return this.metamapaService.buscarHechosDeColeccion(nombreMetamapa , handle);
     }
 
     private ColeccionOutputDTO convertirColeccionADTO(Coleccion coleccion){

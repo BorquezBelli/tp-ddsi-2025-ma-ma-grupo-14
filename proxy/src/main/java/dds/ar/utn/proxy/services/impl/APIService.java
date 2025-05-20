@@ -33,7 +33,7 @@ public class APIService implements IAPIService {
     //Esta funcion en esta entrega podria ser mas facil? Si, pero me imagino que nos vamos a tener que integrar a mas de una api entonces hago una generica
     //para que permita tener mas apis conectadas
     @Override
-    public List<Hecho> buscarTodos() {
+    public List<Hecho> buscarTodosLosHechos() {
         return apiExternaConfig.getIntancias().stream()
                 .flatMap(instancia -> {
                     try {
@@ -77,7 +77,7 @@ public class APIService implements IAPIService {
 
 
     @Override
-    public Hecho buscarPorID(Long id) {
+    public Hecho buscarHechoPorID(Long id) {
         return null;
     }
 }

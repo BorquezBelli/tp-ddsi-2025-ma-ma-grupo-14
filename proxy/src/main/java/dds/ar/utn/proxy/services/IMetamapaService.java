@@ -7,8 +7,8 @@ import dds.ar.utn.proxy.models.entities.Hecho;
 import java.util.List;
 
 public interface IMetamapaService {
-    List<Hecho> buscarTodos();
-    List<Coleccion> buscarTodas(String nombreMetamapa);
-    List<HechoOutputDTO> buscarHechosColeccion(String nombreMetamapa, String identificador);
+    List<Hecho> buscarTodosLosHechos();
+    List<Coleccion> buscarTodasLasColecciones(String nombreMetamapa);
+    List<HechoOutputDTO> buscarHechosDeColeccion(String nombreMetamapa, String identificador);
     //Void crearSolicitudEliminacion(SolicitudEliminacionInputDTO solicitudEliminacionInputDTO);
 }

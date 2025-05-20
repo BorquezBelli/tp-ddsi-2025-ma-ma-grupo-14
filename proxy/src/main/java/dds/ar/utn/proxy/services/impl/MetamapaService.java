@@ -33,7 +33,7 @@ public class MetamapaService implements IMetamapaService {
     }
 
     @Override
-    public List<Hecho> buscarTodos() {
+    public List<Hecho> buscarTodosLosHechos() {
         return metamapaExternoConfig.getIntancias().stream()
                 .flatMap(instancia -> {
                     try {
@@ -75,7 +75,7 @@ public class MetamapaService implements IMetamapaService {
     }
 
     @Override
-    public List<Coleccion> buscarTodas(String nombreMetamapa) {
+    public List<Coleccion> buscarTodasLasColecciones(String nombreMetamapa) {
         return webClient.get()
                 .uri(this.urlBase(nombreMetamapa) + "/colecciones")
                 .retrieve()
@@ -103,7 +103,7 @@ public class MetamapaService implements IMetamapaService {
 
 
     @Override
-    public List<HechoOutputDTO> buscarHechosColeccion(String nombreMetamapa, String identificador) {
+    public List<HechoOutputDTO> buscarHechosDeColeccion(String nombreMetamapa, String identificador) {
         return List.of();
     }
 

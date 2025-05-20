@@ -27,9 +27,9 @@ public class HechoService implements IHechoService {
 
 
     @Override
-    public List<HechoOutputDTO> buscarTodos(){
-        this.metamapaService.buscarTodos();
-        this.apiDesastresNaturalesService.buscarTodos();
+    public List<HechoOutputDTO> buscarTodosLosHechos(){
+        this.metamapaService.buscarTodosLosHechos();
+        this.apiDesastresNaturalesService.buscarTodosLosHechos();
         return hechoRepository.findAll().stream().map(this::convertirHechosADTOs).toList();
     }
 

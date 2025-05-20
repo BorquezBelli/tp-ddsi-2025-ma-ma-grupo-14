@@ -2,7 +2,6 @@ package dds.ar.utn.proxy.controllers;
 
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.services.IHechoService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,7 +18,7 @@ public class HechoController {
 
 
     @GetMapping
-    public List<HechoOutputDTO> buscarTodos(){return this.hechoService.buscarTodos();}
+    public List<HechoOutputDTO> buscarTodos(){return this.hechoService.buscarTodosLosHechos();}
 
     @DeleteMapping("/{id}")
     public boolean eliminar(@PathVariable Long id){return this.hechoService.eliminar(id);}
