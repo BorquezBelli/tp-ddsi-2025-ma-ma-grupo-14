@@ -1,9 +1,12 @@
 package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.config.MetamapaExternoConfig;
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionMetamapaDTO;
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionResponseMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
+import dds.ar.utn.proxy.models.entities.Coleccion;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import dds.ar.utn.proxy.services.IMetamapaService;
@@ -72,7 +75,43 @@ public class MetamapaService implements IMetamapaService {
     }
 
     @Override
-    public List<HechoOutputDTO> buscarHechosColeccion(String identificador) {
+    public List<Coleccion> buscarTodas(String nombreMetamapa) {
+        return webClient.get()
+                .uri(this.urlBase(nombreMetamapa) + "/colecciones")
+                .retrieve()
+                .bodyToMono(ColeccionResponseMetamapaDTO.class)
+                .map(coleccionResponseMetamapaDTO -> coleccionResponseMetamapaDTO.getColeccionesDTO()
+                        .stream().map(this::convertirDTOAColeccion).toList())
+                .block();
+    }
+
+    private String urlBase(String nombreMetamapa) {
+        return metamapaExternoConfig.getIntancias().stream()
+                .filter(instancia -> instancia.getId().equals(nombreMetamapa))
+                .findFirst()
+                .map(MetamapaExternoConfig.Instancia::getUrl)
+                .orElse(null);
+    }
+
+    private Coleccion convertirDTOAColeccion(ColeccionMetamapaDTO dto){
+        return Coleccion.of(
+                dto.getTitulo(),
+                dto.getDescripcion(),
+                dto.getHandle());
+    }
+
+
+
+    @Override
+    public List<HechoOutputDTO> buscarHechosColeccion(String nombreMetamapa, String identificador) {
         return List.of();
     }
+
+    /*
+    @Override
+    public Void crearSolicitudEliminacion(SolicitudEliminacionInputDTO solicitudEliminacionInputDTO) {
+        return null;
+    }
+
+     */
 }

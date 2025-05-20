@@ -17,6 +17,7 @@ public class HechoController {
         this.hechoService = hechoService;
     }
 
+
     @GetMapping
     public List<HechoOutputDTO> buscarTodos(){return this.hechoService.buscarTodos();}
 
