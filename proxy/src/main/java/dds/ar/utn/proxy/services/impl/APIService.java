@@ -17,13 +17,13 @@ import java.util.stream.Stream;
 
 @Slf4j //En teoria crea automaticamente un LOG
 @Service
-public class APIDesastresNaturalesService implements IAPIDesastresNaturalesService {
+public class APIService implements IAPIDesastresNaturalesService {
     private final WebClient webClient;
     private final APIExternaConfig apiExternaConfig; //CAMBIAR POR UN CONFIG SOLO PARA APIs
     private final IHechoRepository hechoRepository;
 
 
-    public APIDesastresNaturalesService(APIExternaConfig apiExternaConfig, WebClient.Builder webClientBuilder, IHechoRepository hechoRepository) {
+    public APIService(APIExternaConfig apiExternaConfig, WebClient.Builder webClientBuilder, IHechoRepository hechoRepository) {
         this.webClient = webClientBuilder.build();
         this.apiExternaConfig = apiExternaConfig;
         this.hechoRepository = hechoRepository;
