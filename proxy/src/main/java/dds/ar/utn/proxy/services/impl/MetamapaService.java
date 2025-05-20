@@ -5,14 +5,17 @@ import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionMetamapaD
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionResponseMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
+import dds.ar.utn.proxy.models.dtos.output.SolicitudDeEliminacionOutputDTO;
 import dds.ar.utn.proxy.models.entities.Coleccion;
 import dds.ar.utn.proxy.models.entities.Hecho;
+import dds.ar.utn.proxy.models.entities.SolicitudDeEliminacion;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import dds.ar.utn.proxy.services.IMetamapaService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -112,11 +115,27 @@ public class MetamapaService implements IMetamapaService {
                 .block();
     }
 
-    /*
     @Override
-    public Void crearSolicitudEliminacion(SolicitudEliminacionInputDTO solicitudEliminacionInputDTO) {
-        return null;
+    public boolean enviarSolicitud(SolicitudDeEliminacion solicitudEliminacion) {
+        Hecho hecho = this.hechoRepository.buscarPorId(solicitudEliminacion.getIdHecho());
+        String nombreMetamapa = Arrays.stream(hecho.getIdFuente().split(":")).findFirst().orElse(null); //nunca deberia devolver null
+
+        return webClient.post()
+                .uri(this.urlBase(nombreMetamapa) + "/solicitudes")
+                .bodyValue(this.convertirSolicitudADTO(solicitudEliminacion))
+                .retrieve()
+                .bodyToMono(Boolean.class)
+                .blockOptional()
+                .orElse(false);
     }
 
-     */
+    private SolicitudDeEliminacionOutputDTO convertirSolicitudADTO(SolicitudDeEliminacion solicitudDeEliminacion){
+        SolicitudDeEliminacionOutputDTO solicitudDeEliminacionOutputDTO = new SolicitudDeEliminacionOutputDTO();
+        solicitudDeEliminacionOutputDTO.setIdHecho(solicitudDeEliminacion.getIdHecho());
+        solicitudDeEliminacionOutputDTO.setJustificacion(solicitudDeEliminacion.getJustificacion());
+        return solicitudDeEliminacionOutputDTO;
+    }
+
+
+
 }
