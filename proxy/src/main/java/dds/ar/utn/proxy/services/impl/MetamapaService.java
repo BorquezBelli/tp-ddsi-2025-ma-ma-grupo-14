@@ -5,7 +5,6 @@ import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionMetamapaD
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionResponseMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
-import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Coleccion;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
@@ -103,8 +102,14 @@ public class MetamapaService implements IMetamapaService {
 
 
     @Override
-    public List<HechoOutputDTO> buscarHechosDeColeccion(String nombreMetamapa, String identificador) {
-        return List.of();
+    public List<Hecho> buscarHechosDeColeccion(String nombreMetamapa, String identificador) {
+        return webClient.get()
+                .uri(this.urlBase(nombreMetamapa) + "/coleccion/{identificador}/hechos")//En teoria esto loa asocia. Hay que probar.
+                .retrieve()
+                .bodyToMono(HechosResponseServiciosExternosDTO.class)
+                .map(hechosResponseServiciosExternosDTO -> hechosResponseServiciosExternosDTO.getHechosDTOS()
+                        .stream().map(hechoDTO -> this.convertirDTOAHecho(hechoDTO, nombreMetamapa)).toList())
+                .block();
     }
 
     /*
