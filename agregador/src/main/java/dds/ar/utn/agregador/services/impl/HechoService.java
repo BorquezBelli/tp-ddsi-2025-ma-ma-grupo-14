@@ -57,7 +57,7 @@ public class HechoService implements IHechoService {
 
 
     @Override
-    public void etiquetar(String id, EtiquetaInputDTO etiquetaOutputDTO) {
+    public void etiquetar(String idAlfanumerico, EtiquetaInputDTO etiquetaOutputDTO) {
 
     }
 
@@ -76,11 +76,11 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public void deleteById(String id) {// por que un id y no un hecho? porque segun el id, este puede estar en en el repo o no (esto ultimo es si ex proxy)
+    public void deleteById(String idAlfanumerico) {// por que un id y no un hecho? porque segun el id, este puede estar en en el repo o no (esto ultimo es si ex proxy)
             // un string porque siempre ingresan dtos, no entidades de dominio
                 // osea, el service tiene el metodo delete(id) y el repositorio de hechos el delete(hecho)
 
-        IdHecho idHecho = IDTransformer.transformID(id);
+        IdHecho idHecho = IDTransformer.transformID(idAlfanumerico);
         if(idHecho.getOrigen() == Origen.FuenteEstatica){
             hechoRepository.delete(hechoRepository.findById(idHecho));
             deleteFromFuente(clienteFuenteEstatica, idHecho.getId());
@@ -159,7 +159,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public HechoOutputDTO findById(String idAlfanumerico) {
+    public HechoOutputDTO findByIdAlfanumerico(String idAlfanumerico) {
         //recibe un id como string y no como idHecho porque solo se pueden recibir DTOS
         IdHecho idHecho = IDTransformer.transformID(idAlfanumerico);
         if(idHecho.getOrigen() == Origen.FuenteEstatica || idHecho.getOrigen() == Origen.FuenteDinamica){

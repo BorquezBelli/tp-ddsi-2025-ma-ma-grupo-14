@@ -24,14 +24,14 @@ public class HechoController {
         return hechoService.findAllHechosDTO();
     }
 
-    @PutMapping("/{id}/etiquetas")
-    public void etiquetar(@PathVariable String id, @RequestBody EtiquetaInputDTO etiquetaOutputDTO) {
-        hechoService.etiquetar(id, etiquetaOutputDTO);
+    @PutMapping("/{idAlfanumerico}/etiquetas")
+    public void etiquetar(@PathVariable String idAlfanumerico, @RequestBody EtiquetaInputDTO etiquetaOutputDTO) {
+        hechoService.etiquetar(idAlfanumerico, etiquetaOutputDTO);
     }
 
-    @GetMapping("/{id}")
-    public HechoOutputDTO findById(@PathVariable String id) {
-        return hechoService.findById(id);
+    @GetMapping("/{idAlfanumerico}")
+    public HechoOutputDTO findById(@PathVariable String idAlfanumerico) {
+        return hechoService.findByIdAlfanumerico(idAlfanumerico);
     }
 
     @PutMapping

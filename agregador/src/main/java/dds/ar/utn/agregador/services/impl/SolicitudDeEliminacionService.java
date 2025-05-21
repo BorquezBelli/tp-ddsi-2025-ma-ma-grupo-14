@@ -31,7 +31,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
     @Override
     public SolicitudOutputDTO crear(SolicitudInputDTO solicitudInputDTO) {
-        String idToDelete = solicitudInputDTO.getId();
+        String idToDelete = solicitudInputDTO.getIdAlfanumerico();
         if(this.detectorDeSpam.esSpam(solicitudInputDTO.getJustificacion()))
             throw new SolicitudInvalidaException("La justificacion es spam");
         if(solicitudInputDTO.getJustificacion().length()<500)
@@ -39,7 +39,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
         if(IDTransformer.transformID(idToDelete).getOrigen() == null){
             try{
-                HechoOutputDTO hechoOutputDTO = hechoService.findById(idToDelete);
+                HechoOutputDTO hechoOutputDTO = hechoService.findByIdAlfanumerico(idToDelete);
                 SolicitudDeEliminacion solicitudDeEliminacion = SolicitudDeEliminacion.of(IDTransformer.transformID(hechoOutputDTO.getIdAlfanumerico()),solicitudInputDTO.getJustificacion());
                 solicitudDeEliminacionRepository.save(solicitudDeEliminacion);
                 return solicitudOutputDTO(solicitudDeEliminacion);
@@ -71,7 +71,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
         SolicitudOutputDTO solicitudOutputDTO = new SolicitudOutputDTO();
         solicitudOutputDTO.setIdSolicitud(solicitudDeEliminacion.getId());
         solicitudOutputDTO.setJustificacion(solicitudDeEliminacion.getJustificacion());
-        solicitudOutputDTO.setIdHecho(IDTransformer.transformID(solicitudDeEliminacion.getIdHecho()));
+        solicitudOutputDTO.setIdAlfanumerico(IDTransformer.transformID(solicitudDeEliminacion.getIdHecho()));
         return solicitudOutputDTO;
     }
 }

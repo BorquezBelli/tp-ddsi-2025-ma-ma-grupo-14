@@ -10,8 +10,8 @@ public class IDTransformer {
             return String.format("%c%s", OriginTransformer.transform(idHecho.getOrigen()),Long.toString(idHecho.getId()));
     }
 
-    public static IdHecho transformID(String id) {
-        return IdHecho.of(OriginTransformer.transform(id.charAt(0)),Long.parseLong(id.substring(1)));
+    public static IdHecho transformID(String idAlfanumerico) {
+        return IdHecho.of(OriginTransformer.transform(idAlfanumerico.charAt(0)),Long.parseLong(idAlfanumerico.substring(1)));
     }
 
 

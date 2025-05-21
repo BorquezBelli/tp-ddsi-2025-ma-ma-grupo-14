@@ -5,7 +5,6 @@ import dds.ar.utn.agregador.models.dto.inputs.CriterioDePertenenciaInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.ICondicionInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
-import dds.ar.utn.agregador.models.entities.colecciones.CriterioDePertenencia;
 import dds.ar.utn.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

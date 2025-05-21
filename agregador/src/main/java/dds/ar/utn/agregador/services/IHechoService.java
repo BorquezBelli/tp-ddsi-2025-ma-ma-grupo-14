@@ -17,11 +17,11 @@ public interface IHechoService {
     //ahora dejamos la funcion para obtener todos los hechos no eliminados nuestros y los que nos pase la proxy(depende de la fuente si nos pasa todos los eliminados o no)
         //pero pensar una manera de hacer para todos los filtros sin repetir logica,
         //utilizar ICondicion? puede funcionar, dijimos que era para los filtros y toda la bola
-    public void etiquetar(String id, EtiquetaInputDTO etiquetaOutputDTO );
-    public HechoOutputDTO findById(String idAlfanumerico);
+    public void etiquetar(String idAlfanumerico, EtiquetaInputDTO etiquetaOutputDTO );
+    public HechoOutputDTO findByIdAlfanumerico(String idAlfanumerico);
     public HechoOutputDTO crearManualmente(HechoInputDTO hechoInputDTO);
     public void save(Hecho hecho);
-    public void deleteById(String id);//en realidad no deletea un hecho, solo lo marca como eliminado
+    public void deleteById(String idAlfanumerico);//en realidad no deletea un hecho, solo lo marca como eliminado
 
     public Mono<List<HechoOutputDTO>> findAllHechosDTO();//este es para el visualizador
     public Mono<List<Hecho>> findAllHechos();
