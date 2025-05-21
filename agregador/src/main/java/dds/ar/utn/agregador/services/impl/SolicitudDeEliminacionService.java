@@ -7,7 +7,7 @@ import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Or
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.entities.solicitudes.SolicitudDeEliminacion;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
-import dds.ar.utn.agregador.services.IDetectorDeSpam;
+import dds.ar.utn.agregador.services.utils.IDetectorDeSpam;
 import dds.ar.utn.agregador.models.repositories.ISolicitudDeEliminacionRepository;
 import dds.ar.utn.agregador.services.ISolicitudDeEliminacionService;
 import org.springframework.beans.factory.annotation.Autowired;
