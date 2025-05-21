@@ -8,14 +8,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
-@Repository
 public abstract class MemoryRepository<T, ID> {
 
     protected final Map<ID, T> storage = new HashMap<>();
     protected final AtomicLong idGenerator = new AtomicLong(1);
     protected abstract ID getId(T entity);
     protected abstract void setId(T entity, ID id);
-    protected abstract ID convertToId(long id); // Nuevo método abstracto
+    protected abstract ID convertToId(long id);
 
     public T findById(ID id) {
         return storage.get(id);
@@ -25,7 +24,7 @@ public abstract class MemoryRepository<T, ID> {
         ID id = getId(entity);
 
         if (id == null) {
-            id = convertToId(idGenerator.getAndIncrement()); // Usando el método de conversión
+            id = convertToId(idGenerator.getAndIncrement());
             setId(entity, id);
         }
 
