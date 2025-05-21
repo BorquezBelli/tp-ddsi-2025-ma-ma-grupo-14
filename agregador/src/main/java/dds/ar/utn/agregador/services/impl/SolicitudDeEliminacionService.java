@@ -39,7 +39,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
         if(IDTransformer.transformID(idToDelete).getOrigen() == null){
             try{
-                HechoOutputDTO hechoOutputDTO = hechoService.findByIdAlfanumerico(idToDelete);
+                HechoOutputDTO hechoOutputDTO = hechoService.findHechoDTOByIdAlfanumerico(idToDelete);
                 SolicitudDeEliminacion solicitudDeEliminacion = SolicitudDeEliminacion.of(IDTransformer.transformID(hechoOutputDTO.getIdAlfanumerico()),solicitudInputDTO.getJustificacion());
                 solicitudDeEliminacionRepository.save(solicitudDeEliminacion);
                 return solicitudOutputDTO(solicitudDeEliminacion);

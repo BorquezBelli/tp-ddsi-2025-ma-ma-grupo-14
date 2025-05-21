@@ -18,14 +18,13 @@ public interface IHechoService {
         //pero pensar una manera de hacer para todos los filtros sin repetir logica,
         //utilizar ICondicion? puede funcionar, dijimos que era para los filtros y toda la bola
     public void etiquetar(String idAlfanumerico, EtiquetaInputDTO etiquetaOutputDTO );
-    public HechoOutputDTO findByIdAlfanumerico(String idAlfanumerico);
+    public HechoOutputDTO findHechoDTOByIdAlfanumerico(String idAlfanumerico);
     public HechoOutputDTO crearManualmente(HechoInputDTO hechoInputDTO);
-    public void save(Hecho hecho);
     public void deleteById(String idAlfanumerico);//en realidad no deletea un hecho, solo lo marca como eliminado
-
-    public Mono<List<HechoOutputDTO>> findAllHechosDTO();//este es para el visualizador
-    public Mono<List<Hecho>> findAllHechos();
+    //actuales: no eliminados
+    public Mono<List<HechoOutputDTO>> findAllHechosDTOActuales();//este es para el visualizador
+    /*(!)*/public Mono<List<Hecho>> findAllHechosActuales();
     public Mono<Void> actualizarRepositorio();
-    public List<Hecho> findAllEstaticosAndDinamicosFromRepository();//
+    /*(!)*/public List<Hecho> findAllEstaticosAndDinamicosFromRepository();//
 
 }

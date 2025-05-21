@@ -70,16 +70,15 @@ public class HechoService implements IHechoService {
         return null;
     }
 
-    @Override
-    public void save(Hecho hecho) {
-        hechoRepository.save(hecho);
-    }
 
     @Override
     public void deleteById(String idAlfanumerico) {// por que un id y no un hecho? porque segun el id, este puede estar en en el repo o no (esto ultimo es si ex proxy)
             // un string porque siempre ingresan dtos, no entidades de dominio
                 // osea, el service tiene el metodo delete(id) y el repositorio de hechos el delete(hecho)
-
+        /*
+        ¿Que hace?
+        busca segun id un hecho, lo marca como eliminado (e y d) y lo elimina de su fuente
+        */
         IdHecho idHecho = IDTransformer.transformID(idAlfanumerico);
         if(idHecho.getOrigen() == Origen.FuenteEstatica){
             hechoRepository.delete(hechoRepository.findById(idHecho));
@@ -94,9 +93,32 @@ public class HechoService implements IHechoService {
     }
 
     private Hecho obtenerHechoAGuardar(HechoInputDTOExternal hDTO){ //debe devolver una instancia de hecho, o ya esta en repo o es nueva, pero si o si esta actual
-        //en los externosno viene en formato "{char origen}+{idOrigen}"
+        //en los externos vienen Long id y char Origen
+        // debe obtener un hechoExterno y dejarlo listo como para hacer save, guardarlo en una coleccion o mostrarlo
+                //cuando pedimos todos los hechos de una fuente
+                        //cuando actualizamos repo
+                            //estaticos y dinamicos
+                        //cuando pedimos todos los hechos actuales de todas las fuentes
+                            //al crear una coleccion
+                                //estaticos, dinamicos y proxy
+                            //al querer mostrarselos al visualizador
+                                //estaticos, dinamicos y proxy
 
-        IdHecho id = IdHecho.of(OriginTransformer.transform(hDTO.getOrigen()), hDTO.getId());
+                //cuando pedimos un hecho especifico a una fuente
+                        //visualizador pide hecho especifico
+                            //estatico, dinamico o proxy
+        /*
+        Se penso para que, a partir de un HechoInputDTOExternal estatico o dinamico
+        si es nuevo-> crea uno nuevo
+        si no es nuevo-> devuelve el mismo hecho con la informacion actualizada
+        -> lo unico que hay que hacerle a c/u es save
+        (!)no se implementó que pasa cuando es proxy
+            //¿que debe pasar aca? no tocaremos el repo, solo hay que generar un hecho como para
+                    ->mostrarlo al visualizador
+                    ->agregarlo a una coleccion
+
+        */
+        IdHecho idHecho = IdHecho.of(OriginTransformer.transform(hDTO.getOrigen()), hDTO.getId());
 
         HechoData data = new HechoData(
                 hDTO.getTitulo(),
@@ -107,22 +129,28 @@ public class HechoService implements IHechoService {
                 ContenidoMultimedia.of(TipoContenidoMultimediaTransformer.transform(hDTO.getTipoContenidoMultimedia()),hDTO.getPath())
         );
 
-        Hecho hecho = hechoRepository.findById(id);
-        if(hecho !=null){//si esta creado
-            hecho.setData(data);//pisamos toda la informacion de datos
-            return hecho;
-        }else{//si no esta creado
-            MetaInfo metaData = MetaInfo.of(id); //creo la metadata
-            return Hecho.of(data,metaData);
+        if(idHecho.getOrigen() == Origen.FuenteEstatica || idHecho.getOrigen() == Origen.FuenteDinamica){
+            Hecho hecho = hechoRepository.findById(idHecho);
+            if(hecho !=null){//si esta creado
+                hecho.setData(data);//pisamos toda la informacion de datos
+                return hecho;
+            }else{//si no esta creado
+                return Hecho.of(data,MetaInfo.of(idHecho));
+            }
+        }else{
+            return Hecho.of(data,MetaInfo.of(idHecho));
         }
-        //el repositorio
-            //si ya existe instancia -> la pisa, pero nosotros justamente nos encargamos de pisarla con la misma instancia (YA ACTUAL)
-            // si no existe, la agrega, y como es nueva ya es actual
+
+
+        //aqui no hacemos save
         
     }
 
     @Override
     public Mono<Void> actualizarRepositorio() {
+        /*
+        Se trae los hechos de fuentes dinamicas y estaticas y a cada uno le hace save
+         */
         return Flux.just(clienteFuenteEstatica,clienteFuenteDinamica)
                 .flatMap(this::getHechosDeFuente)
                 .flatMap(listaDeHechos->{
@@ -139,17 +167,24 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<Hecho> findAllEstaticosAndDinamicosFromRepository() {
+
+        //se trae los hechos dinamicos y estaticos actuales
+
         return hechoRepository.findAll();
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> findAllHechosDTO() { //obtiene DTOS de todos los hechos NO ELIMINADOS + hechos proxy
-        return this.findAllHechos().map(allHechos->allHechos.stream().map(HechoOutputDTO::of).toList());
+    public Mono<List<HechoOutputDTO>> findAllHechosDTOActuales() {
+
+        //obtiene dtos de los hechos no eliminados del repo y del servicio proxy
+
+        return this.findAllHechosActuales().map(allHechos->allHechos.stream().map(HechoOutputDTO::of).toList());
         //importantisimo: devuelve solo los hechos NO eliminados
     }
 
     @Override
-    public Mono<List<Hecho>> findAllHechos(){//este metodo obtiene todos los hechos NO eliminados actuales
+    public Mono<List<Hecho>> findAllHechosActuales(){//este metodo obtiene todos los hechos NO eliminados actuales
+        //se trae los hechos de proxy y los del repo no eliminados
         return this.getHechosDeFuente(clienteFuenteProxy)
                 .map(listaDeHechosProxy->{
                     List<Hecho> allHechos = hechoRepository.findByEliminado(false);;
@@ -159,8 +194,11 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public HechoOutputDTO findByIdAlfanumerico(String idAlfanumerico) {
-        //recibe un id como string y no como idHecho porque solo se pueden recibir DTOS
+    public HechoOutputDTO findHechoDTOByIdAlfanumerico(String idAlfanumerico) {//recibe un id como string y no como idHecho porque solo se pueden recibir DTOS
+        //obtiene un id alfanumerico y devuelve el hechoDTO segun su origen
+            //si el origen es d o e, lo busca del repo
+            //si el origen es p, lo busca de la fuente
+
         IdHecho idHecho = IDTransformer.transformID(idAlfanumerico);
         if(idHecho.getOrigen() == Origen.FuenteEstatica || idHecho.getOrigen() == Origen.FuenteDinamica){
             Hecho hecho = hechoRepository.findById(idHecho);
@@ -178,6 +216,7 @@ public class HechoService implements IHechoService {
 
 
     private Mono<List<Hecho>> getHechosDeFuente(WebClient cliente){ //obtiene los hechos NO ELIMINADOS de la fuente pasada por parametro
+        //se trae todos los hechos de una fuente A GUARDAR
         return cliente
                 .get()
                 .uri("/api/hechos")
@@ -188,18 +227,20 @@ public class HechoService implements IHechoService {
     }
 
     private Hecho getHechoFromFuente(WebClient cliente, Long idLong){
+        //SE TRAE UN HECHO ESPECIFICO DE UNA FUENTE A GUARDAR
         String uri = String.format("/api/hechos/%s",idLong.toString());
         return cliente
                 .get()
                 .uri(uri)
                 .retrieve()
                 .bodyToMono(HechoInputDTOExternal.class)
-                .map(this::obtenerHechoAGuardar)//todo retocar hecho a guardar, cambiar el nombre si es necesario
+                .map(this::obtenerHechoAGuardar)
                 .block();
 
     }
 
     private void deleteFromFuente(WebClient cliente, Long idLong){
+        //PIDE ELIMINAR UN HECHO ESPECIFIFCO DE UNA FUENTE, NO RETORNA NADA
         String uri = String.format("/api/hechos/%s",idLong.toString());//todo esto esta bien? no creo
         cliente
                 .delete()

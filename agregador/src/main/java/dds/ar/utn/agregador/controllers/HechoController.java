@@ -21,7 +21,7 @@ public class HechoController {
 
     @GetMapping
     public Mono<List<HechoOutputDTO>> findAll() {
-        return hechoService.findAllHechosDTO();
+        return hechoService.findAllHechosDTOActuales();
     }
 
     @PutMapping("/{idAlfanumerico}/etiquetas")
@@ -31,7 +31,7 @@ public class HechoController {
 
     @GetMapping("/{idAlfanumerico}")
     public HechoOutputDTO findById(@PathVariable String idAlfanumerico) {
-        return hechoService.findByIdAlfanumerico(idAlfanumerico);
+        return hechoService.findHechoDTOByIdAlfanumerico(idAlfanumerico);
     }
 
     @PutMapping
