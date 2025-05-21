@@ -2,6 +2,7 @@ package dds.ar.utn.agregador.models.entities.hechos.metaDatos;
 
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Contribuyente;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Etiqueta;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Origen;
 import lombok.*;
 
@@ -19,17 +20,17 @@ public class MetaInfo{
     @Setter
     private Boolean eliminado;
 
-    @Setter
-    private LocalDate fechaDeCreacion; //no necesario para creacion, el service es el encargado de modifica (el repositorio de hechos no lo toca)
-    @Setter
-    private Contribuyente contribuyente; //no necesario para creacion, el service es el encargado de modifica (el repositorio de hechos no lo toca)
+    //private LocalDate fechaDeCreacion; YA NO ES NECESARIO, ANTES PENSABAMOS QUE IBAMOS A TENER QUE GESTIONAR EDICION, ESTO LO HACE DINAMICAS
 
-    private Origen origen;//inmodificable
-    private String id; //inmodificable
+    //private Contribuyente contribuyente; YA NO ES NECESARIO, ANTES PENSABAMOS QUE IBAMOS A TENER QUE GESTIONAR EDICION, ESTO LO HACE DINAMICAS
 
+    //private Origen origen;//inmodificable
+    //private String id; //inmodificable
+    private IdHecho idHecho;
 
-    public static MetaInfo of(Origen origen, String id) {
-        return builder().origen(origen).id(id).etiquetas(new HashSet<>()).eliminado(false).build();
+    public static MetaInfo of(IdHecho idHecho) {
+        //return builder().origen(origen).id(id).etiquetas(new HashSet<>()).eliminado(false).build();
+        return builder().idHecho(idHecho).etiquetas(new HashSet<>()).eliminado(false).build();
     }
 
     public void add(Etiqueta etiqueta) {

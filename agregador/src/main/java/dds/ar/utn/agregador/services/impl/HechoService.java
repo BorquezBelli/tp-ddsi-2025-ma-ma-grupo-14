@@ -9,9 +9,10 @@ import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.contenidoMultimedia.ContenidoMultimedia;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.contenidoMultimedia.TipoContenidoMultimediaTransformer;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.IDGenerator;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.IDTransformer;
 import dds.ar.utn.agregador.models.entities.hechos.datos.HechoData;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.MetaInfo;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Origen;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.OriginTransformer;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
@@ -74,8 +75,9 @@ public class HechoService implements IHechoService {
     }
 
     private Hecho obtenerHechoAGuardar(HechoInputDTOExternal hDTO){ //debe devolver una instancia de hecho, o ya esta en repo o es nueva, pero si o si esta actual
-        Origen origen = OriginTransformer.transform(hDTO.getOrigen());
-        String id = IDGenerator.generateID(hDTO.getId(),origen);
+        //en los externosno viene en formato "{char origen}+{idOrigen}"
+
+        IdHecho id = IdHecho.of(OriginTransformer.transform(hDTO.getOrigen()), hDTO.getId());
 
         HechoData data = new HechoData(
                 hDTO.getTitulo(),
@@ -91,7 +93,7 @@ public class HechoService implements IHechoService {
             hecho.setData(data);//pisamos toda la informacion de datos
             return hecho;
         }else{//si no esta creado
-            MetaInfo metaData = MetaInfo.of(origen, id); //creo la metadata
+            MetaInfo metaData = MetaInfo.of(id); //creo la metadata
             return Hecho.of(data,metaData);
         }
         //el repositorio
