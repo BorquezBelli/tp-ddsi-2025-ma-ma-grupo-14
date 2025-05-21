@@ -15,5 +15,8 @@ public class HechoController {
     @Autowired
     private IHechoService hechoService;
 
+    public List<HechoOutputDTO> findAll() {
+        return hechoService.findAll();
+    }
 
 }
