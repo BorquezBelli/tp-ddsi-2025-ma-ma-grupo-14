@@ -3,11 +3,12 @@ package dds.ar.utn.agregador.models.entities.hechos;
 import dds.ar.utn.agregador.models.entities.colecciones.ICondicion;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.IDTransformer;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.MetaInfo;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Contribuyente;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.datos.HechoData;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.contenidoMultimedia.ContenidoMultimedia;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Origen;
 import lombok.*;
 
@@ -90,16 +91,11 @@ public class Hecho {
     public boolean getEliminado(){return metaInfo.getEliminado();}
     public void setEliminado(boolean eliminado) {metaInfo.setEliminado(eliminado);}
     //--------------------------------------------------
-    public LocalDate getFechaDeCreacion() {return metaInfo.getFechaDeCreacion();}
-    public void setFechaDeCreacion(LocalDate fechaDeCreacion){metaInfo.setFechaDeCreacion(fechaDeCreacion);}
+    public Origen getOrigen(){return metaInfo.getIdHecho().getOrigen();}
     //--------------------------------------------------
-    public Contribuyente getContribuyente(){return metaInfo.getContribuyente();}
-    public void setContribuyente(Contribuyente contribuyente){metaInfo.setContribuyente(contribuyente);}
+    public String getIdAlfanumerico(){return IDTransformer.transformID(this.getIdHecho());}
     //--------------------------------------------------
-    public Origen getOrigen(){return metaInfo.getOrigen();}
-    //--------------------------------------------------
-    public String getId(){return metaInfo.getId();}
-
+    public IdHecho getIdHecho(){return metaInfo.getIdHecho();}
 
 }
 

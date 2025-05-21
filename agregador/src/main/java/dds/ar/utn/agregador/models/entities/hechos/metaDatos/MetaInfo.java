@@ -1,6 +1,5 @@
 package dds.ar.utn.agregador.models.entities.hechos.metaDatos;
 
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Contribuyente;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Origen;
@@ -22,7 +21,7 @@ public class MetaInfo{
 
     //private LocalDate fechaDeCreacion; YA NO ES NECESARIO, ANTES PENSABAMOS QUE IBAMOS A TENER QUE GESTIONAR EDICION, ESTO LO HACE DINAMICAS
 
-    //private Contribuyente contribuyente; YA NO ES NECESARIO, ANTES PENSABAMOS QUE IBAMOS A TENER QUE GESTIONAR EDICION, ESTO LO HACE DINAMICAS
+    //private Cntribuyente contribuyente; YA NO ES NECESARIO, ANTES PENSABAMOS QUE IBAMOS A TENER QUE GESTIONAR EDICION, ESTO LO HACE DINAMICAS
 
     //private Origen origen;//inmodificable
     //private String id; //inmodificable

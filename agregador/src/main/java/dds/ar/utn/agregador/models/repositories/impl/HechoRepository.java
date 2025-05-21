@@ -30,13 +30,14 @@ public class HechoRepository implements IHechoRepository {
 
     @Override
     public Hecho save(Hecho hecho) {
-        hechos.put(hecho.getId(), hecho);
+        hechos.put(hecho.getIdAlfanumerico(), hecho);
         return hecho;
     }
 
     @Override
     public void delete(Hecho hecho) {
-
+        hecho.setEliminado(true);
+        this.save(hecho);
     }
 
     @Override

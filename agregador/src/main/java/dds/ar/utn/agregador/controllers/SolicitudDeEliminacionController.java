@@ -20,8 +20,8 @@ public class SolicitudDeEliminacionController {
     }
 
     @PutMapping("/{id}")
-    public void evaluar(@PathVariable Long id, @RequestBody boolean evaluacion) {
-        solicitudDeEliminacionService.evaluar(id, evaluacion);
+    public void evaluar(@PathVariable Long id, @RequestBody boolean evaluacion,@RequestBody String nombreEvaluador) {
+        solicitudDeEliminacionService.evaluar(id, evaluacion,nombreEvaluador);
     }
 
     @GetMapping("/{id}")

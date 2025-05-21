@@ -4,6 +4,7 @@ import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.HechoInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -17,10 +18,10 @@ public interface IHechoService {
         //pero pensar una manera de hacer para todos los filtros sin repetir logica,
         //utilizar ICondicion? puede funcionar, dijimos que era para los filtros y toda la bola
     public void etiquetar(String id, EtiquetaInputDTO etiquetaOutputDTO );
-    public HechoOutputDTO findById(String id);
+    public HechoOutputDTO findById(String idAlfanumerico);
     public HechoOutputDTO crearManualmente(HechoInputDTO hechoInputDTO);
     public void save(Hecho hecho);
-
+    public void deleteById(String id);//en realidad no deletea un hecho, solo lo marca como eliminado
 
     public Mono<List<HechoOutputDTO>> findAllHechosDTO();//este es para el visualizador
     public Mono<List<Hecho>> findAllHechos();

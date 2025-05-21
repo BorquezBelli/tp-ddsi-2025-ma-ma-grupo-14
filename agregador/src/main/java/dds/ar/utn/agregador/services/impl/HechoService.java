@@ -15,6 +15,7 @@ import dds.ar.utn.agregador.models.entities.hechos.metaDatos.MetaInfo;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Origen;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.OriginTransformer;
+import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.IHechoService;
@@ -72,6 +73,24 @@ public class HechoService implements IHechoService {
     @Override
     public void save(Hecho hecho) {
         hechoRepository.save(hecho);
+    }
+
+    @Override
+    public void deleteById(String id) {// por que un id y no un hecho? porque segun el id, este puede estar en en el repo o no (esto ultimo es si ex proxy)
+            // un string porque siempre ingresan dtos, no entidades de dominio
+                // osea, el service tiene el metodo delete(id) y el repositorio de hechos el delete(hecho)
+
+        IdHecho idHecho = IDTransformer.transformID(id);
+        if(idHecho.getOrigen() == Origen.FuenteEstatica){
+            hechoRepository.delete(hechoRepository.findById(idHecho));
+            deleteFromFuente(clienteFuenteEstatica, idHecho.getId());
+        }else if( idHecho.getOrigen() == Origen.FuenteDinamica){
+            hechoRepository.delete(hechoRepository.findById(idHecho));
+            deleteFromFuente(clienteFuenteDinamica, idHecho.getId());
+        }else{
+            deleteFromFuente(clienteFuenteProxy, idHecho.getId());
+        }
+
     }
 
     private Hecho obtenerHechoAGuardar(HechoInputDTOExternal hDTO){ //debe devolver una instancia de hecho, o ya esta en repo o es nueva, pero si o si esta actual
@@ -140,10 +159,23 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public HechoOutputDTO findById(String id) {
-        //segun el id vemos donde pedimos el hecho, si al repo o servicio proxy
-        return null;
+    public HechoOutputDTO findById(String idAlfanumerico) {
+        //recibe un id como string y no como idHecho porque solo se pueden recibir DTOS
+        IdHecho idHecho = IDTransformer.transformID(idAlfanumerico);
+        if(idHecho.getOrigen() == Origen.FuenteEstatica || idHecho.getOrigen() == Origen.FuenteDinamica){
+            Hecho hecho = hechoRepository.findById(idHecho);
+            if(hecho ==null)
+                throw new HechoInvalidoException("No existe hecho en repositorio de hechos");
+            return HechoOutputDTO.of(hecho);
+        }else{
+            Hecho hecho = getHechoFromFuente(clienteFuenteProxy,idHecho.getId());
+            if(hecho==null)//todo como nos enteramos que el hecho recibido no lo encontro la fuente proxy?
+                throw new HechoInvalidoException("Fuente proxy no tiene un hecho con este id");
+            return HechoOutputDTO.of(hecho);
+        }
+
     }
+
 
     private Mono<List<Hecho>> getHechosDeFuente(WebClient cliente){ //obtiene los hechos NO ELIMINADOS de la fuente pasada por parametro
         return cliente
@@ -154,6 +186,30 @@ public class HechoService implements IHechoService {
                 .map(ListaDeHechosInputDTO::getHechos) //ListaDeHechosInputDTO es la clase que contiene la lista, NO una lista
                 .map(listHDTOExt->listHDTOExt.stream().map(this::obtenerHechoAGuardar).toList());
     }
+
+    private Hecho getHechoFromFuente(WebClient cliente, Long idLong){
+        String uri = String.format("/api/hechos/%s",idLong.toString());
+        return cliente
+                .get()
+                .uri(uri)
+                .retrieve()
+                .bodyToMono(HechoInputDTOExternal.class)
+                .map(this::obtenerHechoAGuardar)//todo retocar hecho a guardar, cambiar el nombre si es necesario
+                .block();
+
+    }
+
+    private void deleteFromFuente(WebClient cliente, Long idLong){
+        String uri = String.format("/api/hechos/%s",idLong.toString());//todo esto esta bien? no creo
+        cliente
+                .delete()
+                .uri(uri)
+                .retrieve()
+                .bodyToMono(Void.class)
+                .block();
+    }
+
+
 
 
 }
