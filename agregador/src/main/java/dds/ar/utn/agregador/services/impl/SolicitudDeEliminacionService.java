@@ -68,10 +68,6 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     }
 
     private SolicitudOutputDTO solicitudOutputDTO (SolicitudDeEliminacion solicitudDeEliminacion){
-        SolicitudOutputDTO solicitudOutputDTO = new SolicitudOutputDTO();
-        solicitudOutputDTO.setIdSolicitud(solicitudDeEliminacion.getId());
-        solicitudOutputDTO.setJustificacion(solicitudDeEliminacion.getJustificacion());
-        solicitudOutputDTO.setIdAlfanumerico(IDTransformer.transformID(solicitudDeEliminacion.getIdHecho()));
-        return solicitudOutputDTO;
+        return SolicitudOutputDTO.of(solicitudDeEliminacion);
     }
 }
