@@ -6,6 +6,7 @@ import dds.ar.utn.agregador.models.dto.inputs.HechoInputDTO;
 import dds.ar.utn.agregador.models.dto.externals.inputs.ListaDeHechosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.contenidoMultimedia.ContenidoMultimedia;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.contenidoMultimedia.TipoContenidoMultimediaTransformer;
@@ -58,16 +59,24 @@ public class HechoService implements IHechoService {
 
     @Override
     public void etiquetar(String idAlfanumerico, EtiquetaInputDTO etiquetaOutputDTO) {
-
+        //todo esperar respuesta de eze sobre como manejamos la etiquetacion
     }
 
     @Override
     public HechoOutputDTO crearManualmente(HechoInputDTO hechoInputDTO) {
-       Long id = manualIdGenerator.incrementAndGet();
-
-       //crear nuevo hecho manual a partir del dto
-        // hacer save
-        return null;
+        Long id = manualIdGenerator.incrementAndGet();
+        HechoData data = HechoData.of(
+               hechoInputDTO.getTitulo(),
+               hechoInputDTO.getDescripcion(),
+                categoriaRepository.findByNameAndSaveIfNotExist(hechoInputDTO.getCategoria()),
+                Ubicacion.of(hechoInputDTO.getLatitud(),hechoInputDTO.getLongitud()),
+                LocalDate.parse(hechoInputDTO.getFecha(), DateTimeFormatter.ofPattern("yyyy-MM-dd")),
+                ContenidoMultimedia.of(TipoContenidoMultimediaTransformer.transform(hechoInputDTO.getTipoContenidoMultimedia()),hechoInputDTO.getPath())
+        );
+        MetaInfo metaData = MetaInfo.of(IdHecho.of(Origen.Manual,id));
+        Hecho hecho=Hecho.of(data,metaData);//crear nuevo hecho manual a partir del dto
+        hechoRepository.save(hecho);
+        return HechoOutputDTO.of(hecho);
     }
 
 
@@ -120,7 +129,7 @@ public class HechoService implements IHechoService {
         */
 
 
-        HechoData data = new HechoData(
+        HechoData data = HechoData.of(
                 hDTO.getTitulo(),
                 hDTO.getDescripcion(),
                 categoriaRepository.findByNameAndSaveIfNotExist(hDTO.getCategoria()),
