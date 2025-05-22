@@ -118,7 +118,7 @@ public class HechoService implements IHechoService {
                     ->agregarlo a una coleccion
 
         */
-        IdHecho idHecho = IdHecho.of(OriginTransformer.transform(hDTO.getOrigen()), hDTO.getId());
+
 
         HechoData data = new HechoData(
                 hDTO.getTitulo(),
@@ -128,6 +128,8 @@ public class HechoService implements IHechoService {
                 LocalDate.parse(hDTO.getFecha(), DateTimeFormatter.ofPattern("yyyy-MM-dd")),
                 ContenidoMultimedia.of(TipoContenidoMultimediaTransformer.transform(hDTO.getTipoContenidoMultimedia()),hDTO.getPath())
         );
+
+        IdHecho idHecho = IdHecho.of(OriginTransformer.transform(hDTO.getOrigen()), hDTO.getId());
 
         if(idHecho.getOrigen() == Origen.FuenteEstatica || idHecho.getOrigen() == Origen.FuenteDinamica){
             Hecho hecho = hechoRepository.findById(idHecho);
