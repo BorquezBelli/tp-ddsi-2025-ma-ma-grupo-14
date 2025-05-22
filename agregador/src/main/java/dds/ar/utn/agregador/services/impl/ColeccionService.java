@@ -168,7 +168,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     private ColeccionOutputDTO coleccionOutputDTO(Coleccion coleccion) {
-        return new ColeccionOutputDTO(coleccion.getTitulo(), coleccion.getDescripcion(),coleccion.getHandle());
+        return ColeccionOutputDTO.of(coleccion);
     }
 }
 
