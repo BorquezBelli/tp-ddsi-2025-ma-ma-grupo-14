@@ -6,7 +6,6 @@ import dds.ar.utn.agregador.models.dto.inputs.HechoInputDTO;
 import dds.ar.utn.agregador.models.dto.externals.inputs.ListaDeHechosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.contenidoMultimedia.ContenidoMultimedia;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.contenidoMultimedia.TipoContenidoMultimediaTransformer;
@@ -95,7 +94,9 @@ public class HechoService implements IHechoService {
         }else if( idHecho.getOrigen() == Origen.FuenteDinamica){
             hechoRepository.delete(hechoRepository.findById(idHecho));
             deleteFromFuente(clienteFuenteDinamica, idHecho.getId());
-        }else{
+        }else if(idHecho.getOrigen() == Origen.Manual){
+            hechoRepository.delete(hechoRepository.findById(idHecho));
+        } else{
             deleteFromFuente(clienteFuenteProxy, idHecho.getId());
         }
 
@@ -140,7 +141,7 @@ public class HechoService implements IHechoService {
 
         IdHecho idHecho = IdHecho.of(OriginTransformer.transform(hDTO.getOrigen()), hDTO.getId());
 
-        if(idHecho.getOrigen() == Origen.FuenteEstatica || idHecho.getOrigen() == Origen.FuenteDinamica){
+        if(idHecho.getOrigen() == Origen.FuenteEstatica || idHecho.getOrigen() == Origen.FuenteDinamica){ //fijate que aca no llegaron hechos manuales
             Hecho hecho = hechoRepository.findById(idHecho);
             if(hecho !=null){//si esta creado
                 hecho.setData(data);//pisamos toda la informacion de datos
@@ -161,6 +162,7 @@ public class HechoService implements IHechoService {
     public Mono<Void> actualizarRepositorio() {
         /*
         Se trae los hechos de fuentes dinamicas y estaticas y a cada uno le hace save
+        los hechos manuales se agregan directamente al repositorio
          */
         return Flux.just(clienteFuenteEstatica,clienteFuenteDinamica)
                 .flatMap(this::getHechosDeFuente)
@@ -177,10 +179,10 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List<Hecho> findAllEstaticosAndDinamicosFromRepository() {
+    public List<Hecho> findAllHechosFromRepository() {
 
-        //se trae los hechos dinamicos y estaticos actuales
-
+        //se trae los hechos dinamicos, estaticos y manuales actuales
+        //para actualizar colecciones
         return hechoRepository.findAll();
     }
 
@@ -198,7 +200,7 @@ public class HechoService implements IHechoService {
         //se trae los hechos de proxy y los del repo no eliminados
         return this.getHechosDeFuente(clienteFuenteProxy)
                 .map(listaDeHechosProxy->{
-                    List<Hecho> allHechos = hechoRepository.findByEliminado(false);;
+                    List<Hecho> allHechos = hechoRepository.findByEliminado(false);//estaticos, dinamicos y manuales
                     allHechos.addAll(listaDeHechosProxy);
                     return allHechos;
                 });
@@ -211,7 +213,7 @@ public class HechoService implements IHechoService {
             //si el origen es p, lo busca de la fuente
 
         IdHecho idHecho = IDTransformer.transformID(idAlfanumerico);
-        if(idHecho.getOrigen() == Origen.FuenteEstatica || idHecho.getOrigen() == Origen.FuenteDinamica){
+        if(idHecho.getOrigen() == Origen.FuenteEstatica || idHecho.getOrigen() == Origen.FuenteDinamica || idHecho.getOrigen() == Origen.Manual){
             Hecho hecho = hechoRepository.findById(idHecho);
             if(hecho ==null)
                 throw new HechoInvalidoException("No existe hecho en repositorio de hechos");

@@ -25,6 +25,6 @@ public interface IHechoService {
     public Mono<List<HechoOutputDTO>> findAllHechosDTOActuales();//este es para el visualizador
     /*(!)*/public Mono<List<Hecho>> findAllHechosActuales();
     public Mono<Void> actualizarRepositorio();
-    /*(!)*/public List<Hecho> findAllEstaticosAndDinamicosFromRepository();//
+    /*(!)*/public List<Hecho> findAllHechosFromRepository();//obtiene manuales, dinamicos y estaticos
 
 }
