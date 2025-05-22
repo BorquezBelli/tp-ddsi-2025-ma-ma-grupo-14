@@ -81,7 +81,12 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public void eliminar(String handle) {
-
+            Coleccion coleccion = coleccionRepository.findByHandle(handle);
+            if(coleccion==null){
+                throw new ColeccionNoExisteException(handle);
+            }else{
+                coleccionRepository.delete(coleccion);
+            }
     }
 
     @Override
