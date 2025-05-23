@@ -4,6 +4,7 @@ import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.IDTransformer;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.entities.solicitudes.SolicitudDeEliminacion;
 import dds.ar.utn.agregador.models.exceptions.SolicitudInvalidaException;
@@ -32,6 +33,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     @Override
     public SolicitudOutputDTO crear(SolicitudInputDTO solicitudInputDTO) {
         String idToDelete = solicitudInputDTO.getIdAlfanumerico();
+        IdHecho idHechoToDelete = IDTransformer.transformID(idToDelete);
         if(this.detectorDeSpam.esSpam(solicitudInputDTO.getJustificacion()))
             throw new SolicitudInvalidaException("La justificacion es spam");
         if(solicitudInputDTO.getJustificacion().length()<500)
@@ -39,7 +41,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
         if(IDTransformer.transformID(idToDelete).getOrigen() == null){
             try{
-                Hecho hecho= hechoForSolicitudService.buscarHechoPorIdAlfanumerico(idToDelete);
+                Hecho hecho= hechoForSolicitudService.buscarHechoPorIdHecho(idHechoToDelete);
                 SolicitudDeEliminacion solicitudDeEliminacion = SolicitudDeEliminacion.of(hecho.getIdHecho(),solicitudInputDTO.getJustificacion());
                 solicitudDeEliminacionRepository.save(solicitudDeEliminacion);
                 return solicitudOutputDTO(solicitudDeEliminacion);
@@ -55,7 +57,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     public void evaluar(Long id, boolean evaluacion,String nombreEvaluador) {
         SolicitudDeEliminacion solicitud = solicitudDeEliminacionRepository.findById(id);
         if(solicitud.evaluarSolicitud(evaluacion,nombreEvaluador)){ //aca evaluamos, si fue aceptada, debemos hacer save del estado del hecho en el repo
-            hechoForSolicitudService.marcarEliminadoPorIdAlfanumerico(IDTransformer.transformID(solicitud.getIdHecho())); //le pedimos al service que haga deleteById(idHecho)
+            hechoForSolicitudService.marcarEliminadoPorIdHecho(solicitud.getIdHecho()); //le pedimos al service que haga deleteById(idHecho)
         }
 
     }

@@ -163,12 +163,11 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     //--------------------------IHechoForSolicitudService----------------------------------------------------------------------------
 
     @Override
-    public Hecho buscarHechoPorIdAlfanumerico(String idAlfanumerico) {
+    public Hecho buscarHechoPorIdHecho(IdHecho idHecho) {
         //obtiene un id alfanumerico y devuelve el hechoDTO segun su origen
         //si el origen es d o e, lo busca del repo
         //si el origen es p, lo busca de la fuente
 
-        IdHecho idHecho = IDTransformer.transformID(idAlfanumerico);
         if(idHecho.getOrigen() == Origen.FuenteEstatica || idHecho.getOrigen() == Origen.FuenteDinamica || idHecho.getOrigen() == Origen.Manual){
             Hecho hecho = hechoRepository.findById(idHecho);
             if(hecho ==null)
@@ -184,14 +183,13 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     }
 
     @Override
-    public void marcarEliminadoPorIdAlfanumerico(String idAlfanumerico) {// por que un id y no un hecho? porque segun el id, este puede estar en en el repo o no (esto ultimo es si ex proxy)
+    public void marcarEliminadoPorIdHecho(IdHecho idHecho) {// por que un id y no un hecho? porque segun el id, este puede estar en en el repo o no (esto ultimo es si ex proxy)
         // un string porque siempre ingresan dtos, no entidades de dominio
         // osea, el service tiene el metodo delete(id) y el repositorio de hechos el delete(hecho)
         /*
         ¿Que hace?
         busca segun id un hecho, lo marca como eliminado (e y d) y lo elimina de su fuente
         */
-        IdHecho idHecho = IDTransformer.transformID(idAlfanumerico);
         if(idHecho.getOrigen() == Origen.FuenteEstatica){
             hechoRepository.delete(hechoRepository.findById(idHecho));
             deleteFromFuente(clienteFuenteEstatica, idHecho.getId())
