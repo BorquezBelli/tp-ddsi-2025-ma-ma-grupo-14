@@ -69,7 +69,7 @@ public class ColeccionService implements IColeccionService {
         Coleccion coleccion = Coleccion.of(handle,coleccionInputDTO.getTitulo(),coleccionInputDTO.getDescripcion());//service crea coleccion (le pasa handle)
         coleccion.setCriterioDePertenencia(criterioDePertenencia);
 
-        List<Hecho> hechos = hechoForColeccionService.findAllHechosActuales().block(); //aca .block() porque debemos esperar si o si antes de seguir
+        List<Hecho> hechos = hechoForColeccionService.buscarTodosLosHechosActuales().block(); //aca .block() porque debemos esperar si o si antes de seguir
 
         assert hechos != null;
         hechos.forEach(coleccion::agregarHechoSiCumpleCriterio);
@@ -161,7 +161,7 @@ public class ColeccionService implements IColeccionService {
         List<Coleccion> colecciones = coleccionRepository.findAll();
         colecciones.forEach(coleccion -> {
             //TODO no agregar de nuevo un hecho si ya pertenece (dinamicos, estaticos o manuales)
-           List<Hecho> hechos= hechoForColeccionService.findAllHechosFromRepository();//tené en cuenta que en el repo de hechos NO estan los hechos proxy
+           List<Hecho> hechos= hechoForColeccionService.buscarTodosLosHechosDelRepositorio();//tené en cuenta que en el repo de hechos NO estan los hechos proxy
            hechos.forEach(coleccion::agregarHechoSiCumpleCriterio);
            coleccionRepository.save(coleccion); //todo preguntar si ahora con listas como persistencia, esta linea es medio al pedo, no?
         });
@@ -171,5 +171,3 @@ public class ColeccionService implements IColeccionService {
         return ColeccionOutputDTO.of(coleccion);
     }
 }
-
-

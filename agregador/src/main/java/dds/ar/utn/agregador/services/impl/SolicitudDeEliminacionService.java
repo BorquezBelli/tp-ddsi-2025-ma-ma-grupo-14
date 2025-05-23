@@ -39,7 +39,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
         if(IDTransformer.transformID(idToDelete).getOrigen() == null){
             try{
-                Hecho hecho= hechoForSolicitudService.findHechoByIdAlfanumerico(idToDelete);
+                Hecho hecho= hechoForSolicitudService.buscarHechoPorIdAlfanumerico(idToDelete);
                 SolicitudDeEliminacion solicitudDeEliminacion = SolicitudDeEliminacion.of(hecho.getIdHecho(),solicitudInputDTO.getJustificacion());
                 solicitudDeEliminacionRepository.save(solicitudDeEliminacion);
                 return solicitudOutputDTO(solicitudDeEliminacion);
@@ -55,7 +55,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     public void evaluar(Long id, boolean evaluacion,String nombreEvaluador) {
         SolicitudDeEliminacion solicitud = solicitudDeEliminacionRepository.findById(id);
         if(solicitud.evaluarSolicitud(evaluacion,nombreEvaluador)){ //aca evaluamos, si fue aceptada, debemos hacer save del estado del hecho en el repo
-            hechoForSolicitudService.deleteById(IDTransformer.transformID(solicitud.getIdHecho())); //le pedimos al service que haga deleteById(idHecho)
+            hechoForSolicitudService.marcarEliminadoPorIdAlfanumerico(IDTransformer.transformID(solicitud.getIdHecho())); //le pedimos al service que haga deleteById(idHecho)
         }
 
     }

@@ -63,7 +63,7 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     }
 
     @Override
-    public HechoOutputDTO crearManualmente(HechoInputDTO hechoInputDTO) {
+    public HechoOutputDTO crearHechoManualmente(HechoInputDTO hechoInputDTO) {
         Long id = manualIdGenerator.incrementAndGet();
         HechoData data = HechoData.of(
                hechoInputDTO.getTitulo(),
@@ -100,7 +100,7 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     }
 
     @Override
-    public HechoOutputDTO findHechoDTOByIdAlfanumerico(String idAlfanumerico) {//recibe un id como string y no como idHecho porque solo se pueden recibir DTOS
+    public HechoOutputDTO buscarHechoDTOPorIdAlfanumerico(String idAlfanumerico) {//recibe un id como string y no como idHecho porque solo se pueden recibir DTOS
         //obtiene un id alfanumerico y devuelve el hechoDTO segun su origen
         //si el origen es d o e, lo busca del repo
         //si el origen es p, lo busca de la fuente
@@ -122,7 +122,7 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
 
 
     @Override
-    public Mono<List<HechoOutputDTO>> findAllHechosDTOActuales() {//esta bien que devuelva mono porque lo recibe el controller
+    public Mono<List<HechoOutputDTO>> buscarTodosLosHechosDTOActuales() {//esta bien que devuelva mono porque lo recibe el controller
         //obtiene dtos de los hechos no eliminados del repo y del servicio proxy
         return this.getHechosDeFuente(clienteFuenteProxy)
                 .map(listaDeHechosProxy->{
@@ -139,7 +139,7 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     // ---------------------> podria separar la logica en otro metodo privado
 
     @Override
-    public Mono<List<Hecho>> findAllHechosActuales(){//este metodo obtiene todos los hechos NO eliminados actuales
+    public Mono<List<Hecho>> buscarTodosLosHechosActuales(){//este metodo obtiene todos los hechos NO eliminados actuales
         //se trae los hechos de proxy y los del repo no eliminados
 
         //cuando lo ocupa el controller esta bien que devuelva mono
@@ -153,7 +153,7 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     }
 
     @Override
-    public List<Hecho> findAllHechosFromRepository() {
+    public List<Hecho> buscarTodosLosHechosDelRepositorio() {
 
         //se trae los hechos dinamicos, estaticos y manuales actuales
         //para actualizar colecciones
@@ -163,7 +163,7 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     //--------------------------IHechoForSolicitudService----------------------------------------------------------------------------
 
     @Override
-    public Hecho findHechoByIdAlfanumerico(String idAlfanumerico) {
+    public Hecho buscarHechoPorIdAlfanumerico(String idAlfanumerico) {
         //obtiene un id alfanumerico y devuelve el hechoDTO segun su origen
         //si el origen es d o e, lo busca del repo
         //si el origen es p, lo busca de la fuente
@@ -184,7 +184,7 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     }
 
     @Override
-    public void deleteById(String idAlfanumerico) {// por que un id y no un hecho? porque segun el id, este puede estar en en el repo o no (esto ultimo es si ex proxy)
+    public void marcarEliminadoPorIdAlfanumerico(String idAlfanumerico) {// por que un id y no un hecho? porque segun el id, este puede estar en en el repo o no (esto ultimo es si ex proxy)
         // un string porque siempre ingresan dtos, no entidades de dominio
         // osea, el service tiene el metodo delete(id) y el repositorio de hechos el delete(hecho)
         /*
