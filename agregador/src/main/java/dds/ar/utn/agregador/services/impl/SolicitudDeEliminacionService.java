@@ -1,13 +1,13 @@
 package dds.ar.utn.agregador.services.impl;
 
 import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
-import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
+import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.IDTransformer;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.entities.solicitudes.SolicitudDeEliminacion;
 import dds.ar.utn.agregador.models.exceptions.SolicitudInvalidaException;
-import dds.ar.utn.agregador.services.IHechoService;
+import dds.ar.utn.agregador.services.IHechoForSolicitudService;
 import dds.ar.utn.agregador.services.utils.IDetectorDeSpam;
 import dds.ar.utn.agregador.models.repositories.ISolicitudDeEliminacionRepository;
 import dds.ar.utn.agregador.services.ISolicitudDeEliminacionService;
@@ -21,7 +21,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     private ISolicitudDeEliminacionRepository solicitudDeEliminacionRepository;
 
     @Autowired
-    private IHechoService hechoService;
+    private IHechoForSolicitudService hechoForSolicitudService;
 
     private final IDetectorDeSpam detectorDeSpam;
 
@@ -39,8 +39,8 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
         if(IDTransformer.transformID(idToDelete).getOrigen() == null){
             try{
-                HechoOutputDTO hechoOutputDTO = hechoService.findHechoDTOByIdAlfanumerico(idToDelete);
-                SolicitudDeEliminacion solicitudDeEliminacion = SolicitudDeEliminacion.of(IDTransformer.transformID(hechoOutputDTO.getIdAlfanumerico()),solicitudInputDTO.getJustificacion());
+                Hecho hecho= hechoForSolicitudService.findHechoByIdAlfanumerico(idToDelete);
+                SolicitudDeEliminacion solicitudDeEliminacion = SolicitudDeEliminacion.of(hecho.getIdHecho(),solicitudInputDTO.getJustificacion());
                 solicitudDeEliminacionRepository.save(solicitudDeEliminacion);
                 return solicitudOutputDTO(solicitudDeEliminacion);
             }catch(HechoInvalidoException e ){
@@ -49,15 +49,13 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
         }else{
             throw new HechoInvalidoException("El hecho es de tipo desconocido");
         }
-
-
     }
 
     @Override
     public void evaluar(Long id, boolean evaluacion,String nombreEvaluador) {
         SolicitudDeEliminacion solicitud = solicitudDeEliminacionRepository.findById(id);
         if(solicitud.evaluarSolicitud(evaluacion,nombreEvaluador)){ //aca evaluamos, si fue aceptada, debemos hacer save del estado del hecho en el repo
-            hechoService.deleteById(IDTransformer.transformID(solicitud.getIdHecho())); //le pedimos al service que haga deleteById(idHecho)
+            hechoForSolicitudService.deleteById(IDTransformer.transformID(solicitud.getIdHecho())); //le pedimos al service que haga deleteById(idHecho)
         }
 
     }

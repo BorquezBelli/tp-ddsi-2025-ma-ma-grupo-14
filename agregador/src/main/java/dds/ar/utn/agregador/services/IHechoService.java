@@ -20,11 +20,8 @@ public interface IHechoService {
     public void etiquetar(String idAlfanumerico, EtiquetaInputDTO etiquetaOutputDTO );
     public HechoOutputDTO findHechoDTOByIdAlfanumerico(String idAlfanumerico);
     public HechoOutputDTO crearManualmente(HechoInputDTO hechoInputDTO);
-    public void deleteById(String idAlfanumerico);//en realidad no deletea un hecho, solo lo marca como eliminado
-    //actuales: no eliminados
     public Mono<List<HechoOutputDTO>> findAllHechosDTOActuales();//este es para el visualizador
-    /*(!)*/public Mono<List<Hecho>> findAllHechosActuales();
     public Mono<Void> actualizarRepositorio();
-    /*(!)*/public List<Hecho> findAllHechosFromRepository();//obtiene manuales, dinamicos y estaticos
+
 
 }

@@ -20,7 +20,7 @@ import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
 
 import dds.ar.utn.agregador.services.IColeccionService;
-import dds.ar.utn.agregador.services.IHechoService;
+import dds.ar.utn.agregador.services.IHechoForColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -43,7 +43,7 @@ public class ColeccionService implements IColeccionService {
     private ICategoriaRepository categoriaRepository;
 
     @Autowired
-    private IHechoService hechoService;
+    private IHechoForColeccionService hechoForColeccionService;
 
     @Override
     public List<ColeccionOutputDTO> findAll() {
@@ -69,7 +69,7 @@ public class ColeccionService implements IColeccionService {
         Coleccion coleccion = Coleccion.of(handle,coleccionInputDTO.getTitulo(),coleccionInputDTO.getDescripcion());//service crea coleccion (le pasa handle)
         coleccion.setCriterioDePertenencia(criterioDePertenencia);
 
-        List<Hecho> hechos = hechoService.findAllHechosActuales().block(); //aca .block() porque debemos esperar si o si antes de seguir
+        List<Hecho> hechos = hechoForColeccionService.findAllHechosActuales().block(); //aca .block() porque debemos esperar si o si antes de seguir
 
         assert hechos != null;
         hechos.forEach(coleccion::agregarHechoSiCumpleCriterio);
@@ -161,7 +161,7 @@ public class ColeccionService implements IColeccionService {
         List<Coleccion> colecciones = coleccionRepository.findAll();
         colecciones.forEach(coleccion -> {
             //TODO no agregar de nuevo un hecho si ya pertenece (dinamicos, estaticos o manuales)
-           List<Hecho> hechos= hechoService.findAllHechosFromRepository();//tené en cuenta que en el repo de hechos NO estan los hechos proxy
+           List<Hecho> hechos= hechoForColeccionService.findAllHechosFromRepository();//tené en cuenta que en el repo de hechos NO estan los hechos proxy
            hechos.forEach(coleccion::agregarHechoSiCumpleCriterio);
            coleccionRepository.save(coleccion); //todo preguntar si ahora con listas como persistencia, esta linea es medio al pedo, no?
         });
