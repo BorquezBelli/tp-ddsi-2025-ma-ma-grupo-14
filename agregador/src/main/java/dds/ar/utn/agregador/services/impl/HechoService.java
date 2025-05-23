@@ -90,16 +90,19 @@ public class HechoService implements IHechoService {
         IdHecho idHecho = IDTransformer.transformID(idAlfanumerico);
         if(idHecho.getOrigen() == Origen.FuenteEstatica){
             hechoRepository.delete(hechoRepository.findById(idHecho));
-            deleteFromFuente(clienteFuenteEstatica, idHecho.getId());
+            deleteFromFuente(clienteFuenteEstatica, idHecho.getId())
+                    .subscribe();
         }else if( idHecho.getOrigen() == Origen.FuenteDinamica){
             hechoRepository.delete(hechoRepository.findById(idHecho));
-            deleteFromFuente(clienteFuenteDinamica, idHecho.getId());
+            deleteFromFuente(clienteFuenteDinamica, idHecho.getId())
+                    .subscribe();
         }else if(idHecho.getOrigen() == Origen.Manual){
             hechoRepository.delete(hechoRepository.findById(idHecho));
         } else{
-            deleteFromFuente(clienteFuenteProxy, idHecho.getId());
+            deleteFromFuente(clienteFuenteProxy, idHecho.getId())
+                    .subscribe();
         }
-
+        //hago suscribe porque no me importa que pasa con el cliente
     }
 
     private Hecho obtenerHechoAGuardar(HechoInputDTOExternal hDTO){ //debe devolver una instancia de hecho, o ya esta en repo o es nueva, pero si o si esta actual
@@ -159,7 +162,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public Mono<Void> actualizarRepositorio() {
+    public Mono<Void> actualizarRepositorio() { //esta bien que devuelva mono porque lo usa un scheduler
         /*
         Se trae los hechos de fuentes dinamicas y estaticas y a cada uno le hace save
         los hechos manuales se agregan directamente al repositorio
@@ -187,7 +190,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> findAllHechosDTOActuales() {
+    public Mono<List<HechoOutputDTO>> findAllHechosDTOActuales() {//esta bien que devuelva mono porque lo recibe el controller
 
         //obtiene dtos de los hechos no eliminados del repo y del servicio proxy
 
@@ -198,6 +201,9 @@ public class HechoService implements IHechoService {
     @Override
     public Mono<List<Hecho>> findAllHechosActuales(){//este metodo obtiene todos los hechos NO eliminados actuales
         //se trae los hechos de proxy y los del repo no eliminados
+
+        //cuando lo ocupa el controller esta bien que devuelva mono
+        //cuando lo ocupa el controller de colecciones, usa .block() para esperar a si o si recibir los hechos antes de seguir
         return this.getHechosDeFuente(clienteFuenteProxy)
                 .map(listaDeHechosProxy->{
                     List<Hecho> allHechos = hechoRepository.findByEliminado(false);//estaticos, dinamicos y manuales
@@ -219,7 +225,7 @@ public class HechoService implements IHechoService {
                 throw new HechoInvalidoException("No existe hecho en repositorio de hechos");
             return HechoOutputDTO.of(hecho);
         }else{
-            Hecho hecho = getHechoFromFuente(clienteFuenteProxy,idHecho.getId());
+            Hecho hecho = getHechoFromFuente(clienteFuenteProxy,idHecho.getId()); //esta bien que sea bloqueante porque no podemos seguir hasta no recibirlo
             if(hecho==null)//todo como nos enteramos que el hecho recibido no lo encontro la fuente proxy?
                 throw new HechoInvalidoException("Fuente proxy no tiene un hecho con este id");
             return HechoOutputDTO.of(hecho);
@@ -230,6 +236,7 @@ public class HechoService implements IHechoService {
 
     private Mono<List<Hecho>> getHechosDeFuente(WebClient cliente){ //obtiene los hechos NO ELIMINADOS de la fuente pasada por parametro
         //se trae todos los hechos de una fuente A GUARDAR
+        //esta bien que devuelva mono porque es asincronico y ademas es privado
         return cliente
                 .get()
                 .uri("/api/hechos")
@@ -241,6 +248,7 @@ public class HechoService implements IHechoService {
 
     private Hecho getHechoFromFuente(WebClient cliente, Long idLong){
         //SE TRAE UN HECHO ESPECIFICO DE UNA FUENTE A GUARDAR
+        //esta bien que devuelva mono porque es asincronico y ademas es privado
         String uri = String.format("/api/hechos/%s",idLong.toString());
         return cliente
                 .get()
@@ -252,15 +260,14 @@ public class HechoService implements IHechoService {
 
     }
 
-    private void deleteFromFuente(WebClient cliente, Long idLong){
+    private Mono<Void> deleteFromFuente(WebClient cliente, Long idLong){
         //PIDE ELIMINAR UN HECHO ESPECIFIFCO DE UNA FUENTE, NO RETORNA NADA
-        String uri = String.format("/api/hechos/%s",idLong.toString());//todo esto esta bien? no creo
-        cliente
+        //debe operar asincronicamente, por eso devuelve Mono<Void> además no me importa la respuesta
+        return cliente
                 .delete()
-                .uri(uri)
+                .uri(builder -> builder.path("/api/hechos/{id}").build(idLong))
                 .retrieve()
-                .bodyToMono(Void.class)
-                .block();
+                .bodyToMono(Void.class);
     }
 
 

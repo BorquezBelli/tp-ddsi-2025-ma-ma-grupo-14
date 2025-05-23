@@ -69,7 +69,7 @@ public class ColeccionService implements IColeccionService {
         Coleccion coleccion = Coleccion.of(handle,coleccionInputDTO.getTitulo(),coleccionInputDTO.getDescripcion());//service crea coleccion (le pasa handle)
         coleccion.setCriterioDePertenencia(criterioDePertenencia);
 
-        List<Hecho> hechos = hechoService.findAllHechosActuales().block();
+        List<Hecho> hechos = hechoService.findAllHechosActuales().block(); //aca .block() porque debemos esperar si o si antes de seguir
 
         assert hechos != null;
         hechos.forEach(coleccion::agregarHechoSiCumpleCriterio);
