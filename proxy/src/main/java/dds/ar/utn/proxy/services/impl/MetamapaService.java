@@ -107,7 +107,7 @@ public class MetamapaService implements IMetamapaService {
     @Override
     public List<Hecho> buscarHechosDeColeccion(String nombreMetamapa, String identificador) {
         return webClient.get()
-                .uri(this.urlBase(nombreMetamapa) + "/coleccion/{identificador}/hechos")//En teoria esto loa asocia. Hay que probar.
+                .uri(this.urlBase(nombreMetamapa) + "/coleccion/{identificador}/hechos")//En teoria esto los asocia. Hay que probar.
                 .retrieve()
                 .bodyToMono(HechosResponseServiciosExternosDTO.class)
                 .map(hechosResponseServiciosExternosDTO -> hechosResponseServiciosExternosDTO.getHechosDTOS()

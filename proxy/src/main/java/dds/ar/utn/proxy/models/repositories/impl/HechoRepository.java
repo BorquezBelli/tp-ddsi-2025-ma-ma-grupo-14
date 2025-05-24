@@ -39,7 +39,7 @@ public class HechoRepository implements IHechoRepository {
     public Hecho persistirSiNoExiste(Hecho hecho) {
         if (!existsByIdOriginalAndFuente(hecho.getIdFuente())) {
             hecho.setIdSistema(++ultimoId);  // Generación del ID
-            hechos.add(hecho);
+            this.save(hecho);
         }
         return hecho;
     }
