@@ -2,12 +2,8 @@ package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.models.conversores.IConversorColeccionADTO;
 import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
-import dds.ar.utn.proxy.models.conversores.impl.ConversorHechoADTO;
 import dds.ar.utn.proxy.models.dtos.output.ColeccionOutputDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
-import dds.ar.utn.proxy.models.entities.Coleccion;
-import dds.ar.utn.proxy.models.entities.Hecho;
-import dds.ar.utn.proxy.services.IAPIService;
 import dds.ar.utn.proxy.services.IColeccionService;
 import dds.ar.utn.proxy.services.IMetamapaService;
 
