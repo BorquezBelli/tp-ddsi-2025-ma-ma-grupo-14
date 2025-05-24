@@ -16,5 +16,5 @@ public class HechoOutputDTO {
     private Long id;
     private String tipoContenidoMultimedia;
     private String path;
-    private String origen;
+    private Character origen;
 }

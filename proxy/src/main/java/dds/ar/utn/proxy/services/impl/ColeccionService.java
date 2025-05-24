@@ -50,7 +50,7 @@ public class ColeccionService implements IColeccionService {
         hechoOutputDTO.setFecha(hecho.getFecha());
         hechoOutputDTO.setTipoContenidoMultimedia(hecho.getTipoContenidoMultimedia());
         hechoOutputDTO.setPath(hecho.getPath());
-        hechoOutputDTO.setOrigen("Proxy");
+        hechoOutputDTO.setOrigen('p');
         return hechoOutputDTO;
     }
 }
