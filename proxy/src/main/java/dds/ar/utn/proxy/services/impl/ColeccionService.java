@@ -1,5 +1,7 @@
 package dds.ar.utn.proxy.services.impl;
 
+import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
+import dds.ar.utn.proxy.models.conversores.impl.ConversorHechoADTO;
 import dds.ar.utn.proxy.models.dtos.output.ColeccionOutputDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Coleccion;
@@ -12,9 +14,11 @@ import java.util.List;
 
 public class ColeccionService implements IColeccionService {
     private final IMetamapaService metamapaService;
+    private final IConversorHechoADTO conversorHechoADTO;
 
-    public ColeccionService(IAPIService apiDesastresNaturalesService, IMetamapaService metamapaService) {
+    public ColeccionService(IMetamapaService metamapaService, IConversorHechoADTO conversorHechoADTO) {
         this.metamapaService = metamapaService;
+        this.conversorHechoADTO = conversorHechoADTO;
     }
 
     @Override
@@ -24,7 +28,7 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechosDeLaColeccionDe(String nombreMetamapa, String handle) {
-        return this.metamapaService.buscarHechosDeColeccion(nombreMetamapa , handle).stream().map(this::convertirHechoADTO).toList();
+        return this.metamapaService.buscarHechosDeColeccion(nombreMetamapa , handle).stream().map(conversorHechoADTO::convertirHechoADTO).toList();
     }
 
     private ColeccionOutputDTO convertirColeccionADTO(Coleccion coleccion){
@@ -34,21 +38,5 @@ public class ColeccionService implements IColeccionService {
         coleccionOutputDTO.setHandle(coleccion.getHandle());
         return coleccionOutputDTO;
 
-    }
-
-    //NOTA: No me gusta que este metodo este repetido aca y en HechoService. TODO pensar solucion
-    private HechoOutputDTO convertirHechoADTO(Hecho hecho){
-        HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-        hechoOutputDTO.setId(hecho.getIdSistema());
-        hechoOutputDTO.setTitulo(hecho.getTitulo());
-        hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoOutputDTO.setCategoria(hecho.getCategoria());
-        hechoOutputDTO.setLatitud(hecho.getLatitud());
-        hechoOutputDTO.setLongitud(hecho.getLongitud());
-        hechoOutputDTO.setFecha(hecho.getFecha());
-        hechoOutputDTO.setTipoContenidoMultimedia(hecho.getTipoContenidoMultimedia());
-        hechoOutputDTO.setPath(hecho.getPath());
-        hechoOutputDTO.setOrigen('p');
-        return hechoOutputDTO;
     }
 }

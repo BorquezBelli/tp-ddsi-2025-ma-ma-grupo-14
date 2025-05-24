@@ -1,5 +1,6 @@
 package dds.ar.utn.proxy.services.impl;
 
+import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -18,13 +19,17 @@ public class HechoService implements IHechoService {
     private final IHechoRepository hechoRepository;
     private final IAPIService apiDesastresNaturalesService;
     private final IMetamapaService metamapaService;
+    private final IConversorHechoADTO conversorHechoADTO;
 
     public HechoService(IHechoRepository hechoRepository,
-                        IAPIService apiDesastresNaturalesService, IMetamapaService metamapaService) {
+                        IAPIService apiDesastresNaturalesService,
+                        IMetamapaService metamapaService,
+                        IConversorHechoADTO conversorHechoADTO) {
 
         this.hechoRepository = hechoRepository;
         this.apiDesastresNaturalesService = apiDesastresNaturalesService;
         this.metamapaService = metamapaService;
+        this.conversorHechoADTO = conversorHechoADTO;
     }
 
 
@@ -34,7 +39,7 @@ public class HechoService implements IHechoService {
         List<Hecho> hechosAPIs = this.apiDesastresNaturalesService.buscarTodosLosHechos();
 
         List<Hecho> todosLosHechos = Stream.concat(hechosMetamapas.stream(), hechosAPIs.stream()).toList();
-        return todosLosHechos.stream().map(this::convertirHechosADTOs).toList();
+        return todosLosHechos.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
     }
 
     @Override
@@ -47,29 +52,14 @@ public class HechoService implements IHechoService {
 
         Filtro filtro = Filtro.of(categoria, fecha_reporte_desde, fecha_reporte_hasta, fecha_acontecimiento_desde, fecha_acontecimiento_hasta, ubicacion);
         List<Hecho> todosLosHechosFiltrados =  this.metamapaService.buscarTodosLosHechosFiltrando(filtro);
-        return todosLosHechosFiltrados.stream().map(this::convertirHechosADTOs).toList();
+        return todosLosHechosFiltrados.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
 
     }
 
     @Override
     public HechoOutputDTO eliminar(Long id) {
         Hecho hechoElminado = this.hechoRepository.delete(id);
-        return convertirHechosADTOs(hechoElminado);
+        return conversorHechoADTO.convertirHechoADTO(hechoElminado);
     }
 
-
-    private HechoOutputDTO convertirHechosADTOs(Hecho hecho){
-        HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-        hechoOutputDTO.setId(hecho.getIdSistema());
-        hechoOutputDTO.setTitulo(hecho.getTitulo());
-        hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoOutputDTO.setCategoria(hecho.getCategoria());
-        hechoOutputDTO.setLatitud(hecho.getLatitud());
-        hechoOutputDTO.setLongitud(hecho.getLongitud());
-        hechoOutputDTO.setFecha(hecho.getFecha());
-        hechoOutputDTO.setTipoContenidoMultimedia(hecho.getTipoContenidoMultimedia());
-        hechoOutputDTO.setPath(hecho.getPath());
-        hechoOutputDTO.setOrigen('p');
-        return hechoOutputDTO;
-    }
 }
