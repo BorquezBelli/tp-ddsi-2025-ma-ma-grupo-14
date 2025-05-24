@@ -43,8 +43,8 @@ public class HechoService implements IHechoService {
                                                               String fecha_acontecimiento_desde,
                                                               String fecha_acontecimiento_hasta,
                                                               String ubicacion) {
-        this.metamapaService.buscarTodosLosHechosFiltrando(categoria, fecha_reporte_desde,fecha_reporte_hasta,fecha_acontecimiento_desde,fecha_acontecimiento_hasta,ubicacion);
-        return hechoRepository.findAll().stream().map(this::convertirHechosADTOs).toList(); //ESTO VA A TENER QUE CAMBIAR
+        List<Hecho> todosLosHechosFiltrados =  this.metamapaService.buscarTodosLosHechosFiltrando(categoria, fecha_reporte_desde,fecha_reporte_hasta,fecha_acontecimiento_desde,fecha_acontecimiento_hasta,ubicacion);
+        return todosLosHechosFiltrados.stream().map(this::convertirHechosADTOs).toList();
     }
 
     @Override
