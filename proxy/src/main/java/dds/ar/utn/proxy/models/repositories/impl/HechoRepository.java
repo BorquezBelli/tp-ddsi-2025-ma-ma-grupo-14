@@ -14,13 +14,14 @@ public class HechoRepository implements IHechoRepository {
     private Long ultimoId = 0L; //No me preocupa mucho la logica, en un futuro el ID lo va a poner la BD
 
     @Override
-    public boolean existsByIdOriginalAndFuente(String id) {
-        return hechos.stream().anyMatch(hecho -> hecho.getIdFuente().equals(id));
+    public Hecho existsByIdOriginalAndFuente(String id) { //CAMBIAR NOMBRE
+        return hechos.stream().filter(hecho -> hecho.getIdFuente().equals(id)).findFirst().orElse(null);
     }
 
     @Override
-    public void save(Hecho hecho) {
+    public Hecho save(Hecho hecho) {
         hechos.add(hecho);
+        return hecho;
     }
 
     @Override
@@ -36,12 +37,29 @@ public class HechoRepository implements IHechoRepository {
     //POR AHORA A ESTA FUNCION SE ESTA LLEGANDO DE FORMA SECUENCIAL, ES DECIR NO VA A PASAR QUE DOS HECHOS LLEGUEN AL MISMO TIEPMO,
     //PERO ESTAR ATENTO A SI LLEGO A IMPLEMENTAR PARALELISMO Y AHI NECESITO HACER UN ATOMIC O ALGO ASI
     @Override
-    public Hecho persistirSiNoExiste(Hecho hecho) {
-        if (!existsByIdOriginalAndFuente(hecho.getIdFuente())) {
+    public Hecho persistirSiNoExiste(Hecho hecho) { //CAMBIAR NOMBRE
+        Hecho hechoEnRepository = existsByIdOriginalAndFuente(hecho.getIdFuente());
+
+        if (hechoEnRepository == null) {
             hecho.setIdSistema(++ultimoId);  // Generación del ID
-            this.save(hecho);
+            return save(hecho);
+        }else{
+            return actualizarHechoExistente(hechoEnRepository, hecho);
         }
-        return hecho;
+    }
+
+    private Hecho actualizarHechoExistente(Hecho hechoEnRepository, Hecho hechoConNuevosDatos){
+        hechoEnRepository.setNombreFuente(hechoConNuevosDatos.getNombreFuente());
+        hechoEnRepository.setTitulo(hechoConNuevosDatos.getTitulo());
+        hechoEnRepository.setDescripcion(hechoConNuevosDatos.getDescripcion());
+        hechoEnRepository.setCategoria(hechoConNuevosDatos.getCategoria());
+        hechoEnRepository.setLatitud(hechoConNuevosDatos.getLatitud());
+        hechoEnRepository.setLongitud(hechoConNuevosDatos.getLongitud());
+        hechoEnRepository.setFecha(hechoConNuevosDatos.getFecha());
+        hechoEnRepository.setTipoContenidoMultimedia(hechoConNuevosDatos.getTipoContenidoMultimedia());
+        hechoEnRepository.setPath(hechoConNuevosDatos.getPath());
+
+        return save(hechoEnRepository);
     }
 
     @Override
