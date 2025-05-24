@@ -34,7 +34,7 @@ public class HechosService implements IHechosService {
         hechoDTO.setLatitud(hecho.getLatitud());
         hechoDTO.setLongitud(hecho.getLongitud());
         hechoDTO.setFecha(hecho.getFecha().toString());
-        hechoDTO.setId(hecho.getHechoId());
+        hechoDTO.setId(hecho.getId());
         hechoDTO.setTipoContenidoMultimedia(hechoDTO.getTipoContenidoMultimedia());
         hechoDTO.setPath(hecho.getPath());
         return hechoDTO;

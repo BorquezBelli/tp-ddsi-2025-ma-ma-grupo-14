@@ -29,7 +29,7 @@ public class CategoriasService implements ICategoriasService {
     private CategoriaOutputDTO categoriaOutputDTO(Categoria categoria) {
         CategoriaOutputDTO categoriaDTO = new CategoriaOutputDTO();
         categoriaDTO.setCategoria(categoria.getNombre());
-        categoriaDTO.setId(categoria.getCategoriaId());
+        categoriaDTO.setId(categoria.getId());
         return categoriaDTO;
     }
 }
