@@ -1,6 +1,7 @@
 package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.config.APIExternaConfig;
+import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -19,14 +20,16 @@ import java.util.stream.Stream;
 @Service
 public class APIService implements IAPIService {
     private final WebClient webClient;
-    private final APIExternaConfig apiExternaConfig; //CAMBIAR POR UN CONFIG SOLO PARA APIs
+    private final APIExternaConfig apiExternaConfig;
     private final IHechoRepository hechoRepository;
+    private final IConversorDTOAHecho conversorDTOAHecho;
 
 
-    public APIService(APIExternaConfig apiExternaConfig, WebClient.Builder webClientBuilder, IHechoRepository hechoRepository) {
+    public APIService(APIExternaConfig apiExternaConfig, WebClient.Builder webClientBuilder, IHechoRepository hechoRepository, IConversorDTOAHecho conversorDTOAHecho) {
         this.webClient = webClientBuilder.build();
         this.apiExternaConfig = apiExternaConfig;
         this.hechoRepository = hechoRepository;
+        this.conversorDTOAHecho = conversorDTOAHecho;
     }
 
     //PENSAR EN HACER USAR EL PATRON TEMPLATE METOD CON APIService
@@ -42,7 +45,7 @@ public class APIService implements IAPIService {
         try {
             List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDesdeInstancia(instancia);
             return hechosDTO.stream()
-                    .map(dto -> convertirDTOAHecho(dto, instancia.getId()))
+                    .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId()))
                     .map(hechoRepository::persistirHecho);
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
@@ -65,23 +68,8 @@ public class APIService implements IAPIService {
         return instancia.getUrl() + instancia.getGetHechos();
     }
 
-    private Hecho convertirDTOAHecho(HechoServiciosExternosDTO dto, String nombreFuente) {
-        return Hecho.of(
-                nombreFuente + ":" + dto.getId(), //Le pongo ese : para que despues con la funcion SPLIT poder sacar el ID exacto por si lo necesito
-                dto.getTitulo(),
-                dto.getDescripcion(),
-                dto.getCategoria(),
-                dto.getLatitud(),
-                dto.getLongitud(),
-                dto.getFecha_hecho(),
-                dto.getTipoContenidoMultimedia(),
-                dto.getPath(),
-                false);
-    }
-
-
     @Override
     public Hecho buscarHechoPorID(Long id) {
-        return null;
+        return null; //TODO
     }
 }

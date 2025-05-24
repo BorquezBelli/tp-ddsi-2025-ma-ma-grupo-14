@@ -1,5 +1,6 @@
 package dds.ar.utn.proxy.services.impl;
 
+import dds.ar.utn.proxy.models.conversores.IConversorColeccionADTO;
 import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
 import dds.ar.utn.proxy.models.conversores.impl.ConversorHechoADTO;
 import dds.ar.utn.proxy.models.dtos.output.ColeccionOutputDTO;
@@ -15,15 +16,17 @@ import java.util.List;
 public class ColeccionService implements IColeccionService {
     private final IMetamapaService metamapaService;
     private final IConversorHechoADTO conversorHechoADTO;
+    private final IConversorColeccionADTO conversorColeccionADTO;
 
-    public ColeccionService(IMetamapaService metamapaService, IConversorHechoADTO conversorHechoADTO) {
+    public ColeccionService(IMetamapaService metamapaService, IConversorHechoADTO conversorHechoADTO, IConversorColeccionADTO conversorColeccionADTO) {
         this.metamapaService = metamapaService;
         this.conversorHechoADTO = conversorHechoADTO;
+        this.conversorColeccionADTO = conversorColeccionADTO;
     }
 
     @Override
     public List<ColeccionOutputDTO> buscarTodasLasColeccionesDe(String nombreMetamapa) {
-        return this.metamapaService.buscarTodasLasColecciones(nombreMetamapa).stream().map(this::convertirColeccionADTO).toList();
+        return this.metamapaService.buscarTodasLasColecciones(nombreMetamapa).stream().map(conversorColeccionADTO::convertirColeccionADTO).toList();
     }
 
     @Override
@@ -31,12 +34,4 @@ public class ColeccionService implements IColeccionService {
         return this.metamapaService.buscarHechosDeColeccion(nombreMetamapa , handle).stream().map(conversorHechoADTO::convertirHechoADTO).toList();
     }
 
-    private ColeccionOutputDTO convertirColeccionADTO(Coleccion coleccion){
-        ColeccionOutputDTO coleccionOutputDTO = new ColeccionOutputDTO();
-        coleccionOutputDTO.setTitulo(coleccion.getTitulo());
-        coleccionOutputDTO.setDescripcion(coleccion.getDescripcion());
-        coleccionOutputDTO.setHandle(coleccion.getHandle());
-        return coleccionOutputDTO;
-
-    }
 }

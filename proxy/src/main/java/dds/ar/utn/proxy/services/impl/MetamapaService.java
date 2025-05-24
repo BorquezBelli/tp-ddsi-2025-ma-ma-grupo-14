@@ -1,6 +1,9 @@
 package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.config.MetamapaExternoConfig;
+import dds.ar.utn.proxy.models.conversores.IConversorDTOAColeccion;
+import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
+import dds.ar.utn.proxy.models.conversores.IConversorSolicitudADTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionResponseMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
@@ -28,11 +31,22 @@ public class MetamapaService implements IMetamapaService {
     private final WebClient webClient;
     private final MetamapaExternoConfig metamapaExternoConfig;
     private final IHechoRepository hechoRepository;
+    private final IConversorDTOAHecho conversorDTOAHecho;
+    private final IConversorDTOAColeccion conversorDTOAColeccion;
+    private final IConversorSolicitudADTO conversorSolicitudADTO;
 
-    public MetamapaService(MetamapaExternoConfig metamapaExternoConfig, WebClient.Builder webClientBuilder, IHechoRepository hechoRepository) {
+    public MetamapaService(MetamapaExternoConfig metamapaExternoConfig,
+                           WebClient.Builder webClientBuilder,
+                           IHechoRepository hechoRepository,
+                           IConversorDTOAHecho conversorDTOAHecho,
+                           IConversorDTOAColeccion conversorDTOAColeccion,
+                           IConversorSolicitudADTO conversorSolicitudADTO) {
         this.webClient = webClientBuilder.build();
         this.metamapaExternoConfig = metamapaExternoConfig;
         this.hechoRepository = hechoRepository;
+        this.conversorDTOAHecho = conversorDTOAHecho;
+        this.conversorDTOAColeccion = conversorDTOAColeccion;
+        this.conversorSolicitudADTO = conversorSolicitudADTO;
     }
 
     //PENSAR EN HACER USAR EL PATRON TEMPLATE METOD CON APIService
@@ -48,7 +62,7 @@ public class MetamapaService implements IMetamapaService {
         try {
             List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDesdeInstancia(instancia);
             return hechosDTO.stream()
-                    .map(dto -> convertirDTOAHecho(dto, instancia.getId()))
+                    .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId()))
                     .map(hechoRepository::persistirHecho);
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
@@ -70,20 +84,6 @@ public class MetamapaService implements IMetamapaService {
         return instancia.getUrl() + "/hechos";
     }
 
-    private Hecho convertirDTOAHecho(HechoServiciosExternosDTO dto, String nombreFuente) {
-        return Hecho.of(
-                nombreFuente + ":" + dto.getId(), //Le pongo ese : para que despues con la funcion SPLIT poder sacar el ID exacto por si lo necesito
-                dto.getTitulo(),
-                dto.getDescripcion(),
-                dto.getCategoria(),
-                dto.getLatitud(),
-                dto.getLongitud(),
-                dto.getFecha_hecho(),
-                dto.getTipoContenidoMultimedia(),
-                dto.getPath(),
-                false);
-    }
-
     @Override
     public List<Coleccion> buscarTodasLasColecciones(String nombreMetamapa) {
         return webClient.get()
@@ -91,7 +91,7 @@ public class MetamapaService implements IMetamapaService {
                 .retrieve()
                 .bodyToMono(ColeccionResponseMetamapaDTO.class)
                 .map(coleccionResponseMetamapaDTO -> coleccionResponseMetamapaDTO.getColeccionesDTO()
-                        .stream().map(this::convertirDTOAColeccion).toList())
+                        .stream().map(conversorDTOAColeccion::convertirDTOAColeccion).toList())
                 .block();
     }
 
@@ -103,13 +103,6 @@ public class MetamapaService implements IMetamapaService {
                 .orElse(null);
     }
 
-    private Coleccion convertirDTOAColeccion(ColeccionMetamapaDTO dto){
-        return Coleccion.of(
-                dto.getTitulo(),
-                dto.getDescripcion(),
-                dto.getHandle());
-    }
-
 
 
     @Override
@@ -119,7 +112,7 @@ public class MetamapaService implements IMetamapaService {
                 .retrieve()
                 .bodyToMono(HechosResponseServiciosExternosDTO.class)
                 .map(hechosResponseServiciosExternosDTO -> hechosResponseServiciosExternosDTO.getHechosDTOS()
-                        .stream().map(hechoDTO -> this.convertirDTOAHecho(hechoDTO, nombreMetamapa)).toList())
+                        .stream().map(hechoDTO -> this.conversorDTOAHecho.convertirDTOAHecho(hechoDTO, nombreMetamapa)).toList())
                 .block();
     }
 
@@ -130,7 +123,7 @@ public class MetamapaService implements IMetamapaService {
 
         webClient.post()
                 .uri(this.urlBase(nombreMetamapa) + "/solicitudes")
-                .bodyValue(this.convertirSolicitudADTO(solicitudEliminacion))
+                .bodyValue(this.conversorSolicitudADTO.convertirSolicitudADTO(solicitudEliminacion))
                 .retrieve()
                 .bodyToMono(Boolean.class)
                 .block();
@@ -138,12 +131,6 @@ public class MetamapaService implements IMetamapaService {
         return solicitudEliminacion;
     }
 
-    private SolicitudDeEliminacionOutputDTO convertirSolicitudADTO(SolicitudDeEliminacion solicitudDeEliminacion){
-        SolicitudDeEliminacionOutputDTO solicitudDeEliminacionOutputDTO = new SolicitudDeEliminacionOutputDTO();
-        solicitudDeEliminacionOutputDTO.setIdHecho(solicitudDeEliminacion.getIdHecho());
-        solicitudDeEliminacionOutputDTO.setJustificacion(solicitudDeEliminacion.getJustificacion());
-        return solicitudDeEliminacionOutputDTO;
-    }
 
     @Override
     public List<Hecho> buscarTodosLosHechosFiltrando(Filtro filtro) {
@@ -157,7 +144,7 @@ public class MetamapaService implements IMetamapaService {
         try {
             List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosfiltradosDesdeInstancia(instancia,filtro);
             return hechosDTO.stream()
-                    .map(dto -> convertirDTOAHecho(dto, instancia.getId()))
+                    .map(dto -> this.conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId()))
                     .map(hechoRepository::persistirHecho);
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
