@@ -19,6 +19,7 @@ import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
 
+import dds.ar.utn.agregador.services.IColeccionForSchedulerService;
 import dds.ar.utn.agregador.services.IColeccionService;
 import dds.ar.utn.agregador.services.IHechoForColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +34,7 @@ import java.util.List;
 
 
 @Service
-public class ColeccionService implements IColeccionService {
+public class ColeccionService implements IColeccionService, IColeccionForSchedulerService {
 
 
     @Autowired

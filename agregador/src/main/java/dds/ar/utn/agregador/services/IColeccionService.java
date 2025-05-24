@@ -16,5 +16,5 @@ public interface IColeccionService {
     public void eliminar(String handle);
     public List<HechoOutputDTO> navegarColeccion(String handle, ICondicionInputDTO... condicionesInputDTO);
     public boolean establecerCriterioDePertenencia(String handle, ICondicionInputDTO... condicionesInputDTO );//para este ver bien como se usar query params
-    public void actualizarColecciones();
+
 }
