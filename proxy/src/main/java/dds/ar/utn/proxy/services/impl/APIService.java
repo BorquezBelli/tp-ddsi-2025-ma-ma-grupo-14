@@ -1,6 +1,7 @@
 package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.config.APIExternaConfig;
+import dds.ar.utn.proxy.config.MetamapaExternoConfig;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -29,32 +30,35 @@ public class APIService implements IAPIService {
         this.hechoRepository = hechoRepository;
     }
 
-    //NOTAS:
-    //Esta funcion en esta entrega podria ser mas facil? Si, pero me imagino que nos vamos a tener que integrar a mas de una api entonces hago una generica
-    //para que permita tener mas apis conectadas
-    @Override
-    public List<Hecho> buscarTodosLosHechos() {
-        return apiExternaConfig.getIntancias().stream()
-                .flatMap(instancia -> {
-                    try {
-                        return webClient.get()
-                                .uri(construirUriParaInstancia(instancia))
-                                .headers(headers -> headers.set("Authorization", "Bearer " + instancia.getKey()))
-                                .retrieve()
-                                .bodyToMono(HechosResponseServiciosExternosDTO.class)
-                                .blockOptional()
-                                .map(dto -> dto.getHechosDTOS().stream()
-                                        .map(hechoDTO -> convertirDTOAHecho(hechoDTO, instancia.getId()))  // Convertir cada DTO a Hecho
-                                        .collect(Collectors.toList()))
-                                .orElse(Collections.emptyList())
-                                .stream()
-                                .map(hechoRepository::persistirSiNoExiste);
-                    } catch (Exception e) {
-                        log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
-                        return Stream.empty();
-                    }
-                })
-                .collect(Collectors.toList());
+    //PENSAR EN HACER USAR EL PATRON TEMPLATE METOD CON APIService
+   @Override
+   public List<Hecho> buscarTodosLosHechos() {
+       return apiExternaConfig.getIntancias().stream()
+               .flatMap(this::procesarInstancia)
+               .collect(Collectors.toList());
+   }
+
+    private Stream<Hecho> procesarInstancia(APIExternaConfig.Instancia instancia) {
+        try {
+            List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDesdeInstancia(instancia);
+            return hechosDTO.stream()
+                    .map(dto -> convertirDTOAHecho(dto, instancia.getId()))
+                    .map(hechoRepository::persistirSiNoExiste);
+        } catch (Exception e) {
+            log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            return Stream.empty();
+        }
+    }
+
+    private List<HechoServiciosExternosDTO> obtenerHechosDesdeInstancia(APIExternaConfig.Instancia instancia) {
+        return webClient.get()
+                .uri(construirUriParaInstancia(instancia))
+                .headers(headers -> headers.set("Authorization", "Bearer " + instancia.getKey()))
+                .retrieve()
+                .bodyToMono(HechosResponseServiciosExternosDTO.class)
+                .blockOptional()
+                .map(HechosResponseServiciosExternosDTO::getHechosDTOS)
+                .orElse(Collections.emptyList());
     }
 
     private String construirUriParaInstancia (APIExternaConfig.Instancia instancia){

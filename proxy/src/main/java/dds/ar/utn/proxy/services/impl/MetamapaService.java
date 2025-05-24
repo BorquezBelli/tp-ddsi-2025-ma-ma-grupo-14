@@ -34,10 +34,11 @@ public class MetamapaService implements IMetamapaService {
         this.hechoRepository = hechoRepository;
     }
 
+    //PENSAR EN HACER USAR EL PATRON TEMPLATE METOD CON APIService
     @Override
     public List<Hecho> buscarTodosLosHechos() {
         return metamapaExternoConfig.getIntancias().stream()
-                .flatMap(this::procesarInstancia) //flatMap hace que en vez de ser lista de listas es una lista sola de hechos
+                .flatMap(this::procesarInstancia)
                 .collect(Collectors.toList());
     }
 
