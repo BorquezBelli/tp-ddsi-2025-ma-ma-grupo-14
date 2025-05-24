@@ -19,6 +19,7 @@ import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.IHechoForColeccionService;
+import dds.ar.utn.agregador.services.IHechoForSchedulerService;
 import dds.ar.utn.agregador.services.IHechoForSolicitudService;
 import dds.ar.utn.agregador.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +35,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
-public class HechoService implements IHechoService, IHechoForColeccionService , IHechoForSolicitudService {
+public class HechoService implements IHechoService, IHechoForColeccionService , IHechoForSolicitudService, IHechoForSchedulerService {
 
     @Autowired
     private IHechoRepository hechoRepository;

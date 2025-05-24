@@ -21,7 +21,7 @@ public interface IHechoService {
     public HechoOutputDTO buscarHechoDTOPorIdAlfanumerico(String idAlfanumerico);
     public HechoOutputDTO crearHechoManualmente(HechoInputDTO hechoInputDTO);
     public Mono<List<HechoOutputDTO>> buscarTodosLosHechosDTOActuales();//este es para el visualizador
-    public Mono<Void> actualizarRepositorio();
+
 
 
 }

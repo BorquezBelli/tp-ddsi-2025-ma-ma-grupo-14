@@ -1,7 +1,8 @@
 package dds.ar.utn.agregador.schedulers;
 
 
-import dds.ar.utn.agregador.services.IHechoService;
+import dds.ar.utn.agregador.services.IHechoForSchedulerService;
+
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.slf4j.Logger;
@@ -10,10 +11,10 @@ import org.slf4j.LoggerFactory;
 @Component
 public class HechoScheduler {
 
-    private final IHechoService hechoService;
+    private final IHechoForSchedulerService hechoService;
     private static final Logger logger = LoggerFactory.getLogger(HechoScheduler.class);
 
-    public HechoScheduler(IHechoService hechoService) {
+    public HechoScheduler(IHechoForSchedulerService hechoService) {
         this.hechoService = hechoService;
     }
 
