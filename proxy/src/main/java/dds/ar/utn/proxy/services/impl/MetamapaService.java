@@ -47,7 +47,7 @@ public class MetamapaService implements IMetamapaService {
             List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDesdeInstancia(instancia);
             return hechosDTO.stream()
                     .map(dto -> convertirDTOAHecho(dto, instancia.getId()))
-                    .map(hechoRepository::persistirSiNoExiste);
+                    .map(hechoRepository::persistirHecho);
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();

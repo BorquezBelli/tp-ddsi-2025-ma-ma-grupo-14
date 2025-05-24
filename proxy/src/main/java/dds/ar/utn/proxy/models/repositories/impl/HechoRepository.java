@@ -14,7 +14,7 @@ public class HechoRepository implements IHechoRepository {
     private Long ultimoId = 0L; //No me preocupa mucho la logica, en un futuro el ID lo va a poner la BD
 
     @Override
-    public Hecho existsByIdOriginalAndFuente(String id) { //CAMBIAR NOMBRE
+    public Hecho findByIDFuente(String id) { //CAMBIAR NOMBRE
         return hechos.stream().filter(hecho -> hecho.getIdFuente().equals(id)).findFirst().orElse(null);
     }
 
@@ -37,8 +37,8 @@ public class HechoRepository implements IHechoRepository {
     //POR AHORA A ESTA FUNCION SE ESTA LLEGANDO DE FORMA SECUENCIAL, ES DECIR NO VA A PASAR QUE DOS HECHOS LLEGUEN AL MISMO TIEPMO,
     //PERO ESTAR ATENTO A SI LLEGO A IMPLEMENTAR PARALELISMO Y AHI NECESITO HACER UN ATOMIC O ALGO ASI
     @Override
-    public Hecho persistirSiNoExiste(Hecho hecho) { //CAMBIAR NOMBRE
-        Hecho hechoEnRepository = existsByIdOriginalAndFuente(hecho.getIdFuente());
+    public Hecho persistirHecho(Hecho hecho) { //CAMBIAR NOMBRE
+        Hecho hechoEnRepository = findByIDFuente(hecho.getIdFuente());
 
         if (hechoEnRepository == null) {
             hecho.setIdSistema(++ultimoId);  // Generación del ID

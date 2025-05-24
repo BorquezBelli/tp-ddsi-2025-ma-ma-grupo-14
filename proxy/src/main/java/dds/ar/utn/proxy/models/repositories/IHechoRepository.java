@@ -5,10 +5,10 @@ import dds.ar.utn.proxy.models.entities.Hecho;
 import java.util.List;
 
 public interface IHechoRepository {
-    Hecho existsByIdOriginalAndFuente(String idFuente);
+    Hecho findByIDFuente(String idFuente);
     Hecho save(Hecho hecho);
     public List<Hecho> findAll();
     public Hecho buscarPorId(Long id);
-    Hecho persistirSiNoExiste(Hecho hecho);
+    Hecho persistirHecho(Hecho hecho);
     boolean delete(Long id);
 }

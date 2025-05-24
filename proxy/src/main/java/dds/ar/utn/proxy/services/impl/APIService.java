@@ -1,7 +1,6 @@
 package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.config.APIExternaConfig;
-import dds.ar.utn.proxy.config.MetamapaExternoConfig;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -43,7 +42,7 @@ public class APIService implements IAPIService {
             List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDesdeInstancia(instancia);
             return hechosDTO.stream()
                     .map(dto -> convertirDTOAHecho(dto, instancia.getId()))
-                    .map(hechoRepository::persistirSiNoExiste);
+                    .map(hechoRepository::persistirHecho);
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();
