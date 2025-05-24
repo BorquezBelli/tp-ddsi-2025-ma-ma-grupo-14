@@ -1,8 +1,11 @@
 package dds.ar.utn.estatica.models.entities;
 
+import lombok.Getter;
+import lombok.Setter;
+
 public class Categoria {
     private final String nombre;
-    private Long categoriaId;
+    @Getter @Setter private Long categoriaId;
     public Categoria(String nombre) {
         this.nombre = nombre;
     }

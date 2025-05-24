@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 public class SolicitudDeEliminacionOutputDTO {
-    private Long solicitudId;
+    private Long id;
     private String justificacion;
     private Long hechoId;
     private String fechaYHoraDeCreacion;

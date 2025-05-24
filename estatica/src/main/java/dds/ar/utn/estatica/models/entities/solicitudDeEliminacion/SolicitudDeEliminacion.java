@@ -13,8 +13,8 @@ public class SolicitudDeEliminacion {
     @Getter private Hecho hecho;
 
     @Getter LocalDateTime fechaYHoraDeCreacion;
-    private LocalDateTime fechaYHoraDeEvaluacion = null;
-    private String nombreDeEvaluador = null;
+    @Getter private LocalDateTime fechaYHoraDeEvaluacion = null;
+    @Getter private String nombreDeEvaluador = null;
     private static Integer longMinCaracteres=500;
     @Getter @Setter EstadoDeSolicitud estado;
     public SolicitudDeEliminacion(Hecho hecho, String justificacion) { //no queremos dejar crear solicitudes de menos de 500 caracteres

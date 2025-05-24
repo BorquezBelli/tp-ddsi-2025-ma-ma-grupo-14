@@ -5,5 +5,4 @@ import lombok.Data;
 @Data
 public class CategoriaInputDTO {
     private String categoria;
-    private Long id;
 }

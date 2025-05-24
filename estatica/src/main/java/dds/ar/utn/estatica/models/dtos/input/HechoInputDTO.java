@@ -10,5 +10,4 @@ public class HechoInputDTO {
     private Double latitud;
     private Double longitud;
     private String fecha;
-    private Long id;
 }
