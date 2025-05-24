@@ -11,11 +11,9 @@ import dds.ar.utn.proxy.services.IMetamapaService;
 import java.util.List;
 
 public class ColeccionService implements IColeccionService {
-    private final IAPIService apiDesastresNaturalesService;
     private final IMetamapaService metamapaService;
 
     public ColeccionService(IAPIService apiDesastresNaturalesService, IMetamapaService metamapaService) {
-        this.apiDesastresNaturalesService = apiDesastresNaturalesService;
         this.metamapaService = metamapaService;
     }
 
