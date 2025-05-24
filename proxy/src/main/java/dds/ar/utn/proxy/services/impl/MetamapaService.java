@@ -39,6 +39,7 @@ public class MetamapaService implements IMetamapaService {
     public List<Hecho> buscarTodosLosHechos() {
         return metamapaExternoConfig.getIntancias().stream()
                 .flatMap(this::procesarInstancia)
+                .filter(hecho -> !hecho.getEliminado())
                 .collect(Collectors.toList());
     }
 

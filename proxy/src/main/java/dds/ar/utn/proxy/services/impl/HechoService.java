@@ -9,6 +9,7 @@ import dds.ar.utn.proxy.services.IMetamapaService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 @Service
 public class HechoService implements IHechoService {
@@ -28,9 +29,11 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechos(){
-        this.metamapaService.buscarTodosLosHechos();
-        this.apiDesastresNaturalesService.buscarTodosLosHechos();
-        return hechoRepository.findAll().stream().map(this::convertirHechosADTOs).toList();
+        List<Hecho> hechosMetamapas = this.metamapaService.buscarTodosLosHechos();
+        List<Hecho> hechosAPIs = this.apiDesastresNaturalesService.buscarTodosLosHechos();
+
+        List<Hecho> todosLosHechos = Stream.concat(hechosMetamapas.stream(), hechosAPIs.stream()).toList();
+        return todosLosHechos.stream().map(this::convertirHechosADTOs).toList();
     }
 
     @Override

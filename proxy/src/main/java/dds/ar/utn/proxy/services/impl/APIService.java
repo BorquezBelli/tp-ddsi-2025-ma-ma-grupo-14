@@ -34,6 +34,7 @@ public class APIService implements IAPIService {
    public List<Hecho> buscarTodosLosHechos() {
        return apiExternaConfig.getIntancias().stream()
                .flatMap(this::procesarInstancia)
+               .filter(hecho -> !hecho.getEliminado())
                .collect(Collectors.toList());
    }
 
