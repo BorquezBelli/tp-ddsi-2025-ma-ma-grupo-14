@@ -52,7 +52,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public boolean eliminar(Long id) {
+    public Hecho eliminar(Long id) {
         return this.hechoRepository.delete(id);
     }
 

@@ -63,15 +63,11 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public boolean delete(Long id) {
-        return hechos.stream()
-                .filter(hecho -> Objects.equals(hecho.getIdSistema(), id))
-                .findFirst()
-                .map(hecho -> {
-                    hecho.setEliminado(true);
-                    return true;
-                })
-                .orElse(false);
+    public Hecho delete(Long id) {
+        Hecho hechoAEliminar =  hechos.stream().filter(hecho -> Objects.equals(hecho.getIdSistema(), id)).findFirst().orElse(null);
+        hechoAEliminar.setEliminado(true);
+        this.save(hechoAEliminar);
+        return hechoAEliminar;
     }
 }
 

@@ -10,5 +10,5 @@ public interface IHechoRepository {
     public List<Hecho> findAll();
     public Hecho buscarPorId(Long id);
     Hecho persistirHecho(Hecho hecho);
-    boolean delete(Long id);
+    Hecho delete(Long id);
 }
