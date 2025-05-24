@@ -5,42 +5,37 @@ import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Repository
 public class ColeccionRepository implements IColeccionRepository {
 
-    private final List<Coleccion> colecciones;
+    private final Map<String,Coleccion> colecciones;
 
     public ColeccionRepository() {
-        colecciones = new ArrayList<Coleccion>();
+        colecciones = new HashMap<>();
     }
 
     @Override
-    public Coleccion findByHandle(String Handle) {
-        return this.colecciones.stream().filter(h -> h.getHandle().equals(Handle)).findFirst().orElse(null);
+    public Coleccion findByHandle(String handle) {
+        return this.colecciones.get(handle);
     }
 
     @Override
     public void save(Coleccion coleccion) {
-        Coleccion coleccionOriginal = this.findByHandle(coleccion.getHandle());
-        if(coleccionOriginal != null){
-            coleccionOriginal.setTitulo(coleccion.getTitulo());
-            coleccionOriginal.setDescripcion(coleccion.getDescripcion());
-            coleccionOriginal.setHechos(coleccion.getHechos());
-            coleccionOriginal.setCriterioDePertenencia(coleccion.getCriterioDePertenencia());
-        }else{
-            colecciones.add(coleccion);
-        }
+        colecciones.put(coleccion.getHandle(), coleccion);
     }
 
     @Override
     public void delete(Coleccion coleccion) {
-        this.colecciones.remove(coleccion);
+        colecciones.remove(coleccion.getHandle());
     }
 
     @Override
     public List<Coleccion> findAll() {
-        return colecciones;
+        return colecciones.values().stream().toList();
     }
 }
