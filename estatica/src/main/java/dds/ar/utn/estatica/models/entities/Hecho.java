@@ -12,6 +12,8 @@ public class Hecho {
     private Ubicacion ubicacion;
     private LocalDate fecha;
     private Boolean eliminado;
+    private TipoContenidoMultimedia tipoContenidoMultimedia;
+    private String path;
 
     public Hecho(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fecha) {
         this.titulo = titulo;
