@@ -21,8 +21,22 @@ public class CategoriasRepository implements ICategoriasRepository {
 
     @Override
     public Categoria findById(Long id) {
-        return null;
+        return this.categorias
+                .stream()
+                .filter(categoria -> categoria.getId().equals(id))
+                .findFirst()
+                .orElse(null);
     }
+
+    @Override
+    public Categoria findByName(String nombre) {
+        return this.categorias
+                .stream()
+                .filter(categoria -> categoria.getNombre().equals(nombre))
+                .findFirst()
+                .orElse(null);
+    }
+
 
     @Override
     public void save(Categoria categoria) {

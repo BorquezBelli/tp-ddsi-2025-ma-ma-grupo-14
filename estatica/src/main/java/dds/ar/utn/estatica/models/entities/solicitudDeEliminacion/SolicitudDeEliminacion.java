@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 public class SolicitudDeEliminacion {
-    @Getter @Setter private Long solicitudId;
+    @Getter @Setter private Long id;
     @Getter private String justificacion;
     @Getter private Hecho hecho;
 

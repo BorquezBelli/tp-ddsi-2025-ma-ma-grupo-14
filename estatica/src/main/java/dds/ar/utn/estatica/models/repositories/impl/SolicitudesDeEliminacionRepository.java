@@ -21,7 +21,11 @@ public class SolicitudesDeEliminacionRepository implements ISolicitudesDeElimina
 
     @Override
     public SolicitudDeEliminacion findById(Long id) {
-        return null;
+        return this.solicitudesDeEliminacion
+                .stream()
+                .filter(solicitud -> solicitud.getId().equals(id))
+                .findFirst()
+                .orElse(null);
     }
 
     @Override

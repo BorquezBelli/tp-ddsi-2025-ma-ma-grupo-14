@@ -5,7 +5,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 @Getter @Setter
 public class Hecho {
-    private Long hechoId;
+    private Long id;
     private String titulo;
     private String descripcion;
     private Categoria categoria;

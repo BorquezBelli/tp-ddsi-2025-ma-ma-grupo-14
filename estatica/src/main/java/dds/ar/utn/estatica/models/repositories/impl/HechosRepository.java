@@ -20,7 +20,11 @@ public class HechosRepository implements IHechosRepository {
 
     @Override
     public Hecho findById(Long id) {
-        return null;
+        return this.hechos
+                .stream()
+                .filter(hecho -> hecho.getId().equals(id))
+                .findFirst()
+                .orElse(null);
     }
 
     @Override
