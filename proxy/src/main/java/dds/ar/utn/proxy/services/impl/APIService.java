@@ -32,7 +32,6 @@ public class APIService implements IAPIService {
         this.conversorDTOAHecho = conversorDTOAHecho;
     }
 
-    //PENSAR EN HACER USAR EL PATRON TEMPLATE METOD CON APIService
    @Override
    public List<Hecho> buscarTodosLosHechos() {
        return apiExternaConfig.getIntancias().stream()
@@ -70,6 +69,11 @@ public class APIService implements IAPIService {
 
     @Override
     public Hecho buscarHechoPorID(Long id) {
-        return null; //TODO
+        return webClient.get()
+                .uri("api/desastres/{}",id)
+                .retrieve()
+                .bodyToMono(HechoServiciosExternosDTO.class)
+                .map(hechoServiciosExternosDTO -> conversorDTOAHecho.convertirDTOAHecho(hechoServiciosExternosDTO, "APIDESASTRESNATURALES"))
+                .block();
     }
 }
