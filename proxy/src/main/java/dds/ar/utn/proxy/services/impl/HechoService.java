@@ -1,6 +1,7 @@
 package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
+import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import dds.ar.utn.proxy.services.IAPIService;
@@ -43,8 +44,11 @@ public class HechoService implements IHechoService {
                                                               String fecha_acontecimiento_desde,
                                                               String fecha_acontecimiento_hasta,
                                                               String ubicacion) {
-        List<Hecho> todosLosHechosFiltrados =  this.metamapaService.buscarTodosLosHechosFiltrando(categoria, fecha_reporte_desde,fecha_reporte_hasta,fecha_acontecimiento_desde,fecha_acontecimiento_hasta,ubicacion);
+
+        Filtro filtro = Filtro.of(categoria, fecha_reporte_desde, fecha_reporte_hasta, fecha_acontecimiento_desde, fecha_acontecimiento_hasta, ubicacion);
+        List<Hecho> todosLosHechosFiltrados =  this.metamapaService.buscarTodosLosHechosFiltrando(filtro);
         return todosLosHechosFiltrados.stream().map(this::convertirHechosADTOs).toList();
+
     }
 
     @Override

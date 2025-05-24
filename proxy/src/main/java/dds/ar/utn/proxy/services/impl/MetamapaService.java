@@ -7,6 +7,7 @@ import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExte
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.output.SolicitudDeEliminacionOutputDTO;
 import dds.ar.utn.proxy.models.entities.Coleccion;
+import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.entities.SolicitudDeEliminacion;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
@@ -144,27 +145,16 @@ public class MetamapaService implements IMetamapaService {
     }
 
     @Override
-    public List<Hecho> buscarTodosLosHechosFiltrando(String categoria,
-                                                     String fecha_reporte_desde,
-                                                     String fecha_reporte_hasta,
-                                                     String fecha_acontecimiento_desde,
-                                                     String fecha_acontecimiento_hasta,
-                                                     String ubicacion) {
+    public List<Hecho> buscarTodosLosHechosFiltrando(Filtro filtro) {
         return metamapaExternoConfig.getIntancias().stream()
-                .flatMap(instancia -> procesarInstanciaFiltrandoHechos(instancia,categoria,fecha_reporte_desde,fecha_reporte_hasta,fecha_acontecimiento_desde,fecha_acontecimiento_hasta,ubicacion))
+                .flatMap(instancia -> procesarInstanciaFiltrandoHechos(instancia,filtro))
                 .filter(hecho -> !hecho.getEliminado())
                 .collect(Collectors.toList());
     }
 
-    private Stream<Hecho> procesarInstanciaFiltrandoHechos(MetamapaExternoConfig.Instancia instancia,
-                                                           String categoria,
-                                                           String fecha_reporte_desde,
-                                                           String fecha_reporte_hasta,
-                                                           String fecha_acontecimiento_desde,
-                                                           String fecha_acontecimiento_hasta,
-                                                           String ubicacion){
+    private Stream<Hecho> procesarInstanciaFiltrandoHechos(MetamapaExternoConfig.Instancia instancia, Filtro filtro){
         try {
-            List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosfiltradosDesdeInstancia(instancia,categoria,fecha_reporte_desde,fecha_reporte_hasta,fecha_acontecimiento_desde,fecha_acontecimiento_hasta,ubicacion);
+            List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosfiltradosDesdeInstancia(instancia,filtro);
             return hechosDTO.stream()
                     .map(dto -> convertirDTOAHecho(dto, instancia.getId()))
                     .map(hechoRepository::persistirHecho);
@@ -174,21 +164,16 @@ public class MetamapaService implements IMetamapaService {
         }
     }
 
-    private List<HechoServiciosExternosDTO> obtenerHechosfiltradosDesdeInstancia(MetamapaExternoConfig.Instancia instancia,
-                                                                                 String categoria,
-                                                                                 String fecha_reporte_desde,
-                                                                                 String fecha_reporte_hasta,
-                                                                                 String fecha_acontecimiento_desde,
-                                                                                 String fecha_acontecimiento_hasta,
-                                                                                 String ubicacion) {
+    private List<HechoServiciosExternosDTO> obtenerHechosfiltradosDesdeInstancia(MetamapaExternoConfig.Instancia instancia, Filtro filtro) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path(construirUriParaInstancia(instancia))
-                        .queryParam("fecha_reporte_desde", fecha_reporte_desde)
-                        .queryParam("fecha_reporte_hasta", fecha_reporte_hasta)
-                        .queryParam("fecha_acontecimiento_desde", fecha_acontecimiento_desde)
-                        .queryParam("fecha_acontecimiento_hasta", fecha_acontecimiento_hasta)
-                        .queryParam("ubicacion", ubicacion).build())
+                        .queryParam("categoria", filtro.getCategoria())
+                        .queryParam("fecha_reporte_desde", filtro.getFecha_reporte_desde())
+                        .queryParam("fecha_reporte_hasta", filtro.getFecha_reporte_hasta())
+                        .queryParam("fecha_acontecimiento_desde", filtro.getFecha_acontecimiento_desde())
+                        .queryParam("fecha_acontecimiento_hasta", filtro.getFecha_acontecimiento_hasta())
+                        .queryParam("ubicacion", filtro.getUbicacion()).build())
                 .retrieve()
                 .bodyToMono(HechosResponseServiciosExternosDTO.class)
                 .blockOptional()
