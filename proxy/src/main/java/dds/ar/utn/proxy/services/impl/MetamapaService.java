@@ -37,25 +37,30 @@ public class MetamapaService implements IMetamapaService {
     @Override
     public List<Hecho> buscarTodosLosHechos() {
         return metamapaExternoConfig.getIntancias().stream()
-                .flatMap(instancia -> {
-                    try {
-                        return webClient.get()
-                                .uri(construirUriParaInstancia(instancia))
-                                .retrieve()
-                                .bodyToMono(HechosResponseServiciosExternosDTO.class)
-                                .blockOptional()
-                                .map(dto -> dto.getHechosDTOS().stream()
-                                        .map(hechoDTO -> convertirDTOAHecho(hechoDTO, instancia.getId()))  // Convertir cada DTO a Hecho
-                                        .collect(Collectors.toList()))
-                                .orElse(Collections.emptyList())
-                                .stream()
-                                .map(hechoRepository::persistirSiNoExiste);
-                    } catch (Exception e) {
-                        log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
-                        return Stream.empty();
-                    }
-                })
+                .flatMap(this::procesarInstancia) //flatMap hace que en vez de ser lista de listas es una lista sola de hechos
                 .collect(Collectors.toList());
+    }
+
+    private Stream<Hecho> procesarInstancia(MetamapaExternoConfig.Instancia instancia) {
+        try {
+            List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDesdeInstancia(instancia);
+            return hechosDTO.stream()
+                    .map(dto -> convertirDTOAHecho(dto, instancia.getId()))
+                    .map(hechoRepository::persistirSiNoExiste);
+        } catch (Exception e) {
+            log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            return Stream.empty();
+        }
+    }
+
+    private List<HechoServiciosExternosDTO> obtenerHechosDesdeInstancia(MetamapaExternoConfig.Instancia instancia) {
+        return webClient.get()
+                .uri(construirUriParaInstancia(instancia))
+                .retrieve()
+                .bodyToMono(HechosResponseServiciosExternosDTO.class)
+                .blockOptional()
+                .map(HechosResponseServiciosExternosDTO::getHechosDTOS)
+                .orElse(Collections.emptyList());
     }
 
     private String construirUriParaInstancia (MetamapaExternoConfig.Instancia instancia){
