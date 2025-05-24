@@ -52,8 +52,9 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public Hecho eliminar(Long id) {
-        return this.hechoRepository.delete(id);
+    public HechoOutputDTO eliminar(Long id) {
+        Hecho hechoElminado = this.hechoRepository.delete(id);
+        return convertirHechosADTOs(hechoElminado);
     }
 
 

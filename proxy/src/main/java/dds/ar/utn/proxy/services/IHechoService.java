@@ -7,5 +7,5 @@ import dds.ar.utn.proxy.models.entities.Hecho;
 public interface IHechoService {
     List<HechoOutputDTO> buscarTodosLosHechos();
     List<HechoOutputDTO>buscarTodosLosHechosFiltrando(String categoria,String fecha_reporte_desde,String fecha_reporte_hasta,String fecha_acontecimiento_desde,String fecha_acontecimiento_hasta,String ubicacion);
-    Hecho eliminar(Long id);
+    HechoOutputDTO eliminar(Long id);
 }

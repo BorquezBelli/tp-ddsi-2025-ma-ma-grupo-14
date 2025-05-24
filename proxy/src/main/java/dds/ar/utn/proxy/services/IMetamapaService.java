@@ -11,6 +11,6 @@ public interface IMetamapaService {
     List<Hecho> buscarTodosLosHechos();
     List<Coleccion> buscarTodasLasColecciones(String nombreMetamapa);
     List<Hecho> buscarHechosDeColeccion(String nombreMetamapa, String identificador);
-    boolean enviarSolicitud(SolicitudDeEliminacion solicitudEliminacionInputDTO);
+    SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacionInputDTO);
     List<Hecho> buscarTodosLosHechosFiltrando(Filtro filtro);
 }

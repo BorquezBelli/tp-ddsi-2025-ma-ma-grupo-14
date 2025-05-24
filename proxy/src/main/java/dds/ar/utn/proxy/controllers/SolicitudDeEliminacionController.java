@@ -1,6 +1,7 @@
 package dds.ar.utn.proxy.controllers;
 
 import dds.ar.utn.proxy.models.dtos.input.SolicitudDeEliminacionInputDTO;
+import dds.ar.utn.proxy.models.dtos.output.SolicitudDeEliminacionOutputDTO;
 import dds.ar.utn.proxy.services.ISolicitudDeEliminacionService;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,7 +20,7 @@ public class SolicitudDeEliminacionController {
 
     //No se si devuelve boolean o no eso se nos dira en proximas entregas me imagino, hago esto para ya tener una idea de como va a ser
     @PutMapping
-    public boolean enviarSolicitud(@RequestBody SolicitudDeEliminacionInputDTO solicitudInputDTO) {
+    public SolicitudDeEliminacionOutputDTO enviarSolicitud(@RequestBody SolicitudDeEliminacionInputDTO solicitudInputDTO) {
         return solicitudDeEliminacionService.enviarSolicitud(solicitudInputDTO);
     }
 }

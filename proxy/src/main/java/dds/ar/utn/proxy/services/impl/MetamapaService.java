@@ -124,17 +124,18 @@ public class MetamapaService implements IMetamapaService {
     }
 
     @Override
-    public boolean enviarSolicitud(SolicitudDeEliminacion solicitudEliminacion) {
+    public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacion) {
         Hecho hecho = this.hechoRepository.buscarPorId(solicitudEliminacion.getIdHecho());
         String nombreMetamapa = Arrays.stream(hecho.getIdFuente().split(":")).findFirst().orElse(null); //nunca deberia devolver null
 
-        return webClient.post()
+        webClient.post()
                 .uri(this.urlBase(nombreMetamapa) + "/solicitudes")
                 .bodyValue(this.convertirSolicitudADTO(solicitudEliminacion))
                 .retrieve()
                 .bodyToMono(Boolean.class)
-                .blockOptional()
-                .orElse(false);
+                .block();
+
+        return solicitudEliminacion;
     }
 
     private SolicitudDeEliminacionOutputDTO convertirSolicitudADTO(SolicitudDeEliminacion solicitudDeEliminacion){
