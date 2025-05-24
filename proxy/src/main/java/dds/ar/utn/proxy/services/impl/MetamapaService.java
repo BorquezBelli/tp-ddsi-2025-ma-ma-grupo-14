@@ -135,6 +135,11 @@ public class MetamapaService implements IMetamapaService {
                 .orElse(false);
     }
 
+    @Override
+    public List<Hecho> buscarTodosLosHechosFiltrando(String categoria, String fecha_reporte_desde, String fecha_reporte_hasta, String fecha_acontecimiento_desde, String fecha_acontecimiento_hasta, String ubicacion) {
+        return List.of();
+    }
+
     private SolicitudDeEliminacionOutputDTO convertirSolicitudADTO(SolicitudDeEliminacion solicitudDeEliminacion){
         SolicitudDeEliminacionOutputDTO solicitudDeEliminacionOutputDTO = new SolicitudDeEliminacionOutputDTO();
         solicitudDeEliminacionOutputDTO.setIdHecho(solicitudDeEliminacion.getIdHecho());

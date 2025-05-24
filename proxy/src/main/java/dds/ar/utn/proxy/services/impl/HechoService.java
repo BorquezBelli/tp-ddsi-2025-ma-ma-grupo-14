@@ -34,6 +34,17 @@ public class HechoService implements IHechoService {
     }
 
     @Override
+    public List<HechoOutputDTO> buscarTodosLosHechosFiltrando(String categoria,
+                                                              String fecha_reporte_desde,
+                                                              String fecha_reporte_hasta,
+                                                              String fecha_acontecimiento_desde,
+                                                              String fecha_acontecimiento_hasta,
+                                                              String ubicacion) {
+        this.metamapaService.buscarTodosLosHechosFiltrando(categoria, fecha_reporte_desde,fecha_reporte_hasta,fecha_acontecimiento_desde,fecha_acontecimiento_hasta,ubicacion);
+        return hechoRepository.findAll().stream().map(this::convertirHechosADTOs).toList(); //ESTO VA A TENER QUE CAMBIAR
+    }
+
+    @Override
     public boolean eliminar(Long id) {
         return this.hechoRepository.delete(id);
     }
