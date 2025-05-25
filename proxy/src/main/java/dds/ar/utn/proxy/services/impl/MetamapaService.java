@@ -49,7 +49,6 @@ public class MetamapaService implements IMetamapaService {
         this.conversorSolicitudADTO = conversorSolicitudADTO;
     }
 
-    //PENSAR EN HACER USAR EL PATRON TEMPLATE METOD CON APIService
     @Override
     public List<Hecho> buscarTodosLosHechos() {
         return metamapaExternoConfig.getIntancias().stream()
@@ -112,7 +111,9 @@ public class MetamapaService implements IMetamapaService {
                 .retrieve()
                 .bodyToMono(HechosResponseServiciosExternosDTO.class)
                 .map(hechosResponseServiciosExternosDTO -> hechosResponseServiciosExternosDTO.getHechosDTOS()
-                        .stream().map(hechoDTO -> this.conversorDTOAHecho.convertirDTOAHecho(hechoDTO, nombreMetamapa)).toList())
+                        .stream().map(hechoDTO -> this.conversorDTOAHecho.convertirDTOAHecho(hechoDTO, nombreMetamapa))
+                        .filter(hecho -> !hecho.getEliminado())
+                        .toList())
                 .block();
     }
 
