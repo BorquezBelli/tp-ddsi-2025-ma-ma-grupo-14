@@ -24,6 +24,7 @@ public class HechoRepository implements IHechoRepository {
         return hecho;
     }
 
+    //Por ahora creo que no tiene sentido esta funcion ya que si agarro los hechos del repo lo que puede pasar es que esten desactualizador.
     @Override
     public List<Hecho> findAll() {
         return this.hechos;

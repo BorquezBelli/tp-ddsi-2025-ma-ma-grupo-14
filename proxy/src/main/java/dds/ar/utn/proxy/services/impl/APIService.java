@@ -1,6 +1,5 @@
 package dds.ar.utn.proxy.services.impl;
 
-import dds.ar.utn.proxy.config.APIExternaConfig;
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;

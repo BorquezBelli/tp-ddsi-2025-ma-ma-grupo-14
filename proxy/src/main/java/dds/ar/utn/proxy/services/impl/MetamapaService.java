@@ -84,7 +84,7 @@ public class MetamapaService implements IMetamapaService {
     }
 
     @Override
-    public List<Coleccion> buscarTodasLasColecciones(String nombreMetamapa) {
+    public List<Coleccion> buscarTodasLasColecciones(String nombreMetamapa){
         return webClient.get()
                 .uri(this.urlBase(nombreMetamapa) + "/colecciones")
                 .retrieve()
@@ -96,7 +96,7 @@ public class MetamapaService implements IMetamapaService {
 
     private String urlBase(String nombreMetamapa) {
         return metamapaExternoConfig.getIntancias().stream()
-                .filter(instancia -> instancia.getId().equals(nombreMetamapa))
+                .filter(instancia -> instancia.getId().equals(nombreMetamapa))//BUSCAR UNA MEJOR FORMA QUE EL ID NO SEA UN STRING CON EL NOMBRE
                 .findFirst()
                 .map(MetamapaExternoConfig.Instancia::getUrl)
                 .orElse(null);
@@ -112,11 +112,14 @@ public class MetamapaService implements IMetamapaService {
                 .bodyToMono(HechosResponseServiciosExternosDTO.class)
                 .map(hechosResponseServiciosExternosDTO -> hechosResponseServiciosExternosDTO.getHechosDTOS()
                         .stream().map(hechoDTO -> this.conversorDTOAHecho.convertirDTOAHecho(hechoDTO, nombreMetamapa))
+                        .map(hechoRepository::persistirHecho)
                         .filter(hecho -> !hecho.getEliminado())
                         .toList())
                 .block();
     }
 
+    //Deberia devolver una SolicitudDeEliminacion o el bool que me devuelve? CREO que el BOOL.
+    //Atento para proximas entregas, para esta no es necesario detallar esto pero estar atento.
     @Override
     public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacion) {
         Hecho hecho = this.hechoRepository.buscarPorId(solicitudEliminacion.getIdHecho());

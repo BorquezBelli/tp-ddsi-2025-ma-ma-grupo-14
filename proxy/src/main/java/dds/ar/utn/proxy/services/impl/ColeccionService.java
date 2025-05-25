@@ -6,9 +6,11 @@ import dds.ar.utn.proxy.models.dtos.output.ColeccionOutputDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.services.IColeccionService;
 import dds.ar.utn.proxy.services.IMetamapaService;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Service
 public class ColeccionService implements IColeccionService {
     private final IMetamapaService metamapaService;
     private final IConversorHechoADTO conversorHechoADTO;
