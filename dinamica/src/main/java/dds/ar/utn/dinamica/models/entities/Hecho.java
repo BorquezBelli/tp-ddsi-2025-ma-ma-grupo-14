@@ -19,6 +19,8 @@ public class Hecho {
     private String titulo;
     private LocalDate fechaCreacion;
     private LocalDate fechaUltimoCambio;
+    private String descripcion;
+
     private Contribuyente contribuyente;
     private ContenidoMultimedia contenidoMultimedia;
 }
