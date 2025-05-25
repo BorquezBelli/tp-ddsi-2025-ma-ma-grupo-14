@@ -39,12 +39,13 @@ public class APIService implements IAPIService {
         this.conversorDTOAHecho = conversorDTOAHecho;
     }
 
-   @Override
-   public List<Hecho> buscarTodosLosHechos() {
-       return   this.procesarApi()
-               .filter(hecho -> !hecho.getEliminado())
-               .collect(Collectors.toList());
-   }
+    @Override
+    public List<Hecho> buscarTodosLosHechos() {
+        return procesarApi()
+                .filter(hecho -> !hecho.getEliminado())
+                .collect(Collectors.toList());
+
+    }
 
     private Stream<Hecho> procesarApi() {
         List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDeAPI();
@@ -52,17 +53,23 @@ public class APIService implements IAPIService {
         return hechosDTO.stream()
                 .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, "APIDESASTRESNATURALES"))
                 .map(hechoRepository::persistirHecho);
+
     }
 
     private List<HechoServiciosExternosDTO> obtenerHechosDeAPI() {
-        return webClient.get()
-                .uri("/api/desastres")
-                .headers(headers -> headers.set("Authorization", "Bearer " + apiKey))
-                .retrieve()
-                .bodyToMono(HechosResponseServiciosExternosDTO.class)
-                .blockOptional()
-                .map(HechosResponseServiciosExternosDTO::getHechosDTOS)
-                .orElse(Collections.emptyList());
+        try {
+            return webClient.get()
+                    .uri("/api/desastres")
+                    .headers(headers -> headers.set("Authorization", "Bearer " + apiKey))
+                    .retrieve()
+                    .bodyToMono(HechosResponseServiciosExternosDTO.class)
+                    .blockOptional()
+                    .map(HechosResponseServiciosExternosDTO::getHechosDTOS)
+                    .orElse(Collections.emptyList());
+        } catch (Exception e) {
+            log.error("Error consultando API: {}", e.getMessage());
+            return Collections.emptyList();
+        }
     }
 
 
