@@ -39,8 +39,13 @@ public class HechoService implements IHechoService {
         return null;
     }
 
-    //todo setear el hecho
+
     private HechoOutputDTO hechoOutputDTO(Hecho hecho){
-        return null;
+        HechoOutputDTO dto = new HechoOutputDTO();
+        dto.setId(hecho.getId());
+        dto.setTitulo(hecho.getTitulo());
+        dto.setDescripcion(hecho.getDescripcion());
+
+        return dto;
     }
 }

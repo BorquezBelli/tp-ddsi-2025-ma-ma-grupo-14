@@ -10,4 +10,5 @@ public class HechoInputDTO {
     private String categoria;
     private String tipoContenidoMultimedia;
     private String path; //cont multimedia
+    private Long idContribuyente; //si es null, es anonimo
 }
