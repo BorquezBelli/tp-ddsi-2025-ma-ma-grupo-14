@@ -45,6 +45,13 @@ public class HechoService implements IHechoService {
         dto.setId(hecho.getId());
         dto.setTitulo(hecho.getTitulo());
         dto.setDescripcion(hecho.getDescripcion());
+        dto.setCategoria(hecho.getCategoria());
+        dto.setLatitud(hecho.getUbicacion().getLatitud());
+        dto.setLongitud(hecho.getUbicacion().getLongitud());
+        dto.setFecha(hecho.getFecha());
+        dto.setTipoContenidoMultimedia(hecho.getContenidoMultimedia().getTipo());
+        dto.setPath(hecho.getContenidoMultimedia().getPath());
+
 
         return dto;
     }

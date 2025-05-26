@@ -10,8 +10,9 @@ public class HechoOutputDTO {
     private String categoria;
     private Double latitud;
     private Double longitud;
-    private String fecha;
+    private String fechaCreacion;
+    private String fechaUltimoCambio;
     private String tipoContenidoMultimedia;
     private String path;
-    private Character origen = 'e';
+    private Long idContribuyente;
 }

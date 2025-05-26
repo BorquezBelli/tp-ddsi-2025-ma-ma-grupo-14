@@ -1,8 +1,12 @@
 package dds.ar.utn.dinamica.models.entities;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDate;
 import java.time.Period;
 
+@Setter @Getter
 public class Contribuyente {
     private Long id;
     private String nombre;
