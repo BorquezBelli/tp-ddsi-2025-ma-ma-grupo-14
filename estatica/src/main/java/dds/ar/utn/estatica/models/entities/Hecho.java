@@ -1,9 +1,12 @@
 package dds.ar.utn.estatica.models.entities;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDate;
-@Getter @Setter
+@Setter
+@Getter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class Hecho {
     private Long id;
     private String titulo;
@@ -15,21 +18,8 @@ public class Hecho {
     private TipoContenidoMultimedia tipoContenidoMultimedia;
     private String path;
 
-    public Hecho(String titulo, String descripcion, String categoria, Ubicacion ubicacion, LocalDate fecha) {
-        this.titulo = titulo;
-        this.descripcion = descripcion;
-        this.categoria = categoria;
-        this.ubicacion = ubicacion;
-        this.fecha = fecha;
-        this.eliminado = false;
-    }
-
     public double getLatitud(){return ubicacion.getLatitud();}
     public double getLongitud(){
         return ubicacion.getLongitud();
-    }
-
-    public void mostrarse(){
-        System.out.printf("Titulo: %s - Descripcion: %s - Categoría: %s - Ubicacion: ( %f ; %f ) - Fecha: %s %n",this.getTitulo(),this.getDescripcion(),this.getCategoria(),this.getLatitud(),this.getLongitud(),this.getFecha().toString());
     }
 }
