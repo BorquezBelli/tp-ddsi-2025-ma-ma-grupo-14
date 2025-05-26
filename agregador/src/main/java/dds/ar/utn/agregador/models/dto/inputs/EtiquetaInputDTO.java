@@ -1,6 +1,10 @@
 package dds.ar.utn.agregador.models.dto.inputs;
 
+import lombok.Data;
+
+@Data
 public class EtiquetaInputDTO {
 
-    String titulo;
+    String nombre;
+    String descripcion;
 }
