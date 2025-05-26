@@ -16,6 +16,7 @@ import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class HechoService implements IHechoService {
@@ -34,7 +35,7 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO findByIdAdmin(Long id) {
-        Hecho hecho = this.hechoRepository.findById(id);
+        Hecho hecho = this.hechoRepository.findById(id).orElse(null);
         if (hecho == null) {
             return null; //TODO 404 o excepcion personalizada
         }
@@ -43,7 +44,7 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputExternalDTO findByIdAgregador(Long id) {
-        Hecho hecho = this.hechoRepository.findById(id);
+        Hecho hecho = this.hechoRepository.findById(id).orElse(null);
         if (hecho == null) {
             return null; //TODO 404 o excepcion personalizada
         }
@@ -76,14 +77,14 @@ public class HechoService implements IHechoService {
         hecho.setContenidoMultimedia(contenidoMultimedia);
         //Si la persona es anonima llevaria este estado y si esta registrada se aprueba directamente?
         hecho.setEstado(EstadoHecho.EN_REVISION);
-        hecho.setIdContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getId() : null);
+        hecho.setIdContribuyente(hechoInputDTO.getIdContribuyente());
         this.hechoRepository.create(hecho);
         return this.hechoOutputDTO(hecho);
     }
 
     @Override
     public void delete(Long id) {
-        Hecho hecho = this.hechoRepository.findById(id);
+        Hecho hecho = this.hechoRepository.findById(id).orElse(null);
         if (hecho != null) {
             this.hechoRepository.delete(hecho);
         } else {
@@ -93,7 +94,7 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO update(HechoInputDTO hechoInputDTO) {
-        Hecho hecho = this.hechoRepository.findById(hechoInputDTO.getId());
+        Hecho hecho = this.hechoRepository.findById(hechoInputDTO.getId()).orElse(null);
         if (hecho == null) { //TODO 404 o excepcion personalizada
             throw new IllegalArgumentException("Hecho con ID: " + hechoInputDTO.getId() + " no encontrado");
         }
