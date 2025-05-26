@@ -10,8 +10,10 @@ import java.util.Objects;
 
 @Repository
 public class HechoRepository implements IHechoRepository {
-    private final List<Hecho> hechos = new ArrayList<>();
+    private final List<Hecho> hechos;
     private Long ultimoId = 0L; //No me preocupa mucho la logica, en un futuro el ID lo va a poner la BD
+
+    public HechoRepository(){this.hechos = new ArrayList<>();}
 
     @Override
     public Hecho findByIDFuente(String id) { //CAMBIAR NOMBRE
