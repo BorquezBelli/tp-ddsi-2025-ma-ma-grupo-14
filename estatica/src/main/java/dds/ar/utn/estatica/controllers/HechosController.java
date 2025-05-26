@@ -4,9 +4,7 @@ import dds.ar.utn.estatica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.estatica.services.IHechosService;
 import dds.ar.utn.estatica.services.ISeederService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.util.List;
@@ -23,6 +21,11 @@ public class HechosController {
     @GetMapping
     public List<HechoOutputDTO> buscarTodosLosHechos() {
         return this.hechosService.buscarTodos();
+    }
+
+    @DeleteMapping("/{id}")
+    public void removerHechos(@PathVariable Long id) {
+        this.hechosService.eliminar(id);
     }
 
     @GetMapping("/inicializar")

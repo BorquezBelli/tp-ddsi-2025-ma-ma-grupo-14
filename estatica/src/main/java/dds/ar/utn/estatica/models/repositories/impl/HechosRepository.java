@@ -39,8 +39,6 @@ public class HechosRepository implements IHechosRepository {
 
     @Override
     public void delete(Hecho hecho) {
-        if(hecho.getEliminado()) {
             this.hechos.remove(hecho);
-        }
     }
 }

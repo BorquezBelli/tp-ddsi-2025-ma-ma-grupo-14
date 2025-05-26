@@ -12,7 +12,7 @@ import java.util.Scanner;
 
 public class LectorCSV implements ILector {
 
-    public static List<String> parserCSV(String linea, char delimitador, char subdivision){
+    public List<String> parserCSV(String linea, char delimitador, char subdivision){
         List<String> camposAretornar = new ArrayList<>();
         Integer i = 0;
         Integer inicio;
@@ -40,7 +40,7 @@ public class LectorCSV implements ILector {
             scanner.nextLine();
             while (scanner.hasNextLine()) {
                 String lineaCSV = scanner.nextLine();
-                List<String> hechosCSV = LectorCSV.parserCSV(lineaCSV,',','\"');
+                List<String> hechosCSV = this.parserCSV(lineaCSV,',','\"');
                 String tituloHecho = hechosCSV.get(0);
                 String descripcionHecho = hechosCSV.get(1);
                 String categoriaHecho = hechosCSV.get(2);
