@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+//Para esta entrega me alcanza con el ID del contribuyente
 @RestController
 @RequestMapping("/api/contribuyentes")
 public class ContribuyenteController {

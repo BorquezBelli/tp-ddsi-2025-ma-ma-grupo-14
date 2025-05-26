@@ -8,6 +8,8 @@ public class HechoInputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
+    private Double latitud;
+    private Double longitud;
     private String tipoContenidoMultimedia;
     private String path; //cont multimedia
     private Long idContribuyente; //si es null, es anonimo

@@ -8,5 +8,5 @@ public interface IContribuyenteRepository {
     List<Contribuyente> findAll();
     Contribuyente findById(Long id);
     Contribuyente create(Contribuyente contribuyente);
-    void delete(Long id);
+    void delete(Contribuyente contribuyente);
 }

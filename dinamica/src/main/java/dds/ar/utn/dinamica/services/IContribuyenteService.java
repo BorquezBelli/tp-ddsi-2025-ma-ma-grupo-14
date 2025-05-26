@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
+
 public interface IContribuyenteService {
     List<Contribuyente> findAll();
     Contribuyente findById(Long id);

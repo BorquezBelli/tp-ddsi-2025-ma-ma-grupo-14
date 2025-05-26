@@ -6,11 +6,11 @@ import dds.ar.utn.dinamica.models.entities.Hecho;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-@Repository
+
 public interface IHechoRepository {
     List<Hecho> findAll();
     Hecho findById(Long id);
     Hecho create(Hecho hecho);
-    void delete(Long id);
+    void delete(Hecho hecho);
     Hecho update(Long id, Hecho hecho); //para modificar
 }
