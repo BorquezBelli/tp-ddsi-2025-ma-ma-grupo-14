@@ -17,9 +17,14 @@ import java.time.LocalDate;
 public class Hecho {
     private Long id;
     private String titulo;
+    private String fecha;
     private LocalDate fechaCreacion;
     private LocalDate fechaUltimoCambio;
     private String descripcion;
+    private EstadoHecho estado;
+    private String categoria;
+    private Long IdContribuyente;
+    private Ubicacion ubicacion;
 
     private Contribuyente contribuyente;
     private ContenidoMultimedia contenidoMultimedia;

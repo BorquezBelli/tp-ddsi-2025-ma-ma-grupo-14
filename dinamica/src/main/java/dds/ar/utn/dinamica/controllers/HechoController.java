@@ -1,6 +1,7 @@
 package dds.ar.utn.dinamica.controllers;
 
 
+import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.dinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -15,8 +16,14 @@ public class HechoController {
     @Autowired
     private IHechoService hechoService;
 
-    public List<HechoOutputDTO> findAll() {
+    @GetMapping
+    public Mono<List<HechoOutputDTO>> findAll() {
         return hechoService.findAll();
+    }
+
+    @GetMapping("/{id}")y e
+    public Mono<HechoOutputDTO> findById(@PathVariable Long id) {
+        return hechoService.findById(id);
     }
 
 }
