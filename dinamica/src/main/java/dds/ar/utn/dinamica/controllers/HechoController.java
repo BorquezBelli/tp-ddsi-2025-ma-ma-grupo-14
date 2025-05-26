@@ -1,6 +1,7 @@
 package dds.ar.utn.dinamica.controllers;
 
 
+import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.dinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,14 +17,24 @@ public class HechoController {
     @Autowired
     private IHechoService hechoService;
 
-    @GetMapping
-    public Mono<List<HechoOutputDTO>> findAll() {
-        return hechoService.findAll();
+    @GetMapping("/agregador")
+    public List<HechoOutputExternalDTO> findAllAgregador() {
+        return hechoService.findAllAgregador();
     }
 
-    @GetMapping("/{id}")y e
-    public Mono<HechoOutputDTO> findById(@PathVariable Long id) {
-        return hechoService.findById(id);
+    @GetMapping("/agregador/{id}")
+    public HechoOutputExternalDTO findByIdAgregador(@PathVariable Long id) {
+        return hechoService.findByIdAgregador(id);
+    }
+
+    @GetMapping("/admin")
+    public List<HechoOutputDTO> findAllAdmin() {
+        return hechoService.findAllAdmin();
+    }
+
+    @GetMapping("/admin/{id}")
+    public HechoOutputDTO findByIdAdmin(@PathVariable Long id) {
+        return hechoService.findByIdAdmin(id);
     }
 
 }
