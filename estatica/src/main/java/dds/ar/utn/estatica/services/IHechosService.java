@@ -8,9 +8,9 @@ import java.util.List;
 public interface IHechosService {
     public List<HechoOutputDTO> buscarTodos();
 
-    HechoOutputDTO buscarPorId(Long id);
+    public HechoOutputDTO buscarPorId(Long id);
 
-    HechoOutputDTO crear(HechoInputDTO hechoInputDTO);
+    public HechoOutputDTO crear(HechoInputDTO hechoInputDTO);
 
     void eliminar(Long id);
 }

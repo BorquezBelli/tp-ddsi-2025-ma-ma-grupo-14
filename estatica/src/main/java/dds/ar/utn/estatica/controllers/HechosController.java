@@ -23,6 +23,11 @@ public class HechosController {
         return this.hechosService.buscarTodos();
     }
 
+    @GetMapping("/{id}")
+    public HechoOutputDTO obtenerHecho(@PathVariable Long id) {
+        return this.hechosService.buscarPorId(id);
+    }
+
     @DeleteMapping("/{id}")
     public void removerHechos(@PathVariable Long id) {
         this.hechosService.eliminar(id);

@@ -12,6 +12,7 @@ import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.contenidoMult
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.IDTransformer;
 import dds.ar.utn.agregador.models.entities.hechos.datos.HechoData;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.MetaInfo;
+import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Origen;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.OriginTransformer;
