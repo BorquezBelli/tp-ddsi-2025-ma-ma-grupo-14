@@ -60,7 +60,12 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
 
     @Override
     public void etiquetar(String idAlfanumerico, EtiquetaInputDTO etiquetaOutputDTO) {
-        //todo esperar respuesta de eze sobre como manejamos la etiquetacion
+        Hecho hecho = hechoRepository.findById(IDTransformer.transformID(idAlfanumerico));//todo esperar respuesta de eze sobre como manejamos la etiquetacion
+        if(hecho==null) {
+            throw new HechoInvalidoException(String.format("El hecho de id %s no existe",idAlfanumerico));
+        }
+        hecho.agregarEtiqueta(Etiqueta.of(etiquetaOutputDTO.getNombre(), etiquetaOutputDTO.getDescripcion()));
+        hechoRepository.save(hecho);
     }
 
     @Override
