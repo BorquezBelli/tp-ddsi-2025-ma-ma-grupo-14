@@ -13,5 +13,5 @@ public interface IHechoService {
     HechoOutputDTO findByIdAdmin(Long id);
     HechoOutputDTO create(HechoInputDTO hechoInputDTO);
     void delete(Long id);
-    HechoOutputDTO update(Long id, HechoInputDTO hechoInputDTO); //para modificar
+    HechoOutputDTO update(HechoInputDTO hechoInputDTO); //para modificar
 }

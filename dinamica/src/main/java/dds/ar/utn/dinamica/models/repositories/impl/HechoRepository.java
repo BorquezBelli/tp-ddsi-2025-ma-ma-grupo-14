@@ -2,10 +2,12 @@ package dds.ar.utn.dinamica.models.repositories.impl;
 
 import dds.ar.utn.dinamica.models.entities.Hecho;
 import dds.ar.utn.dinamica.models.repositories.IHechoRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
-
+@Repository
 public class HechoRepository implements IHechoRepository {
+    private List<Hecho> hechos;
 
     @Override
     public List<Hecho> findAll() {
@@ -26,7 +28,8 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public void delete(Long id) {
+    public void delete(Hecho hecho) {
+        this.hechos.remove(hecho);
 
     }
 

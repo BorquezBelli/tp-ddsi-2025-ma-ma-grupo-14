@@ -7,9 +7,11 @@ import dds.ar.utn.dinamica.models.entities.Hecho;
 import dds.ar.utn.dinamica.models.repositories.IContribuyenteRepository;
 import dds.ar.utn.dinamica.services.IContribuyenteService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
-
+//Para esta entrega me alcanza con el ID del contribuyente
+@Service
 public class ContribuyenteService implements IContribuyenteService {
     @Autowired
     private IContribuyenteRepository contribuyenteRepository;
