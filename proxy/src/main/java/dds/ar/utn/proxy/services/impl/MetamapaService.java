@@ -4,17 +4,15 @@ import dds.ar.utn.proxy.config.MetamapaExternoConfig;
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAColeccion;
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.conversores.IConversorSolicitudADTO;
-import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionResponseMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
-import dds.ar.utn.proxy.models.dtos.output.SolicitudDeEliminacionOutputDTO;
 import dds.ar.utn.proxy.models.entities.Coleccion;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.entities.SolicitudDeEliminacion;
+import dds.ar.utn.proxy.models.fuentes.IFuenteMetamapa;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
-import dds.ar.utn.proxy.services.IMetamapaService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -27,7 +25,7 @@ import java.util.stream.Stream;
 
 @Slf4j //En teoria crea automaticamente un LOG
 @Service
-public class MetamapaService implements IMetamapaService {
+public class MetamapaService implements IFuenteMetamapa {
     private final WebClient webClient;
     private final MetamapaExternoConfig metamapaExternoConfig;
     private final IHechoRepository hechoRepository;

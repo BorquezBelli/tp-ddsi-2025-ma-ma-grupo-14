@@ -4,41 +4,37 @@ import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
+import dds.ar.utn.proxy.models.fuentes.IFuenteBase;
+import dds.ar.utn.proxy.models.fuentes.IFuenteMetamapa;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
-import dds.ar.utn.proxy.services.IAPIService;
 import dds.ar.utn.proxy.services.IHechoService;
-import dds.ar.utn.proxy.services.IMetamapaService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 @Service
 public class HechoService implements IHechoService {
 
     private final IHechoRepository hechoRepository;
-    private final IAPIService apiDesastresNaturalesService;
-    private final IMetamapaService metamapaService;
+    private final List<IFuenteBase> fuentesBase;
+    private final IFuenteMetamapa fuenteMetamapa;
     private final IConversorHechoADTO conversorHechoADTO;
 
     public HechoService(IHechoRepository hechoRepository,
-                        IAPIService apiDesastresNaturalesService,
-                        IMetamapaService metamapaService,
+                        List<IFuenteBase> fuentesBase,
+                        IFuenteMetamapa fuenteMetamapa,
                         IConversorHechoADTO conversorHechoADTO) {
 
         this.hechoRepository = hechoRepository;
-        this.apiDesastresNaturalesService = apiDesastresNaturalesService;
-        this.metamapaService = metamapaService;
+        this.fuentesBase = fuentesBase;
+        this.fuenteMetamapa = fuenteMetamapa;
         this.conversorHechoADTO = conversorHechoADTO;
     }
 
 
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechos(){
-        List<Hecho> hechosMetamapas = this.metamapaService.buscarTodosLosHechos();
-        List<Hecho> hechosAPIs = this.apiDesastresNaturalesService.buscarTodosLosHechos();
-
-        List<Hecho> todosLosHechos = Stream.concat(hechosMetamapas.stream(), hechosAPIs.stream()).toList();
+        List<Hecho> todosLosHechos = fuentesBase.stream().flatMap(fuente -> fuente.buscarTodosLosHechos().stream()).toList();
         return todosLosHechos.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
     }
 
@@ -51,7 +47,7 @@ public class HechoService implements IHechoService {
                                                               String ubicacion) {
 
         Filtro filtro = Filtro.of(categoria, fecha_reporte_desde, fecha_reporte_hasta, fecha_acontecimiento_desde, fecha_acontecimiento_hasta, ubicacion);
-        List<Hecho> todosLosHechosFiltrados =  this.metamapaService.buscarTodosLosHechosFiltrando(filtro);
+        List<Hecho> todosLosHechosFiltrados =  this.fuenteMetamapa.buscarTodosLosHechosFiltrando(filtro);
         return todosLosHechosFiltrados.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
 
     }

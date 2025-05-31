@@ -4,8 +4,8 @@ import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
+import dds.ar.utn.proxy.models.fuentes.IFuenteConBusquedaPorID;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
-import dds.ar.utn.proxy.services.IAPIService;
 import org.springframework.beans.factory.annotation.Value;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ import java.util.stream.Stream;
 
 @Slf4j //En teoria crea automaticamente un LOG
 @Service
-public class APIService implements IAPIService {
+public class APIService implements IFuenteConBusquedaPorID {
     private final WebClient webClient;
     private final IHechoRepository hechoRepository;
     private final IConversorDTOAHecho conversorDTOAHecho;
@@ -73,7 +73,7 @@ public class APIService implements IAPIService {
 
 
     @Override
-    public Hecho buscarHechoPorID(Long id) {
+    public Hecho buscarHechoPorID(long id) {
         return webClient.get()
                 .uri("api/desastres/{}",id)
                 .retrieve()

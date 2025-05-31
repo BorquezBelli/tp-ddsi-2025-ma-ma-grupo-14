@@ -1,10 +1,9 @@
-package dds.ar.utn.proxy.services;
+package dds.ar.utn.proxy.models.fuentes;
 
 import dds.ar.utn.proxy.models.entities.Hecho;
 
 import java.util.List;
 
-public interface IAPIService {
+public interface IFuenteBase {
     List<Hecho> buscarTodosLosHechos();
-    Hecho buscarHechoPorID(Long id);
 }
