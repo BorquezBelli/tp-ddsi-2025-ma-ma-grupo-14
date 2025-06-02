@@ -169,7 +169,7 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
         List<Coleccion> colecciones = coleccionRepository.findAll();
         List<Hecho> todosLosHechosNoEliminadosDelRepositorio= hechoForColeccionService.buscarTodosLosHechosDelRepositorioNoEliminados();
         List<Hecho> todosLosHechosNoEliminadosDelRepositorioNuevosOModificados = todosLosHechosNoEliminadosDelRepositorio.stream().filter(this::hechoRecibioDatosHaceMenosDeUnaHora).toList();
-        //todo pedir todos los hechos proxy de nuevo
+        //todo pedir todos los hechos proxy de nuevo SI ALGUNA COLECCION CAMBIO DE CRITERIO
         return Flux.fromStream(colecciones.stream())
                 .flatMap(c -> {c.quitarHechosEliminados();return Mono.just(c);})
                 .flatMap(c->{
@@ -178,7 +178,7 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
                         todosLosHechosNoEliminadosDelRepositorio.forEach(c::agregarHechoSiCumpleCriterio);
                     }else{
                         todosLosHechosNoEliminadosDelRepositorioNuevosOModificados.forEach(c::agregarHechoSiCumpleCriterio);
-                        //todo agregar los hechos proxy
+                        //todo agregar los hechos proxy OBTENIDOS EN EL IF ANTERIOR
                     }
                     return Mono.empty();
                 })
