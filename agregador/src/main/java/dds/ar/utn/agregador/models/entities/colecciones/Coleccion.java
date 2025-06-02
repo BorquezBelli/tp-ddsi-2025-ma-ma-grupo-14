@@ -49,4 +49,12 @@ public class Coleccion {
             hechos.add(hecho);
         }
     }
+
+    public void quitarHechosEliminados(){
+        //todo
+    }
+
+    public void vaciar(){
+        //todo
+    }
 }

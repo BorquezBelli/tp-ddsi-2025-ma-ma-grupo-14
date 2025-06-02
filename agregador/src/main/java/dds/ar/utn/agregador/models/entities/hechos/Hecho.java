@@ -18,7 +18,7 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-
+@Getter
 public class Hecho {
 
     @Setter private HechoData data;

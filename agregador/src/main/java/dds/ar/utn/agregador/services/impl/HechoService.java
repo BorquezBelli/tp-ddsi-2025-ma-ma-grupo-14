@@ -161,11 +161,11 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     }
 
     @Override
-    public List<Hecho> buscarTodosLosHechosDelRepositorio() {
+    public List<Hecho> buscarTodosLosHechosDelRepositorioNoEliminados() {
 
-        //se trae los hechos dinamicos, estaticos y manuales actuales
+        //se trae los hechos dinamicos, estaticos y manuales actuales (NO eliminados)
         //para actualizar colecciones
-        return hechoRepository.findAll();
+        return hechoRepository.findByEliminado(false);
     }
 
     //--------------------------IHechoForSolicitudService----------------------------------------------------------------------------

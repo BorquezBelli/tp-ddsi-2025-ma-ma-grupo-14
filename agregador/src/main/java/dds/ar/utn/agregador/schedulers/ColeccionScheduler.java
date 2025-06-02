@@ -17,7 +17,10 @@ public class ColeccionScheduler {
     }
 
     @Scheduled(fixedRate = 3600000)//debe ser cada una hora
-    public Mono<Void> actualizarColecciones() {
-        coleccionForSchedulerService.actualizarColecciones();//esto NO es ni de respuesta asincronica ni trabaja asincronicamente
+    public void  actualizarColecciones() {
+        coleccionForSchedulerService.actualizarColecciones()
+                .doOnSuccess(v -> logger.info("Colecciones actualizadas con exito"))
+                .doOnError(e -> logger.error("Error al actualizar colecciones {}", e.getMessage()))
+                .subscribe();//esto NO es ni de respuesta asincronica ni trabaja asincronicamente
     }
 }

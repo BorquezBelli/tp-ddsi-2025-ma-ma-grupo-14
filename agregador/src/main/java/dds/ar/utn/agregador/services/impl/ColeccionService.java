@@ -25,7 +25,10 @@ import dds.ar.utn.agregador.services.IColeccionService;
 import dds.ar.utn.agregador.services.IHechoForColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -33,6 +36,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -161,17 +165,45 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
     }
 
     @Override
-    public void actualizarColecciones() {
+    public Mono<Void> actualizarColecciones() {
         List<Coleccion> colecciones = coleccionRepository.findAll();
-        colecciones.forEach(coleccion -> {
-            //TODO no agregar de nuevo un hecho si ya pertenece (dinamicos, estaticos o manuales)
-           List<Hecho> hechos= hechoForColeccionService.buscarTodosLosHechosDelRepositorio();//tené en cuenta que en el repo de hechos NO estan los hechos proxy
-           hechos.forEach(coleccion::agregarHechoSiCumpleCriterio);
-           coleccionRepository.save(coleccion); //todo preguntar si ahora con listas como persistencia, esta linea es medio al pedo, no?
-        });
+        List<Hecho> todosLosHechosNoEliminadosDelRepositorio= hechoForColeccionService.buscarTodosLosHechosDelRepositorioNoEliminados();
+        List<Hecho> todosLosHechosNoEliminadosDelRepositorioNuevosOModificados = todosLosHechosNoEliminadosDelRepositorio.stream().filter(this::hechoRecibioDatosHaceMenosDeUnaHora).toList();
+        //todo pedir todos los hechos proxy de nuevo
+        return Flux.fromStream(colecciones.stream())
+                .flatMap(c -> {c.quitarHechosEliminados();return Mono.just(c);})
+                .flatMap(c->{
+                    if(this.coleccionCambioDeCriterioHaceMenosDeUnaHora(c)){
+                        c.vaciar();
+                        todosLosHechosNoEliminadosDelRepositorio.forEach(c::agregarHechoSiCumpleCriterio);
+                    }else{
+                        todosLosHechosNoEliminadosDelRepositorioNuevosOModificados.forEach(c::agregarHechoSiCumpleCriterio);
+                        //todo agregar los hechos proxy
+                    }
+                    return Mono.empty();
+                })
+                .onErrorResume(e->{
+                    //todo loggeamos la operacion
+                    return Mono.empty();
+                })
+                .then();
+
+        //todo coleccion service puede pedirle los hechos proxy y los hechos del repositorio por separado, luego un metodo interno los unifica, pero
+            //o sea ahora se hace al hechoForColeccionService-> buscarTodosLosHechosActuales y buscarTodosLosHechosDelRepositorio
+            // la idea es hacer el buscarTodosLosHechosActuales un metodo interno que implementa dos metodos hacia el hechoservice: buscarTodosLosHechosDelRepositorioNoEliminados y buscarTodosLosHechosProxy
     }
 
     private ColeccionOutputDTO coleccionOutputDTO(Coleccion coleccion) {
         return ColeccionOutputDTO.of(coleccion);
+    }
+
+    private boolean coleccionCambioDeCriterioHaceMenosDeUnaHora(Coleccion coleccion){
+        Duration duration = Duration.between(coleccion.getFechaUltimoIngresoDeCriterioDePertenencia(), LocalDateTime.now());
+        return duration.toHours() < 1 && duration.toMinutes() >= 0;
+    }
+
+    private boolean hechoRecibioDatosHaceMenosDeUnaHora(Hecho hecho){
+        Duration duration = Duration.between(hecho.getMetaInfo().getUltimoIngresoDeDatos(), LocalDateTime.now());
+        return duration.toHours() < 1 && duration.toMinutes() >= 0;
     }
 }
