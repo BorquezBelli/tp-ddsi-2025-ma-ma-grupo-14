@@ -4,6 +4,7 @@ package dds.ar.utn.agregador.models.entities.colecciones;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -20,7 +21,8 @@ public class Coleccion {
     private String descripcion;
     private List<Hecho> hechos;
     private String handle;
-    private CriterioDePertenencia criterioDePertenencia; //usar solo en refresco
+    private CriterioDePertenencia criterioDePertenencia=null; //usar solo en refresco
+    private LocalDateTime fechaUltimoIngresoDeCriterioDePertenencia;
 
 //La ventaja del metodo of es que puede incluir lógica adicional (si es necesario) antes de devolver la instancia,
 // mientras que el constructor solo inicializa los valores. UTIL PARA EL CRITERIO DE PERTENENCIA

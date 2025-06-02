@@ -16,6 +16,7 @@ import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.OriginTransformer;
 import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
+import dds.ar.utn.agregador.models.exceptions.CondicionesInvalidasException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
 
@@ -25,6 +26,7 @@ import dds.ar.utn.agregador.services.IHechoForColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import java.time.LocalDate;
@@ -117,12 +119,13 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
         CriterioDePertenencia criterioDePertenencia = new CriterioDePertenencia();
         if(criterioDePertenencia.agregarCondiciones(condiciones)){
             Coleccion coleccion = coleccionRepository.findByHandle(handle);
-            if(coleccion == null){
+            if(coleccion == null)
                 throw new ColeccionNoExisteException("La coleccion con el handle " + handle + " no existe.");
-            }
+            coleccion.setCriterioDePertenencia(criterioDePertenencia);
+            coleccion.setFechaUltimoIngresoDeCriterioDePertenencia(LocalDateTime.now());
             return true;
         }else{
-            return false;
+            throw new CondicionesInvalidasException("Las condiciones ingresadas no son validas");
         }
     }
 
