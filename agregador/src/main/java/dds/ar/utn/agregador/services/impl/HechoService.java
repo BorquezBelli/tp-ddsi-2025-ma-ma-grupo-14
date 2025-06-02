@@ -64,7 +64,7 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     public void etiquetar(String idAlfanumerico, EtiquetaInputDTO etiquetaOutputDTO) {
         Hecho hecho = hechoRepository.findById(IDTransformer.transformID(idAlfanumerico));//todo esperar respuesta de eze sobre como manejamos la etiquetacion
         if(hecho==null) {
-            throw new HechoInvalidoException(String.format("El hecho de id %s no existe",idAlfanumerico));
+            throw new HechoInvalidoException(String.format("No se puede etiquetar el hecho %s ",idAlfanumerico));
         }
         hecho.agregarEtiqueta(Etiqueta.of(etiquetaOutputDTO.getNombre(), etiquetaOutputDTO.getDescripcion()));
         hechoRepository.save(hecho);
