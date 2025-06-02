@@ -31,6 +31,7 @@ import reactor.core.publisher.Mono;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
@@ -80,7 +81,7 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
                 LocalDate.parse(hechoInputDTO.getFecha(), DateTimeFormatter.ofPattern("yyyy-MM-dd")),
                 ContenidoMultimedia.of(TipoContenidoMultimediaTransformer.transform(hechoInputDTO.getTipoContenidoMultimedia()),hechoInputDTO.getPath())
         );
-        MetaInfo metaData = MetaInfo.of(IdHecho.of(Origen.Manual,id));
+        MetaInfo metaData = MetaInfo.of(IdHecho.of(Origen.Manual,id), LocalDateTime.now());
         Hecho hecho=Hecho.of(data,metaData);//crear nuevo hecho manual a partir del dto
         hechoRepository.save(hecho);
         return HechoOutputDTO.of(hecho);
@@ -248,10 +249,10 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
                 hecho.setData(data);//pisamos toda la informacion de datos
                 return hecho;
             }else{//si no esta creado
-                return Hecho.of(data,MetaInfo.of(idHecho));
+                return Hecho.of(data,MetaInfo.of(idHecho,LocalDateTime.parse(hDTO.getFechaUltimoIngresoDeDatos(), DateTimeFormatter.ofPattern("yyyy-MM-dd"))));
             }
         }else{
-            return Hecho.of(data,MetaInfo.of(idHecho));
+            return Hecho.of(data,MetaInfo.of(idHecho,LocalDateTime.parse(hDTO.getFechaUltimoIngresoDeDatos(), DateTimeFormatter.ofPattern("yyyy-MM-dd"))));
         }
 
 

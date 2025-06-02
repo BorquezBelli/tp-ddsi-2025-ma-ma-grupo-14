@@ -14,4 +14,5 @@ public class HechoInputDTOExternal {
         private String tipoContenidoMultimedia;
         private String path;
         private char origen;
+        private String fechaUltimoIngresoDeDatos;
 }

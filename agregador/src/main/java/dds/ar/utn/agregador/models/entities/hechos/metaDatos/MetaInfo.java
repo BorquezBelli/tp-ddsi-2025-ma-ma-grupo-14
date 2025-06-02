@@ -6,6 +6,7 @@ import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Or
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -18,7 +19,8 @@ public class MetaInfo{
     private Set<Etiqueta> etiquetas;
     @Setter
     private Boolean eliminado;
-
+    @Setter
+    private LocalDateTime ultimoIngresoDeDatos;
     //private LocalDate fechaDeCreacion; YA NO ES NECESARIO, ANTES PENSABAMOS QUE IBAMOS A TENER QUE GESTIONAR EDICION, ESTO LO HACE DINAMICAS
 
     //private Cntribuyente contribuyente; YA NO ES NECESARIO, ANTES PENSABAMOS QUE IBAMOS A TENER QUE GESTIONAR EDICION, ESTO LO HACE DINAMICAS
@@ -27,9 +29,9 @@ public class MetaInfo{
     //private String id; //inmodificable
     private IdHecho idHecho;
 
-    public static MetaInfo of(IdHecho idHecho) {
+    public static MetaInfo of(IdHecho idHecho,LocalDateTime fechaDeCreacionDeHecho) {
         //return builder().origen(origen).id(id).etiquetas(new HashSet<>()).eliminado(false).build();
-        return builder().idHecho(idHecho).etiquetas(new HashSet<>()).eliminado(false).build();
+        return builder().idHecho(idHecho).etiquetas(new HashSet<>()).eliminado(false).ultimoIngresoDeDatos(LocalDateTime.now()).build();
     }
 
     public void add(Etiqueta etiqueta) {
