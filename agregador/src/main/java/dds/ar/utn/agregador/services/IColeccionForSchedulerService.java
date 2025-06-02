@@ -1,5 +1,7 @@
 package dds.ar.utn.agregador.services;
 
+import reactor.core.publisher.Mono;
+
 public interface IColeccionForSchedulerService {
-    public void actualizarColecciones();
+    public Mono<Void> actualizarColecciones();
 }
