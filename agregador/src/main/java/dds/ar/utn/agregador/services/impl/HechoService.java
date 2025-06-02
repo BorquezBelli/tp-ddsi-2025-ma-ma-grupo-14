@@ -243,7 +243,7 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
 
         IdHecho idHecho = IdHecho.of(OriginTransformer.transform(hDTO.getOrigen()), hDTO.getId());
 
-        if(idHecho.getOrigen() == Origen.FuenteEstatica || idHecho.getOrigen() == Origen.FuenteDinamica){ //fijate que aca no llegaron hechos manuales
+        if(idHecho.getOrigen() == Origen.FuenteEstatica || idHecho.getOrigen() == Origen.FuenteDinamica || idHecho.getOrigen() == Origen.Manual){ //fijate que aca no llegaron hechos manuales
             Hecho hecho = hechoRepository.findById(idHecho);
             if(hecho !=null){//si esta creado
                 hecho.setData(data);//pisamos toda la informacion de datos
