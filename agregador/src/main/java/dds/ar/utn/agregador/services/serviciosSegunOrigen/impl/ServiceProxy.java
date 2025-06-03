@@ -45,10 +45,11 @@ public class ServiceProxy implements IServiceSegunOrigen {
 
     @Override
     public Hecho obtenerHechoByIdHecho(IdHecho idHecho) {
-        Hecho hecho = this.getHechoEnTiempoReal(idHecho.getId()); //esta bien que sea bloqueante porque no podemos seguir hasta no recibirlo
-        if(hecho==null)//todo como nos enteramos que el hecho recibido no lo encontro la fuente proxy?
-            throw new HechoInvalidoException("Fuente proxy no tiene un hecho con este id");
-        return hecho;
+        try{
+            return this.getHechoEnTiempoReal(idHecho.getId());
+        } catch (RuntimeException e) {//todo como nos enteramos que el hecho recibido no lo encontro la fuente proxy?
+            return null;
+        }
     }
 
     @Override
@@ -65,7 +66,7 @@ public class ServiceProxy implements IServiceSegunOrigen {
                 .retrieve()
                 .bodyToMono(HechoInputDTOExternal.class)
                 .map(this::obtenerHechoAGuardarOGenerarSiNoExiste)
-                .block();
+                .block();//esta bien que sea bloqueante porque no podemos seguir hasta no recibirlo
     }
 
     private Mono<Void> deleteFromFuente(Long id){

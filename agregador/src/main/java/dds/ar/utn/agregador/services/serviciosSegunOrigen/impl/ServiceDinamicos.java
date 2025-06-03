@@ -51,10 +51,7 @@ public class ServiceDinamicos implements IServiceSegunOrigen {
 
     @Override
     public Hecho obtenerHechoByIdHecho(IdHecho idHecho) {
-        Hecho hecho = hechoRepository.findById(idHecho);
-        if(hecho ==null)
-            throw new HechoInvalidoException("No existe hecho en repositorio de hechos");
-        return hecho;
+        return hechoRepository.findById(idHecho);
     }
 
     @Override
@@ -106,5 +103,6 @@ public class ServiceDinamicos implements IServiceSegunOrigen {
             return Hecho.of(data, MetaInfo.of(idHecho, LocalDateTime.parse(hDTOExternal.getFechaUltimoIngresoDeDatos(), DateTimeFormatter.ofPattern("yyyy-MM-dd"))));
         }
 
+        //aca no se hace save
     }
 }

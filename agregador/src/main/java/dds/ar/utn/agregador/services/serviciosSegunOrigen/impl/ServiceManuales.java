@@ -32,10 +32,7 @@ public class ServiceManuales implements IServiceSegunOrigen {
 
     @Override
     public Hecho obtenerHechoByIdHecho(IdHecho idHecho) {
-        Hecho hecho = hechoRepository.findById(idHecho);
-        if(hecho ==null)
-            throw new HechoInvalidoException("No existe hecho en repositorio de hechos");
-        return hecho;
+        return hechoRepository.findById(idHecho);
     }
 
     @Override
