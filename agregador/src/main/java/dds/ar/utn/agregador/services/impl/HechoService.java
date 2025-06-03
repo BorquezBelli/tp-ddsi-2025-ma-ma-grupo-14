@@ -23,6 +23,11 @@ import dds.ar.utn.agregador.services.IHechoForColeccionService;
 import dds.ar.utn.agregador.services.IHechoForSchedulerService;
 import dds.ar.utn.agregador.services.IHechoForSolicitudService;
 import dds.ar.utn.agregador.services.IHechoService;
+import dds.ar.utn.agregador.services.serviciosSegunOrigen.IServiceSegunOrigen;
+import dds.ar.utn.agregador.services.serviciosSegunOrigen.impl.ServiceDinamicos;
+import dds.ar.utn.agregador.services.serviciosSegunOrigen.impl.ServiceEstaticos;
+import dds.ar.utn.agregador.services.serviciosSegunOrigen.impl.ServiceManuales;
+import dds.ar.utn.agregador.services.serviciosSegunOrigen.impl.ServiceProxy;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -33,7 +38,9 @@ import org.springframework.beans.factory.annotation.Value;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
@@ -44,6 +51,8 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
 
     @Autowired
     private ICategoriaRepository categoriaRepository;
+
+    private final Map<Origen, IServiceSegunOrigen> serviciosSegunOrigen;
 
     private final WebClient clienteFuenteEstatica;
     private final WebClient clienteFuenteDinamica;
@@ -58,6 +67,12 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
         this.clienteFuenteEstatica = clientBuilder.baseUrl("http://localhost:" + fuenteEstaticaPort).build();
         this.clienteFuenteDinamica = clientBuilder.baseUrl("http://localhost:" + fuenteDinamicaPort).build();
         this.clienteFuenteProxy = clientBuilder.baseUrl("http://localhost:" + fuenteProxyPort).build();
+        //todo si funciona borrar lineas 67, 68 y 69
+        serviciosSegunOrigen=new HashMap<>();
+        serviciosSegunOrigen.put(Origen.FuenteEstatica, new ServiceEstaticos(clientBuilder.baseUrl("http://localhost:" + fuenteEstaticaPort).build(),hechoRepository,categoriaRepository));
+        serviciosSegunOrigen.put(Origen.FuenteDinamica, new ServiceDinamicos(clientBuilder.baseUrl("http://localhost:" + fuenteDinamicaPort).build(),hechoRepository,categoriaRepository));
+        serviciosSegunOrigen.put(Origen.FuenteProxy, new ServiceProxy(clientBuilder.baseUrl("http://localhost:" + fuenteProxyPort).build(), categoriaRepository));
+        serviciosSegunOrigen.put(Origen.Manual, new ServiceManuales(hechoRepository));
     }
 
     @Override
