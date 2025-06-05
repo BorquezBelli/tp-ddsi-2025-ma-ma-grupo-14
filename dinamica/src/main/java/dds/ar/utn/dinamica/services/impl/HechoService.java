@@ -11,6 +11,7 @@ import dds.ar.utn.dinamica.models.repositories.IContribuyenteRepository;
 import dds.ar.utn.dinamica.models.repositories.IHechoRepository;
 import dds.ar.utn.dinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
@@ -92,6 +93,9 @@ public class HechoService implements IHechoService {
         }
     }
 
+    @Value("${dias.edicion.hechos}")
+    private Integer diasEdicionHechos;
+
     @Override
     public HechoOutputDTO update(HechoInputDTO hechoInputDTO) {
         Hecho hecho = this.hechoRepository.findById(hechoInputDTO.getId()).orElse(null);
@@ -104,7 +108,7 @@ public class HechoService implements IHechoService {
         if (!hecho.getContribuyente().getId().equals(hechoInputDTO.getIdContribuyente())) {
             throw new IllegalArgumentException("Son distintos contribuyentes");
         }
-        if (hecho.getFechaCreacion().plusWeeks(1).isBefore(LocalDate.now())) {
+        if (hecho.getFechaCreacion().plusDays(diasEdicionHechos).isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("No se puede modificar un hecho creado hace mas de una semana");
         }
         hecho.setTitulo(hechoInputDTO.getTitulo());
