@@ -3,21 +3,17 @@ package dds.ar.utn.dinamica.services.impl;
 import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
 import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
-import dds.ar.utn.dinamica.models.entities.ContenidoMultimedia;
 import dds.ar.utn.dinamica.models.entities.EstadoHecho;
 import dds.ar.utn.dinamica.models.entities.Hecho;
-import dds.ar.utn.dinamica.models.entities.Ubicacion;
 import dds.ar.utn.dinamica.models.repositories.IContribuyenteRepository;
 import dds.ar.utn.dinamica.models.repositories.IHechoRepository;
 import dds.ar.utn.dinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class HechoService implements IHechoService {
@@ -62,21 +58,10 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO create(HechoInputDTO hechoInputDTO) {
-        Hecho hecho = new Hecho();
-        Ubicacion ubicacion = new Ubicacion(); //kiss
-        ContenidoMultimedia contenidoMultimedia = new ContenidoMultimedia();
-        hecho.setTitulo(hechoInputDTO.getTitulo());
-        hecho.setDescripcion(hechoInputDTO.getDescripcion());
-        hecho.setCategoria(hechoInputDTO.getCategoria());
-        ubicacion.setLongitud(hechoInputDTO.getLongitud());
-        ubicacion.setLatitud(hechoInputDTO.getLatitud());
-        hecho.setUbicacion(ubicacion);
+        Hecho hecho = this.hechoFromInputDTO(hechoInputDTO);
         hecho.setFechaCreacion(LocalDate.now());
         hecho.setFechaUltimoCambio(LocalDate.now());
-        contenidoMultimedia.setTipo(hechoInputDTO.getTipoContenidoMultimedia());
-        contenidoMultimedia.setPath(hechoInputDTO.getPath());
-        hecho.setContenidoMultimedia(contenidoMultimedia);
-        //Si la persona es anonima llevaria este estado y si esta registrada se aprueba directamente?
+        //Si la persona es anonima lleva estado EN_REVISION y si esta registrada se aprueba directamente?
         hecho.setEstado(EstadoHecho.EN_REVISION);
         hecho.setIdContribuyente(hechoInputDTO.getIdContribuyente());
         this.hechoRepository.create(hecho);
@@ -101,7 +86,7 @@ public class HechoService implements IHechoService {
         Hecho hecho = this.hechoRepository.findById(hechoInputDTO.getId()).orElse(null);
         if (hecho == null) { //TODO 404 o excepcion personalizada
             throw new IllegalArgumentException("Hecho con ID: " + hechoInputDTO.getId() + " no encontrado");
-        }
+        } //Creo q esta verificacion va en el repo
         if (hechoInputDTO.getIdContribuyente() == null) {
             throw new IllegalArgumentException("Contribuyente ANONIMO no puede editar un hecho");
         }
@@ -111,15 +96,8 @@ public class HechoService implements IHechoService {
         if (hecho.getFechaCreacion().plusDays(diasEdicionHechos).isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("No se puede modificar un hecho creado hace mas de una semana");
         }
-        hecho.setTitulo(hechoInputDTO.getTitulo());
-        hecho.setDescripcion(hechoInputDTO.getDescripcion());
-        hecho.setCategoria(hechoInputDTO.getCategoria());
-        hecho.getUbicacion().setLatitud(hechoInputDTO.getLatitud());
-        hecho.getUbicacion().setLongitud(hechoInputDTO.getLongitud());
-        hecho.setFechaUltimoCambio(LocalDate.now());
-        hecho.getContenidoMultimedia().setTipo(hechoInputDTO.getTipoContenidoMultimedia());
-        hecho.getContenidoMultimedia().setPath(hechoInputDTO.getPath());
-        hecho.setEstado(EstadoHecho.EN_REVISION);
+
+        hecho = this.hechoFromInputDTO(hechoInputDTO);
 
         this.hechoRepository.update(hechoInputDTO.getId(), hecho);
         return this.hechoOutputDTO(hecho);
@@ -154,5 +132,18 @@ public class HechoService implements IHechoService {
         dto.setTipoContenidoMultimedia(hecho.getContenidoMultimedia().getTipo());
         dto.setPath(hecho.getContenidoMultimedia().getPath());
         return dto;
+    }
+
+    private Hecho hechoFromInputDTO(HechoInputDTO hechoInputDTO) {
+        Hecho hecho = new Hecho();
+        hecho.setTitulo(hechoInputDTO.getTitulo());
+        hecho.setDescripcion(hechoInputDTO.getDescripcion());
+        hecho.setCategoria(hechoInputDTO.getCategoria());
+        hecho.getUbicacion().setLatitud(hechoInputDTO.getLatitud());
+        hecho.getUbicacion().setLongitud(hechoInputDTO.getLongitud());
+        hecho.getContenidoMultimedia().setTipo(hechoInputDTO.getTipoContenidoMultimedia());
+        hecho.getContenidoMultimedia().setPath(hechoInputDTO.getPath());
+        hecho.setEstado(EstadoHecho.EN_REVISION);
+        return hecho;
     }
 }
