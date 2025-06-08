@@ -26,9 +26,6 @@ public class DetectorSpamBasico implements IDetectorDeSpam {
         String[] palabras = textoProcesado.split("\\s+");
         int cantidadDePalabras = palabras.length;
 
-        if (cantidadDePalabras == 0)//si no hay palabras no es spam duh (aunque no calificaria como solicitud pero bueno no evaluo eso aca)
-            return false;
-
         //CONTAR CANTIDAD DE PALABRAS TÍPICAS DE SPAM QUE HAY EN EL TEXTO
         int contador = 0;
         for (String palabra : palabras) {

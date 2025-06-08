@@ -10,6 +10,9 @@ import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
 import dds.ar.utn.agregador.models.entities.colecciones.CondicionFactory;
 import dds.ar.utn.agregador.models.entities.colecciones.CriterioDePertenencia;
 import dds.ar.utn.agregador.models.entities.colecciones.ICondicion;
+import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IAlgoritmoConsenso;
+import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeNavegacion;
+import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeNavegacionTransformer;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
@@ -41,7 +44,6 @@ import java.util.stream.Collectors;
 
 @Service
 public class ColeccionService implements IColeccionService, IColeccionForSchedulerService {
-
 
     @Autowired
     private IColeccionRepository coleccionRepository;
@@ -83,6 +85,11 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
 
         coleccionRepository.save(coleccion);//service hace save(coleccion)
 
+        //todo al crear colección, se debe de poder meter algoritmo de consenso o no
+        //para meter un algoritmo hay varias maneras de hacerlo
+        //una que se me ocurre es, al crear una coleccion y querer meterle un algoritmo de consenso, pasarle un enum y en base a ese meterle un algoritmo u otro
+        //igual esa solucion te re limita la expansibilidad, pero bueno es una que se me ocurrio asi nomas
+
         return coleccionOutputDTO(coleccion);
     }
 
@@ -97,7 +104,7 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
     }
 
     @Override
-    public List<HechoOutputDTO> navegarColeccion(String handle, ICondicionInputDTO... condicionesInputDTO) {
+    public List<HechoOutputDTO> navegarColeccion(String handle, String modoDeNavegacion, ICondicionInputDTO... condicionesInputDTO) {
         ICondicion[] condiciones = condicionesInputDTO == null
                 ? null
                 : Arrays.stream(condicionesInputDTO)
@@ -108,11 +115,20 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
             throw new ColeccionNoExisteException("La coleccion con el handle " + handle + " no existe.");
         }
         List<Hecho> listaDeHechos = coleccion.obtenerHechos(condiciones);
+        ModoDeNavegacion modo = ModoDeNavegacionTransformer.transform(modoDeNavegacion);
         return listaDeHechos == null
                 ? null
                 : listaDeHechos.stream()
+                .filter(h->esHechoValido(h, modo, coleccion.getAlgoritmoConsenso()))
                 .map(HechoOutputDTO::of)
                 .toList();
+    }
+
+    public boolean esHechoValido(Hecho hecho, ModoDeNavegacion modo, IAlgoritmoConsenso algoritmo) {
+        if(modo == ModoDeNavegacion.IRRESTRICTA || algoritmo == null){
+            return true;
+        }
+        return algoritmo.esHechoConsensuado(hecho);
     }
 
     @Override

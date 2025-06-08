@@ -1,6 +1,7 @@
 package dds.ar.utn.agregador.models.entities.colecciones;
 
 
+import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IAlgoritmoConsenso;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import lombok.*;
 
@@ -23,9 +24,8 @@ public class Coleccion {
     private String handle;
     private CriterioDePertenencia criterioDePertenencia=null; //usar solo en refresco
     private LocalDateTime fechaUltimoIngresoDeCriterioDePertenencia;
+    private IAlgoritmoConsenso algoritmoConsenso = null;
 
-//La ventaja del metodo of es que puede incluir lógica adicional (si es necesario) antes de devolver la instancia,
-// mientras que el constructor solo inicializa los valores. UTIL PARA EL CRITERIO DE PERTENENCIA
     public static Coleccion of(String handle, String titulo, String descripcion) {
         return Coleccion.builder()
                 .handle(handle)
