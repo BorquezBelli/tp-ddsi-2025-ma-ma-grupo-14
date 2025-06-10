@@ -16,7 +16,7 @@ import java.util.List;
 public class HechoService implements IHechoService {
 
     private final IHechoRepository hechoRepository;
-    private final List<IFuenteBase> fuentesBase;
+    private final List<IFuenteBase> fuentes;
     private final IFuenteMetamapa fuenteMetamapa;
     private final IConversorHechoADTO conversorHechoADTO;
 
@@ -26,7 +26,7 @@ public class HechoService implements IHechoService {
                         IConversorHechoADTO conversorHechoADTO) {
 
         this.hechoRepository = hechoRepository;
-        this.fuentesBase = fuentesBase;
+        this.fuentes = fuentesBase;
         this.fuenteMetamapa = fuenteMetamapa;
         this.conversorHechoADTO = conversorHechoADTO;
     }
@@ -34,7 +34,7 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechos(){
-        List<Hecho> todosLosHechos = fuentesBase.stream().flatMap(fuente -> fuente.buscarTodosLosHechos().stream()).toList();
+        List<Hecho> todosLosHechos = fuentes.stream().flatMap(fuente -> fuente.buscarTodosLosHechos().stream()).toList();
         return todosLosHechos.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
     }
 
