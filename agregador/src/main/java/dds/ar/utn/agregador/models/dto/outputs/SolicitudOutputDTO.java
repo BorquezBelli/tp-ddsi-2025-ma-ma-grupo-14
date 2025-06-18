@@ -1,6 +1,5 @@
 package dds.ar.utn.agregador.models.dto.outputs;
 
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.IDTransformer;
 import dds.ar.utn.agregador.models.entities.solicitudes.SolicitudDeEliminacion;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -1,7 +1,6 @@
 package dds.ar.utn.agregador.models.repositories.impl;
 
-import dds.ar.utn.agregador.models.dto.inputs.condicionesTipoInputs.CondicionCategoriaInputDTO;
-import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Categoria;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import org.springframework.stereotype.Repository;
 

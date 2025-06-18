@@ -1,11 +1,8 @@
 package dds.ar.utn.agregador.models.repositories.impl;
 
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.IDTransformer;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import org.springframework.stereotype.Repository;
-import org.springframework.util.IdGenerator;
 
 import java.util.ArrayList;
 import java.util.HashMap;

@@ -1,8 +1,6 @@
 package dds.ar.utn.agregador.models.repositories;
 
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.datos.HechoData;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 
 import java.util.List;
 

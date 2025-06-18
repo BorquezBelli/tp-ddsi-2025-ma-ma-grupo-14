@@ -3,8 +3,6 @@ package dds.ar.utn.agregador.services.impl;
 import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.IDTransformer;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.entities.solicitudes.SolicitudDeEliminacion;
 import dds.ar.utn.agregador.models.exceptions.SolicitudInvalidaException;

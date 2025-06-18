@@ -1,101 +1,68 @@
 package dds.ar.utn.agregador.models.entities.hechos;
 
-import dds.ar.utn.agregador.models.entities.colecciones.ICondicion;
-import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Categoria;
-import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.IDTransformer;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.MetaInfo;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Etiqueta;
-import dds.ar.utn.agregador.models.entities.hechos.datos.HechoData;
-import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.contenidoMultimedia.ContenidoMultimedia;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Origen;
+import dds.ar.utn.agregador.models.entities.colecciones.Consenso;
+import dds.ar.utn.agregador.models.entities.colecciones.ICriterio;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
+import dds.ar.utn.agregador.models.entities.origenes.Origen;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
 @Getter
+@Setter
 public class Hecho {
 
-    @Setter private HechoData data;
-    private MetaInfo metaInfo; //inmutable
+    private String id;
 
-    //Hacemos esta separacion porque es una buena organizacion de codigo y agrupacion de datos
-    //los que son de contenido y los que son metainformacion
-    //ademas la metainformacion no se modifica
+    private String titulo;
+    private String descripcion;
+    private Categoria categoria;
+    private Ubicacion ubicacion;
+    private LocalDate fecha;
+    private ContenidoMultimedia contenidoMultimedia;
+    private Set<Etiqueta> etiquetas;
+    private Boolean eliminado;
+    private LocalDateTime ultimoIngresoDeDatos;
+    private List<Consenso> consensos;
 
-    public static Hecho of(HechoData data,MetaInfo metaInfo) {
-        return builder().data(data).metaInfo(metaInfo).build();
+    private Origen origen;
+
+    public static Hecho of(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fecha, ContenidoMultimedia contenidoMultimedia,LocalDateTime fechaDeCreacion,Origen origen, List<Consenso> consensos) {
+        return builder()
+                .titulo(titulo)
+                .descripcion(descripcion)
+                .categoria(categoria)
+                .ubicacion(ubicacion)
+                .fecha(fecha)
+                .contenidoMultimedia(contenidoMultimedia)
+                .etiquetas(new HashSet<>())
+                .eliminado(false)
+                .ultimoIngresoDeDatos(fechaDeCreacion)
+                .origen(origen)//todo debe llegar fecha de creacion de los modulos
+                .consensos(consensos)
+        .build();
     }
 
-    // metodos auxiliares
-    public boolean cumple(ICondicion condicion) {
-        return condicion.esCumplidaPor(this);
+
+    public boolean cumple(ICriterio criterio) {
+        return criterio.esCumplidoPor(this);
     }
 
-    // metodos de pasamanos
-
-    //pasamanos para datos
-    public String getTitulo() {
-        return data.getTitulo();
+    public boolean cumpleConsensos(List<Consenso> consensosNecesarios){
+        if(consensos == null || consensos.isEmpty())
+            return false;
+        return new HashSet<>(consensos).containsAll(consensosNecesarios);
     }
-    public void setTitulo(String titulo){
-        data.setTitulo(titulo);
-    }
-    //------------------------------------------------
-    public String getDescripcion() {
-        return data.getDescripcion();
-    }
-    public void setDescripcion(String descripcion){
-        data.setDescripcion(descripcion);
-    }
-    //------------------------------------------------
-    public Categoria getCategoria() {
-        return data.getCategoria();
-    }
-    public void setCategoria(Categoria categoria){
-        data.setCategoria(categoria);
-    }
-    //------------------------------------------------
-    public Ubicacion getUbicacion() {
-        return data.getUbicacion();
-    }
-    public void setUbicacion(Ubicacion ubicacion){
-        data.setUbicacion(ubicacion);
-    }
-    //------------------------------------------------
-    public LocalDate getFecha() {
-        return data.getFecha();
-    }
-    public void setFecha(LocalDate fecha){
-        data.setFecha(fecha);
-    }
-    //------------------------------------------------
-    public ContenidoMultimedia getContenidoMultimedia() {return data.getContenidoMultimedia();}
-    public void setContenidoMultimedia(ContenidoMultimedia contenidoMultimedia){data.setContenidoMultimedia(contenidoMultimedia);}
-
-    //-------------------------------------------------------------------------------------------------------------------------------------
-
-    //pasamanos para metadatos
-    public Set<Etiqueta> getEtiquetas(){
-        return metaInfo.getEtiquetas();
-    }
-    public void agregarEtiqueta(Etiqueta etiqueta){
-        metaInfo.add(etiqueta);
-    }
-    //---------------------------------------------------
-    public boolean getEliminado(){return metaInfo.getEliminado();}
-    public void setEliminado(boolean eliminado) {metaInfo.setEliminado(eliminado);}
-    //--------------------------------------------------
-    public Origen getOrigen(){return metaInfo.getIdHecho().getOrigen();}
-    //--------------------------------------------------
-    public String getIdAlfanumerico(){return IDTransformer.transformID(this.getIdHecho());}
-    //--------------------------------------------------
-    public IdHecho getIdHecho(){return metaInfo.getIdHecho();}
 
 }
 

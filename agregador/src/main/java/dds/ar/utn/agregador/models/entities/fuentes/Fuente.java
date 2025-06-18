@@ -1,17 +1,30 @@
 package dds.ar.utn.agregador.models.entities.fuentes;
 
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Origen;
 import lombok.*;
+import org.springframework.web.reactive.function.client.WebClient;
 
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @Getter
+@Setter
 public class Fuente {
-    @Setter private Long IdFuente;
-    private Origen origen;
+    private String nombre;
+    private String descripcion;
+    private Long id;
+    private String path;
+    private TipoDeFuente tipo;
+    private WebClient webClient;
 
-    public static Fuente of(Origen origen) {
-        return builder().origen(origen).build();
+    public static Fuente of(Long id,String nombre, String descripcion, String path, TipoDeFuente tipo) {
+        return builder()
+                .id(id)
+                .nombre(nombre)
+                .descripcion(descripcion)
+                .path(path)
+                .tipo(tipo)
+                .webClient(WebClient.create(path))//todo -> no se si esto esta bien
+                .build();
+
     }
 }

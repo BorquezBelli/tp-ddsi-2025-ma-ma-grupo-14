@@ -1,19 +1,11 @@
 package dds.ar.utn.agregador.services.serviciosSegunOrigen.impl;
 
-import dds.ar.utn.agregador.models.dto.externals.inputs.HechoInputDTOExternal;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.datos.HechoData;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.Origen;
-import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
-import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.serviciosSegunOrigen.IServiceSegunOrigen;
-import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class ServiceManuales implements IServiceSegunOrigen {
 

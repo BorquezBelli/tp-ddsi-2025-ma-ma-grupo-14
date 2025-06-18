@@ -1,0 +1,23 @@
+package dds.ar.utn.agregador.models.entities.colecciones.criteriosTipo;
+
+import dds.ar.utn.agregador.models.entities.colecciones.ICriterio;
+import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+
+import java.time.LocalDate;
+
+public class CriterioIntervaloDeTiempo implements ICriterio {
+    private final LocalDate fechaBase;
+    private final LocalDate fechaFinal;
+
+    public CriterioIntervaloDeTiempo(LocalDate fechaBase, LocalDate fechaFinal) {
+        this.fechaBase = fechaBase;
+        this.fechaFinal = fechaFinal;
+    }
+
+    @Override
+    public boolean esCumplidoPor(Hecho unHecho){
+        LocalDate fechaHecho = unHecho.getFecha();
+
+        return fechaHecho.isAfter(fechaBase) && fechaHecho.isBefore(fechaFinal);
+    }
+}

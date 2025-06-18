@@ -3,8 +3,6 @@ package dds.ar.utn.agregador.services;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.HechoInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
-import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 import reactor.core.publisher.Mono;
 
 import java.util.List;

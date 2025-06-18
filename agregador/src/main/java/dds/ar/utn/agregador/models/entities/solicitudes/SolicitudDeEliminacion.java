@@ -1,7 +1,5 @@
 package dds.ar.utn.agregador.models.entities.solicitudes;
 
-import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -11,7 +9,7 @@ import java.time.LocalDateTime;
 @Builder
 public class SolicitudDeEliminacion {
     @Getter private String justificacion;
-    @Getter private IdHecho idHecho;
+    @Getter private String idHecho;
     @Setter @Getter private Long id;
 
     @Getter LocalDateTime fechaYHoraDeCreacion;
@@ -20,7 +18,7 @@ public class SolicitudDeEliminacion {
 
     @Getter @Setter EstadoDeSolicitud estado;
 
-    public static SolicitudDeEliminacion of(IdHecho idHecho, String justificacion){
+    public static SolicitudDeEliminacion of(String idHecho, String justificacion){
         return builder().idHecho(idHecho).justificacion(justificacion).fechaYHoraDeCreacion(LocalDateTime.now()).estado(EstadoDeSolicitud.PENDIENTE).build();
     }
 

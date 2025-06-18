@@ -1,8 +1,6 @@
 package dds.ar.utn.agregador.services.serviciosSegunOrigen;
 
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.datos.HechoData;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.IdHecho;
 import reactor.core.publisher.Mono;
 
 import java.util.List;

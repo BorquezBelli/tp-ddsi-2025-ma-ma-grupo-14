@@ -8,16 +8,12 @@ import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
 import dds.ar.utn.agregador.models.entities.colecciones.CondicionFactory;
-import dds.ar.utn.agregador.models.entities.colecciones.CriterioDePertenencia;
+import dds.ar.utn.agregador.models.entities.colecciones.Criterio;
 import dds.ar.utn.agregador.models.entities.colecciones.ICondicion;
-import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IAlgoritmoConsenso;
-import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeNavegacion;
-import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeNavegacionTransformer;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Categoria;
-import dds.ar.utn.agregador.models.entities.hechos.datos.contenido.Ubicacion;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.Etiqueta;
-import dds.ar.utn.agregador.models.entities.hechos.metaDatos.contenido.origen.OriginTransformer;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.CondicionesInvalidasException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
@@ -39,7 +35,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 
 @Service
@@ -69,9 +64,9 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
     @Override
     public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO, CriterioDePertenenciaInputDTO criterioDePertenenciaInputDTO) {
 
-        CriterioDePertenencia criterioDePertenencia =null;
+        Criterio criterioDePertenencia =null;
         if(criterioDePertenenciaInputDTO!=null){
-            criterioDePertenencia= new CriterioDePertenencia(); //todo en realidad deberiamos poder meterle condiciones tambien
+            criterioDePertenencia= new Criterio(); //todo en realidad deberiamos poder meterle condiciones tambien
         }
 
         String handle = UUID.randomUUID().toString().replaceAll("-", ""); //service genera handle
@@ -124,19 +119,12 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
                 .toList();
     }
 
-    public boolean esHechoValido(Hecho hecho, ModoDeNavegacion modo, IAlgoritmoConsenso algoritmo) {
-        if(modo == ModoDeNavegacion.IRRESTRICTA || algoritmo == null){
-            return true;
-        }
-        return algoritmo.esHechoConsensuado(hecho);
-    }
-
     @Override
     public boolean establecerCriterioDePertenencia(String handle, ICondicionInputDTO... condicionesInputDTO) {
         ICondicion[] condiciones = Arrays.stream(condicionesInputDTO)
                 .map(this::obtenerCondicion)
                 .toArray(ICondicion[]::new);
-        CriterioDePertenencia criterioDePertenencia = new CriterioDePertenencia();
+        Criterio criterioDePertenencia = new Criterio();
         if(criterioDePertenencia.agregarCondiciones(condiciones)){
             Coleccion coleccion = coleccionRepository.findByHandle(handle);
             if(coleccion == null)
