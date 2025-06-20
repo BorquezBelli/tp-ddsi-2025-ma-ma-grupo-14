@@ -5,7 +5,7 @@ import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.fuentes.IFuenteBase;
-import dds.ar.utn.proxy.models.fuentes.IFuenteMetamapa;
+import dds.ar.utn.proxy.models.fuentes.IFuenteAvanzada;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import dds.ar.utn.proxy.services.IHechoService;
 import org.springframework.stereotype.Service;
@@ -17,12 +17,12 @@ public class HechoService implements IHechoService {
 
     private final IHechoRepository hechoRepository;
     private final List<IFuenteBase> fuentes;
-    private final IFuenteMetamapa fuenteMetamapa;
+    private final IFuenteAvanzada fuenteMetamapa;
     private final IConversorHechoADTO conversorHechoADTO;
 
     public HechoService(IHechoRepository hechoRepository,
                         List<IFuenteBase> fuentesBase,
-                        IFuenteMetamapa fuenteMetamapa,
+                        IFuenteAvanzada fuenteMetamapa,
                         IConversorHechoADTO conversorHechoADTO) {
 
         this.hechoRepository = hechoRepository;
@@ -39,12 +39,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosFiltrando(String categoria,
-                                                              String fecha_reporte_desde,
-                                                              String fecha_reporte_hasta,
-                                                              String fecha_acontecimiento_desde,
-                                                              String fecha_acontecimiento_hasta,
-                                                              String ubicacion) {
+    public List<HechoOutputDTO> buscarTodosLosHechosFiltrando(String categoria, String fecha_reporte_desde, String fecha_reporte_hasta, String fecha_acontecimiento_desde, String fecha_acontecimiento_hasta, String ubicacion) {
 
         Filtro filtro = Filtro.of(categoria, fecha_reporte_desde, fecha_reporte_hasta, fecha_acontecimiento_desde, fecha_acontecimiento_hasta, ubicacion);
         List<Hecho> todosLosHechosFiltrados =  this.fuenteMetamapa.buscarTodosLosHechosFiltrando(filtro);

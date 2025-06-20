@@ -11,7 +11,7 @@ import dds.ar.utn.proxy.models.entities.Coleccion;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.entities.SolicitudDeEliminacion;
-import dds.ar.utn.proxy.models.fuentes.IFuenteMetamapa;
+import dds.ar.utn.proxy.models.fuentes.IFuenteAvanzada;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,7 +25,7 @@ import java.util.stream.Stream;
 
 @Slf4j //En teoria crea automaticamente un LOG
 @Service
-public class MetamapaService implements IFuenteMetamapa {
+public class AvanzadaService implements IFuenteAvanzada {
     private final WebClient webClient;
     private final MetamapaExternoConfig metamapaExternoConfig;
     private final IHechoRepository hechoRepository;
@@ -33,7 +33,7 @@ public class MetamapaService implements IFuenteMetamapa {
     private final IConversorDTOAColeccion conversorDTOAColeccion;
     private final IConversorSolicitudADTO conversorSolicitudADTO;
 
-    public MetamapaService(MetamapaExternoConfig metamapaExternoConfig,
+    public AvanzadaService(MetamapaExternoConfig metamapaExternoConfig,
                            WebClient.Builder webClientBuilder,
                            IHechoRepository hechoRepository,
                            IConversorDTOAHecho conversorDTOAHecho,

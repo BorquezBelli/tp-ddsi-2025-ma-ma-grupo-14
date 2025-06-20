@@ -4,7 +4,7 @@ import dds.ar.utn.proxy.models.conversores.IConversorColeccionADTO;
 import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
 import dds.ar.utn.proxy.models.dtos.output.ColeccionOutputDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
-import dds.ar.utn.proxy.models.fuentes.IFuenteMetamapa;
+import dds.ar.utn.proxy.models.fuentes.IFuenteAvanzada;
 import dds.ar.utn.proxy.services.IColeccionService;
 import org.springframework.stereotype.Service;
 
@@ -12,11 +12,11 @@ import java.util.List;
 
 @Service
 public class ColeccionService implements IColeccionService {
-    private final IFuenteMetamapa fuenteMetamapa;
+    private final IFuenteAvanzada fuenteMetamapa;
     private final IConversorHechoADTO conversorHechoADTO;
     private final IConversorColeccionADTO conversorColeccionADTO;
 
-    public ColeccionService(IFuenteMetamapa fuenteMetamapa, IConversorHechoADTO conversorHechoADTO, IConversorColeccionADTO conversorColeccionADTO) {
+    public ColeccionService(IFuenteAvanzada fuenteMetamapa, IConversorHechoADTO conversorHechoADTO, IConversorColeccionADTO conversorColeccionADTO) {
         this.fuenteMetamapa = fuenteMetamapa;
         this.conversorHechoADTO = conversorHechoADTO;
         this.conversorColeccionADTO = conversorColeccionADTO;
