@@ -1,6 +1,6 @@
-package dds.ar.utn.proxy.services.impl;
+package dds.ar.utn.proxy.models.fuentes.impl;
 
-import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
+import  dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -8,6 +8,7 @@ import dds.ar.utn.proxy.models.fuentes.IFuenteConBusquedaPorID;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import org.springframework.beans.factory.annotation.Value;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -17,15 +18,15 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j //En teoria crea automaticamente un LOG
-@Service
-public class APIService implements IFuenteConBusquedaPorID {
+@Component
+public class APIDesastresNaturales implements IFuenteConBusquedaPorID {
     private final WebClient webClient;
     private final IHechoRepository hechoRepository;
     private final IConversorDTOAHecho conversorDTOAHecho;
     private final String apiKey;
 
 
-    public APIService(
+    public APIDesastresNaturales(
             WebClient.Builder webClientBuilder,
             IHechoRepository hechoRepository,
             IConversorDTOAHecho conversorDTOAHecho,

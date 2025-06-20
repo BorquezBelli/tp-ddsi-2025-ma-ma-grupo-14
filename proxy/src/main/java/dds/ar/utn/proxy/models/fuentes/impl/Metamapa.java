@@ -1,4 +1,4 @@
-package dds.ar.utn.proxy.services.impl;
+package dds.ar.utn.proxy.models.fuentes.impl;
 
 import dds.ar.utn.proxy.config.MetamapaExternoConfig;
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAColeccion;
@@ -14,7 +14,7 @@ import dds.ar.utn.proxy.models.entities.SolicitudDeEliminacion;
 import dds.ar.utn.proxy.models.fuentes.IFuenteAvanzada;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.Arrays;
@@ -24,8 +24,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j //En teoria crea automaticamente un LOG
-@Service
-public class AvanzadaService implements IFuenteAvanzada {
+@Component
+public class Metamapa implements IFuenteAvanzada {
     private final WebClient webClient;
     private final MetamapaExternoConfig metamapaExternoConfig;
     private final IHechoRepository hechoRepository;
@@ -33,7 +33,7 @@ public class AvanzadaService implements IFuenteAvanzada {
     private final IConversorDTOAColeccion conversorDTOAColeccion;
     private final IConversorSolicitudADTO conversorSolicitudADTO;
 
-    public AvanzadaService(MetamapaExternoConfig metamapaExternoConfig,
+    public Metamapa(MetamapaExternoConfig metamapaExternoConfig,
                            WebClient.Builder webClientBuilder,
                            IHechoRepository hechoRepository,
                            IConversorDTOAHecho conversorDTOAHecho,
