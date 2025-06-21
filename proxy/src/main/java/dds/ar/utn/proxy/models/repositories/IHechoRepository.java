@@ -5,7 +5,7 @@ import dds.ar.utn.proxy.models.entities.Hecho;
 import java.util.List;
 
 public interface IHechoRepository {
-    Hecho findByIDFuente(String idFuente);
+    Hecho findByIDFuente(Long idFuente);
     Hecho save(Hecho hecho);
     public List<Hecho> findAll();
     public Hecho buscarPorId(Long id);

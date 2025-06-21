@@ -24,13 +24,13 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public List<ColeccionOutputDTO> buscarTodasLasColeccionesDe(String nombreMetamapa) {
-        return gestorFuentes.buscarTodasLasColecciones(nombreMetamapa).stream().map(conversorColeccionADTO::convertirColeccionADTO).toList();
+    public List<ColeccionOutputDTO> buscarTodasLasColeccionesDe(Long ID_Metamapa) {
+        return gestorFuentes.buscarTodasLasColecciones(ID_Metamapa).stream().map(conversorColeccionADTO::convertirColeccionADTO).toList();
     }
 
     @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosDeLaColeccionDe(String nombreMetamapa, String handle) {
-        return gestorFuentes.buscarHechosDeColeccion(nombreMetamapa , handle).stream().map(conversorHechoADTO::convertirHechoADTO).toList();
+    public List<HechoOutputDTO> buscarTodosLosHechosDeLaColeccionDe(Long ID_Metamapa, String handle) {
+        return gestorFuentes.buscarHechosDeColeccion(ID_Metamapa , handle).stream().map(conversorHechoADTO::convertirHechoADTO).toList();
     }
 
 }

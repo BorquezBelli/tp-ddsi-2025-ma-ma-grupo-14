@@ -1,10 +1,12 @@
 package dds.ar.utn.proxy.models.fuentes.impl;
 
+import dds.ar.utn.proxy.config.FuentesConfig;
 import  dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
-import dds.ar.utn.proxy.models.fuentes.IFuenteConBusquedaPorID;
+import dds.ar.utn.proxy.models.fuentes.IFuenteBase;
+
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import org.springframework.beans.factory.annotation.Value;
 import lombok.extern.slf4j.Slf4j;
@@ -19,48 +21,50 @@ import java.util.stream.Stream;
 
 @Slf4j //En teoria crea automaticamente un LOG
 @Component
-public class APIDesastresNaturales implements IFuenteConBusquedaPorID {
+public class APIDesastresNaturales implements IFuenteBase {
     private final WebClient webClient;
     private final IHechoRepository hechoRepository;
     private final IConversorDTOAHecho conversorDTOAHecho;
-    private final String apiKey;
+    private final FuentesConfig fuentesConfig;
 
 
     public APIDesastresNaturales(
             WebClient.Builder webClientBuilder,
             IHechoRepository hechoRepository,
             IConversorDTOAHecho conversorDTOAHecho,
-            @Value("${api.desastresNaturales.url}") String urlBaseApi,
-            @Value("${api.desastresNaturales.key}") String apiKey) {
+            FuentesConfig fuentesConfig) {
 
-        this.webClient = webClientBuilder.baseUrl(urlBaseApi).build();
-        this.apiKey = apiKey;
+        this.fuentesConfig = fuentesConfig;
+        this.webClient = webClientBuilder.build();
         this.hechoRepository = hechoRepository;
         this.conversorDTOAHecho = conversorDTOAHecho;
     }
 
     @Override
     public List<Hecho> buscarTodosLosHechos() {
-        return procesarApi()
+        return fuentesConfig.getDesastres().stream()
+                .flatMap(this::procesarInstancia)
                 .filter(hecho -> !hecho.getEliminado())
                 .collect(Collectors.toList());
-
     }
 
-    private Stream<Hecho> procesarApi() {
-        List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDeAPI();
-
-        return hechosDTO.stream()
-                .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, "APIDESASTRESNATURALES"))
-                .map(hechoRepository::persistirHecho);
-
+    private Stream<Hecho> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
+        try {
+            List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDeAPI(instancia);
+            return hechosDTO.stream()
+                    .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId()))
+                    .map(hechoRepository::persistirHecho);
+        } catch (Exception e) {
+            log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            return Stream.empty();
+        }
     }
 
-    private List<HechoServiciosExternosDTO> obtenerHechosDeAPI() {
+    private List<HechoServiciosExternosDTO> obtenerHechosDeAPI(FuentesConfig.FuenteConfig instancia) {
         try {
             return webClient.get()
-                    .uri("/api/desastres")
-                    .headers(headers -> headers.set("Authorization", "Bearer " + apiKey))
+                    .uri(construirUriParaInstancia(instancia))
+                    .headers(headers -> headers.set("Authorization", "Bearer " + instancia.getApiKey()))
                     .retrieve()
                     .bodyToMono(HechosResponseServiciosExternosDTO.class)
                     .blockOptional()
@@ -72,14 +76,7 @@ public class APIDesastresNaturales implements IFuenteConBusquedaPorID {
         }
     }
 
-
-    @Override
-    public Hecho buscarHechoPorID(long id) {
-        return webClient.get()
-                .uri("api/desastres/{}",id)
-                .retrieve()
-                .bodyToMono(HechoServiciosExternosDTO.class)
-                .map(hechoServiciosExternosDTO -> conversorDTOAHecho.convertirDTOAHecho(hechoServiciosExternosDTO, "APIDESASTRESNATURALES"))
-                .block();
+    private String construirUriParaInstancia (FuentesConfig.FuenteConfig instancia){
+        return instancia.getUrl() + "/api/desastres";
     }
 }

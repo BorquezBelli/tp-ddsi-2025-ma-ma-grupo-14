@@ -7,7 +7,6 @@ import dds.ar.utn.proxy.models.entities.SolicitudDeEliminacion;
 import dds.ar.utn.proxy.models.fuentes.IFuenteAvanzada;
 import dds.ar.utn.proxy.models.fuentes.IFuenteBase;
 import dds.ar.utn.proxy.models.fuentes.IFuenteCompleta;
-import dds.ar.utn.proxy.models.fuentes.IFuenteConBusquedaPorID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -16,27 +15,24 @@ import java.util.List;
 @Component
 public class GestorFuentes implements IFuenteCompleta {
     private final List<IFuenteBase> fuentesBasicas;
-    private final List<IFuenteConBusquedaPorID> fuentesConId;
     private final List<IFuenteAvanzada> fuentesAvanzadas;
 
     public GestorFuentes(
             List<IFuenteBase> fuentesBasicas,
-            List<IFuenteConBusquedaPorID> fuentesConId,
             List<IFuenteAvanzada> fuentesAvanzadas) {
 
         this.fuentesBasicas = fuentesBasicas;
-        this.fuentesConId = fuentesConId;
         this.fuentesAvanzadas = fuentesAvanzadas;
     }
 
 
     @Override
-    public List<Coleccion> buscarTodasLasColecciones(String nombreMetamapa) {
+    public List<Coleccion> buscarTodasLasColecciones(Long ID_Metamapa) {
         return List.of();
     }
 
     @Override
-    public List<Hecho> buscarHechosDeColeccion(String nombreMetamapa, String identificador) {
+    public List<Hecho> buscarHechosDeColeccion(Long ID_Metamapa, String identificador) {
         return List.of();
     }
 
@@ -52,14 +48,6 @@ public class GestorFuentes implements IFuenteCompleta {
                 .toList();
     }
 
-
-    @Override
-    public Hecho buscarHechoPorID(long id) {
-        return fuentesConId.stream()
-                .map(f -> f.buscarHechoPorID(id))
-                .findFirst()
-                .orElse(null); //Ver como manejar si llega a ser NULL con los de agregador
-    }
 
     @Override
     public List<Hecho> buscarTodosLosHechos() {

@@ -11,7 +11,8 @@ import java.time.LocalDateTime;
 @Setter
 public class Hecho {
 
-    private String idFuente;
+    private Long idDeLaFuente;
+    private Long idEnFuente;
     private Long idSistema;
     private String nombreFuente;
     private String titulo;
@@ -24,8 +25,8 @@ public class Hecho {
     private String path;
     private Boolean eliminado;
 
-    public static Hecho of(String id, String titulo, String descripcion, String categoria, Double latitud, Double longitud, String fecha,String tipoContenidoMultimedia, String path, Boolean eliminado) {
-        return builder().idFuente(id).titulo(titulo).descripcion(descripcion).categoria(categoria).latitud(latitud).longitud(longitud).fecha(fecha).tipoContenidoMultimedia(tipoContenidoMultimedia).path(path).eliminado(eliminado).build();
+    public static Hecho of(Long idDeLaFuente, Long idEnFuente, String titulo, String descripcion, String categoria, Double latitud, Double longitud, String fecha,String tipoContenidoMultimedia, String path, Boolean eliminado) {
+        return builder().idDeLaFuente(idDeLaFuente).idEnFuente(idEnFuente).titulo(titulo).descripcion(descripcion).categoria(categoria).latitud(latitud).longitud(longitud).fecha(fecha).tipoContenidoMultimedia(tipoContenidoMultimedia).path(path).eliminado(eliminado).build();
     }
 
 

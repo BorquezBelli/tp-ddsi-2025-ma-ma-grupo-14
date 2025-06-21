@@ -4,5 +4,5 @@ import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExte
 import dds.ar.utn.proxy.models.entities.Hecho;
 
 public interface IConversorDTOAHecho {
-    Hecho convertirDTOAHecho(HechoServiciosExternosDTO dto, String nombreFuente);
+    Hecho convertirDTOAHecho(HechoServiciosExternosDTO dto, Long nombreFuente);
 }

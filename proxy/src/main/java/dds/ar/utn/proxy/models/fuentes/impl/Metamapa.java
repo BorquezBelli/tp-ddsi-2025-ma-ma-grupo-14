@@ -1,6 +1,6 @@
 package dds.ar.utn.proxy.models.fuentes.impl;
 
-import dds.ar.utn.proxy.config.MetamapaExternoConfig;
+import dds.ar.utn.proxy.config.FuentesConfig;
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAColeccion;
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.conversores.IConversorSolicitudADTO;
@@ -27,20 +27,20 @@ import java.util.stream.Stream;
 @Component
 public class Metamapa implements IFuenteAvanzada {
     private final WebClient webClient;
-    private final MetamapaExternoConfig metamapaExternoConfig;
+    private final FuentesConfig fuentesConfig;
     private final IHechoRepository hechoRepository;
     private final IConversorDTOAHecho conversorDTOAHecho;
     private final IConversorDTOAColeccion conversorDTOAColeccion;
     private final IConversorSolicitudADTO conversorSolicitudADTO;
 
-    public Metamapa(MetamapaExternoConfig metamapaExternoConfig,
-                           WebClient.Builder webClientBuilder,
-                           IHechoRepository hechoRepository,
-                           IConversorDTOAHecho conversorDTOAHecho,
-                           IConversorDTOAColeccion conversorDTOAColeccion,
-                           IConversorSolicitudADTO conversorSolicitudADTO) {
+    public Metamapa(FuentesConfig fuentesConfig,
+                    WebClient.Builder webClientBuilder,
+                    IHechoRepository hechoRepository,
+                    IConversorDTOAHecho conversorDTOAHecho,
+                    IConversorDTOAColeccion conversorDTOAColeccion,
+                    IConversorSolicitudADTO conversorSolicitudADTO) {
         this.webClient = webClientBuilder.build();
-        this.metamapaExternoConfig = metamapaExternoConfig;
+        this.fuentesConfig = fuentesConfig;
         this.hechoRepository = hechoRepository;
         this.conversorDTOAHecho = conversorDTOAHecho;
         this.conversorDTOAColeccion = conversorDTOAColeccion;
@@ -49,13 +49,13 @@ public class Metamapa implements IFuenteAvanzada {
 
     @Override
     public List<Hecho> buscarTodosLosHechos() {
-        return metamapaExternoConfig.getIntancias().stream()
+        return fuentesConfig.getMetamapa().stream()
                 .flatMap(this::procesarInstancia)
                 .filter(hecho -> !hecho.getEliminado())
                 .collect(Collectors.toList());
     }
 
-    private Stream<Hecho> procesarInstancia(MetamapaExternoConfig.Instancia instancia) {
+    private Stream<Hecho> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
         try {
             List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDesdeInstancia(instancia);
             return hechosDTO.stream()
@@ -67,7 +67,7 @@ public class Metamapa implements IFuenteAvanzada {
         }
     }
 
-    private List<HechoServiciosExternosDTO> obtenerHechosDesdeInstancia(MetamapaExternoConfig.Instancia instancia) {
+    private List<HechoServiciosExternosDTO> obtenerHechosDesdeInstancia(FuentesConfig.FuenteConfig instancia) {
         return webClient.get()
                 .uri(construirUriParaInstancia(instancia))
                 .retrieve()
@@ -77,14 +77,14 @@ public class Metamapa implements IFuenteAvanzada {
                 .orElse(Collections.emptyList());
     }
 
-    private String construirUriParaInstancia (MetamapaExternoConfig.Instancia instancia){
+    private String construirUriParaInstancia (FuentesConfig.FuenteConfig instancia){
         return instancia.getUrl() + "/hechos";
     }
 
     @Override
-    public List<Coleccion> buscarTodasLasColecciones(String nombreMetamapa){
+    public List<Coleccion> buscarTodasLasColecciones(Long ID_Metamapa){
         return webClient.get()
-                .uri(this.urlBase(nombreMetamapa) + "/colecciones")
+                .uri(this.urlBase(ID_Metamapa) + "/colecciones")
                 .retrieve()
                 .bodyToMono(ColeccionResponseMetamapaDTO.class)
                 .map(coleccionResponseMetamapaDTO -> coleccionResponseMetamapaDTO.getColeccionesDTO()
@@ -92,24 +92,24 @@ public class Metamapa implements IFuenteAvanzada {
                 .block();
     }
 
-    private String urlBase(String nombreMetamapa) {
-        return metamapaExternoConfig.getIntancias().stream()
-                .filter(instancia -> instancia.getId().equals(nombreMetamapa))//BUSCAR UNA MEJOR FORMA QUE EL ID NO SEA UN STRING CON EL NOMBRE
+    private String urlBase(Long ID_Metamapa) {
+        return fuentesConfig.getMetamapa().stream()
+                .filter(instancia -> instancia.getId().equals(ID_Metamapa))//BUSCAR UNA MEJOR FORMA QUE EL ID NO SEA UN STRING CON EL NOMBRE
                 .findFirst()
-                .map(MetamapaExternoConfig.Instancia::getUrl)
+                .map(FuentesConfig.FuenteConfig::getUrl)
                 .orElse(null);
     }
 
 
 
     @Override
-    public List<Hecho> buscarHechosDeColeccion(String nombreMetamapa, String identificador) {
+    public List<Hecho> buscarHechosDeColeccion(Long ID_Metamapa, String identificador) {
         return webClient.get()
-                .uri(this.urlBase(nombreMetamapa) + "/coleccion/{identificador}/hechos")//En teoria esto los asocia. Hay que probar.
+                .uri(this.urlBase(ID_Metamapa) + "/coleccion/{identificador}/hechos")//En teoria esto los asocia. Hay que probar.
                 .retrieve()
                 .bodyToMono(HechosResponseServiciosExternosDTO.class)
                 .map(hechosResponseServiciosExternosDTO -> hechosResponseServiciosExternosDTO.getHechosDTOS()
-                        .stream().map(hechoDTO -> this.conversorDTOAHecho.convertirDTOAHecho(hechoDTO, nombreMetamapa))
+                        .stream().map(hechoDTO -> this.conversorDTOAHecho.convertirDTOAHecho(hechoDTO, ID_Metamapa))
                         .map(hechoRepository::persistirHecho)
                         .filter(hecho -> !hecho.getEliminado())
                         .toList())
@@ -120,11 +120,10 @@ public class Metamapa implements IFuenteAvanzada {
     //Atento para proximas entregas, para esta no es necesario detallar esto pero estar atento.
     @Override
     public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacion) {
-        Hecho hecho = this.hechoRepository.buscarPorId(solicitudEliminacion.getIdHecho());
-        String nombreMetamapa = Arrays.stream(hecho.getIdFuente().split(":")).findFirst().orElse(null); //nunca deberia devolver null
+        Hecho hecho = this.hechoRepository.buscarPorId(solicitudEliminacion.getIdHecho());//nunca deberia devolver null
 
         webClient.post()
-                .uri(this.urlBase(nombreMetamapa) + "/solicitudes")
+                .uri(this.urlBase(hecho.getIdDeLaFuente()) + "/solicitudes")
                 .bodyValue(this.conversorSolicitudADTO.convertirSolicitudADTO(solicitudEliminacion))
                 .retrieve()
                 .bodyToMono(Boolean.class)
@@ -136,13 +135,13 @@ public class Metamapa implements IFuenteAvanzada {
 
     @Override
     public List<Hecho> buscarTodosLosHechosFiltrando(Filtro filtro) {
-        return metamapaExternoConfig.getIntancias().stream()
+        return fuentesConfig.getMetamapa().stream()
                 .flatMap(instancia -> procesarInstanciaFiltrandoHechos(instancia,filtro))
                 .filter(hecho -> !hecho.getEliminado())
                 .collect(Collectors.toList());
     }
 
-    private Stream<Hecho> procesarInstanciaFiltrandoHechos(MetamapaExternoConfig.Instancia instancia, Filtro filtro){
+    private Stream<Hecho> procesarInstanciaFiltrandoHechos(FuentesConfig.FuenteConfig instancia, Filtro filtro){
         try {
             List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosfiltradosDesdeInstancia(instancia,filtro);
             return hechosDTO.stream()
@@ -154,7 +153,7 @@ public class Metamapa implements IFuenteAvanzada {
         }
     }
 
-    private List<HechoServiciosExternosDTO> obtenerHechosfiltradosDesdeInstancia(MetamapaExternoConfig.Instancia instancia, Filtro filtro) {
+    private List<HechoServiciosExternosDTO> obtenerHechosfiltradosDesdeInstancia(FuentesConfig.FuenteConfig instancia, Filtro filtro) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path(construirUriParaInstancia(instancia))

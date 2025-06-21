@@ -8,9 +8,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class ConversorDTOAHecho implements IConversorDTOAHecho {
     @Override
-    public Hecho convertirDTOAHecho(HechoServiciosExternosDTO dto, String nombreFuente) {
+    public Hecho convertirDTOAHecho(HechoServiciosExternosDTO dto, Long idFuente) {
         return Hecho.of(
-                nombreFuente + ":" + dto.getId(), //Le pongo ese : para que despues con la funcion SPLIT poder sacar el ID exacto por si lo necesito
+                idFuente,
+                dto.getId(),//Le pongo ese : para que despues con la funcion SPLIT poder sacar el ID exacto por si lo necesito
                 dto.getTitulo(),
                 dto.getDescripcion(),
                 dto.getCategoria(),

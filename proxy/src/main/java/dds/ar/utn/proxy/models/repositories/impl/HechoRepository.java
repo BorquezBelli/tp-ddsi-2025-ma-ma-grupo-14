@@ -16,8 +16,8 @@ public class HechoRepository implements IHechoRepository {
     public HechoRepository(){this.hechos = new ArrayList<>();}
 
     @Override
-    public Hecho findByIDFuente(String id) { //CAMBIAR NOMBRE
-        return hechos.stream().filter(hecho -> hecho.getIdFuente().equals(id)).findFirst().orElse(null);
+    public Hecho findByIDFuente(Long id) { //CAMBIAR NOMBRE
+        return hechos.stream().filter(hecho -> hecho.getIdDeLaFuente().equals(id)).findFirst().orElse(null);
     }
 
     @Override
@@ -41,7 +41,7 @@ public class HechoRepository implements IHechoRepository {
     //PERO ESTAR ATENTO A SI LLEGO A IMPLEMENTAR PARALELISMO Y AHI NECESITO HACER UN ATOMIC O ALGO ASI
     @Override
     public Hecho persistirHecho(Hecho hecho) { //CAMBIAR NOMBRE
-        Hecho hechoEnRepository = findByIDFuente(hecho.getIdFuente());
+        Hecho hechoEnRepository = findByIDFuente(hecho.getIdDeLaFuente());
 
         if (hechoEnRepository == null) {
             hecho.setIdSistema(++ultimoId);  // Generación del ID
