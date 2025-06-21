@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface IHechoRepository {
 
-    public Hecho findById(IdHecho idHecho);
+    public Hecho findById(String id);
     public Hecho save (Hecho hecho);
     public void delete(Hecho unHecho);
     public List<Hecho> findAll();

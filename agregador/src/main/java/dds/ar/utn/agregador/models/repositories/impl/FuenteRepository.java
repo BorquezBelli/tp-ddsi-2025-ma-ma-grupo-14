@@ -1,0 +1,39 @@
+package dds.ar.utn.agregador.models.repositories.impl;
+
+import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
+import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Repository
+public class FuenteRepository implements IFuenteRepository {
+
+    private final List<Fuente> fuentes;
+
+
+   public FuenteRepository(){
+        fuentes=new ArrayList<>();
+    }
+
+    @Override
+    public void agregarFuente(Fuente fuente){
+        fuentes.add(fuente);
+    }
+
+    @Override
+    public Fuente findById(Long id){
+        return fuentes.stream().filter(f -> f.getId().equals(id)).findFirst().orElse(null);
+    }
+
+    @Override
+    public void delete(Fuente fuente){
+        fuentes.remove(fuente);
+    }
+
+    @Override
+    public List<Fuente> findAll(){
+        return fuentes;
+    }
+}

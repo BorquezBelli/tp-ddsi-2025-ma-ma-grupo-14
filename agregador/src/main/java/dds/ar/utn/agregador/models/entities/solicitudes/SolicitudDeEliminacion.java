@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @Builder
 public class SolicitudDeEliminacion {
     @Getter private String justificacion;
-    @Getter private String idHecho;
+    @Getter private String idDeHecho;
     @Setter @Getter private Long id;
 
     @Getter LocalDateTime fechaYHoraDeCreacion;
@@ -27,7 +27,6 @@ public class SolicitudDeEliminacion {
         this.nombreDeEvaluador = nombreDeEvaluador;
 
         if (fueAceptada){
-            //hecho.setEliminado(true); no es responsabilidad de la solicitud de eliminacion marcar al hecho como eliminado, si no del service de hechos
             this.setEstado(EstadoDeSolicitud.ACEPTADA);
         }else{
             this.setEstado(EstadoDeSolicitud.RECHAZADA);

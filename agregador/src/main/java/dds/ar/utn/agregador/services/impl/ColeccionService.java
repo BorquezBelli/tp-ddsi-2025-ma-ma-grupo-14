@@ -1,15 +1,14 @@
 package dds.ar.utn.agregador.services.impl;
 
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.CriterioDePertenenciaInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.ICondicionInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.condicionesTipoInputs.*;
+import dds.ar.utn.agregador.models.dto.inputs.ICriterioInputDTO;
+import dds.ar.utn.agregador.models.dto.inputs.criterioTipoInputs.*;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
-import dds.ar.utn.agregador.models.entities.colecciones.CondicionFactory;
-import dds.ar.utn.agregador.models.entities.colecciones.Criterio;
-import dds.ar.utn.agregador.models.entities.colecciones.ICondicion;
+import dds.ar.utn.agregador.models.entities.colecciones.ConsensoTransformer;
+import dds.ar.utn.agregador.models.entities.colecciones.CriterioFactory;
+import dds.ar.utn.agregador.models.entities.colecciones.ICriterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
@@ -35,6 +34,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -62,28 +62,28 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
     }
 
     @Override
-    public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO, CriterioDePertenenciaInputDTO criterioDePertenenciaInputDTO) {
+    public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO, ICriterioInputDTO...criteriosInputDTO) {
 
-        Criterio criterioDePertenencia =null;
-        if(criterioDePertenenciaInputDTO!=null){
-            criterioDePertenencia= new Criterio(); //todo en realidad deberiamos poder meterle condiciones tambien
+        ICriterio[] criteriosDePertenencia = null;
+
+        if (criteriosInputDTO != null) {
+            criteriosDePertenencia = Arrays.stream(criteriosInputDTO).map(this::obtenerCriterio).toArray(ICriterio[]::new);
         }
 
-        String handle = UUID.randomUUID().toString().replaceAll("-", ""); //service genera handle
-        Coleccion coleccion = Coleccion.of(handle,coleccionInputDTO.getTitulo(),coleccionInputDTO.getDescripcion());//service crea coleccion (le pasa handle)
-        coleccion.setCriterioDePertenencia(criterioDePertenencia);
+        String handle = UUID.randomUUID().toString().replaceAll("-", "");
+        Coleccion coleccion = Coleccion.of(
+                handle,
+                coleccionInputDTO.getTitulo(),
+                coleccionInputDTO.getDescripcion(),
+                coleccionInputDTO.getConsensosDeseados().stream().map(ConsensoTransformer::transformar).collect(Collectors.toList()));
+        coleccion.agregarCriterios(criteriosDePertenencia);
 
         List<Hecho> hechos = hechoForColeccionService.buscarTodosLosHechosActuales().block(); //aca .block() porque debemos esperar si o si antes de seguir
 
         assert hechos != null;
-        hechos.forEach(coleccion::agregarHechoSiCumpleCriterio);
+        hechos.forEach(coleccion::agregarHechoSiCumpleCriterios);
 
-        coleccionRepository.save(coleccion);//service hace save(coleccion)
-
-        //todo al crear colección, se debe de poder meter algoritmo de consenso o no
-        //para meter un algoritmo hay varias maneras de hacerlo
-        //una que se me ocurre es, al crear una coleccion y querer meterle un algoritmo de consenso, pasarle un enum y en base a ese meterle un algoritmo u otro
-        //igual esa solucion te re limita la expansibilidad, pero bueno es una que se me ocurrio asi nomas
+        coleccionRepository.save(coleccion);
 
         return coleccionOutputDTO(coleccion);
     }
@@ -120,50 +120,50 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
     }
 
     @Override
-    public boolean establecerCriterioDePertenencia(String handle, ICondicionInputDTO... condicionesInputDTO) {
-        ICondicion[] condiciones = Arrays.stream(condicionesInputDTO)
-                .map(this::obtenerCondicion)
-                .toArray(ICondicion[]::new);
-        Criterio criterioDePertenencia = new Criterio();
-        if(criterioDePertenencia.agregarCondiciones(condiciones)){
-            Coleccion coleccion = coleccionRepository.findByHandle(handle);
-            if(coleccion == null)
-                throw new ColeccionNoExisteException("La coleccion con el handle " + handle + " no existe.");
-            coleccion.setCriterioDePertenencia(criterioDePertenencia);
-            coleccion.setFechaUltimoIngresoDeCriterioDePertenencia(LocalDateTime.now());
-            return true;
-        }else{
-            throw new CondicionesInvalidasException("Las condiciones ingresadas no son validas");
-        }
+    public boolean establecerCriteriosDePertenencia(String handle, ICriterioInputDTO... criteriosInputDTO) {
+        ICriterio[] criterios = Arrays.stream(criteriosInputDTO)
+                .map(this::obtenerCriterio)
+                .toArray(ICriterio[]::new);
+
+        Coleccion coleccion = coleccionRepository.findByHandle(handle);
+        if(coleccion == null)
+            throw new ColeccionNoExisteException("La coleccion con el handle " + handle + " no existe.");
+        coleccion.agregarCriterios(criterios);
+        coleccion.setFechaUltimaModificacionDeCriteriosDePertenencia(LocalDateTime.now());
+        return true;
     }
 
-    public ICondicion obtenerCondicion(ICondicionInputDTO condicionInputDTO){ //todo esta funcion no debería tenerla el COleccionService pero bueno, como todavía no exponemos lo dejo asi
-        if(condicionInputDTO instanceof CondicionCategoriaInputDTO){
-            Categoria categoria = categoriaRepository.findByNameAndSaveIfNotExist(((CondicionCategoriaInputDTO) condicionInputDTO).getCategoria());
-            return CondicionFactory.crearCondicionCategoria(categoria);
+    public ICriterio obtenerCriterio(ICriterioInputDTO criterioInputDTO){ //todo esta funcion no debería tenerla el COleccionService pero bueno, como todavía no exponemos lo dejo asi
+        if(criterioInputDTO instanceof CriterioCategoriaInputDTO){
+            Categoria categoria = categoriaRepository.findByNameAndSaveIfNotExist(((CriterioCategoriaInputDTO) criterioInputDTO).getNombreCategoria());
+            return CriterioFactory.crearCriterioCategoria(categoria);
         }
-        if(condicionInputDTO instanceof CondicionDescripcionInputDTO){
-            return CondicionFactory.crearCondicionDescripcion(((CondicionDescripcionInputDTO) condicionInputDTO).getDescripcion());
+        if(criterioInputDTO instanceof CriterioDescripcionInputDTO){
+            return CriterioFactory.crearCriterioDescripcion(((CriterioDescripcionInputDTO) criterioInputDTO).getDescripcion());
         }
-        if(condicionInputDTO instanceof CondicionEtiquetaInputDTO){
-            Etiqueta etiqueta = Etiqueta.of(((CondicionEtiquetaInputDTO) condicionInputDTO).getNombre());
-            return CondicionFactory.crearCondicionEtiqueta(etiqueta);
+        if(criterioInputDTO instanceof CriterioEtiquetaInputDTO){
+            Etiqueta etiqueta = Etiqueta.of(((CriterioEtiquetaInputDTO) criterioInputDTO).getNombreEtiqueta(),((CriterioEtiquetaInputDTO) criterioInputDTO).getDescripcionEtiqueta() );
+            return CriterioFactory.crearCriterioEtiqueta(etiqueta);
         }
-        if(condicionInputDTO instanceof CondicionIntervaloDeTiempoInputDTO){
-            return CondicionFactory.crearCondicionIntervaloDeTiempo(
-                    LocalDate.parse(((CondicionIntervaloDeTiempoInputDTO) condicionInputDTO).getFechaBase(),DateTimeFormatter.ofPattern("yyyy-MM-dd")),
-                    LocalDate.parse(((CondicionIntervaloDeTiempoInputDTO) condicionInputDTO).getFechaFinal(),DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+        if(criterioInputDTO instanceof CriterioIntervaloDeTiempoInputDTO){
+            return CriterioFactory.crearCriterioIntervaloDeTiempo(
+                    LocalDate.parse(((CriterioIntervaloDeTiempoInputDTO) criterioInputDTO).getFechaBase(),DateTimeFormatter.ofPattern("yyyy-MM-dd")),
+                    LocalDate.parse(((CriterioIntervaloDeTiempoInputDTO) criterioInputDTO).getFechaFinal(),DateTimeFormatter.ofPattern("yyyy-MM-dd")));
         }
-        if(condicionInputDTO instanceof CondicionOrigenInputDTO){
-            return CondicionFactory.crearCondicionOrigen(OriginTransformer.transform(((CondicionOrigenInputDTO) condicionInputDTO).getOrigen()));
+        if(criterioInputDTO instanceof CriterioOrigenInputDTO){
+            String nombreOrigen = ((CriterioOrigenInputDTO) criterioInputDTO).getNombreOrigen();
+            String idOrigen = ((CriterioOrigenInputDTO) criterioInputDTO).getIdOrigen();
+            //todo obtener origen con el nombre del origen y su id
+            return CriterioFactory.crearCriterioOrigen(origen);
+
         }
-        if(condicionInputDTO instanceof CondicionTituloInputDTO){
-            return CondicionFactory.crearCondicionTitulo(((CondicionTituloInputDTO) condicionInputDTO).getTitulo());
+        if(criterioInputDTO instanceof CriterioTituloInputDTO){
+            return CriterioFactory.crearCriterioTitulo(((CriterioTituloInputDTO) criterioInputDTO).getTitulo());
         }
-        if(condicionInputDTO instanceof CondicionUbicacionInputDTO){
-            double latitud = ((CondicionUbicacionInputDTO) condicionInputDTO).getLatitud();
-            double longitud = ((CondicionUbicacionInputDTO) condicionInputDTO).getLongitud();
-            return CondicionFactory.crearCondicionUbicacion(Ubicacion.of(latitud,longitud));
+        if(criterioInputDTO instanceof CriterioUbicacionInputDTO){
+            double latitud = ((CriterioUbicacionInputDTO) criterioInputDTO).getLatitud();
+            double longitud = ((CriterioUbicacionInputDTO) criterioInputDTO).getLongitud();
+            return CriterioFactory.crearCriterioUbicacion(Ubicacion.of(latitud,longitud));
         }
         return null;
     }
@@ -179,9 +179,9 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
                 .flatMap(c->{
                     if(this.coleccionCambioDeCriterioHaceMenosDeUnaHora(c)){
                         c.vaciar();
-                        todosLosHechosNoEliminadosDelRepositorio.forEach(c::agregarHechoSiCumpleCriterio);
+                        todosLosHechosNoEliminadosDelRepositorio.forEach(c::agregarHechoSiCumpleCriterios);
                     }else{
-                        todosLosHechosNoEliminadosDelRepositorioNuevosOModificados.forEach(c::agregarHechoSiCumpleCriterio);
+                        todosLosHechosNoEliminadosDelRepositorioNuevosOModificados.forEach(c::agregarHechoSiCumpleCriterios);
                         //todo agregar los hechos proxy OBTENIDOS EN EL IF ANTERIOR
                     }
                     return Mono.empty();

@@ -32,7 +32,7 @@ public class Hecho {
     private ContenidoMultimedia contenidoMultimedia;
     private Set<Etiqueta> etiquetas;
     private Boolean eliminado;
-    private LocalDateTime ultimoIngresoDeDatos;
+    private LocalDateTime ultimaModificacion;
     private List<Consenso> consensos;
 
     private Origen origen;
@@ -47,7 +47,7 @@ public class Hecho {
                 .contenidoMultimedia(contenidoMultimedia)
                 .etiquetas(new HashSet<>())
                 .eliminado(false)
-                .ultimoIngresoDeDatos(fechaDeCreacion)
+                .ultimaModificacion(fechaDeCreacion)
                 .origen(origen)//todo debe llegar fecha de creacion de los modulos
                 .consensos(consensos)
         .build();

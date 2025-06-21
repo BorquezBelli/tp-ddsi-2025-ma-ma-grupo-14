@@ -7,7 +7,6 @@ import dds.ar.utn.agregador.models.entities.origenes.Origen;
 import lombok.Getter;
 
 @Getter
-
 public class CriterioOrigen implements ICriterio {
 
     private final Origen origen;

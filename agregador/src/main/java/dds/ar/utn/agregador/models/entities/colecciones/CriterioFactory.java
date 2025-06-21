@@ -32,9 +32,11 @@ public class CriterioFactory {
     public static CriterioOrigen crearCriterioOrigen(Origen origen){
         return new CriterioOrigen(origen);
     }
+
     public static CriterioTitulo crearCriterioTitulo(String titulo){
         return new CriterioTitulo(titulo);
     }
+
     public static CriterioUbicacion crearCriterioUbicacion(Ubicacion ubicacion){
         return new CriterioUbicacion(ubicacion);
     }

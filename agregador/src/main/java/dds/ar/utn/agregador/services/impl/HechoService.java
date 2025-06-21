@@ -3,7 +3,9 @@ package dds.ar.utn.agregador.services.impl;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.HechoInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
+import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import dds.ar.utn.agregador.models.entities.hechos.InformacionDeId;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.TipoContenidoMultimediaTransformer;
@@ -11,15 +13,9 @@ import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
-import dds.ar.utn.agregador.services.IHechoForColeccionService;
-import dds.ar.utn.agregador.services.IHechoForSchedulerService;
-import dds.ar.utn.agregador.services.IHechoForSolicitudService;
-import dds.ar.utn.agregador.services.IHechoService;
+import dds.ar.utn.agregador.models.repositories.impl.FuenteRepository;
+import dds.ar.utn.agregador.services.*;
 import dds.ar.utn.agregador.services.serviciosSegunOrigen.IServiceSegunOrigen;
-import dds.ar.utn.agregador.services.serviciosSegunOrigen.impl.ServiceDinamicos;
-import dds.ar.utn.agregador.services.serviciosSegunOrigen.impl.ServiceEstaticos;
-import dds.ar.utn.agregador.services.serviciosSegunOrigen.impl.ServiceManuales;
-import dds.ar.utn.agregador.services.serviciosSegunOrigen.impl.ServiceProxy;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -30,33 +26,29 @@ import org.springframework.beans.factory.annotation.Value;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
-public class HechoService implements IHechoService, IHechoForColeccionService , IHechoForSolicitudService, IHechoForSchedulerService {
+public class HechoService implements IHechoService, IHechoForColeccionService , IHechoServiceForSolicitudService, IHechoServiceForHechoScheduler {
 
     @Autowired
     private IHechoRepository hechoRepository;
 
     @Autowired
+    private IFuenteServiceForHechoService fuenteService;
+
+    @Autowired
     private ICategoriaRepository categoriaRepository;
 
-    private final Map<Origen, IServiceSegunOrigen> serviciosSegunOrigen;
-
     private final AtomicLong manualIdGenerator = new AtomicLong(0);
+    @Autowired
+    private FuenteRepository fuenteRepository;
 
     public HechoService(WebClient.Builder clientBuilder,
                         @Value("${fuenteEstatica.port}") int fuenteEstaticaPort,
                         @Value("${fuenteDinamica.port}") int fuenteDinamicaPort,
                         @Value("${fuenteProxy.port}") int fuenteProxyPort) {
-        serviciosSegunOrigen = new HashMap<>();
-        serviciosSegunOrigen.put(Origen.FuenteEstatica, new ServiceEstaticos(clientBuilder.baseUrl("http://localhost:" + fuenteEstaticaPort).build(), hechoRepository, categoriaRepository));
-        serviciosSegunOrigen.put(Origen.FuenteDinamica, new ServiceDinamicos(clientBuilder.baseUrl("http://localhost:" + fuenteDinamicaPort).build(), hechoRepository, categoriaRepository));
-        serviciosSegunOrigen.put(Origen.FuenteProxy, new ServiceProxy(clientBuilder.baseUrl("http://localhost:" + fuenteProxyPort).build(), categoriaRepository));
-        serviciosSegunOrigen.put(Origen.Manual, new ServiceManuales(hechoRepository));
     }
 
     @Override
@@ -89,29 +81,40 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
 
     @Override
     public Mono<Void> actualizarRepositorio() { //esta bien que devuelva mono porque lo usa un scheduler
-        return Flux.just(serviciosSegunOrigen.get(Origen.FuenteEstatica), serviciosSegunOrigen.get(Origen.FuenteDinamica))
-                .flatMap(IServiceSegunOrigen::obtenerTodosLosHechosEnTiempoReal)
-                .flatMap(listaDeHechos -> {
-                    listaDeHechos.forEach(hechoRepository::save);
-                    //todo loggeamos que se guardaron todos
-                    return Mono.empty();
-                })
+
+        List<Fuente> fuentes = fuenteRepository.findAll();
+
+        return Flux.fromIterable(fuentes)
+                .flatMap(Fuente::obtenerHechosActualizables)
+                .flatMap(hechos -> {hechos.forEach(hecho -> hechoRepository.save(hecho));return Mono.empty();}) //todo preguntar si esto esta bien, o sea, dos tacticas, buscamos en repo, modificamos y hacemos safe, o directamente hacemos safe, ¿que funciona con las BD?
                 .onErrorResume(e -> {
                     //todo loggeamos la operacion
                     return Mono.empty();
                 })
                 .then();
+
     }
 
     @Override
-    public HechoOutputDTO buscarHechoDTOPorIdAlfanumerico(String idAlfanumerico) {//recibe un id como string y no como idHecho porque solo se pueden recibir DTOS
-        //obtiene un id alfanumerico y devuelve el hechoDTO segun su origen
-        //si el origen es d o e, lo busca del repo
-        //si el origen es p, lo busca de la fuente
-        IdHecho idHecho = IDTransformer.transformID(idAlfanumerico);
-        Hecho hecho = serviciosSegunOrigen.get(idHecho.getOrigen()).obtenerHechoByIdHecho(idHecho);
+    public HechoOutputDTO buscarHechoDTOPorId(String id) {
+
+        InformacionDeId informacionDeId;
+
+        informacionDeId = InformacionDeId.of(id); //todo quien catchea la posible excepcion?
+
+        Hecho hecho = hechoRepository.findById(id);
+
+        if(hecho == null ){
+            Fuente fuente = fuenteService.findFuenteById(informacionDeId.getIdDeFuenteEnAgregador());
+            hecho = fuente.obtenerHechoPorId(informacionDeId.getIdDeHechoEnFuente());
+        }
+
         if (hecho == null)
             throw new HechoInvalidoException("No existe este hecho");
+
+        if (!hecho.getEliminado())
+            throw new HechoInvalidoException("Hecho eliminado");
+
         return HechoOutputDTO.of(hecho);
     }
 
@@ -152,7 +155,7 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     //--------------------------IHechoForSolicitudService----------------------------------------------------------------------------
 
     @Override
-    public Hecho buscarHechoPorIdHecho(IdHecho idHecho) {
+    public Hecho buscarHechoPorId(String id) {
         Hecho hecho = serviciosSegunOrigen.get(idHecho.getOrigen()).obtenerHechoByIdHecho(idHecho);
         if (hecho == null)
             throw new HechoInvalidoException("No existe este hecho");
@@ -160,8 +163,19 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     }
 
     @Override
-    public void marcarEliminadoPorIdHecho(IdHecho idHecho) {
-        serviciosSegunOrigen.get(idHecho.getOrigen()).marcarEliminadoPorIdHecho(idHecho);
+    public void marcarEliminadoPorId(String id) {
+        InformacionDeId informacionDeId = InformacionDeId.of(id);
+        Fuente fuente = fuenteService.findFuenteById(informacionDeId.getIdDeFuenteEnAgregador());
+
+        Hecho hecho = hechoRepository.findById(id);
+
+        if(hecho != null ){
+            hecho.setEliminado(true);
+            hecho.setUltimaModificacion(LocalDateTime.now());
+            hechoRepository.save(hecho);
+        }
+
+        fuente.eliminarHecho(informacionDeId.getIdDeHechoEnFuente());
     }
 
 

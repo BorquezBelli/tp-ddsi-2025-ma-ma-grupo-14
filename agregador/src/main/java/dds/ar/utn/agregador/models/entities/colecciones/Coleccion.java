@@ -33,11 +33,12 @@ public class Coleccion {
 
     private List<Origen> origenesAsociados;
 
-    public static Coleccion of(String handle, String titulo, String descripcion) {
+    public static Coleccion of(String handle, String titulo, String descripcion, List<Consenso> consensos) {
         return Coleccion.builder()
                 .handle(handle)
                 .titulo(titulo)
                 .descripcion(descripcion)
+                .consensosNecesarios(consensos)
                 .criteriosDePertenencia(new ArrayList<>())
                 .origenesAsociados(new ArrayList<>())
                 .build();
@@ -74,7 +75,7 @@ public class Coleccion {
 
     }
 
-    public void agregarHechoSiCumpleCriterio(Hecho hecho){
+    public void agregarHechoSiCumpleCriterios(Hecho hecho){
         if(criteriosDePertenencia != null){
             if(criteriosDePertenencia.stream().allMatch(hecho::cumple))
                 hechos.add(hecho);

@@ -21,13 +21,13 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Hecho findById(IdHecho idHecho) {
-        return hechos.get(IDTransformer.transformID(idHecho));
+    public Hecho findById(String id) {
+        return hechos.get(id);
     }
 
     @Override
     public Hecho save(Hecho hecho) {
-        hechos.put(hecho.getIdAlfanumerico(), hecho);
+        hechos.put(hecho.getId(), hecho);
         return hecho;
     }
 

@@ -3,7 +3,9 @@ package dds.ar.utn.agregador.models.entities.colecciones.criteriosTipo;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.colecciones.ICriterio;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
+import lombok.Getter;
 
+@Getter
 public class CriterioCategoria  implements ICriterio {
     private final Categoria categoria;
 

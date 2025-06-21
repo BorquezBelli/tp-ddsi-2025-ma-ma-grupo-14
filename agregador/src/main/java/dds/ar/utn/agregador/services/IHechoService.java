@@ -16,7 +16,7 @@ public interface IHechoService {
         //pero pensar una manera de hacer para todos los filtros sin repetir logica,
         //utilizar ICondicion? puede funcionar, dijimos que era para los filtros y toda la bola
     public void etiquetar(String idAlfanumerico, EtiquetaInputDTO etiquetaOutputDTO );
-    public HechoOutputDTO buscarHechoDTOPorIdAlfanumerico(String idAlfanumerico);
+    public HechoOutputDTO buscarHechoDTOPorId(String id);
     public HechoOutputDTO crearHechoManualmente(HechoInputDTO hechoInputDTO);
     public Mono<List<HechoOutputDTO>> buscarTodosLosHechosDTOActuales();//este es para el visualizador
 

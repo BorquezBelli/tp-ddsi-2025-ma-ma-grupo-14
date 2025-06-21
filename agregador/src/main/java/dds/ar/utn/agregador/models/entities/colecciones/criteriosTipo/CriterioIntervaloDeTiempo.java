@@ -2,9 +2,11 @@ package dds.ar.utn.agregador.models.entities.colecciones.criteriosTipo;
 
 import dds.ar.utn.agregador.models.entities.colecciones.ICriterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import lombok.Getter;
 
 import java.time.LocalDate;
 
+@Getter
 public class CriterioIntervaloDeTiempo implements ICriterio {
     private final LocalDate fechaBase;
     private final LocalDate fechaFinal;
