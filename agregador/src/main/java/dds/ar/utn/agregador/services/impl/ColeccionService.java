@@ -9,12 +9,14 @@ import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
 import dds.ar.utn.agregador.models.entities.colecciones.ConsensoTransformer;
 import dds.ar.utn.agregador.models.entities.colecciones.CriterioFactory;
 import dds.ar.utn.agregador.models.entities.colecciones.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IModoDeNavegacion;
+import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeNavegacion;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
-import dds.ar.utn.agregador.models.exceptions.CondicionesInvalidasException;
+import dds.ar.utn.agregador.models.exceptions.ModoDeNavegacionNoEspecificadoException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
 
@@ -99,24 +101,26 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
     }
 
     @Override
-    public List<HechoOutputDTO> navegarColeccion(String handle, String modoDeNavegacion, ICondicionInputDTO... condicionesInputDTO) {
-        ICondicion[] condiciones = condicionesInputDTO == null
+    public List<HechoOutputDTO> navegarColeccion(String handle, ModoDeNavegacion codigoDeModoDeNavegacion, ICriterioInputDTO... criteriosInputDTO) {
+        ICriterio[] criterios = criteriosInputDTO == null
                 ? null
-                : Arrays.stream(condicionesInputDTO)
-                    .map(this::obtenerCondicion)
-                    .toArray(ICondicion[]::new);
+                : Arrays.stream(criteriosInputDTO)
+                    .map(this::obtenerCriterio)
+                    .toArray(ICriterio[]::new);
         Coleccion coleccion = coleccionRepository.findByHandle(handle);
+
         if(coleccion == null){
             throw new ColeccionNoExisteException("La coleccion con el handle " + handle + " no existe.");
         }
-        List<Hecho> listaDeHechos = coleccion.obtenerHechos(condiciones);
-        ModoDeNavegacion modo = ModoDeNavegacionTransformer.transform(modoDeNavegacion);
-        return listaDeHechos == null
-                ? null
-                : listaDeHechos.stream()
-                .filter(h->esHechoValido(h, modo, coleccion.getAlgoritmoConsenso()))
-                .map(HechoOutputDTO::of)
-                .toList();
+
+        if (codigoDeModoDeNavegacion == null) {
+            throw new ModoDeNavegacionNoEspecificadoException("El modo de navegación no fue especificado");
+        }
+        IModoDeNavegacion modoDeNavegacion = codigoDeModoDeNavegacion.crearModo();
+        //todo obtener hechos en coleccion (entidad)
+        List<Hecho> listaDeHechos = modoDeNavegacion.obtenerHechosAcordeAModo(coleccion);
+
+        return listaDeHechos.stream().map(HechoOutputDTO::of).toList();
     }
 
     @Override

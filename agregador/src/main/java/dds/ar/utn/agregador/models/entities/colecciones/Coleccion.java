@@ -66,7 +66,7 @@ public class Coleccion {
     }
 
     public List<Hecho> obtenerHechosCurados(ICriterio... criterios){
-        List<Hecho> hechos = this.obtenerHechos(criterios);
+        List<Hecho> hechos = this.obtenerHechos(criterios);//este ya devuelve todos los hechos que tengan que ser
         if(consensosNecesarios == null || consensosNecesarios.isEmpty()){
             return hechos;
         }else{

@@ -8,5 +8,5 @@ import java.util.List;
 
 public interface IModoDeNavegacion {
 
-    List<Hecho> navegar(Coleccion coleccion, ICriterio... criterios);
+    List<Hecho> obtenerHechosAcordeAModo(Coleccion coleccion, ICriterio... criterios);
 }

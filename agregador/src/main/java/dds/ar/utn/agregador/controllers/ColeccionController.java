@@ -4,6 +4,7 @@ import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriterioDePertenenciaInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.ICondicionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.ICriterioInputDTO;
+import dds.ar.utn.agregador.models.dto.inputs.NavegarColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.services.IColeccionService;
@@ -42,8 +43,8 @@ public class ColeccionController {
     }
 
     @GetMapping("/{handle}/hechos")
-    public List<HechoOutputDTO> navegarColeccion(@PathVariable String handle,@RequestBody ICriterioInputDTO... criterioInputDTO) {//ver como es lo de query params
-        return coleccionService.navegarColeccion(handle, criterioInputDTO);
+    public List<HechoOutputDTO> navegarColeccion(@PathVariable String handle, @RequestBody NavegarColeccionInputDTO navegarColeccionInputDTO) {
+        return coleccionService.navegarColeccion(handle, navegarColeccionInputDTO.getModoDeNavegacion(), navegarColeccionInputDTO.getCriterios());
     }
 
     @PatchMapping("/{handle}/criterios")
