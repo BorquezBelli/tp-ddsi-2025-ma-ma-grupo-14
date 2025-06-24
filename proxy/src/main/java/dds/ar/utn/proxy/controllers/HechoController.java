@@ -1,5 +1,6 @@
 package dds.ar.utn.proxy.controllers;
 
+import dds.ar.utn.proxy.models.dtos.input.Consenso;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.services.IHechoService;
@@ -46,6 +47,11 @@ public class HechoController {
     @GetMapping("/{tipoDeFuente}/{idFuente}")
     public List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(@PathVariable String tipoDeFuente, @PathVariable Long idFuente){
         return hechoService.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente);
+    }
+
+    @GetMapping("/{id}")//No se que devolver, despues lo veo. Entiendo que esta mal que devuelva booleano
+    public boolean etiquetarHecho(@PathVariable Long idHecho,@RequestBody Consenso consenso){
+        return hechoService.agregarConsenso(idHecho,consenso);
     }
 
 }

@@ -1,6 +1,7 @@
 package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
+import dds.ar.utn.proxy.models.dtos.input.Consenso;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -61,6 +62,15 @@ public class HechoService implements IHechoService {
     public List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, Long idFuente) {
         List<Hecho> hechosDeFuente = gestorFuentes.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente);
         return hechosDeFuente.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
+    }
+
+    @Override
+    public boolean agregarConsenso(Long idHecho, Consenso consenso) {
+        Hecho hechoAAgregarConsenso = hechoRepository.buscarPorId(idHecho);
+        if (hechoAAgregarConsenso != null){
+            hechoAAgregarConsenso.agregarConsenso(consenso.getConsensoAAgregar());
+            return true;
+        }else return false; //Despues hay que manejar este null
     }
 
 }

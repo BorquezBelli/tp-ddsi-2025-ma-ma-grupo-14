@@ -1,6 +1,8 @@
 package dds.ar.utn.proxy.services;
 
 import java.util.List;
+
+import dds.ar.utn.proxy.models.dtos.input.Consenso;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
 
@@ -10,4 +12,5 @@ public interface IHechoService {
     HechoOutputDTO eliminar(Long id);
     List<HechoOutputDTO> buscarTodosLosHechosDe(String tipoDeFuente);
     List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, Long idFuente);
+    boolean agregarConsenso(Long idHecho, Consenso consenso);
 }

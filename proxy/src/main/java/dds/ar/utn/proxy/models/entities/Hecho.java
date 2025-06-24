@@ -3,6 +3,7 @@ package dds.ar.utn.proxy.models.entities;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -24,6 +25,9 @@ public class Hecho {
     private String tipoContenidoMultimedia;
     private String path;
     private Boolean eliminado;
+    private List<String> consensos;
+
+    public void agregarConsenso(String consenso){consensos.add(consenso);}
 
     public static Hecho of(Long idDeLaFuente, Long idEnFuente, String titulo, String descripcion, String categoria, Double latitud, Double longitud, String fecha,String tipoContenidoMultimedia, String path, Boolean eliminado) {
         return builder().idDeLaFuente(idDeLaFuente).idEnFuente(idEnFuente).titulo(titulo).descripcion(descripcion).categoria(categoria).latitud(latitud).longitud(longitud).fecha(fecha).tipoContenidoMultimedia(tipoContenidoMultimedia).path(path).eliminado(eliminado).build();
