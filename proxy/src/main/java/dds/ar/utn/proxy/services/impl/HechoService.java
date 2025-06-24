@@ -1,7 +1,6 @@
 package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
-import dds.ar.utn.proxy.models.dtos.input.Consenso;
 import dds.ar.utn.proxy.models.dtos.input.HechoConsensuadoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
