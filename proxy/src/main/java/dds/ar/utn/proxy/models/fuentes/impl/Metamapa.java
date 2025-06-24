@@ -55,6 +55,8 @@ public class Metamapa implements IFuenteAvanzada {
                 .collect(Collectors.toList());
     }
 
+
+
     private Stream<Hecho> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
         try {
             List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDesdeInstancia(instancia);
@@ -170,7 +172,13 @@ public class Metamapa implements IFuenteAvanzada {
                 .orElse(Collections.emptyList());
     }
 
-
+    //No me convence pero por el momento lo dejo asi. Cuando tenga mas tiempo pienso una idea mejor
+    @Override
+    public List<Hecho> buscarTodosLosHechosDe(String tipoDeFuente) {
+        if (tipoDeFuente.equals("METAMAPA")){
+            return this.buscarTodosLosHechos();
+        }else return null;
+    }
 
 
 

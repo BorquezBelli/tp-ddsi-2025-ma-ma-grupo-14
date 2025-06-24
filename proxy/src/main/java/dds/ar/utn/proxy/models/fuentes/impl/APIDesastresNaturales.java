@@ -79,4 +79,12 @@ public class APIDesastresNaturales implements IFuenteBase {
     private String construirUriParaInstancia (FuentesConfig.FuenteConfig instancia){
         return instancia.getUrl() + "/api/desastres";
     }
+
+    //No me convence pero por el momento lo dejo asi. Cuando tenga mas tiempo pienso una idea mejor
+    @Override
+    public List<Hecho> buscarTodosLosHechosDe(String tipoDeFuente) {
+        if (tipoDeFuente.equals("API_EXTERNA")){
+            return this.buscarTodosLosHechos();
+        }else return null;
+    }
 }
