@@ -87,4 +87,20 @@ public class APIDesastresNaturales implements IFuenteBase {
             return this.buscarTodosLosHechos();
         }else return null;
     }
+
+    @Override
+    public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, Long idFuente) {
+        if (tipoDeFuente.equals("API_EXTERNA")) {
+            FuentesConfig.FuenteConfig instanciaObtenida = fuentesConfig.getDesastres().stream().filter(instancia -> instancia.getId().equals(idFuente)).findFirst().orElse(null);
+                if (instanciaObtenida != null) { //Este if es simplemente para chequear que encontro la instancia que se busca.
+                    return this.procesarInstancia(instanciaObtenida).toList();
+                } else {
+                    log.error("No existe esa FUENTE de tipo desastres");
+                    return null;
+                }
+        }
+        return null;
+    }
+
+
 }

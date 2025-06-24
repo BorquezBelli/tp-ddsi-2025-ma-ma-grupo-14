@@ -62,4 +62,11 @@ public class GestorFuentes implements IFuenteCompleta {
                 .flatMap(fuente -> fuente.buscarTodosLosHechosDe(tipoDeFuente).stream())
                 .toList();
     }
+
+    @Override
+    public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, Long idFuente) {
+        return fuentesBasicas.stream()
+                .flatMap(fuente -> fuente.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente).stream())
+                .toList();
+    }
 }

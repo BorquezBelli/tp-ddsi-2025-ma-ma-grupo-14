@@ -43,4 +43,9 @@ public class HechoController {
     @GetMapping("/{tipoDeFuente}")
     public List<HechoOutputDTO> buscarTodosLosHechosDe(@PathVariable String tipoDeFuente){return hechoService.buscarTodosLosHechosDe(tipoDeFuente);}
 
+    @GetMapping("/{tipoDeFuente}/{idFuente}")
+    public List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(@PathVariable String tipoDeFuente, @PathVariable Long idFuente){
+        return hechoService.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente);
+    }
+
 }

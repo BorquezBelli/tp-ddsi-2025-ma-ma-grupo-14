@@ -180,6 +180,19 @@ public class Metamapa implements IFuenteAvanzada {
         }else return null;
     }
 
+    @Override
+    public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, Long idFuente) {
+        if (tipoDeFuente.equals("METAMAPA")) {
+            FuentesConfig.FuenteConfig instanciaObtenida = fuentesConfig.getMetamapa().stream().filter(instancia -> instancia.getId().equals(idFuente)).findFirst().orElse(null);
+            if (instanciaObtenida != null) { //Este if es simplemente para chequear que encontro la instancia que se busca.
+                return this.procesarInstancia(instanciaObtenida).toList();
+            } else {
+                log.error("No existe esa FUENTE de tipo METAMAPA");
+                return null;
+            }
+        }
+        return null;
+    }
 
 
 }

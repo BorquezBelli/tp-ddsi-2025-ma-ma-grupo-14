@@ -57,4 +57,10 @@ public class HechoService implements IHechoService {
         return hechosDeFuente.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
     }
 
+    @Override
+    public List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, Long idFuente) {
+        List<Hecho> hechosDeFuente = gestorFuentes.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente);
+        return hechosDeFuente.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
+    }
+
 }
