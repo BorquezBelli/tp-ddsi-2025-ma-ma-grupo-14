@@ -69,6 +69,8 @@ public class HechoService implements IHechoService {
         Hecho hechoAAgregarConsenso = hechoRepository.buscarPorId(idHecho);
         if (hechoAAgregarConsenso != null){
             hechoAAgregarConsenso.agregarConsenso(consenso.getConsensoAAgregar());
+            hechoAAgregarConsenso.setModificado(true);
+            hechoRepository.save(hechoAAgregarConsenso);
             return true;
         }else return false; //Despues hay que manejar este null
     }

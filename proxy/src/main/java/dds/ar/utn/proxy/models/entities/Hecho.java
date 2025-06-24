@@ -26,6 +26,8 @@ public class Hecho {
     private String path;
     private Boolean eliminado;
     private List<String> consensos;
+    private Boolean modificado;
+    //ordenar esto
 
     public void agregarConsenso(String consenso){consensos.add(consenso);}
 
