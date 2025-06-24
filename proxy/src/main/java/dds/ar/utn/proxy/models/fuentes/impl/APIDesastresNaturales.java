@@ -85,7 +85,7 @@ public class APIDesastresNaturales implements IFuenteBase {
     public List<Hecho> buscarTodosLosHechosDe(String tipoDeFuente) {
         if (tipoDeFuente.equals("API_EXTERNA")){
             return this.buscarTodosLosHechos();
-        }else return null;
+        }else return List.of();
     }
 
     @Override
@@ -99,7 +99,7 @@ public class APIDesastresNaturales implements IFuenteBase {
                     return null;
                 }
         }
-        return null;
+        return List.of();
     }
 
 

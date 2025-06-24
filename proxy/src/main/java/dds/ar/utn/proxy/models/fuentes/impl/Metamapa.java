@@ -177,7 +177,7 @@ public class Metamapa implements IFuenteAvanzada {
     public List<Hecho> buscarTodosLosHechosDe(String tipoDeFuente) {
         if (tipoDeFuente.equals("METAMAPA")){
             return this.buscarTodosLosHechos();
-        }else return null;
+        }else return List.of();
     }
 
     @Override
@@ -191,7 +191,7 @@ public class Metamapa implements IFuenteAvanzada {
                 return null;
             }
         }
-        return null;
+        return List.of();
     }
 
 
