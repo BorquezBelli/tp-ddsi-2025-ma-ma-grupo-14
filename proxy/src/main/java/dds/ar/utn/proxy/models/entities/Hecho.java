@@ -29,7 +29,7 @@ public class Hecho {
     private Boolean modificado;
     //ordenar esto
 
-    public void agregarConsenso(String consenso){consensos.add(consenso);}
+    public void agregarConsenso(List<String> consensosAAgregar){consensos.addAll(consensosAAgregar);}
 
     public static Hecho of(Long idDeLaFuente, Long idEnFuente, String titulo, String descripcion, String categoria, Double latitud, Double longitud, String fecha,String tipoContenidoMultimedia, String path, Boolean eliminado) {
         return builder().idDeLaFuente(idDeLaFuente).idEnFuente(idEnFuente).titulo(titulo).descripcion(descripcion).categoria(categoria).latitud(latitud).longitud(longitud).fecha(fecha).tipoContenidoMultimedia(tipoContenidoMultimedia).path(path).eliminado(eliminado).build();

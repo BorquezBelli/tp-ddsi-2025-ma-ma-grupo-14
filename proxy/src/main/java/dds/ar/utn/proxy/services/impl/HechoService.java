@@ -2,6 +2,7 @@ package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
 import dds.ar.utn.proxy.models.dtos.input.Consenso;
+import dds.ar.utn.proxy.models.dtos.input.HechoConsensuadoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -65,14 +66,16 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public boolean agregarConsenso(Long idHecho, Consenso consenso) {
-        Hecho hechoAAgregarConsenso = hechoRepository.buscarPorId(idHecho);
-        if (hechoAAgregarConsenso != null){
-            hechoAAgregarConsenso.agregarConsenso(consenso.getConsensoAAgregar());
-            hechoAAgregarConsenso.setModificado(true);
-            hechoRepository.save(hechoAAgregarConsenso);
-            return true;
-        }else return false; //Despues hay que manejar este null
+    public boolean agregarConsenso(List<HechoConsensuadoDTO> listaHechosConsensuadosDTO) {
+        for (HechoConsensuadoDTO hechoConsensuadoDTO : listaHechosConsensuadosDTO) {
+            Hecho hechoAAgregarConsenso = hechoRepository.buscarPorId(hechoConsensuadoDTO.getIdHecho());
+            if (hechoAAgregarConsenso != null) {
+                hechoAAgregarConsenso.agregarConsenso(hechoConsensuadoDTO.getConsensos());
+                hechoAAgregarConsenso.setModificado(true);
+                hechoRepository.save(hechoAAgregarConsenso);
+            } else return false;
+        }
+        return true;
     }
 
 }

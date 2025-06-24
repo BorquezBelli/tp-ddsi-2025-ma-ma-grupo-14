@@ -1,6 +1,7 @@
 package dds.ar.utn.proxy.controllers;
 
 import dds.ar.utn.proxy.models.dtos.input.Consenso;
+import dds.ar.utn.proxy.models.dtos.input.HechosConsensuadosDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.services.IHechoService;
@@ -49,9 +50,9 @@ public class HechoController {
         return hechoService.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente);
     }
 
-    @GetMapping("/{id}")//No se que devolver, despues lo veo. Entiendo que esta mal que devuelva booleano
-    public boolean etiquetarHecho(@PathVariable Long idHecho,@RequestBody Consenso consenso){
-        return hechoService.agregarConsenso(idHecho,consenso);
+    @GetMapping("/consensos")//PREGUNTAR A LOS DE AGREGADOR QUE ESPERAN QUE LES LLEGUE
+    public boolean etiquetarHecho(@RequestBody HechosConsensuadosDTO hechosConsensuados){
+        return hechoService.agregarConsenso(hechosConsensuados.getListaHechosConsensuadosDTO());
     }
 
 }
