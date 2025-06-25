@@ -17,7 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -25,7 +24,7 @@ import java.util.stream.Stream;
 
 @Slf4j //En teoria crea automaticamente un LOG
 @Component
-public class Metamapa implements IFuenteAvanzada {
+public class GestorMetamapa implements IFuenteAvanzada {
     private final WebClient webClient;
     private final FuentesConfig fuentesConfig;
     private final IHechoRepository hechoRepository;
@@ -33,12 +32,12 @@ public class Metamapa implements IFuenteAvanzada {
     private final IConversorDTOAColeccion conversorDTOAColeccion;
     private final IConversorSolicitudADTO conversorSolicitudADTO;
 
-    public Metamapa(FuentesConfig fuentesConfig,
-                    WebClient.Builder webClientBuilder,
-                    IHechoRepository hechoRepository,
-                    IConversorDTOAHecho conversorDTOAHecho,
-                    IConversorDTOAColeccion conversorDTOAColeccion,
-                    IConversorSolicitudADTO conversorSolicitudADTO) {
+    public GestorMetamapa(FuentesConfig fuentesConfig,
+                          WebClient.Builder webClientBuilder,
+                          IHechoRepository hechoRepository,
+                          IConversorDTOAHecho conversorDTOAHecho,
+                          IConversorDTOAColeccion conversorDTOAColeccion,
+                          IConversorSolicitudADTO conversorSolicitudADTO) {
         this.webClient = webClientBuilder.build();
         this.fuentesConfig = fuentesConfig;
         this.hechoRepository = hechoRepository;

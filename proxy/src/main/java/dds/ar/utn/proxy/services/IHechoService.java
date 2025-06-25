@@ -2,7 +2,6 @@ package dds.ar.utn.proxy.services;
 
 import java.util.List;
 
-import dds.ar.utn.proxy.models.dtos.input.Consenso;
 import dds.ar.utn.proxy.models.dtos.input.HechoConsensuadoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
