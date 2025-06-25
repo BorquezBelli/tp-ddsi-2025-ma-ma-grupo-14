@@ -5,13 +5,14 @@ import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExte
 import dds.ar.utn.proxy.models.entities.Hecho;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 public class ConversorDTOAHecho implements IConversorDTOAHecho {
     @Override
     public Hecho convertirDTOAHecho(HechoServiciosExternosDTO dto, String idFuente) {
         return Hecho.of(
-                idFuente,
-                dto.getId(),//Le pongo ese : para que despues con la funcion SPLIT poder sacar el ID exacto por si lo necesito
+                dto.getId(),
                 dto.getTitulo(),
                 dto.getDescripcion(),
                 dto.getCategoria(),
@@ -20,6 +21,8 @@ public class ConversorDTOAHecho implements IConversorDTOAHecho {
                 dto.getFecha_hecho(),
                 dto.getTipoContenidoMultimedia(),
                 dto.getPath(),
-                false);
+                idFuente,
+                false,
+                true);
     }
 }

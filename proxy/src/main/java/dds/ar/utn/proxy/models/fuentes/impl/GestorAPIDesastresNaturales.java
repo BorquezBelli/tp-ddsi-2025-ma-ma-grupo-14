@@ -42,7 +42,6 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
     public List<Hecho> buscarTodosLosHechos() {
         return fuentesConfig.getDesastres().stream()
                 .flatMap(this::procesarInstancia)
-                .filter(hecho -> !hecho.getEliminado())
                 .collect(Collectors.toList());
     }
 
@@ -51,7 +50,10 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
             List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDeAPI(instancia);
             return hechosDTO.stream()
                     .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId()))
-                    .map(hechoRepository::persistirHecho);
+                    .map(hechoRepository::persistirHecho)
+                    .filter(hecho -> !hecho.getEliminado())
+                    .filter(Hecho::getModificado)
+                    .peek(hecho -> hecho.setModificado(false));//peek busca modificar el HECHO y no la LISTA;
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();
