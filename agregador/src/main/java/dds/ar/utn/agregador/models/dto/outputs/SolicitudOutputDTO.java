@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.models.dto.outputs;
 
+import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.solicitudes.SolicitudDeEliminacion;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -15,11 +16,8 @@ public class SolicitudOutputDTO {
     private String idAlfanumerico;
     private Long idSolicitud;
 
-    public static SolicitudOutputDTO of(SolicitudDeEliminacion solicitud) {
-        return builder()
-                .justificacion(solicitud.getJustificacion())
-                .idAlfanumerico(IDTransformer.transformID(solicitud.getIdHecho()))
-                .idSolicitud(solicitud.getId())
-                .build();
+    public static SolicitudOutputDTO of(SolicitudDeEliminacion solicitud, Hecho hecho) {
+        //todo
+        return builder().build();
     }
 }

@@ -9,13 +9,11 @@ public enum ModoDeNavegacion {
     IRRESTRICTA;
 
     public IModoDeNavegacion crearModo(){
-        switch (this){
-            case CURADA:
-                return new Curada();
-            case IRRESTRICTA:
-                return new Irrestricta();
-            default:
-                throw new ModoDeNavegacionNoEspecificadoException("El modo de navegacion no fue especificado correctamente");
-        }
+        return switch (this) {
+            case CURADA -> new Curada();
+            case IRRESTRICTA -> new Irrestricta();
+            default ->
+                    throw new ModoDeNavegacionNoEspecificadoException("El modo de navegacion no fue especificado correctamente");
+        };
     }
 }

@@ -24,9 +24,9 @@ public class HechoController {
         return hechoService.buscarTodosLosHechosDTOActuales();
     }
 
-    @PutMapping("/{idAlfanumerico}/etiquetas")
-    public void etiquetar(@PathVariable String idAlfanumerico, @RequestBody EtiquetaInputDTO etiquetaOutputDTO) {
-        hechoService.etiquetar(idAlfanumerico, etiquetaOutputDTO);
+    @PutMapping("/{id}/etiquetas")
+    public void etiquetar(@PathVariable String id, @RequestBody EtiquetaInputDTO etiquetaOutputDTO) {
+        hechoService.etiquetar(id, etiquetaOutputDTO);
     }
 
     @GetMapping("/{id}")

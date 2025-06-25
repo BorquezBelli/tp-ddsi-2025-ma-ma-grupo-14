@@ -19,7 +19,7 @@ public class SolicitudDeEliminacion {
     @Getter @Setter EstadoDeSolicitud estado;
 
     public static SolicitudDeEliminacion of(String idHecho, String justificacion){
-        return builder().idHecho(idHecho).justificacion(justificacion).fechaYHoraDeCreacion(LocalDateTime.now()).estado(EstadoDeSolicitud.PENDIENTE).build();
+        return builder().idDeHecho(idHecho).justificacion(justificacion).fechaYHoraDeCreacion(LocalDateTime.now()).estado(EstadoDeSolicitud.PENDIENTE).build();
     }
 
     public boolean evaluarSolicitud(Boolean fueAceptada,String nombreDeEvaluador){//no se si el nombre esta bien pero me parece mejor que serEvaluada

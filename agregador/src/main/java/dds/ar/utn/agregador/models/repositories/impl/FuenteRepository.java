@@ -1,6 +1,7 @@
 package dds.ar.utn.agregador.models.repositories.impl;
 
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
+import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
 import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
 import org.springframework.stereotype.Repository;
 
@@ -35,5 +36,10 @@ public class FuenteRepository implements IFuenteRepository {
     @Override
     public List<Fuente> findAll(){
         return fuentes;
+    }
+
+    @Override
+    public List<Fuente> findByTipoDeFuente(TipoDeFuente tipoDeFuente) {
+        return fuentes.stream().filter(fuente->fuente.getTipo()==tipoDeFuente).toList();
     }
 }

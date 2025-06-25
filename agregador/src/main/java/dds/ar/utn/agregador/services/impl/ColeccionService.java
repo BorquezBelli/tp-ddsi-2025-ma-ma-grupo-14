@@ -5,21 +5,21 @@ import dds.ar.utn.agregador.models.dto.inputs.ICriterioInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.criterioTipoInputs.*;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
-import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
-import dds.ar.utn.agregador.models.entities.colecciones.ConsensoTransformer;
-import dds.ar.utn.agregador.models.entities.colecciones.CriterioFactory;
-import dds.ar.utn.agregador.models.entities.colecciones.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.*;
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IModoDeNavegacion;
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeNavegacion;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
+import dds.ar.utn.agregador.models.entities.origenes.Origen;
 import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.ModoDeNavegacionNoEspecificadoException;
+import dds.ar.utn.agregador.models.exceptions.OrigenNoExisteException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
 
+import dds.ar.utn.agregador.models.repositories.IOrigenRepository;
 import dds.ar.utn.agregador.services.IColeccionForSchedulerService;
 import dds.ar.utn.agregador.services.IColeccionService;
 import dds.ar.utn.agregador.services.IHechoForColeccionService;
@@ -50,6 +50,9 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
 
     @Autowired
     private IHechoForColeccionService hechoForColeccionService;
+
+    @Autowired
+    private IOrigenRepository origenRepository;
 
     @Override
     public List<ColeccionOutputDTO> findAll() {
@@ -116,8 +119,9 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
         if (codigoDeModoDeNavegacion == null) {
             throw new ModoDeNavegacionNoEspecificadoException("El modo de navegación no fue especificado");
         }
+
         IModoDeNavegacion modoDeNavegacion = codigoDeModoDeNavegacion.crearModo();
-        //todo obtener hechos en coleccion (entidad)
+
         List<Hecho> listaDeHechos = modoDeNavegacion.obtenerHechosAcordeAModo(coleccion);
 
         return listaDeHechos.stream().map(HechoOutputDTO::of).toList();
@@ -135,6 +139,66 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
         coleccion.agregarCriterios(criterios);
         coleccion.setFechaUltimaModificacionDeCriteriosDePertenencia(LocalDateTime.now());
         return true;
+    }
+
+    @Override
+    public void agregarConsenso(String handle, String idConsenso) {
+        try {
+            Consenso consenso = Consenso.valueOf(idConsenso.toUpperCase());
+            Coleccion coleccion = coleccionRepository.findByHandle(handle);
+            if(coleccion==null)
+                return;
+            coleccion.agregarConsenso(consenso);
+            coleccionRepository.save(coleccion);
+        } catch (IllegalArgumentException e) {
+            return;
+        }
+    }
+
+    @Override
+    public void quitarConsenso(String handle, String idConsenso) {
+        try {
+            Consenso consenso = Consenso.valueOf(idConsenso.toUpperCase());
+            Coleccion coleccion = coleccionRepository.findByHandle(handle);
+            if(coleccion==null)
+                throw new ColeccionNoExisteException("La Coleccion con el handle " + handle + " no existe.");
+            coleccion.quitarConsenso(consenso);
+            coleccionRepository.save(coleccion);
+        } catch ( IllegalArgumentException | ColeccionNoExisteException e) {
+            return;
+        }
+    }
+
+    @Override
+    public void agregarOrigen(String handle, String idOrigen) {
+        try {
+            Origen origen = origenRepository.findById(idOrigen);
+            if(origen==null)
+                throw new OrigenNoExisteException("La origen con el id " + idOrigen + " no existe.");
+            Coleccion coleccion = coleccionRepository.findByHandle(handle);
+            if(coleccion==null)
+                throw new ColeccionNoExisteException("La Coleccion con el handle " + handle + " no existe.");
+            coleccion.agregarOrigen(origen);
+            coleccionRepository.save(coleccion);
+        } catch (OrigenNoExisteException | ColeccionNoExisteException e ) {
+            return;
+        }
+    }
+
+    @Override
+    public void quitarOrigen(String handle, String idOrigen) {
+        try {
+            Origen origen = origenRepository.findById(idOrigen);
+            if(origen==null)
+                throw new OrigenNoExisteException("La origen con el id " + idOrigen + " no existe.");
+            Coleccion coleccion = coleccionRepository.findByHandle(handle);
+            if(coleccion==null)
+                throw new ColeccionNoExisteException("La Coleccion con el handle " + handle + " no existe.");
+            coleccion.quitarOrigen(origen);
+            coleccionRepository.save(coleccion);
+        } catch (OrigenNoExisteException | ColeccionNoExisteException e ) {
+            return;
+        }
     }
 
     public ICriterio obtenerCriterio(ICriterioInputDTO criterioInputDTO){ //todo esta funcion no debería tenerla el COleccionService pero bueno, como todavía no exponemos lo dejo asi
@@ -155,9 +219,8 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
                     LocalDate.parse(((CriterioIntervaloDeTiempoInputDTO) criterioInputDTO).getFechaFinal(),DateTimeFormatter.ofPattern("yyyy-MM-dd")));
         }
         if(criterioInputDTO instanceof CriterioOrigenInputDTO){
-            String nombreOrigen = ((CriterioOrigenInputDTO) criterioInputDTO).getNombreOrigen();
             String idOrigen = ((CriterioOrigenInputDTO) criterioInputDTO).getIdOrigen();
-            //todo obtener origen con el nombre del origen y su id
+            Origen origen = origenRepository.findById(idOrigen);
             return CriterioFactory.crearCriterioOrigen(origen);
 
         }
@@ -177,16 +240,14 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
         List<Coleccion> colecciones = coleccionRepository.findAll();
         List<Hecho> todosLosHechosNoEliminadosDelRepositorio= hechoForColeccionService.buscarTodosLosHechosDelRepositorioNoEliminados();
         List<Hecho> todosLosHechosNoEliminadosDelRepositorioNuevosOModificados = todosLosHechosNoEliminadosDelRepositorio.stream().filter(this::hechoRecibioDatosHaceMenosDeUnaHora).toList();
-        //todo pedir todos los hechos proxy de nuevo SI ALGUNA COLECCION CAMBIO DE CRITERIO
+
         return Flux.fromStream(colecciones.stream())
-                .flatMap(c -> {c.quitarHechosEliminados();return Mono.just(c);})
                 .flatMap(c->{
-                    if(this.coleccionCambioDeCriterioHaceMenosDeUnaHora(c)){
+                    if(c.cambioDeCriterioHaceMenosDeUnaHora() || c.cambiaronOrigenesHaceMenosDeUnaHora()){
                         c.vaciar();
-                        todosLosHechosNoEliminadosDelRepositorio.forEach(c::agregarHechoSiCumpleCriterios);
+                        c.calcularHechos(todosLosHechosNoEliminadosDelRepositorio);
                     }else{
-                        todosLosHechosNoEliminadosDelRepositorioNuevosOModificados.forEach(c::agregarHechoSiCumpleCriterios);
-                        //todo agregar los hechos proxy OBTENIDOS EN EL IF ANTERIOR
+                        c.calcularHechos(todosLosHechosNoEliminadosDelRepositorioNuevosOModificados);
                     }
                     return Mono.empty();
                 })
@@ -196,22 +257,10 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
                 })
                 .then();
 
-        //todo coleccion service puede pedirle los hechos proxy y los hechos del repositorio por separado, luego un metodo interno los unifica, pero
-            //o sea ahora se hace al hechoForColeccionService-> buscarTodosLosHechosActuales y buscarTodosLosHechosDelRepositorio
-            // la idea es hacer el buscarTodosLosHechosActuales un metodo interno que implementa dos metodos hacia el hechoservice: buscarTodosLosHechosDelRepositorioNoEliminados y buscarTodosLosHechosProxy
     }
 
     private ColeccionOutputDTO coleccionOutputDTO(Coleccion coleccion) {
         return ColeccionOutputDTO.of(coleccion);
     }
 
-    private boolean coleccionCambioDeCriterioHaceMenosDeUnaHora(Coleccion coleccion){
-        Duration duration = Duration.between(coleccion.getFechaUltimoIngresoDeCriterioDePertenencia(), LocalDateTime.now());
-        return duration.toHours() < 1 && duration.toMinutes() >= 0;
-    }
-
-    private boolean hechoRecibioDatosHaceMenosDeUnaHora(Hecho hecho){
-        Duration duration = Duration.between(hecho.getMetaInfo().getUltimoIngresoDeDatos(), LocalDateTime.now());
-        return duration.toHours() < 1 && duration.toMinutes() >= 0;
-    }
 }

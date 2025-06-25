@@ -1,8 +1,6 @@
 package dds.ar.utn.agregador.controllers;
 
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.CriterioDePertenenciaInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.ICondicionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.ICriterioInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.NavegarColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
@@ -10,6 +8,7 @@ import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.services.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
 
 import java.util.List;
 
@@ -50,5 +49,25 @@ public class ColeccionController {
     @PatchMapping("/{handle}/criterios")
     public void establecerCriterios(@PathVariable String handle,@RequestBody ICriterioInputDTO... criteriosInputDTO) {
         coleccionService.establecerCriteriosDePertenencia(handle,criteriosInputDTO);
+    }
+
+    @PostMapping ("/{handle}/consensos/{idConsenso}")
+    public void agregarConsenso(@PathVariable String handle, @PathVariable String idConsenso) {
+        coleccionService.agregarConsenso(handle,idConsenso);
+    }
+
+    @DeleteMapping("/{handle}/consensos/{idConsenso}")
+    public void quitarConsenso(@PathVariable String handle,@PathVariable String idConsenso) {
+        coleccionService.quitarConsenso(handle,idConsenso);
+    }
+
+    @PostMapping ("/{handle}/consensos/{idOrigen}")
+    public void agregarOrigen(@PathVariable String handle, @PathVariable String idOrigen) {
+        coleccionService.agregarOrigen(handle,idOrigen);
+    }
+
+    @DeleteMapping("/{handle}/consensos/{idOrigen}")
+    public void quitarOrigen(@PathVariable String handle,@PathVariable String idOrigen) {
+        coleccionService.quitarOrigen(handle,idOrigen);
     }
 }

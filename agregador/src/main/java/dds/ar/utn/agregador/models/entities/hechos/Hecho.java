@@ -8,9 +8,10 @@ import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia
 import dds.ar.utn.agregador.models.entities.origenes.Origen;
 import lombok.*;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -53,16 +54,42 @@ public class Hecho {
         .build();
     }
 
+    public static Hecho of(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fecha, ContenidoMultimedia contenidoMultimedia,LocalDateTime fechaDeCreacion,Origen origen) {
+        return builder()
+                .titulo(titulo)
+                .descripcion(descripcion)
+                .categoria(categoria)
+                .ubicacion(ubicacion)
+                .fecha(fecha)
+                .contenidoMultimedia(contenidoMultimedia)
+                .etiquetas(new HashSet<>())
+                .eliminado(false)
+                .ultimaModificacion(fechaDeCreacion)
+                .origen(origen)//todo debe llegar fecha de creacion de los modulos
+                .consensos(new ArrayList<>())
+                .build();
+    }
+
+
+    public void agregarEtiqueta(Etiqueta etiqueta) {
+        etiquetas.add(etiqueta);
+        ultimaModificacion = LocalDateTime.now();
+    }
+
 
     public boolean cumple(ICriterio criterio) {
         return criterio.esCumplidoPor(this);
     }
 
-    public boolean cumpleConsensos(List<Consenso> consensosNecesarios){
+    public boolean cumpleConsensos(Set<Consenso> consensosNecesarios){
         if(consensos == null || consensos.isEmpty())
             return false;
         return new HashSet<>(consensos).containsAll(consensosNecesarios);
     }
 
+    public boolean recibioDatosHaceMenosDeUnaHora(){
+        Duration duration = Duration.between(this.getUltimaModificacion(), LocalDateTime.now());
+        return duration.toHours() < 1 && duration.toMinutes() >= 0;
+    }
 }
 

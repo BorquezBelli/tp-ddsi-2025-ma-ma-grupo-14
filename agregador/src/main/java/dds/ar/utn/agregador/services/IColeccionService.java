@@ -1,7 +1,6 @@
 package dds.ar.utn.agregador.services;
 
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.CriterioDePertenenciaInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.ICriterioInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
@@ -11,11 +10,14 @@ import java.util.List;
 
 public interface IColeccionService {
 
-    public List<ColeccionOutputDTO> findAll();
-    public ColeccionOutputDTO findByHandle(String handle);
-    public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO, ICriterioInputDTO...criteriosInputDTO)
-    public void eliminar(String handle);
-    public List<HechoOutputDTO> navegarColeccion(String handle, ModoDeNavegacion modoDeNavegacion, ICriterioInputDTO... condicionesInputDTO);
-    public boolean establecerCriteriosDePertenencia(String handle, ICriterioInputDTO... criteriosInputDTO)//para este ver bien como se usar query params
-
+    List<ColeccionOutputDTO> findAll();
+    ColeccionOutputDTO findByHandle(String handle);
+    ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO, ICriterioInputDTO...criteriosInputDTO);
+    void eliminar(String handle);
+    List<HechoOutputDTO> navegarColeccion(String handle, ModoDeNavegacion modoDeNavegacion, ICriterioInputDTO... condicionesInputDTO);
+    boolean establecerCriteriosDePertenencia(String handle, ICriterioInputDTO... criteriosInputDTO);//para este ver bien como se usar query params
+    void agregarConsenso(String handle, String idConsenso);
+    void quitarConsenso(String handle, String idConsenso);
+    void agregarOrigen(String handle, String idOrigen);
+    void quitarOrigen(String handle, String idOrigen);
 }

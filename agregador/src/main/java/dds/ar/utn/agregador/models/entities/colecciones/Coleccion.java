@@ -3,20 +3,20 @@ package dds.ar.utn.agregador.models.entities.colecciones;
 
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.origenes.Origen;
+import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
 import lombok.*;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
-
 public class Coleccion {
 
     private String titulo;
@@ -29,18 +29,21 @@ public class Coleccion {
 
     private LocalDateTime fechaUltimaModificacionDeCriteriosDePertenencia;
 
-    private List<Consenso> consensosNecesarios;
+    private LocalDateTime fechaUltimaModificacionDeOrigenes;
 
-    private List<Origen> origenesAsociados;
+    private Set<Consenso> consensosNecesarios;
 
-    public static Coleccion of(String handle, String titulo, String descripcion, List<Consenso> consensos) {
+    private Set<Origen> origenesAsociados;
+
+    public static Coleccion of(String handle, String titulo, String descripcion) {
         return Coleccion.builder()
                 .handle(handle)
                 .titulo(titulo)
                 .descripcion(descripcion)
-                .consensosNecesarios(consensos)
+                .consensosNecesarios(new HashSet<>())
                 .criteriosDePertenencia(new ArrayList<>())
-                .origenesAsociados(new ArrayList<>())
+                .origenesAsociados(new HashSet<>())
+                .hechos(new ArrayList<>())
                 .build();
     }
 
@@ -53,15 +56,20 @@ public class Coleccion {
     }
 
 
-    public List<Hecho> obtenerHechos(ICriterio... criterios){ //devuelve los hechos que cumplen con las condiciones / se supone que YA cumplen el criterio de pertenencia
+    public List<Hecho> obtenerHechos(ICriterio... criterios){
+
+        List<Hecho> hechosPersistidos = this.hechos;
+        List<Hecho> hechosNoPersistidos = obtenerHechosDeOrigen(TipoDeOrigen.METAMAPA)
+                .stream().filter(hecho -> this.criteriosDePertenencia.stream().allMatch(hecho::cumple)).toList();
+
+        List<Hecho> hechosTotales = Stream.concat(hechosPersistidos.stream(),hechosNoPersistidos.stream()).collect(Collectors.toList());
+
         if(criterios == null || criterios.length == 0){
-            //todo pedir a todos los origenes de tipo METAMAPPA que pasen solo los hechos de ese origen
-            //estos hechos pedidos se complementan con los de la coleccion
-           return hechos;
-        }else{//obtener solo los hechos que cumplan todas las condiciones
-            //todo pedir a todos los origenes de tipo METAMAPPA que pasen solo los hechos de ese origen
-            //estos hechos pedidos se complementan con los de la coleccion
-            return hechos.stream().filter(hecho-> Arrays.stream(criterios).allMatch(hecho::cumple)).collect(Collectors.toList());
+            //si no hay criterios extra se devuelve asi nomas
+            return hechosTotales;
+        }else{
+            //si hay criterios extra, devolver los que cumplan con esta lista
+            return hechosTotales.stream().filter(hecho-> Arrays.stream(criterios).allMatch(hecho::cumple)).toList();
         }
     }
 
@@ -75,20 +83,66 @@ public class Coleccion {
 
     }
 
+    public List<Hecho> obtenerHechosDeOrigen(TipoDeOrigen tipoDeOrigen){
+        Set<Origen> origenesFiltrados = this.origenesAsociados.stream().filter(origen -> origen.esDe(tipoDeOrigen)).collect(Collectors.toSet());
+        return origenesFiltrados.stream().flatMap(origen -> origen.obtenerHechos().stream()).collect(Collectors.toList());
+    }
+
     public void agregarHechoSiCumpleCriterios(Hecho hecho){
         if(criteriosDePertenencia != null){
             if(criteriosDePertenencia.stream().allMatch(hecho::cumple))
-                hechos.add(hecho);
+                this.agregarHechoOReemplazarSiYaEstaba(hecho);
         }else{
-            hechos.add(hecho);
+            this.agregarHechoOReemplazarSiYaEstaba(hecho);
         }
     }
 
-    public void quitarHechosEliminados(){
-        //todo
+    public void agregarHechoOReemplazarSiYaEstaba(Hecho hecho){
+        Hecho hechoViejo = hechos.stream().filter(h -> h.getId().equals(hecho.getId())).findFirst().orElse(null);
+        if(hechoViejo != null)
+            hechos.remove(hechoViejo);
+        hechos.add(hecho);
+    }
+
+    public void agregarConsenso(Consenso consenso){
+        consensosNecesarios.add(consenso);
+    }
+
+    public void quitarConsenso(Consenso consenso){
+        consensosNecesarios.remove(consenso);
+    }
+
+    public void agregarOrigen(Origen origen){
+        origenesAsociados.add(origen);
+    }
+
+    public void quitarOrigen(Origen origen){
+        origenesAsociados.remove(origen);
     }
 
     public void vaciar(){
-        //todo -> realmente se usa?
+        hechos.clear();
     }
+
+    public boolean cambioDeCriterioHaceMenosDeUnaHora(){
+        Duration duration = Duration.between(this.getFechaUltimaModificacionDeCriteriosDePertenencia(), LocalDateTime.now());
+        return duration.toHours() < 1 && duration.toMinutes() >= 0;
+    }
+
+    public boolean cambiaronOrigenesHaceMenosDeUnaHora(){
+        Duration duration = Duration.between(this.getFechaUltimaModificacionDeOrigenes(), LocalDateTime.now());
+        return duration.toHours() < 1 && duration.toMinutes() >= 0;
+    }//todo falta el set a la hora de agregar y quitar un origen creo
+
+    public void calcularHechos(List<Hecho> hechos){
+        this.filtrarPorOrigenes(hechos).forEach(this::agregarHechoSiCumpleCriterios);
+    }
+
+    public List<Hecho> filtrarPorOrigenes(List<Hecho> hechos){
+        return hechos.stream().filter(hecho-> origenesAsociados.contains(hecho.getOrigen())).toList();
+    }
+
+
+
+
 }

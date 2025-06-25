@@ -6,6 +6,6 @@ import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 public class AlgoritmoAbsoluta implements IAlgoritmoDeConsenso {
     @Override
     public void algoritmo(Hecho hecho){
-        //
+        //todo
     }
 }

@@ -19,7 +19,7 @@ public class HechoOutputDTO {
     private String ubicacion;
     private String fecha;
     private String contenidoMultimedia;
-    private String idAlfanumerico; //debe ser en formato "{inicial origen}+{id origen}"
+    private String id; //debe ser en formato "{inicial origen}+{id origen}"
 
     public static HechoOutputDTO of(Hecho hecho){
         return HechoOutputDTO
@@ -30,7 +30,7 @@ public class HechoOutputDTO {
                 .ubicacion(String.format("(%s;%s)",hecho.getUbicacion().getLatitud().toString(),hecho.getUbicacion().getLongitud().toString()))
                 .fecha(hecho.getFecha().toString())
                 .contenidoMultimedia(hecho.getContenidoMultimedia().getPath())
-                .idAlfanumerico(hecho.getIdAlfanumerico())
+                .id(hecho.getId())
                 .build();
     }
 }
