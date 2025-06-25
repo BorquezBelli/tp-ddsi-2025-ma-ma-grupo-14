@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
-public class HechoService implements IHechoService, IHechoForColeccionService , IHechoServiceForSolicitudService, IHechoServiceForHechoScheduler {
+public class HechoService implements IHechoService, IHechoForColeccionService , IHechoServiceForSolicitudService, IHechoServiceForHechoScheduler,IHechoServiceForConsensoScheduler {
 
     @Autowired
     private IHechoRepository hechoRepository;

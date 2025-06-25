@@ -1,11 +1,9 @@
 package dds.ar.utn.agregador.schedulers;
 
 import dds.ar.utn.agregador.services.IColeccionForSchedulerService;
-import dds.ar.utn.agregador.services.IColeccionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
-import reactor.core.publisher.Mono;
 
 public class ColeccionScheduler {
 
@@ -17,7 +15,7 @@ public class ColeccionScheduler {
     }
 
     @Scheduled(fixedRate = 3600000)//debe ser cada una hora
-    public void  actualizarColecciones() {
+    public void actualizarColecciones() {
         coleccionForSchedulerService.actualizarColecciones()
                 .doOnSuccess(v -> logger.info("Colecciones actualizadas con exito"))
                 .doOnError(e -> logger.error("Error al actualizar colecciones {}", e.getMessage()))
