@@ -1,6 +1,5 @@
 package dds.ar.utn.proxy.controllers;
 
-import dds.ar.utn.proxy.models.dtos.input.Consenso;
 import dds.ar.utn.proxy.models.dtos.input.HechosConsensuadosDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -46,7 +45,7 @@ public class HechoController {
     public List<HechoOutputDTO> buscarTodosLosHechosDe(@PathVariable String tipoDeFuente){return hechoService.buscarTodosLosHechosDe(tipoDeFuente);}
 
     @GetMapping("/{tipoDeFuente}/{idFuente}")
-    public List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(@PathVariable String tipoDeFuente, @PathVariable Long idFuente){
+    public List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(@PathVariable String tipoDeFuente, @PathVariable String idFuente){
         return hechoService.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente);
     }
 

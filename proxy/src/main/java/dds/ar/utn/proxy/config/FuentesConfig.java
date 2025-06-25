@@ -17,7 +17,7 @@ public class FuentesConfig {
     @Getter @Setter
     public static class FuenteConfig {
         private String url;
-        private Long id;
+        private String id;
         private String apiKey;
         private String tipo;
     }

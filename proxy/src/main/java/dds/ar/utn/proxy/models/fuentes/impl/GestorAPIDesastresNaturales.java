@@ -87,7 +87,7 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
     }
 
     @Override
-    public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, Long idFuente) {
+    public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
         if (tipoDeFuente.equals("API_EXTERNA")) {
             FuentesConfig.FuenteConfig instanciaObtenida = fuentesConfig.getDesastres().stream().filter(instancia -> instancia.getId().equals(idFuente)).findFirst().orElse(null);
                 if (instanciaObtenida != null) { //Este if es simplemente para chequear que encontro la instancia que se busca.

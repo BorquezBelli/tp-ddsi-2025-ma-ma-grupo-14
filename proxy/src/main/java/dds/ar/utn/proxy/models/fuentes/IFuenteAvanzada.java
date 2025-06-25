@@ -8,8 +8,8 @@ import dds.ar.utn.proxy.models.entities.SolicitudDeEliminacion;
 import java.util.List;
 
 public interface IFuenteAvanzada extends IFuenteBase{
-    List<Coleccion> buscarTodasLasColecciones(Long ID_Metamapa);
-    List<Hecho> buscarHechosDeColeccion(Long ID_Metamapa, String identificador);
+    List<Coleccion> buscarTodasLasColecciones(String idFuente);
+    List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador);
     SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacionInputDTO);
     List<Hecho> buscarTodosLosHechosFiltrando(Filtro filtro);
 }

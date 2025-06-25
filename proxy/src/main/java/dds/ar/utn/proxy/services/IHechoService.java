@@ -11,6 +11,6 @@ public interface IHechoService {
     List<HechoOutputDTO>buscarTodosLosHechosFiltrando(String categoria,String fecha_reporte_desde,String fecha_reporte_hasta,String fecha_acontecimiento_desde,String fecha_acontecimiento_hasta,String ubicacion);
     HechoOutputDTO eliminar(Long id);
     List<HechoOutputDTO> buscarTodosLosHechosDe(String tipoDeFuente);
-    List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, Long idFuente);
+    List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente);
     boolean agregarConsenso(List<HechoConsensuadoDTO> listaHechosConsensuados);
 }

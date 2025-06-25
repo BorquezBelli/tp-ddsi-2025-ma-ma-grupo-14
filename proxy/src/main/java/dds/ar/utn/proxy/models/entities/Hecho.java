@@ -12,7 +12,7 @@ import java.util.List;
 @Setter
 public class Hecho {
 
-    private Long idDeLaFuente;
+    private String idDeLaFuente;
     private Long idEnFuente;
     private Long idSistema;
     private String nombreFuente;
@@ -31,7 +31,7 @@ public class Hecho {
 
     public void agregarConsenso(List<String> consensosAAgregar){consensos.addAll(consensosAAgregar);}
 
-    public static Hecho of(Long idDeLaFuente, Long idEnFuente, String titulo, String descripcion, String categoria, Double latitud, Double longitud, String fecha,String tipoContenidoMultimedia, String path, Boolean eliminado) {
+    public static Hecho of(String idDeLaFuente, Long idEnFuente, String titulo, String descripcion, String categoria, Double latitud, Double longitud, String fecha,String tipoContenidoMultimedia, String path, Boolean eliminado) {
         return builder().idDeLaFuente(idDeLaFuente).idEnFuente(idEnFuente).titulo(titulo).descripcion(descripcion).categoria(categoria).latitud(latitud).longitud(longitud).fecha(fecha).tipoContenidoMultimedia(tipoContenidoMultimedia).path(path).eliminado(eliminado).build();
     }
 

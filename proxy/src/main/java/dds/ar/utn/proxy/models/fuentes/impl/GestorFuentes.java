@@ -27,12 +27,12 @@ public class GestorFuentes implements IFuenteCompleta {
 
 
     @Override
-    public List<Coleccion> buscarTodasLasColecciones(Long ID_Metamapa) {
+    public List<Coleccion> buscarTodasLasColecciones(String idFuente) {
         return List.of();
     }
 
     @Override
-    public List<Hecho> buscarHechosDeColeccion(Long ID_Metamapa, String identificador) {
+    public List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador) {
         return List.of();
     }
 
@@ -64,7 +64,7 @@ public class GestorFuentes implements IFuenteCompleta {
     }
 
     @Override
-    public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, Long idFuente) {
+    public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
         return fuentesBasicas.stream()
                 .flatMap(fuente -> fuente.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente).stream())
                 .toList();

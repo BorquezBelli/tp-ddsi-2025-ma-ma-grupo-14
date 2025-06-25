@@ -83,9 +83,9 @@ public class GestorMetamapa implements IFuenteAvanzada {
     }
 
     @Override
-    public List<Coleccion> buscarTodasLasColecciones(Long ID_Metamapa){
+    public List<Coleccion> buscarTodasLasColecciones(String idFuente){
         return webClient.get()
-                .uri(this.urlBase(ID_Metamapa) + "/colecciones")
+                .uri(this.urlBase(idFuente) + "/colecciones")
                 .retrieve()
                 .bodyToMono(ColeccionResponseMetamapaDTO.class)
                 .map(coleccionResponseMetamapaDTO -> coleccionResponseMetamapaDTO.getColeccionesDTO()
@@ -93,9 +93,9 @@ public class GestorMetamapa implements IFuenteAvanzada {
                 .block();
     }
 
-    private String urlBase(Long ID_Metamapa) {
+    private String urlBase(String idFuente) {
         return fuentesConfig.getMetamapa().stream()
-                .filter(instancia -> instancia.getId().equals(ID_Metamapa))//BUSCAR UNA MEJOR FORMA QUE EL ID NO SEA UN STRING CON EL NOMBRE
+                .filter(instancia -> instancia.getId().equals(idFuente))//BUSCAR UNA MEJOR FORMA QUE EL ID NO SEA UN STRING CON EL NOMBRE
                 .findFirst()
                 .map(FuentesConfig.FuenteConfig::getUrl)
                 .orElse(null);
@@ -104,13 +104,13 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
 
     @Override
-    public List<Hecho> buscarHechosDeColeccion(Long ID_Metamapa, String identificador) {
+    public List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador) {
         return webClient.get()
-                .uri(this.urlBase(ID_Metamapa) + "/coleccion/{identificador}/hechos")//En teoria esto los asocia. Hay que probar.
+                .uri(this.urlBase(idFuente) + "/coleccion/{identificador}/hechos")//En teoria esto los asocia. Hay que probar.
                 .retrieve()
                 .bodyToMono(HechosResponseServiciosExternosDTO.class)
                 .map(hechosResponseServiciosExternosDTO -> hechosResponseServiciosExternosDTO.getHechosDTOS()
-                        .stream().map(hechoDTO -> this.conversorDTOAHecho.convertirDTOAHecho(hechoDTO, ID_Metamapa))
+                        .stream().map(hechoDTO -> this.conversorDTOAHecho.convertirDTOAHecho(hechoDTO, idFuente))
                         .map(hechoRepository::persistirHecho)
                         .filter(hecho -> !hecho.getEliminado())
                         .toList())
@@ -180,7 +180,7 @@ public class GestorMetamapa implements IFuenteAvanzada {
     }
 
     @Override
-    public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, Long idFuente) {
+    public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
         if (tipoDeFuente.equals("METAMAPA")) {
             FuentesConfig.FuenteConfig instanciaObtenida = fuentesConfig.getMetamapa().stream().filter(instancia -> instancia.getId().equals(idFuente)).findFirst().orElse(null);
             if (instanciaObtenida != null) { //Este if es simplemente para chequear que encontro la instancia que se busca.

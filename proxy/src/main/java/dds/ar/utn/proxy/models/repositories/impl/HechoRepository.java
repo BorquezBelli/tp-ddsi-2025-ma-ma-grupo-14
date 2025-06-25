@@ -16,7 +16,7 @@ public class HechoRepository implements IHechoRepository {
     public HechoRepository(){this.hechos = new ArrayList<>();}
 
     @Override
-    public Hecho findByIDFuente(Long id) { //CAMBIAR NOMBRE
+    public Hecho findByIDFuente(String id) { //CAMBIAR NOMBRE
         return hechos.stream().filter(hecho -> hecho.getIdDeLaFuente().equals(id)).findFirst().orElse(null);
     }
 
