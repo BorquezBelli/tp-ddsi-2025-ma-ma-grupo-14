@@ -22,6 +22,9 @@ public class HechoController {
         return hechoService.findAllAgregador();
     }
 
+    //@GetMapping("/agregagador/modificados")
+    //TODO: mandar solo los hechos modificados
+
     @GetMapping("/agregador/{id}")
     public HechoOutputExternalDTO findByIdAgregador(@PathVariable Long id) {
         return hechoService.findByIdAgregador(id);

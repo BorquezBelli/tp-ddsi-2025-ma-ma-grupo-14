@@ -26,6 +26,8 @@ public class Hecho {
     private ContenidoMultimedia contenidoMultimedia;
     private EstadoHecho estado;
     private Long idContribuyente;
+    private Boolean eliminado;
+    private Boolean modificado;
 
     private Contribuyente contribuyente;
 }
