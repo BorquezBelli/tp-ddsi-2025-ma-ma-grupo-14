@@ -1,11 +1,7 @@
 package dds.ar.utn.dinamica.models.entities;
 
 
-/*
-* Fecha de creacion
-* if usuario null
-*   NO SCHEDULER
-* */
+
 
 import lombok.Getter;
 import lombok.Setter;

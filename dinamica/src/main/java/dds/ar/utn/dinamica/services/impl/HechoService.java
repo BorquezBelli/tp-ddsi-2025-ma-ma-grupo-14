@@ -57,6 +57,22 @@ public class HechoService implements IHechoService {
     }
 
     @Override
+    public List<HechoOutputExternalDTO> findAllAgregadorModificados() {
+        List<Hecho> hechosModificados = this.hechoRepository.findAll()
+                .stream()
+                .filter(Hecho::getModificado)
+                .toList();
+
+        hechosModificados.forEach(hecho -> {
+            hecho.setModificado(false);
+            this.hechoRepository.update(hecho.getId(), hecho);
+        });
+        return hechosModificados.stream()
+                .map(this::hechoOutputExternalDTO)
+                .toList();
+    }
+
+    @Override
     public HechoOutputDTO create(HechoInputDTO hechoInputDTO) {
         Hecho hecho = this.hechoFromInputDTO(hechoInputDTO);
         hecho.setFechaCreacion(LocalDate.now());
@@ -80,6 +96,20 @@ public class HechoService implements IHechoService {
 
     @Value("${dias.edicion.hechos}")
     private Integer diasEdicionHechos;
+
+    @Override
+    public List<HechoOutputExternalDTO> updateAgregador(List<HechoOutputExternalDTO> hechosModificados){
+        return hechosModificados.stream()
+                .map(dto -> {
+                    hechoRepository.findById(dto.getId()).ifPresent(hecho -> {
+                        hechoOutputExternalDTO(hecho);
+                        hecho.setModificado(true);
+                        hecho.setFechaUltimoCambio(LocalDate.now());
+                        hechoRepository.update(hecho.getId(), hecho);
+                    });
+                    return dto;
+                }).toList();
+    }
 
     @Override
     public HechoOutputDTO update(HechoInputDTO hechoInputDTO) {
@@ -131,6 +161,7 @@ public class HechoService implements IHechoService {
         dto.setFecha(hecho.getFecha());
         dto.setTipoContenidoMultimedia(hecho.getContenidoMultimedia().getTipo());
         dto.setPath(hecho.getContenidoMultimedia().getPath());
+        dto.setEliminado(hecho.getEliminado()); //suponiendo q uso el mismo DTO para input
         return dto;
     }
 

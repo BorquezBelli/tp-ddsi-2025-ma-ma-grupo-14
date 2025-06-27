@@ -22,8 +22,13 @@ public class HechoController {
         return hechoService.findAllAgregador();
     }
 
-    //@GetMapping("/agregagador/modificados")
-    //TODO: mandar solo los hechos modificados
+    @GetMapping("/agregador/modificados")
+    public List<HechoOutputExternalDTO> findAllAgregadorModificados() {return hechoService.findAllAgregadorModificados();}
+
+    @PostMapping("/agregador/modificados")
+    public Mono<List<HechoOutputExternalDTO>> updateAgregador(@RequestBody List<HechoOutputExternalDTO> hechosModificados){
+        return Mono.just(hechoService.updateAgregador(hechosModificados));
+    }
 
     @GetMapping("/agregador/{id}")
     public HechoOutputExternalDTO findByIdAgregador(@PathVariable Long id) {

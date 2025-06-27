@@ -12,6 +12,8 @@ public interface IHechoService {
     List<HechoOutputDTO> findAllAdmin();
     HechoOutputDTO findByIdAdmin(Long id);
     HechoOutputDTO create(HechoInputDTO hechoInputDTO);
+    List<HechoOutputExternalDTO> findAllAgregadorModificados();
+    List<HechoOutputExternalDTO> updateAgregador(List<HechoOutputExternalDTO> hechosModificados);
     void delete(Long id);
     HechoOutputDTO update(HechoInputDTO hechoInputDTO); //para modificar
 }
