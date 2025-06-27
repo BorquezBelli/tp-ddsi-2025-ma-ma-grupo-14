@@ -85,4 +85,9 @@ public class Fuente {
         }
 
     }
+
+    public boolean esConsensuado(Hecho hecho){
+        return false;
+        //todo peticion de si es consensuado o no
+    }
 }

@@ -4,7 +4,7 @@ import dds.ar.utn.agregador.models.dto.externals.outputs.ConsensoEvaluado;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.HechoInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
-import dds.ar.utn.agregador.models.entities.colecciones.consensos.IAlgoritmoDeConsenso;
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.impl.ProcesoDeConsenso;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
@@ -16,7 +16,6 @@ import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia
 import dds.ar.utn.agregador.models.entities.origenes.Origen;
 import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
-import dds.ar.utn.agregador.models.repositories.IAlgoritmoDeConsensoRepository;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
@@ -55,15 +54,15 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     private IFuenteRepository fuenteRepository;
 
     @Autowired
-    private IAlgoritmoDeConsensoRepository algoritmoDeConsensoRepository;
-    @Autowired
     private OrigenRepository origenRepository;
 
+    private ProcesoDeConsenso procesoDeConsenso;
 
     public HechoService(WebClient.Builder clientBuilder,
                         @Value("${fuenteEstatica.port}") int fuenteEstaticaPort,
                         @Value("${fuenteDinamica.port}") int fuenteDinamicaPort,
                         @Value("${fuenteProxy.port}") int fuenteProxyPort) {
+        procesoDeConsenso = new ProcesoDeConsenso();
     }
 
     @Override
@@ -71,8 +70,6 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
         Hecho hecho = hechoRepository.findById(id);
         if (hecho == null)
             throw new HechoInvalidoException(String.format("No se puede etiquetar el hecho %s ", id));
-        if (hecho.getOrigen().getTipo() != TipoDeOrigen.CONTRIBUYENTE)
-            throw new HechoInvalidoException( String.format("No se puede etiquetar el hecho %s porque es de tipo %s ", id ,hecho.getOrigen().getTipo().toString()));
 
         hecho.agregarEtiqueta(Etiqueta.of(etiquetaOutputDTO.getNombre(), etiquetaOutputDTO.getDescripcion()));
         hechoRepository.save(hecho);
@@ -223,15 +220,15 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     public Mono<Void> actualizarConsensos() {
         List<Hecho> hechosPersistidos = hechoRepository.findByEliminado(false);
 
-        List<Fuente> fuentesProxy = fuenteRepository.findByTipoDeFuente(TipoDeFuente.PROXY);
+        List<Fuente> todasLasFuentes = fuenteRepository.findAll();
 
-        List<IAlgoritmoDeConsenso> algoritmos = algoritmoDeConsensoRepository.findAll();
+        List<Fuente> fuentesProxy = fuenteRepository.findByTipoDeFuente(TipoDeFuente.PROXY);
 
         Flux<Hecho> flujoHechos = Flux.fromIterable(hechosPersistidos)
                 .flatMap(hecho -> {
-                    algoritmos.forEach(unAlgoritmo -> unAlgoritmo.algoritmo(hecho));
-                    hechoRepository.save(hecho);
-                    return Mono.just(hecho);
+
+                   hechoRepository.save(hecho);
+                   return Mono.just(hecho);
                 });
 
         Flux<Fuente> flujoFuentes = Flux.fromIterable(fuentesProxy)
@@ -240,10 +237,10 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
 
                     return Flux.fromIterable(hechosMetamapa)// Procesar hechosMetamapa en paralelo con un nuevo Flux
                             .flatMap(hechoMetamapa -> {
-                                algoritmos.forEach(unAlgoritmo -> unAlgoritmo.algoritmo(hechoMetamapa));
+                                procesoDeConsenso.aplicarAlgoritmos(hechoMetamapa,todasLasFuentes);
                                 return Mono.just(ConsensoEvaluado.of(hechoMetamapa));
                             })
-                            .collectList()//transormo Flux<Resultado> en Mono<List<Resultado>>
+                            .collectList()//transformo Flux<Resultado> en Mono<List<Resultado>>
                             .map(resultados -> {
                                 fuente.enviarResultadosDeEvaluacionDeConsenso(resultados);
                                 return fuente;

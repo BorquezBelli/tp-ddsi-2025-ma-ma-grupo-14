@@ -6,6 +6,8 @@ import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
 import dds.ar.utn.agregador.models.entities.origenes.Origen;
+import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
+import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import lombok.*;
 
 import java.time.Duration;
@@ -72,8 +74,18 @@ public class Hecho {
 
 
     public void agregarEtiqueta(Etiqueta etiqueta) {
+        if (this.getOrigen().getTipo() != TipoDeOrigen.CONTRIBUYENTE)
+            throw new HechoInvalidoException( String.format("No se puede etiquetar el hecho %s porque es de tipo %s ", id ,this.getOrigen().getTipo().toString()));
         etiquetas.add(etiqueta);
         ultimaModificacion = LocalDateTime.now();
+    }
+
+    public void agregarConsenso(Consenso consenso){
+        consensos.add(consenso);
+    }
+
+    public void vaciarConsensos(){
+        consensos.clear();
     }
 
 
