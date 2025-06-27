@@ -1,7 +1,7 @@
 package dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion;
 
 import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
-import dds.ar.utn.agregador.models.entities.colecciones.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 
 import java.util.List;

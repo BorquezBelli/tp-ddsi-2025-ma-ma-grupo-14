@@ -5,7 +5,6 @@ import dds.ar.utn.agregador.models.dto.externals.inputs.ListaDeHechosInputDTO;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.TipoContenidoMultimediaTransformer;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.serviciosSegunOrigen.IServiceSegunOrigen;

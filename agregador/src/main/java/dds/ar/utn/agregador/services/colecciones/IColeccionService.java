@@ -1,4 +1,4 @@
-package dds.ar.utn.agregador.services;
+package dds.ar.utn.agregador.services.colecciones;
 
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.ICriterioInputDTO;

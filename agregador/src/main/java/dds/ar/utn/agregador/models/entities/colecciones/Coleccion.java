@@ -1,6 +1,7 @@
 package dds.ar.utn.agregador.models.entities.colecciones;
 
 
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.origenes.Origen;
 import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
@@ -114,10 +115,12 @@ public class Coleccion {
 
     public void agregarOrigen(Origen origen){
         origenesAsociados.add(origen);
+        this.setFechaUltimaModificacionDeOrigenes(LocalDateTime.now());
     }
 
     public void quitarOrigen(Origen origen){
         origenesAsociados.remove(origen);
+        this.setFechaUltimaModificacionDeOrigenes(LocalDateTime.now());
     }
 
     public void vaciar(){
@@ -132,7 +135,7 @@ public class Coleccion {
     public boolean cambiaronOrigenesHaceMenosDeUnaHora(){
         Duration duration = Duration.between(this.getFechaUltimaModificacionDeOrigenes(), LocalDateTime.now());
         return duration.toHours() < 1 && duration.toMinutes() >= 0;
-    }//todo falta el set a la hora de agregar y quitar un origen creo
+    }
 
     public void calcularHechos(List<Hecho> hechos){
         this.filtrarPorOrigenes(hechos).forEach(this::agregarHechoSiCumpleCriterios);

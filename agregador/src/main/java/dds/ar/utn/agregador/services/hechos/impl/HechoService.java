@@ -1,4 +1,4 @@
-package dds.ar.utn.agregador.services.impl;
+package dds.ar.utn.agregador.services.hechos.impl;
 
 import dds.ar.utn.agregador.models.dto.externals.outputs.ConsensoEvaluado;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
@@ -20,7 +20,10 @@ import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.models.repositories.impl.OrigenRepository;
-import dds.ar.utn.agregador.services.*;
+import dds.ar.utn.agregador.services.hechos.IHechoService;
+import dds.ar.utn.agregador.services.hechos.IHechoServiceForConsensoScheduler;
+import dds.ar.utn.agregador.services.hechos.IHechoServiceForHechoScheduler;
+import dds.ar.utn.agregador.services.hechos.IHechoServiceForSolicitudService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -37,18 +40,13 @@ import java.util.concurrent.atomic.AtomicLong;
 
 
 @Service
-public class HechoService implements IHechoService, IHechoForColeccionService , IHechoServiceForSolicitudService, IHechoServiceForHechoScheduler,IHechoServiceForConsensoScheduler {
+public class HechoService implements IHechoService, IHechoServiceForSolicitudService, IHechoServiceForHechoScheduler, IHechoServiceForConsensoScheduler {
 
     @Autowired
     private IHechoRepository hechoRepository;
 
     @Autowired
-    private IFuenteServiceForHechoService fuenteService;
-
-    @Autowired
     private ICategoriaRepository categoriaRepository;
-
-    private final AtomicLong manualIdGenerator = new AtomicLong(1);
 
     @Autowired
     private IFuenteRepository fuenteRepository;
@@ -56,7 +54,9 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
     @Autowired
     private OrigenRepository origenRepository;
 
-    private ProcesoDeConsenso procesoDeConsenso;
+    private final ProcesoDeConsenso procesoDeConsenso;
+
+    private final AtomicLong manualIdGenerator = new AtomicLong(1);
 
     public HechoService(WebClient.Builder clientBuilder,
                         @Value("${fuenteEstatica.port}") int fuenteEstaticaPort,
@@ -122,24 +122,7 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
 
     @Override
     public HechoOutputDTO buscarHechoDTOPorId(String id) {
-
-        InformacionDeId informacionDeId;
-
-        informacionDeId = InformacionDeId.of(id); //todo quien catchea la posible excepcion?
-
-        Hecho hecho = hechoRepository.findById(id);
-
-        if(hecho == null ){
-            Fuente fuente = fuenteService.findFuenteById(informacionDeId.getIdDeFuenteEnAgregador());
-            hecho = fuente.obtenerHechoPorId(informacionDeId.getIdDeHechoEnFuente());
-        }
-
-        if (hecho == null)
-            throw new HechoInvalidoException("No existe este hecho");
-
-        if (!hecho.getEliminado())
-            throw new HechoInvalidoException("Hecho eliminado");
-
+        Hecho hecho = this.buscarHecho(id);
         return HechoOutputDTO.of(hecho);
     }
 
@@ -157,10 +140,10 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
                 .collectList();
     }
 
-    public Mono<List<Hecho>> obtenerHechosPersistidos() {
+    private Mono<List<Hecho>> obtenerHechosPersistidos() {
         return Mono.just(hechoRepository.findByEliminado(false));
     }
-    public Mono<List<Hecho>> obtenerHechosNoPersistidos(){
+    private Mono<List<Hecho>> obtenerHechosNoPersistidos(){
         return Flux.fromIterable(fuenteRepository.findByTipoDeFuente(TipoDeFuente.PROXY))
                 .flatMap(fuente ->
                         Mono.justOrEmpty(fuente.obtenerHechosPorTipoDeOrigen(TipoDeOrigen.METAMAPA))
@@ -169,41 +152,20 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
                 .collectList();
     }
 
-    //--------------------------IHechoForColeccionService----------------------------------------------------------------------------
-
     @Override
-    public Mono<List<Hecho>> buscarTodosLosHechosActuales() {//este metodo obtiene todos los hechos NO eliminados actuales
-        //se trae los hechos de proxy y los del repo no eliminados
-        //cuando lo ocupa el controller esta bien que devuelva mono
-        //cuando lo ocupa el controller de colecciones, usa .block() para esperar a si o si recibir los hechos antes de seguir
-        return serviciosSegunOrigen.get(Origen.FuenteProxy)
-                .obtenerTodosLosHechosEnTiempoReal()
-                .map(listaDeHechosProxy -> {
-                    List<Hecho> allHechos = hechoRepository.findByEliminado(false);//estaticos, dinamicos y manuales
-                    allHechos.addAll(listaDeHechosProxy);
-                    return allHechos;
-                });
-    }
-
-    @Override
-    public List<Hecho> buscarTodosLosHechosDelRepositorioNoEliminados() {
-        return hechoRepository.findByEliminado(false);
-    }
-
-    //--------------------------IHechoForSolicitudService----------------------------------------------------------------------------
-
-    @Override
-    public Hecho buscarHechoPorId(String id) {
-        Hecho hecho = serviciosSegunOrigen.get(idHecho.getOrigen()).obtenerHechoByIdHecho(idHecho);
-        if (hecho == null)
-            throw new HechoInvalidoException("No existe este hecho");
-        return hecho;
+    public boolean existeHecho(String id) {
+        try{
+            this.buscarHecho(id);
+            return true;
+        }catch (HechoInvalidoException e){
+            return false;
+        }
     }
 
     @Override
     public void marcarEliminadoPorId(String id) {
         InformacionDeId informacionDeId = InformacionDeId.of(id);
-        Fuente fuente = fuenteService.findFuenteById(informacionDeId.getIdDeFuenteEnAgregador());
+        Fuente fuente = fuenteRepository.findById(informacionDeId.getIdDeFuenteEnAgregador());
 
         Hecho hecho = hechoRepository.findById(id);
 
@@ -257,5 +219,26 @@ public class HechoService implements IHechoService, IHechoForColeccionService , 
 
     }
 
+    private Hecho buscarHecho(String id){
+        InformacionDeId informacionDeId= InformacionDeId.of(id);
+
+        Hecho hecho = hechoRepository.findById(id);
+
+        if(hecho == null ){
+            Fuente fuente = fuenteRepository.findById(informacionDeId.getIdDeFuenteEnAgregador());
+            if(fuente == null)
+                throw new HechoInvalidoException("No hay ninguna fuente a la que pueda pertenecer ese hecho");
+
+            hecho = fuente.obtenerHechoPorId(informacionDeId.getIdDeHechoEnFuente());
+        }
+
+        if (hecho == null)
+            throw new HechoInvalidoException("No existe este hecho");
+
+        if (!hecho.getEliminado())
+            throw new HechoInvalidoException("Hecho eliminado");
+
+        return hecho;
+    }
 
 }

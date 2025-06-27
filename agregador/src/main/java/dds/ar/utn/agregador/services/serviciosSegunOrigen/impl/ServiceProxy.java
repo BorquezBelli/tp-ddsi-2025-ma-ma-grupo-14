@@ -5,7 +5,8 @@ import dds.ar.utn.agregador.models.dto.externals.inputs.ListaDeHechosInputDTO;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.TipoContenidoMultimediaTransformer;
+
+import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.tipoContenidoMultimedia;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.services.serviciosSegunOrigen.IServiceSegunOrigen;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -94,7 +95,7 @@ public class ServiceProxy implements IServiceSegunOrigen {
                 categoriaRepository.findByNameAndSaveIfNotExist(hDTOExternal.getCategoria()),
                 Ubicacion.of(hDTOExternal.getLatitud(),hDTOExternal.getLongitud()),
                 LocalDate.parse(hDTOExternal.getFecha(), DateTimeFormatter.ofPattern("yyyy-MM-dd")),
-                ContenidoMultimedia.of(TipoContenidoMultimediaTransformer.transform(hDTOExternal.getTipoContenidoMultimedia()),hDTOExternal.getPath())
+                ContenidoMultimedia.of(tipoContenidoMultimedia.valueOf(hDTOExternal.getTipoContenidoMultimedia()),hDTOExternal.getPath())
         );
 
         IdHecho idHecho = IdHecho.of(OriginTransformer.transform(hDTOExternal.getOrigen()), hDTOExternal.getId());

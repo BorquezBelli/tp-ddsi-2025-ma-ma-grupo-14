@@ -1,9 +1,8 @@
 package dds.ar.utn.agregador.models.dto.outputs.criterioTipoOutputs;
 
 import dds.ar.utn.agregador.models.dto.outputs.ICriterioOutputDTO;
-import dds.ar.utn.agregador.models.entities.colecciones.ICriterio;
-import dds.ar.utn.agregador.models.entities.colecciones.criteriosTipo.CriterioCategoria;
-import dds.ar.utn.agregador.models.entities.colecciones.criteriosTipo.CriterioDescripcion;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.impl.CriterioDescripcion;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

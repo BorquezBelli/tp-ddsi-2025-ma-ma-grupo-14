@@ -2,7 +2,7 @@ package dds.ar.utn.agregador.controllers;
 
 import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
-import dds.ar.utn.agregador.services.ISolicitudDeEliminacionService;
+import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 

@@ -1,4 +1,4 @@
-package dds.ar.utn.agregador.services;
+package dds.ar.utn.agregador.services.hechos;
 
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.HechoInputDTO;

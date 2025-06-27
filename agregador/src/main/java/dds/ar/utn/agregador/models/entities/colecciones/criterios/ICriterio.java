@@ -1,4 +1,4 @@
-package dds.ar.utn.agregador.models.entities.colecciones;
+package dds.ar.utn.agregador.models.entities.colecciones.criterios;
 
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 

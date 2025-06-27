@@ -1,19 +1,17 @@
-package dds.ar.utn.agregador.services.impl;
+package dds.ar.utn.agregador.services.solicitudes.impl;
 
 import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
-import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.entities.solicitudes.SolicitudDeEliminacion;
 import dds.ar.utn.agregador.models.exceptions.SolicitudInvalidaException;
-import dds.ar.utn.agregador.services.IHechoServiceForSolicitudService;
-import dds.ar.utn.agregador.services.utils.IDetectorDeSpam;
+import dds.ar.utn.agregador.services.hechos.IHechoServiceForSolicitudService;
+import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionService;
+import dds.ar.utn.agregador.utils.IDetectorDeSpam;
 import dds.ar.utn.agregador.models.repositories.ISolicitudDeEliminacionRepository;
-import dds.ar.utn.agregador.services.ISolicitudDeEliminacionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionService {
@@ -39,12 +37,12 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
         if(solicitudInputDTO.getJustificacion().length()<500)
             throw new SolicitudInvalidaException("La justificacion no es valida.");
 
-        try{
-            Hecho hecho= hechoServiceForSolicitudService.buscarHechoPorId(idHecho);
+
+        if(hechoServiceForSolicitudService.existeHecho(idHecho)){
             SolicitudDeEliminacion solicitudDeEliminacion = SolicitudDeEliminacion.of(idHecho,solicitudInputDTO.getJustificacion());
             solicitudDeEliminacionRepository.save(solicitudDeEliminacion);
             return solicitudOutputDTO(solicitudDeEliminacion);
-        }catch(HechoInvalidoException e ){
+        }else{
             throw new SolicitudInvalidaException("No existe este hecho");
         }
     }
@@ -60,20 +58,17 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     @Override
     public SolicitudOutputDTO findById(Long id) {
         SolicitudDeEliminacion solicitud = solicitudDeEliminacionRepository.findById(id);
-        return SolicitudOutputDTO.of(solicitud, obtenerHechoDeSolicitud(solicitud));
+        return SolicitudOutputDTO.of(solicitud);
     }
 
     @Override
     public List<SolicitudOutputDTO> findAll() {
         List<SolicitudDeEliminacion> solicitudes = solicitudDeEliminacionRepository.findAll();
-        return solicitudes.stream().map(s-> SolicitudOutputDTO.of(s, obtenerHechoDeSolicitud(s))).toList();
-    }
-
-    public Hecho obtenerHechoDeSolicitud(SolicitudDeEliminacion solicitud){
-        return hechoServiceForSolicitudService.buscarHechoPorId(solicitud.getIdDeHecho());
+        return solicitudes.stream().map(SolicitudOutputDTO::of).toList();
     }
 
     private SolicitudOutputDTO solicitudOutputDTO (SolicitudDeEliminacion solicitudDeEliminacion){
         return SolicitudOutputDTO.of(solicitudDeEliminacion);
     }
+
 }

@@ -1,4 +1,4 @@
-package dds.ar.utn.agregador.services.impl;
+package dds.ar.utn.agregador.services.colecciones.impl;
 
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.ICriterioInputDTO;
@@ -6,6 +6,8 @@ import dds.ar.utn.agregador.models.dto.inputs.criterioTipoInputs.*;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.entities.colecciones.*;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.CriterioFactory;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IModoDeNavegacion;
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeNavegacion;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
@@ -19,16 +21,15 @@ import dds.ar.utn.agregador.models.exceptions.OrigenNoExisteException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
 
+import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.models.repositories.IOrigenRepository;
-import dds.ar.utn.agregador.services.IColeccionForSchedulerService;
-import dds.ar.utn.agregador.services.IColeccionService;
-import dds.ar.utn.agregador.services.IHechoForColeccionService;
+import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForColeccionScheduler;
+import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -36,11 +37,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 
 @Service
-public class ColeccionService implements IColeccionService, IColeccionForSchedulerService {
+public class ColeccionService implements IColeccionService, IColeccionServiceForColeccionScheduler {
 
     @Autowired
     private IColeccionRepository coleccionRepository;
@@ -49,7 +49,7 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
     private ICategoriaRepository categoriaRepository;
 
     @Autowired
-    private IHechoForColeccionService hechoForColeccionService;
+    private IHechoRepository hechoRepository;
 
     @Autowired
     private IOrigenRepository origenRepository;
@@ -79,11 +79,10 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
         Coleccion coleccion = Coleccion.of(
                 handle,
                 coleccionInputDTO.getTitulo(),
-                coleccionInputDTO.getDescripcion(),
-                coleccionInputDTO.getConsensosDeseados().stream().map(ConsensoTransformer::transformar).collect(Collectors.toList()));
+                coleccionInputDTO.getDescripcion());
         coleccion.agregarCriterios(criteriosDePertenencia);
 
-        List<Hecho> hechos = hechoForColeccionService.buscarTodosLosHechosActuales().block(); //aca .block() porque debemos esperar si o si antes de seguir
+        List<Hecho> hechos = hechoRepository.findByEliminado(false);
 
         assert hechos != null;
         hechos.forEach(coleccion::agregarHechoSiCumpleCriterios);
@@ -112,13 +111,13 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
                     .toArray(ICriterio[]::new);
         Coleccion coleccion = coleccionRepository.findByHandle(handle);
 
-        if(coleccion == null){
+        if(coleccion == null)
             throw new ColeccionNoExisteException("La coleccion con el handle " + handle + " no existe.");
-        }
 
-        if (codigoDeModoDeNavegacion == null) {
+
+        if (codigoDeModoDeNavegacion == null)
             throw new ModoDeNavegacionNoEspecificadoException("El modo de navegación no fue especificado");
-        }
+
 
         IModoDeNavegacion modoDeNavegacion = codigoDeModoDeNavegacion.crearModo();
 
@@ -238,16 +237,18 @@ public class ColeccionService implements IColeccionService, IColeccionForSchedul
     @Override
     public Mono<Void> actualizarColecciones() {
         List<Coleccion> colecciones = coleccionRepository.findAll();
-        List<Hecho> todosLosHechosNoEliminadosDelRepositorio= hechoForColeccionService.buscarTodosLosHechosDelRepositorioNoEliminados();
-        List<Hecho> todosLosHechosNoEliminadosDelRepositorioNuevosOModificados = todosLosHechosNoEliminadosDelRepositorio.stream().filter(this::hechoRecibioDatosHaceMenosDeUnaHora).toList();
+        List<Hecho> todosLosHechosNoEliminadosDelRepositorio= hechoRepository.findByEliminado(false);
+        List<Hecho> todosLosHechosNoEliminadosDelRepositorioNuevosOModificados = todosLosHechosNoEliminadosDelRepositorio.stream().filter(Hecho::recibioDatosHaceMenosDeUnaHora).toList();
 
         return Flux.fromStream(colecciones.stream())
                 .flatMap(c->{
                     if(c.cambioDeCriterioHaceMenosDeUnaHora() || c.cambiaronOrigenesHaceMenosDeUnaHora()){
                         c.vaciar();
                         c.calcularHechos(todosLosHechosNoEliminadosDelRepositorio);
+                        coleccionRepository.save(c);
                     }else{
                         c.calcularHechos(todosLosHechosNoEliminadosDelRepositorioNuevosOModificados);
+                        coleccionRepository.save(c);
                     }
                     return Mono.empty();
                 })

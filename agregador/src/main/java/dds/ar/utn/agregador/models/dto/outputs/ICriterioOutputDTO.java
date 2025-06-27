@@ -1,6 +1,6 @@
 package dds.ar.utn.agregador.models.dto.outputs;
 
-import dds.ar.utn.agregador.models.entities.colecciones.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
 
 public interface ICriterioOutputDTO {
     static ICriterioOutputDTO of(ICriterio criterio) {

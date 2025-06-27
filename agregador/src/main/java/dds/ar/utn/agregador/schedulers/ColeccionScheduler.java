@@ -1,16 +1,16 @@
 package dds.ar.utn.agregador.schedulers;
 
-import dds.ar.utn.agregador.services.IColeccionForSchedulerService;
+import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForColeccionScheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 
 public class ColeccionScheduler {
 
-    private final IColeccionForSchedulerService coleccionForSchedulerService;
+    private final IColeccionServiceForColeccionScheduler coleccionForSchedulerService;
     private static final Logger logger = LoggerFactory.getLogger(ColeccionScheduler.class);
 
-    public ColeccionScheduler(IColeccionForSchedulerService coleccionForSchedulerService) {
+    public ColeccionScheduler(IColeccionServiceForColeccionScheduler coleccionForSchedulerService) {
         this.coleccionForSchedulerService = coleccionForSchedulerService;
     }
 

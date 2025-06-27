@@ -1,12 +1,6 @@
-package dds.ar.utn.agregador.models.entities.colecciones;
+package dds.ar.utn.agregador.models.entities.colecciones.criterios;
 
-import dds.ar.utn.agregador.models.entities.colecciones.criteriosTipo.CriterioCategoria;
-import dds.ar.utn.agregador.models.entities.colecciones.criteriosTipo.CriterioDescripcion;
-import dds.ar.utn.agregador.models.entities.colecciones.criteriosTipo.CriterioEtiqueta;
-import dds.ar.utn.agregador.models.entities.colecciones.criteriosTipo.CriterioOrigen;
-import dds.ar.utn.agregador.models.entities.colecciones.criteriosTipo.CriterioTitulo;
-import dds.ar.utn.agregador.models.entities.colecciones.criteriosTipo.CriterioUbicacion;
-import dds.ar.utn.agregador.models.entities.colecciones.criteriosTipo.CriterioIntervaloDeTiempo;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.impl.*;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.origenes.Origen;

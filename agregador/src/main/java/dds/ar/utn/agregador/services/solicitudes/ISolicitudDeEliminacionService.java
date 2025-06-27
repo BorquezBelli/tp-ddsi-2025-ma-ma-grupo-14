@@ -1,8 +1,7 @@
-package dds.ar.utn.agregador.services;
+package dds.ar.utn.agregador.services.solicitudes;
 
 import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
-import dds.ar.utn.agregador.models.entities.solicitudes.SolicitudDeEliminacion;
 
 import java.util.List;
 

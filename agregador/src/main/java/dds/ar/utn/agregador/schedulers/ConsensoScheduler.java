@@ -1,7 +1,6 @@
 package dds.ar.utn.agregador.schedulers;
 
-import dds.ar.utn.agregador.services.IColeccionForSchedulerService;
-import dds.ar.utn.agregador.services.IHechoServiceForConsensoScheduler;
+import dds.ar.utn.agregador.services.hechos.IHechoServiceForConsensoScheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;

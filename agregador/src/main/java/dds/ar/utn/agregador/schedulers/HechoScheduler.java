@@ -1,7 +1,7 @@
 package dds.ar.utn.agregador.schedulers;
 
 
-import dds.ar.utn.agregador.services.IHechoServiceForHechoScheduler;
+import dds.ar.utn.agregador.services.hechos.IHechoServiceForHechoScheduler;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;

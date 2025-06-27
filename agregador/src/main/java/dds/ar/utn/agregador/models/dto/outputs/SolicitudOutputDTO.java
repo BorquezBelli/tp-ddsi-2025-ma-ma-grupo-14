@@ -16,7 +16,7 @@ public class SolicitudOutputDTO {
     private String idAlfanumerico;
     private Long idSolicitud;
 
-    public static SolicitudOutputDTO of(SolicitudDeEliminacion solicitud, Hecho hecho) {
+    public static SolicitudOutputDTO of(SolicitudDeEliminacion solicitud) {
         //todo
         return builder().build();
     }

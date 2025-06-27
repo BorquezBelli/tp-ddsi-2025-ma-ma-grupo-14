@@ -1,6 +1,6 @@
-package dds.ar.utn.agregador.services.utils.impl;
+package dds.ar.utn.agregador.utils.impl;
 
-import dds.ar.utn.agregador.services.utils.IDetectorDeSpam;
+import dds.ar.utn.agregador.utils.IDetectorDeSpam;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;

@@ -1,4 +1,4 @@
-package dds.ar.utn.agregador.services;
+package dds.ar.utn.agregador.services.hechos;
 
 import reactor.core.publisher.Mono;
 
