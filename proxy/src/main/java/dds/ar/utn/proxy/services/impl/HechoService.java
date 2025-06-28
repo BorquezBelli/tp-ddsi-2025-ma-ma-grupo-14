@@ -36,10 +36,10 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosFiltrando(String categoria, String fecha_reporte_desde, String fecha_reporte_hasta, String fecha_acontecimiento_desde, String fecha_acontecimiento_hasta, String ubicacion) {
+    public List<HechoOutputDTO> buscarTodosLosHechosFiltrando(String nombreFuente, String categoria, String fecha_reporte_desde, String fecha_reporte_hasta, String fecha_acontecimiento_desde, String fecha_acontecimiento_hasta, String ubicacion) {
 
         Filtro filtro = Filtro.of(categoria, fecha_reporte_desde, fecha_reporte_hasta, fecha_acontecimiento_desde, fecha_acontecimiento_hasta, ubicacion);
-        List<Hecho> todosLosHechosFiltrados =  gestorFuentes.buscarTodosLosHechosFiltrando(filtro);
+        List<Hecho> todosLosHechosFiltrados =  gestorFuentes.buscarTodosLosHechosFiltrando(nombreFuente, filtro);
         return todosLosHechosFiltrados.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
 
     }

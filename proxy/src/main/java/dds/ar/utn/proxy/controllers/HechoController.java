@@ -25,15 +25,18 @@ public class HechoController {
     @DeleteMapping("/{id}")
     public HechoOutputDTO eliminar(@PathVariable Long id){return this.hechoService.eliminar(id);}
 
-    @GetMapping("/filtered")
+    @GetMapping("/filtered/{nombreFuente}")
     public List<HechoOutputDTO> buscarTodosFiltrando(
+            @PathVariable String nombreFuente,
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String fecha_reporte_desde,
             @RequestParam(required = false) String fecha_reporte_hasta,
             @RequestParam(required = false) String fecha_acontecimiento_desde,
             @RequestParam(required = false) String fecha_acontecimiento_hasta,
             @RequestParam(required = false) String ubicacion){
-        return this.hechoService.buscarTodosLosHechosFiltrando(categoria,
+        return this.hechoService.buscarTodosLosHechosFiltrando(
+                nombreFuente,
+                categoria,
                 fecha_reporte_desde,
                 fecha_reporte_hasta,
                 fecha_acontecimiento_desde,

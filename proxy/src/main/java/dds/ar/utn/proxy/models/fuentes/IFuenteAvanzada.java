@@ -11,5 +11,5 @@ public interface IFuenteAvanzada extends IFuenteBase{
     List<Coleccion> buscarTodasLasColecciones(String idFuente);
     List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador);
     SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacionInputDTO);
-    List<Hecho> buscarTodosLosHechosFiltrando(Filtro filtro);
+    List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro);
 }

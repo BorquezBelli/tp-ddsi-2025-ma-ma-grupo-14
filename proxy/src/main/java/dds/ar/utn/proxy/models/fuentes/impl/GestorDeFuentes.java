@@ -41,9 +41,9 @@ public class GestorDeFuentes implements IGestorDeFuentes {
     }
 
     @Override
-    public List<Hecho> buscarTodosLosHechosFiltrando(Filtro filtro) {
+    public List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro) {
         return fuentesAvanzadas.stream()
-                .flatMap(fuente -> fuente.buscarTodosLosHechosFiltrando(filtro).stream())
+                .flatMap(fuente -> fuente.buscarTodosLosHechosFiltrando(nombreFuente, filtro).stream())
                 .toList();
     }
 

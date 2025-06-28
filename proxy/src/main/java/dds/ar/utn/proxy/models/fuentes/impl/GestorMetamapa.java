@@ -135,11 +135,8 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
 
     @Override
-    public List<Hecho> buscarTodosLosHechosFiltrando(Filtro filtro) {
-        return fuentesConfig.getMetamapa().stream()
-                .flatMap(instancia -> procesarInstanciaFiltrandoHechos(instancia,filtro))
-                .filter(hecho -> !hecho.getEliminado())
-                .collect(Collectors.toList());
+    public List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro) {
+        return this.procesarInstanciaFiltrandoHechos(this.buscarMetamapaEspecifico(nombreFuente), filtro).toList();
     }
 
     private Stream<Hecho> procesarInstanciaFiltrandoHechos(FuentesConfig.FuenteConfig instancia, Filtro filtro){
@@ -182,7 +179,7 @@ public class GestorMetamapa implements IFuenteAvanzada {
     @Override
     public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
         if (tipoDeFuente.equals("METAMAPA")) {
-            FuentesConfig.FuenteConfig instanciaObtenida = fuentesConfig.getMetamapa().stream().filter(instancia -> instancia.getId().equals(idFuente)).findFirst().orElse(null);
+            FuentesConfig.FuenteConfig instanciaObtenida = this.buscarMetamapaEspecifico(idFuente);
             if (instanciaObtenida != null) { //Este if es simplemente para chequear que encontro la instancia que se busca.
                 return this.procesarInstancia(instanciaObtenida).toList();
             } else {
@@ -193,5 +190,8 @@ public class GestorMetamapa implements IFuenteAvanzada {
         return List.of();
     }
 
+    private FuentesConfig.FuenteConfig buscarMetamapaEspecifico(String nombreMetamapa){
+        return fuentesConfig.getMetamapa().stream().filter(instancia -> instancia.getId().equals(nombreMetamapa)).findFirst().orElse(null);
+    }
 
 }
