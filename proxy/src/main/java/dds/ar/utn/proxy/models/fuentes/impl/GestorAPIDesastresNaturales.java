@@ -41,7 +41,8 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
 
     @Override
     public List<Hecho> buscarTodosLosHechos() {
-        return fuentesConfig.getDesastres().stream()
+        return fuentesConfig.getFuentes().stream()
+                .filter(fuente -> fuente.getTipo().equals("API_EXTERNA"))
                 .flatMap(this::procesarInstancia)
                 .collect(Collectors.toList());
     }
@@ -92,16 +93,19 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
     @Override
     public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
         if (tipoDeFuente.equals("API_EXTERNA")) {
-            FuentesConfig.FuenteConfig instanciaObtenida = fuentesConfig.getDesastres().stream().filter(instancia -> instancia.getId().equals(idFuente)).findFirst().orElse(null);
+            FuentesConfig.FuenteConfig instanciaObtenida = this.buscarFuenteEspecifica(idFuente);
                 if (instanciaObtenida != null) { //Este if es simplemente para chequear que encontro la instancia que se busca.
                     return this.procesarInstancia(instanciaObtenida).toList();
                 } else {
-                    log.error("No existe esa FUENTE de tipo desastres");
+                    log.error("No existe esa FUENTE de tipo API_EXTERNA");
                     return null;
                 }
         }
         return List.of();
     }
 
+    private FuentesConfig.FuenteConfig buscarFuenteEspecifica(String nombreFuente){
+        return fuentesConfig.getFuentes().stream().filter(instancia -> instancia.getId().equals(nombreFuente)).findFirst().orElse(null);
+    }
 
 }

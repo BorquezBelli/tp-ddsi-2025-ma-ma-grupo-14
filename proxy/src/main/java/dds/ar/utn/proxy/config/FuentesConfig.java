@@ -11,8 +11,7 @@ import java.util.List;
 @ConfigurationProperties(prefix = "fuentes")
 @Getter @Setter
 public class FuentesConfig {
-    private List<FuenteConfig> metamapa;
-    private List<FuenteConfig> desastres;
+    private List<FuenteConfig> fuentes;
 
     @Getter @Setter
     public static class FuenteConfig {
