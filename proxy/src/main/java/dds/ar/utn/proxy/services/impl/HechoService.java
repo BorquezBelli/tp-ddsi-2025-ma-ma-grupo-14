@@ -5,9 +5,7 @@ import dds.ar.utn.proxy.models.dtos.input.HechoConsensuadoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
-import dds.ar.utn.proxy.models.fuentes.IFuenteBase;
-import dds.ar.utn.proxy.models.fuentes.IFuenteAvanzada;
-import dds.ar.utn.proxy.models.fuentes.IFuenteCompleta;
+import dds.ar.utn.proxy.models.fuentes.IGestorDeFuentes;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import dds.ar.utn.proxy.services.IHechoService;
 import org.springframework.stereotype.Service;
@@ -18,11 +16,11 @@ import java.util.List;
 public class HechoService implements IHechoService {
 
     private final IHechoRepository hechoRepository;
-    private final IFuenteCompleta gestorFuentes;
+    private final IGestorDeFuentes gestorFuentes;
     private final IConversorHechoADTO conversorHechoADTO;
 
     public HechoService(IHechoRepository hechoRepository,
-                        IFuenteCompleta gestorFuentes,
+                        IGestorDeFuentes gestorFuentes,
                         IConversorHechoADTO conversorHechoADTO) {
 
         this.hechoRepository = hechoRepository;

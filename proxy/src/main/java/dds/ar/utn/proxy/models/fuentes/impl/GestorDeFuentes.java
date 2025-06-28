@@ -6,18 +6,17 @@ import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.entities.SolicitudDeEliminacion;
 import dds.ar.utn.proxy.models.fuentes.IFuenteAvanzada;
 import dds.ar.utn.proxy.models.fuentes.IFuenteBase;
-import dds.ar.utn.proxy.models.fuentes.IFuenteCompleta;
-import org.springframework.beans.factory.annotation.Autowired;
+import dds.ar.utn.proxy.models.fuentes.IGestorDeFuentes;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component
-public class GestorFuentes implements IFuenteCompleta {
+public class GestorDeFuentes implements IGestorDeFuentes {
     private final List<IFuenteBase> fuentesBasicas;
     private final List<IFuenteAvanzada> fuentesAvanzadas;
 
-    public GestorFuentes(
+    public GestorDeFuentes(
             List<IFuenteBase> fuentesBasicas,
             List<IFuenteAvanzada> fuentesAvanzadas) {
 
