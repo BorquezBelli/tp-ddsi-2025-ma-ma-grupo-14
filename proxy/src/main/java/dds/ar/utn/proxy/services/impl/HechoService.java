@@ -8,6 +8,7 @@ import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.fuentes.IGestorDeFuentes;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import dds.ar.utn.proxy.services.IHechoService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,15 +18,15 @@ public class HechoService implements IHechoService {
 
     private final IHechoRepository hechoRepository;
     private final IGestorDeFuentes gestorFuentes;
-    private final IConversorHechoADTO conversorHechoADTO;
+
+    @Autowired
+    private IConversorHechoADTO conversorHechoADTO;
 
     public HechoService(IHechoRepository hechoRepository,
-                        IGestorDeFuentes gestorFuentes,
-                        IConversorHechoADTO conversorHechoADTO) {
+                        IGestorDeFuentes gestorFuentes) {
 
         this.hechoRepository = hechoRepository;
         this.gestorFuentes = gestorFuentes;
-        this.conversorHechoADTO = conversorHechoADTO;
     }
 
 

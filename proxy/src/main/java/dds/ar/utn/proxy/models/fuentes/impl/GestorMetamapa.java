@@ -14,6 +14,7 @@ import dds.ar.utn.proxy.models.entities.SolicitudDeEliminacion;
 import dds.ar.utn.proxy.models.fuentes.IFuenteAvanzada;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -28,23 +29,24 @@ public class GestorMetamapa implements IFuenteAvanzada {
     private final WebClient webClient;
     private final FuentesConfig fuentesConfig;
     private final IHechoRepository hechoRepository;
-    private final IConversorDTOAHecho conversorDTOAHecho;
-    private final IConversorDTOAColeccion conversorDTOAColeccion;
-    private final IConversorSolicitudADTO conversorSolicitudADTO;
+
+    @Autowired
+    private IConversorDTOAHecho conversorDTOAHecho;
+    @Autowired
+    private IConversorDTOAColeccion conversorDTOAColeccion;
+    @Autowired
+    private IConversorSolicitudADTO conversorSolicitudADTO;
 
     public GestorMetamapa(FuentesConfig fuentesConfig,
                           WebClient.Builder webClientBuilder,
-                          IHechoRepository hechoRepository,
-                          IConversorDTOAHecho conversorDTOAHecho,
-                          IConversorDTOAColeccion conversorDTOAColeccion,
-                          IConversorSolicitudADTO conversorSolicitudADTO) {
+                          IHechoRepository hechoRepository){
         this.webClient = webClientBuilder.build();
         this.fuentesConfig = fuentesConfig;
         this.hechoRepository = hechoRepository;
-        this.conversorDTOAHecho = conversorDTOAHecho;
-        this.conversorDTOAColeccion = conversorDTOAColeccion;
-        this.conversorSolicitudADTO = conversorSolicitudADTO;
+
     }
+
+
 
     @Override
     public List<Hecho> buscarTodosLosHechos() {

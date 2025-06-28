@@ -9,6 +9,7 @@ import dds.ar.utn.proxy.models.fuentes.IFuenteBase;
 
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -22,20 +23,20 @@ import java.util.stream.Stream;
 public class GestorAPIDesastresNaturales implements IFuenteBase {
     private final WebClient webClient;
     private final IHechoRepository hechoRepository;
-    private final IConversorDTOAHecho conversorDTOAHecho;
     private final FuentesConfig fuentesConfig;
+
+    @Autowired
+    private IConversorDTOAHecho conversorDTOAHecho;
 
 
     public GestorAPIDesastresNaturales(
             WebClient.Builder webClientBuilder,
             IHechoRepository hechoRepository,
-            IConversorDTOAHecho conversorDTOAHecho,
             FuentesConfig fuentesConfig) {
 
         this.fuentesConfig = fuentesConfig;
         this.webClient = webClientBuilder.build();
         this.hechoRepository = hechoRepository;
-        this.conversorDTOAHecho = conversorDTOAHecho;
     }
 
     @Override
