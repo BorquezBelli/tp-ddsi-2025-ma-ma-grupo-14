@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.models.entities.origenes;
 
+import dds.ar.utn.agregador.models.dto.externals.inputs.HechoInputDTOExternal;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import java.util.List;

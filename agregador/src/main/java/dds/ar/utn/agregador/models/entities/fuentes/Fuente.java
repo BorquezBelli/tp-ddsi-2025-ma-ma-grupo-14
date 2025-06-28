@@ -1,14 +1,26 @@
 package dds.ar.utn.agregador.models.entities.fuentes;
 
+import dds.ar.utn.agregador.models.dto.externals.inputs.HechoInputDTOExternal;
 import dds.ar.utn.agregador.models.dto.externals.outputs.ConsensoEvaluado;
+import dds.ar.utn.agregador.models.dto.externals.outputs.ListaDeConsensosEvaluados;
+import dds.ar.utn.agregador.models.entities.colecciones.Consenso;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.tipoContenidoMultimedia;
 import dds.ar.utn.agregador.models.entities.origenes.Origen;
 import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
 import dds.ar.utn.agregador.models.dto.externals.inputs.ListaDeHechosInputDTO;
+import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
+import dds.ar.utn.agregador.models.repositories.IOrigenRepository;
 import lombok.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @NoArgsConstructor
@@ -16,6 +28,7 @@ import java.util.List;
 @Builder
 @Getter
 @Setter
+@Component
 public class Fuente {
     private String nombre;
     private String descripcion;
@@ -24,7 +37,13 @@ public class Fuente {
     private TipoDeFuente tipo;
     private WebClient webClient;
 
-    public static Fuente of(Long id,String nombre, String descripcion, String path, TipoDeFuente tipo) {
+    @Autowired
+    private ICategoriaRepository categoriaRepository;
+
+    @Autowired
+    private IOrigenRepository origenRepository;
+
+    public static Fuente of(Long id, String nombre, String descripcion, String path, TipoDeFuente tipo) {
         return builder()
                 .id(id)
                 .nombre(nombre)
@@ -36,58 +55,121 @@ public class Fuente {
 
     }
 
-    public List<Hecho> obtenerHechosDeUnOrigen(Origen origen){
+    public List<Hecho> obtenerHechosDeUnOrigen(Origen origen) {
 
-        String uri = String.format("hechos/%s/%s",origen.getTipo(),origen.getId());
+        String uri = String.format("hechos/%s/%s", origen.getTipo(), origen.getId());
         return webClient.get()
                 .uri(uri)
                 .retrieve()
                 .bodyToMono(ListaDeHechosInputDTO.class)
-                .map(response -> /*todo convertir json con lista de hechos input a lista de hechos*/)
+                .map(ListaDeHechosInputDTO::getHechos)
+                .map(listHDTOExt -> listHDTOExt.stream().map(this::generarHecho).toList())
                 .block();
     }
 
-    public List<Hecho> obtenerHechosPorTipoDeOrigen(TipoDeOrigen tipo){
+    public List<Hecho> obtenerHechosPorTipoDeOrigen(TipoDeOrigen tipo) {
 
-        String uri = String.format("hechos/%s",tipo.toString());
+        String uri = String.format("hechos/%s", tipo.toString());
         return webClient.get()
                 .uri(uri)
                 .retrieve()
                 .bodyToMono(ListaDeHechosInputDTO.class)
-                .map(response -> /*todo convertir json con lista de hechos input a lista de hechos*/)
+                .map(ListaDeHechosInputDTO::getHechos)
+                .map(listHDTOExt -> listHDTOExt.stream().map(this::generarHecho).toList())
                 .block();
-        //todo, joaco debe recibir esta peticion pero tiene que internamente no hacer ningun filtrado porque son todos de un mismo origen
+        //joaco debe recibir esta peticion pero tiene que internamente no hacer ningun filtrado porque son todos de un mismo origen
     }
 
-    public Hecho obtenerHechoPorId(Long id){
-        return null;
+    public Hecho obtenerHechoPorId(Long id) {
+        String uri = String.format("hechos/%d", id);
+        return webClient.get()
+                .uri(uri)
+                .retrieve()
+                .bodyToMono(HechoInputDTOExternal.class)
+                .map(this::generarHecho)
+                .block();
         //todo la peticion, debe ser block porque no se resuelve asincronicamente
     }
 
-    public Hecho eliminarHecho(Long id){
-        return null; //todo la peticion, debe ser block porque no se resuelve asincronicamente
+    public void eliminarHecho(Long id) {
+        String uri = String.format("hechos/%d", id);
+        webClient.delete()
+                .uri(uri)
+                .retrieve()
+                .bodyToMono(Void.class) // Usar Void.class ya que no te interesa el cuerpo de la respuesta
+                .subscribe(); // Suscribirte para disparar la operación sin bloquear
     }
 
-    public Mono<List<Hecho>> obtenerHechosActualizables(){
-        if(tipo == TipoDeFuente.PROXY){
-            //todo la peticion, debe ser block porque no se resuelve asincronicamente
-                //debemos pedir todos los hechos nuevos o actualizados de tipo API EXTERNA (query params)
-        }else{
-            //todo la peticion, debe ser block porque no se resuelve asincronicamente
-            //debemos pedir todos los hechos nuevos o actualizados
+    public Mono<List<Hecho>> obtenerHechosActualizables() {
+        if (tipo == TipoDeFuente.PROXY) {
+            String uri = "hechos/actualizables";
+            return webClient.get()
+                    .uri(uri)
+                    .retrieve()
+                    .bodyToMono(ListaDeHechosInputDTO.class)
+                    .map(ListaDeHechosInputDTO::getHechos)
+                    .map(listHDTOExt -> listHDTOExt.stream().map(this::generarHecho).toList());
+        } else {
+            String uri = "hechos/actualizables";
+            return webClient.get()
+                    .uri(uri)
+                    .retrieve()
+                    .bodyToMono(ListaDeHechosInputDTO.class)
+                    .map(ListaDeHechosInputDTO::getHechos)
+                    .map(listHDTOExt -> listHDTOExt.stream().map(this::generarHecho).toList());
         }
-        return null;
+
     }
 
-    public void enviarResultadosDeEvaluacionDeConsenso(List<ConsensoEvaluado> evaluaciones){
-        if(tipo == TipoDeFuente.PROXY){
-            //todo peticion de consensos evaluados
+    public void enviarResultadosDeEvaluacionDeConsenso(List<ConsensoEvaluado> listaDeEvaluaciones) {
+
+        ListaDeConsensosEvaluados evaluaciones = new ListaDeConsensosEvaluados(listaDeEvaluaciones);
+
+        if (tipo == TipoDeFuente.PROXY) {
+            String uri = "hechos/consenso";
+            webClient.put()
+                    .uri(uri)
+                    .bodyValue(evaluaciones)
+                    .retrieve()
+                    .bodyToMono(Void.class) // Usar Void.class ya que no te interesa el cuerpo de la respuesta
+                    .subscribe(); // Suscribirte para disparar la operación sin bloquear
         }
 
     }
 
-    public boolean esConsensuado(Hecho hecho){
-        return false;
-        //todo peticion de si es consensuado o no
+    public boolean esConsensuado(Hecho hecho) {
+
+        Long idDeHechoEnFuente = 1L;; //todo obtener el id del hecho en la fuente
+
+        String uri = String.format("hechos/%d/consenso", idDeHechoEnFuente);
+        // Esperamos un valor booleano (true/false)
+        return Boolean.TRUE.equals(
+                webClient.get()
+                .uri(uri)
+                .retrieve()
+                .bodyToMono(Boolean.class) // Esperamos un valor booleano (true/false)
+                .block()
+        ); // Disparamos la operación sin bloquear ni procesar la respuesta
+    }
+
+    private Hecho generarHecho(HechoInputDTOExternal hechoInputDTOExternal){
+
+        //todo if no existe el origen en el repository, lo genero
+
+        Hecho hecho =Hecho.of(
+                hechoInputDTOExternal.getTitulo(),
+                hechoInputDTOExternal.getDescripcion(),
+                categoriaRepository.findByNameAndSaveIfNotExist(hechoInputDTOExternal.getCategoria()),
+                Ubicacion.of(hechoInputDTOExternal.getLatitud(),hechoInputDTOExternal.getLongitud()),
+                LocalDate.parse(hechoInputDTOExternal.getFechaAcontecimiento(), DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                ContenidoMultimedia.of(tipoContenidoMultimedia.valueOf(hechoInputDTOExternal.getTipoContenidoMultimedia()),hechoInputDTOExternal.getPath()),
+                LocalDate.parse(hechoInputDTOExternal.getFechaAcontecimiento(),DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                origenRepository.findById( String.format("%s-%d", hechoInputDTOExternal.getNombreDeOrigen(), this.id)),
+                hechoInputDTOExternal.getConsensos().stream().map(Consenso::valueOf).toList()
+        );
+
+        //todo generar el id y setearlo
+
+        return hecho;
     }
 }

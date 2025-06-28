@@ -31,27 +31,28 @@ public class Hecho {
     private String descripcion;
     private Categoria categoria;
     private Ubicacion ubicacion;
-    private LocalDate fecha;
+    private LocalDate fechaAcontecimiento;
+    private LocalDate fechaReporte;
     private ContenidoMultimedia contenidoMultimedia;
     private Set<Etiqueta> etiquetas;
-    private Boolean eliminado;
-    private LocalDateTime ultimaModificacion;
+    private boolean eliminado;
+    private boolean modificadoEnAgregador;
     private List<Consenso> consensos;
-
     private Origen origen;
 
-    public static Hecho of(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fecha, ContenidoMultimedia contenidoMultimedia,LocalDateTime fechaDeCreacion,Origen origen, List<Consenso> consensos) {
+    public static Hecho of(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fechaAcontecimiento, ContenidoMultimedia contenidoMultimedia,LocalDate fechaDeReporte,Origen origen, List<Consenso> consensos) {
         return builder()
                 .titulo(titulo)
                 .descripcion(descripcion)
                 .categoria(categoria)
                 .ubicacion(ubicacion)
-                .fecha(fecha)
+                .fechaAcontecimiento(fechaAcontecimiento)
+                .fechaReporte(fechaDeReporte)
                 .contenidoMultimedia(contenidoMultimedia)
                 .etiquetas(new HashSet<>())
                 .eliminado(false)
-                .ultimaModificacion(fechaDeCreacion)
-                .origen(origen)//todo debe llegar fecha de creacion de los modulos
+                .modificadoEnAgregador(true)
+                .origen(origen)
                 .consensos(consensos)
         .build();
     }
@@ -103,5 +104,6 @@ public class Hecho {
         Duration duration = Duration.between(this.getUltimaModificacion(), LocalDateTime.now());
         return duration.toHours() < 1 && duration.toMinutes() >= 0;
     }
+
 }
 
