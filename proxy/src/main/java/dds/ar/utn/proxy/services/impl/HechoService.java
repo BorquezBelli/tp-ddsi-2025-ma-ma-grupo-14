@@ -33,7 +33,7 @@ public class HechoService implements IHechoService {
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechos(){
         List<Hecho> todosLosHechos = gestorFuentes.buscarTodosLosHechos();
-        return todosLosHechos.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
+        return todosLosHechos.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList(); //TODO actualizar DTO con lo de agregador.
     }
 
     @Override
