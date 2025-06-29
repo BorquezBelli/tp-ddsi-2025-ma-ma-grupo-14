@@ -18,4 +18,5 @@ public class HechoInputDTOExternal {
         private String path;
         private String nombreDeOrigen;
         private List<String> consensos;
+        private String tipoDeOrigen;
 }

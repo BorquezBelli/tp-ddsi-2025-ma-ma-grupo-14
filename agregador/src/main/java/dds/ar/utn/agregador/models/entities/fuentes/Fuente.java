@@ -89,7 +89,6 @@ public class Fuente {
                 .bodyToMono(HechoInputDTOExternal.class)
                 .map(this::generarHecho)
                 .block();
-        //todo la peticion, debe ser block porque no se resuelve asincronicamente
     }
 
     public void eliminarHecho(Long id) {
@@ -156,7 +155,14 @@ public class Fuente {
 
     private Hecho generarHecho(HechoInputDTOExternal hechoInputDTOExternal){
 
-        //todo if no existe el origen en el repository, lo genero
+        String idOrigen = String.format("%s-%d", hechoInputDTOExternal.getNombreDeOrigen(), this.id);
+
+        Origen origen =  origenRepository.findById(idOrigen);
+
+        if(origen ==null){
+            origen= Origen.of(hechoInputDTOExternal.getNombreDeOrigen(),idOrigen,TipoDeOrigen.valueOf(hechoInputDTOExternal.getTipoDeOrigen()),this);
+            origenRepository.save(origen);
+        }
 
         Hecho hecho =Hecho.of(
                 hechoInputDTOExternal.getTitulo(),
@@ -166,11 +172,11 @@ public class Fuente {
                 LocalDate.parse(hechoInputDTOExternal.getFechaAcontecimiento(), DateTimeFormatter.ofPattern("dd/MM/yyyy")),
                 ContenidoMultimedia.of(tipoContenidoMultimedia.valueOf(hechoInputDTOExternal.getTipoContenidoMultimedia()),hechoInputDTOExternal.getPath()),
                 LocalDate.parse(hechoInputDTOExternal.getFechaAcontecimiento(),DateTimeFormatter.ofPattern("dd/MM/yyyy")),
-                origenRepository.findById( String.format("%s-%d", hechoInputDTOExternal.getNombreDeOrigen(), this.id)),
+                origen,
                 hechoInputDTOExternal.getConsensos().stream().map(Consenso::valueOf).toList()
         );
 
-        //todo generar el id y setearlo
+        hecho.setId(String.format("%d-%d",this.id,hechoInputDTOExternal.getIdDeHechoEnFuente()));
 
         return hecho;
     }
