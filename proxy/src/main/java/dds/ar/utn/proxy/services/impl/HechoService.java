@@ -1,6 +1,7 @@
 package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
+import dds.ar.utn.proxy.models.dtos.input.HechoAChequearConsensoDTO;
 import dds.ar.utn.proxy.models.dtos.input.HechoConsensuadoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
@@ -74,6 +75,18 @@ public class HechoService implements IHechoService {
             } else return false;
         }
         return true;
+    }
+
+    @Override
+    public boolean esConsensuado(HechoAChequearConsensoDTO hechoAChequearConsensoDTO) {
+        gestorFuentes.buscarTodosLosHechos(); //Con eso actualizo el REPO a lo mas nuevo de metamapa y API
+        Hecho hechoAChequearConsenso = Hecho.of(null,hechoAChequearConsensoDTO.getTitulo(),hechoAChequearConsensoDTO.getDescripcion(),hechoAChequearConsensoDTO.getCategoria(),hechoAChequearConsensoDTO.getLatitud(), hechoAChequearConsensoDTO.getLongitud(), hechoAChequearConsensoDTO.getFechaAcontecimiento(),null,null,null,null,null,null);
+        List<Hecho> hechosIguales = hechoRepository.hechosIguales(hechoAChequearConsenso);
+        if(!hechosIguales.isEmpty()){
+            List<Hecho> hechoConMismoTitulo = hechoRepository.buscarPorTitulo(hechoAChequearConsenso.getTitulo());
+            return hechoConMismoTitulo.stream().allMatch(hechoAChequearConsenso::esIgual);
+        }else return false;
+
     }
 
 }

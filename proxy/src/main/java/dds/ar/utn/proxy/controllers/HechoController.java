@@ -1,5 +1,6 @@
 package dds.ar.utn.proxy.controllers;
 
+import dds.ar.utn.proxy.models.dtos.input.HechoAChequearConsensoDTO;
 import dds.ar.utn.proxy.models.dtos.input.HechosConsensuadosDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -52,9 +53,14 @@ public class HechoController {
         return hechoService.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente);
     }
 
-    @GetMapping("/consensos")//PREGUNTAR A LOS DE AGREGADOR QUE ESPERAN QUE LES LLEGUE
+    @GetMapping("/consenso")//PREGUNTAR A LOS DE AGREGADOR QUE ESPERAN QUE LES LLEGUE
     public boolean etiquetarHecho(@RequestBody HechosConsensuadosDTO hechosConsensuados){
         return hechoService.agregarConsenso(hechosConsensuados.getListaHechosConsensuadosDTO());
+    }
+
+    @GetMapping("/consensuado")//TODO ver como lo tienen en agregador
+    public boolean esConsensuado(@RequestBody HechoAChequearConsensoDTO hechoAChequearConsensoDTO){
+        return hechoService.esConsensuado(hechoAChequearConsensoDTO);
     }
 
 }

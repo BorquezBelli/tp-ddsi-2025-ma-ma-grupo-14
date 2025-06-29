@@ -71,4 +71,12 @@ public class Hecho {
     }
 
 
+    public boolean esIgual(Hecho hecho) {
+        return titulo.equals(hecho.titulo)
+                && descripcion.equals(hecho.descripcion)
+                && categoria.equals(hecho.categoria)
+                && latitud.equals(hecho.latitud)
+                && longitud.equals(hecho.longitud)
+                && fechaAcontecimiento.equals(hecho.fechaAcontecimiento);
+    }
 }

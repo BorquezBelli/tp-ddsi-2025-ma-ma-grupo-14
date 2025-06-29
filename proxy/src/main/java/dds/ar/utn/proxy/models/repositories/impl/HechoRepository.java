@@ -58,7 +58,8 @@ public class HechoRepository implements IHechoRepository {
         hechoEnRepository.setCategoria(hechoConNuevosDatos.getCategoria());
         hechoEnRepository.setLatitud(hechoConNuevosDatos.getLatitud());
         hechoEnRepository.setLongitud(hechoConNuevosDatos.getLongitud());
-        hechoEnRepository.setFecha(hechoConNuevosDatos.getFecha());
+        hechoEnRepository.setFechaAcontecimiento(hechoConNuevosDatos.getFechaAcontecimiento());
+        hechoEnRepository.setFechaReporte(hechoConNuevosDatos.getFechaReporte());
         hechoEnRepository.setTipoContenidoMultimedia(hechoConNuevosDatos.getTipoContenidoMultimedia());
         hechoEnRepository.setPath(hechoConNuevosDatos.getPath());
 
@@ -71,6 +72,16 @@ public class HechoRepository implements IHechoRepository {
         hechoAEliminar.setEliminado(true);
         this.save(hechoAEliminar);
         return hechoAEliminar;
+    }
+
+    @Override
+    public List<Hecho> hechosIguales(Hecho hechoAChequearConsenso) {
+        return hechos.stream().filter(hecho -> hecho.esIgual(hechoAChequearConsenso)).toList();
+    }
+
+    @Override
+    public List<Hecho> buscarPorTitulo(String titulo) {
+        return hechos.stream().filter(hecho -> hecho.getTitulo().equals(titulo)).toList();
     }
 }
 
