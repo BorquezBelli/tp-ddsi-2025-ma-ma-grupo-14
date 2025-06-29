@@ -17,8 +17,6 @@ public class HechoController {
     @Autowired
     private IHechoService hechoService;
 
-    //se puede tener un seeder de hechos
-
     @GetMapping
     public Mono<List<HechoOutputDTO>> findAll() {
         return hechoService.buscarTodosLosHechosDTOActuales();

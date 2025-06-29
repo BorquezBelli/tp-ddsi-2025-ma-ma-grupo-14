@@ -13,11 +13,14 @@ import lombok.NoArgsConstructor;
 @Data
 public class SolicitudOutputDTO {
     private String justificacion;
-    private String idAlfanumerico;
-    private Long idSolicitud;
+    private String idDeHecho;
+    private Long idDeSolicitud;
 
     public static SolicitudOutputDTO of(SolicitudDeEliminacion solicitud) {
-        //todo
-        return builder().build();
+        return builder()
+                .justificacion(solicitud.getJustificacion())
+                .idDeHecho(solicitud.getIdDeHecho())
+                .idDeSolicitud(solicitud.getId())
+                .build();
     }
 }

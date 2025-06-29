@@ -21,6 +21,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -101,7 +102,6 @@ public class Fuente {
     }
 
     public Mono<List<Hecho>> obtenerHechosActualizables() {
-        if (tipo == TipoDeFuente.PROXY) {
             String uri = "hechos/actualizables";
             return webClient.get()
                     .uri(uri)
@@ -109,16 +109,6 @@ public class Fuente {
                     .bodyToMono(ListaDeHechosInputDTO.class)
                     .map(ListaDeHechosInputDTO::getHechos)
                     .map(listHDTOExt -> listHDTOExt.stream().map(this::generarHecho).toList());
-        } else {
-            String uri = "hechos/actualizables";
-            return webClient.get()
-                    .uri(uri)
-                    .retrieve()
-                    .bodyToMono(ListaDeHechosInputDTO.class)
-                    .map(ListaDeHechosInputDTO::getHechos)
-                    .map(listHDTOExt -> listHDTOExt.stream().map(this::generarHecho).toList());
-        }
-
     }
 
     public void enviarResultadosDeEvaluacionDeConsenso(List<ConsensoEvaluado> listaDeEvaluaciones) {
@@ -169,9 +159,9 @@ public class Fuente {
                 hechoInputDTOExternal.getDescripcion(),
                 categoriaRepository.findByNameAndSaveIfNotExist(hechoInputDTOExternal.getCategoria()),
                 Ubicacion.of(hechoInputDTOExternal.getLatitud(),hechoInputDTOExternal.getLongitud()),
-                LocalDate.parse(hechoInputDTOExternal.getFechaAcontecimiento(), DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                LocalDate.parse(hechoInputDTOExternal.getFechaAcontecimiento(), DateTimeFormatter.ofPattern("yyyy-MM-dd")),
                 ContenidoMultimedia.of(tipoContenidoMultimedia.valueOf(hechoInputDTOExternal.getTipoContenidoMultimedia()),hechoInputDTOExternal.getPath()),
-                LocalDate.parse(hechoInputDTOExternal.getFechaAcontecimiento(),DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                LocalDateTime.parse(hechoInputDTOExternal.getFechaAcontecimiento(),DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss")),
                 origen,
                 hechoInputDTOExternal.getConsensos().stream().map(Consenso::valueOf).toList()
         );

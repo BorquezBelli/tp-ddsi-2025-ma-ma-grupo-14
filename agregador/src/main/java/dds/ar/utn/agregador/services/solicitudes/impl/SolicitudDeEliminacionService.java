@@ -31,7 +31,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     @Override
     public SolicitudOutputDTO crear(SolicitudInputDTO solicitudInputDTO) {
 
-        String idHecho = solicitudInputDTO.getIdAlfanumerico();
+        String idHecho = solicitudInputDTO.getIdDeHecho();
         if(this.detectorDeSpam.esSpam(solicitudInputDTO.getJustificacion()))
             throw new SolicitudInvalidaException("La solicitud es spam.");
         if(solicitudInputDTO.getJustificacion().length()<500)
@@ -53,6 +53,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
         if(solicitud.evaluarSolicitud(evaluacion,nombreEvaluador)){ //aca evaluamos, si fue aceptada, debemos hacer save del estado del hecho en el repo
             hechoServiceForSolicitudService.marcarEliminadoPorId(solicitud.getIdDeHecho()); //le pedimos al service que haga deleteById(idHecho)
         }
+        solicitudDeEliminacionRepository.save(solicitud);
     }
 
     @Override

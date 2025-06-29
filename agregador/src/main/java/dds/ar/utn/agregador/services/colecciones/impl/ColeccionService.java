@@ -30,7 +30,6 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 import java.time.LocalDate;
@@ -136,7 +135,6 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         if(coleccion == null)
             throw new ColeccionNoExisteException("La coleccion con el handle " + handle + " no existe.");
         coleccion.agregarCriterios(criterios);
-        coleccion.setFechaUltimaModificacionDeCriteriosDePertenencia(LocalDateTime.now());
         return true;
     }
 
@@ -242,7 +240,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         return Flux.fromStream(colecciones.stream())
                 .flatMap(c->{
-                    if(c.cambioDeCriterioHaceMenosDeUnaHora() || c.cambiaronOrigenesHaceMenosDeUnaHora()){
+                    if(c.debeRecalcularPorCompleto()){
                         c.vaciar();
                         c.calcularHechos(todosLosHechosNoEliminadosDelRepositorio);
                         coleccionRepository.save(c);

@@ -35,7 +35,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 
@@ -92,15 +94,17 @@ public class HechoService implements IHechoService, IHechoServiceForSolicitudSer
                 hechoInputDTO.getDescripcion(),
                 categoriaRepository.findByNameAndSaveIfNotExist(hechoInputDTO.getCategoria()),
                 Ubicacion.of(hechoInputDTO.getLatitud(),hechoInputDTO.getLongitud()),
-                LocalDate.parse(hechoInputDTO.getFecha(),DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                LocalDate.parse(hechoInputDTO.getFecha(),DateTimeFormatter.ofPattern("yyyy-MM-dd")),
                 ContenidoMultimedia.of(tipoContenidoMultimedia.valueOf(hechoInputDTO.getTipoContenidoMultimedia()),hechoInputDTO.getPath()),
-                LocalDateTime.parse(hechoInputDTO.getFecha(),DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")),
-                origenManual
+                LocalDateTime.parse(hechoInputDTO.getFecha(),DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss")),
+                origenManual,
+                new ArrayList<>()
         );
 
         hecho.setId(String.format("%s-%d",hecho.getOrigen().getId(),generatedId));
 
         hechoRepository.save(hecho);
+
         return HechoOutputDTO.of(hecho);
     }
 
@@ -111,7 +115,26 @@ public class HechoService implements IHechoService, IHechoServiceForSolicitudSer
 
         return Flux.fromIterable(fuentes)
                 .flatMap(Fuente::obtenerHechosActualizables)
-                .flatMap(hechos -> {hechos.forEach(hecho -> hechoRepository.save(hecho));return Mono.empty();}) //todo preguntar si esto esta bien, o sea, dos tacticas, buscamos en repo, modificamos y hacemos safe, o directamente hacemos safe, ¿que funciona con las BD?
+                .flatMap(hechos -> {
+                    hechos.forEach(
+                            hecho ->{
+                                Hecho hechoEnRepositorio = hechoRepository.findById(hecho.getId());
+                                if (hechoEnRepositorio != null){
+                                    hechoEnRepositorio.setTitulo(hecho.getTitulo());
+                                    hechoEnRepositorio.setDescripcion(hecho.getDescripcion());
+                                    hechoEnRepositorio.setCategoria(hecho.getCategoria());
+                                    hechoEnRepositorio.setUbicacion(hecho.getUbicacion());
+                                    hechoEnRepositorio.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
+                                    hechoEnRepositorio.setContenidoMultimedia(hecho.getContenidoMultimedia());
+                                    hechoEnRepositorio.setModificadoEnAgregador(true);
+                                    hechoRepository.save(hechoEnRepositorio);
+                                }else {
+                                    hechoRepository.save(hecho);
+                                }
+                            }
+                    );
+                    return Mono.empty();
+                })
                 .onErrorResume(e -> {
                     //todo loggeamos la operacion
                     return Mono.empty();
@@ -143,13 +166,25 @@ public class HechoService implements IHechoService, IHechoServiceForSolicitudSer
     private Mono<List<Hecho>> obtenerHechosPersistidos() {
         return Mono.just(hechoRepository.findByEliminado(false));
     }
+
     private Mono<List<Hecho>> obtenerHechosNoPersistidos(){
+
         return Flux.fromIterable(fuenteRepository.findByTipoDeFuente(TipoDeFuente.PROXY))
                 .flatMap(fuente ->
                         Mono.justOrEmpty(fuente.obtenerHechosPorTipoDeOrigen(TipoDeOrigen.METAMAPA))
                                 .flatMapMany(Flux::fromIterable)
-                                .switchIfEmpty(Flux.empty()))
+                                .switchIfEmpty(Flux.empty())
+                )
                 .collectList();
+
+        //¿por que no lo siguiente?
+        /*
+        return Flux.fromIterable(fuenteRepository.findByTipoDeFuente(TipoDeFuente.PROXY))
+                .map(fuente -> fuente.obtenerHechosPorTipoDeOrigen(TipoDeOrigen.METAMAPA))
+                .collectList()
+                .map(listaDeListas -> listaDeListas.stream().flatMap(List::stream).toList());
+
+         */
     }
 
     @Override
@@ -171,7 +206,7 @@ public class HechoService implements IHechoService, IHechoServiceForSolicitudSer
 
         if(hecho != null ){
             hecho.setEliminado(true);
-            hecho.setUltimaModificacion(LocalDateTime.now());
+            hecho.setModificadoEnAgregador(true);
             hechoRepository.save(hecho);
         }
 
@@ -180,23 +215,18 @@ public class HechoService implements IHechoService, IHechoServiceForSolicitudSer
 
     @Override
     public Mono<Void> actualizarConsensos() {
-        List<Hecho> hechosPersistidos = hechoRepository.findByEliminado(false);
-
         List<Fuente> todasLasFuentes = fuenteRepository.findAll();
-
         List<Fuente> fuentesProxy = fuenteRepository.findByTipoDeFuente(TipoDeFuente.PROXY);
-
-        Flux<Hecho> flujoHechos = Flux.fromIterable(hechosPersistidos)
+        Flux<Hecho> flujoDeHechosPersistidos = this.obtenerHechosPersistidos().flatMapMany(Flux::fromIterable)
                 .flatMap(hecho -> {
-
+                   procesoDeConsenso.aplicarAlgoritmos(hecho,todasLasFuentes);
                    hechoRepository.save(hecho);
                    return Mono.just(hecho);
                 });
 
-        Flux<Fuente> flujoFuentes = Flux.fromIterable(fuentesProxy)
+        Flux<Fuente> flujoFuentesProxy = Flux.fromIterable(fuentesProxy)
                 .flatMap(fuente -> {
                     List<Hecho> hechosMetamapa = fuente.obtenerHechosPorTipoDeOrigen(TipoDeOrigen.METAMAPA);
-
                     return Flux.fromIterable(hechosMetamapa)// Procesar hechosMetamapa en paralelo con un nuevo Flux
                             .flatMap(hechoMetamapa -> {
                                 procesoDeConsenso.aplicarAlgoritmos(hechoMetamapa,todasLasFuentes);
@@ -209,10 +239,10 @@ public class HechoService implements IHechoService, IHechoServiceForSolicitudSer
                             });
                 });
 
-        return Flux.merge(flujoHechos, flujoFuentes)
+        return Flux.merge(flujoDeHechosPersistidos, flujoFuentesProxy)
                 .then()
                 .onErrorResume(e -> {
-                    // TODO: Loggear la operación
+                    //todo loggear la operacion
                     System.err.println("Error procesando flujos: " + e.getMessage());
                     return Mono.empty();
                 });

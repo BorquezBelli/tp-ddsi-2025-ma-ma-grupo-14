@@ -19,8 +19,6 @@ public class ColeccionController {
     @Autowired
     private IColeccionService coleccionService;
 
-    //se puede tener un seeder de colecciones
-
     @GetMapping
     public List<ColeccionOutputDTO> mostrarColecciones() {
         return coleccionService.findAll();

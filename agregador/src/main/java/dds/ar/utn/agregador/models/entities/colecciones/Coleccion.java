@@ -28,9 +28,9 @@ public class Coleccion {
 
     private List<ICriterio> criteriosDePertenencia;
 
-    private LocalDateTime fechaUltimaModificacionDeCriteriosDePertenencia;
+    private Boolean criteriosDePertenenciaModificados;
 
-    private LocalDateTime fechaUltimaModificacionDeOrigenes;
+    private Boolean origenesModificados;
 
     private Set<Consenso> consensosNecesarios;
 
@@ -122,26 +122,36 @@ public class Coleccion {
 
     public void agregarOrigen(Origen origen){
         origenesAsociados.add(origen);
-        this.setFechaUltimaModificacionDeOrigenes(LocalDateTime.now());
+        this.setOrigenesModificados(true);
     }
 
     public void quitarOrigen(Origen origen){
         origenesAsociados.remove(origen);
-        this.setFechaUltimaModificacionDeOrigenes(LocalDateTime.now());
+        this.setOrigenesModificados(true);
     }
 
     public void vaciar(){
         hechos.clear();
     }
 
-    public boolean cambioDeCriterioHaceMenosDeUnaHora(){
-        Duration duration = Duration.between(this.getFechaUltimaModificacionDeCriteriosDePertenencia(), LocalDateTime.now());
-        return duration.toHours() < 1 && duration.toMinutes() >= 0;
+    public Boolean debeRecalcularPorCompleto(){
+        return this.cambioDeCriterios() || this.cambioDeOrigenes();
     }
 
-    public boolean cambiaronOrigenesHaceMenosDeUnaHora(){
-        Duration duration = Duration.between(this.getFechaUltimaModificacionDeOrigenes(), LocalDateTime.now());
-        return duration.toHours() < 1 && duration.toMinutes() >= 0;
+    private Boolean cambioDeCriterios(){
+        if(criteriosDePertenenciaModificados){
+            criteriosDePertenenciaModificados = false;
+            return true;
+        }
+        return false;
+    }
+
+    private Boolean cambioDeOrigenes(){
+        if(origenesModificados){
+            criteriosDePertenenciaModificados = false;
+            return true;
+        }
+        return false;
     }
 
     public void calcularHechos(List<Hecho> hechos){

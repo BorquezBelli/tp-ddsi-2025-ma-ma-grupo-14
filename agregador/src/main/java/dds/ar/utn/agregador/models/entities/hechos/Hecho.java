@@ -32,15 +32,15 @@ public class Hecho {
     private Categoria categoria;
     private Ubicacion ubicacion;
     private LocalDate fechaAcontecimiento;
-    private LocalDate fechaReporte;
+    private LocalDateTime fechaReporte;
     private ContenidoMultimedia contenidoMultimedia;
     private Set<Etiqueta> etiquetas;
-    private boolean eliminado;
-    private boolean modificadoEnAgregador;
+    private Boolean eliminado;
+    private Boolean modificadoEnAgregador;
     private List<Consenso> consensos;
     private Origen origen;
 
-    public static Hecho of(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fechaAcontecimiento, ContenidoMultimedia contenidoMultimedia,LocalDate fechaDeReporte,Origen origen, List<Consenso> consensos) {
+    public static Hecho of(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fechaAcontecimiento, ContenidoMultimedia contenidoMultimedia,LocalDateTime fechaDeReporte,Origen origen, List<Consenso> consensos) {
         return builder()
                 .titulo(titulo)
                 .descripcion(descripcion)
