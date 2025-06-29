@@ -2,6 +2,7 @@ package dds.ar.utn.dinamica.controllers;
 
 
 import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
+import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.dinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,10 +26,9 @@ public class HechoController {
     @GetMapping("/agregador/modificados")
     public List<HechoOutputExternalDTO> findAllAgregadorModificados() {return hechoService.findAllAgregadorModificados();}
 
-    @PostMapping("/agregador/modificados")
-    public Mono<List<HechoOutputExternalDTO>> updateAgregador(@RequestBody List<HechoOutputExternalDTO> hechosModificados){
-        return Mono.just(hechoService.updateAgregador(hechosModificados));
-    }
+    @PatchMapping("/agregador/eliminar/{id}")
+    public void softDelete(@PathVariable Long id) { hechoService.softDelete(id); }
+
 
     @GetMapping("/agregador/{id}")
     public HechoOutputExternalDTO findByIdAgregador(@PathVariable Long id) {

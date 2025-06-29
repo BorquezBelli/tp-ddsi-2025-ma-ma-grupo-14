@@ -1,5 +1,6 @@
 package dds.ar.utn.dinamica.services.impl;
 
+import dds.ar.utn.dinamica.exceptions.HechoIDInvalidoException;
 import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
 import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
@@ -32,19 +33,13 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO findByIdAdmin(Long id) {
-        Hecho hecho = this.hechoRepository.findById(id).orElse(null);
-        if (hecho == null) {
-            return null; //TODO 404 o excepcion personalizada
-        }
+        Hecho hecho = buscarPorIdInterno(id);
         return this.hechoOutputDTO(hecho);
     }
 
     @Override
     public HechoOutputExternalDTO findByIdAgregador(Long id) {
-        Hecho hecho = this.hechoRepository.findById(id).orElse(null);
-        if (hecho == null) {
-            return null; //TODO 404 o excepcion personalizada
-        }
+        Hecho hecho = buscarPorIdInterno(id);
         return this.hechoOutputExternalDTO(hecho);
     }
 
@@ -82,6 +77,14 @@ public class HechoService implements IHechoService {
         hecho.setIdContribuyente(hechoInputDTO.getIdContribuyente());
         this.hechoRepository.create(hecho);
         return this.hechoOutputDTO(hecho);
+    }
+
+    @Override
+    public void softDelete(Long id){
+        Hecho hecho = buscarPorIdInterno(id);
+        hecho.setEliminado(true); //marcar como eliminado no se considera una modificación de informacion
+        this.hechoRepository.update(hecho.getId(), hecho);
+
     }
 
     @Override
@@ -176,5 +179,13 @@ public class HechoService implements IHechoService {
         hecho.getContenidoMultimedia().setPath(hechoInputDTO.getPath());
         hecho.setEstado(EstadoHecho.EN_REVISION);
         return hecho;
+    }
+
+    private Hecho buscarPorIdInterno(Long id) {
+        if (id == null) {
+            throw new HechoIDInvalidoException("El ID enviado es null");
+        }
+        return this.hechoRepository.findById(id)
+                .orElseThrow(() -> new HechoIDInvalidoException("Hecho con ID: " + id + " no encontrado"));
     }
 }
