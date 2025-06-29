@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -73,7 +75,7 @@ public class HechoService implements IHechoService {
     public HechoOutputDTO create(HechoInputDTO hechoInputDTO) {
         Hecho hecho = this.hechoFromInputDTO(hechoInputDTO);
         hecho.setFechaCreacion(LocalDate.now());
-        hecho.setFechaUltimoCambio(LocalDate.now());
+        hecho.setFechaUltimoCambio(LocalDateTime.now());
         //Si la persona es anonima lleva estado EN_REVISION y si esta registrada se aprueba directamente?
         hecho.setEstado(EstadoHecho.EN_REVISION);
         hecho.setIdContribuyente(hechoInputDTO.getIdContribuyente());
@@ -101,20 +103,6 @@ public class HechoService implements IHechoService {
 
     @Value("${dias.edicion.hechos}")
     private Integer diasEdicionHechos;
-
-    @Override
-    public List<HechoOutputExternalDTO> updateAgregador(List<HechoOutputExternalDTO> hechosModificados){
-        return hechosModificados.stream()
-                .map(dto -> {
-                    hechoRepository.findById(dto.getId()).ifPresent(hecho -> {
-                        hechoOutputExternalDTO(hecho);
-                        hecho.setModificado(true);
-                        hecho.setFechaUltimoCambio(LocalDate.now());
-                        hechoRepository.update(hecho.getId(), hecho);
-                    });
-                    return dto;
-                }).toList();
-    }
 
     @Override
     public HechoOutputDTO update(HechoInputDTO hechoInputDTO) {
@@ -151,16 +139,18 @@ public class HechoService implements IHechoService {
 
     private HechoOutputExternalDTO hechoOutputExternalDTO(Hecho hecho){
         HechoOutputExternalDTO dto = new HechoOutputExternalDTO();
-        dto.setId(hecho.getId());
+        dto.setIdDeHechoEnFuente(hecho.getId());
         dto.setTitulo(hecho.getTitulo());
         dto.setDescripcion(hecho.getDescripcion());
         dto.setCategoria(hecho.getCategoria());
         dto.setLatitud(hecho.getUbicacion().getLatitud());
         dto.setLongitud(hecho.getUbicacion().getLongitud());
-        dto.setFecha(hecho.getFecha());
+        dto.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
+        dto.setFechaReporte(hecho.getFechaCreacion().toString());
         dto.setTipoContenidoMultimedia(hecho.getContenidoMultimedia().getTipo());
         dto.setPath(hecho.getContenidoMultimedia().getPath());
-        dto.setEliminado(hecho.getEliminado()); //suponiendo q uso el mismo DTO para input
+        dto.setNombreDeOrigen("Dinamica");
+        dto.setConsensos(Collections.emptyList()); // No hay consensos
         return dto;
     }
 

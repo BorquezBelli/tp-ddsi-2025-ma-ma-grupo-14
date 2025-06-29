@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -16,9 +17,9 @@ public class Hecho {
     private String descripcion;
     private String categoria;
     private Ubicacion ubicacion;
-    private String fecha;
+    private LocalDateTime fechaAcontecimiento;
     private LocalDate fechaCreacion;
-    private LocalDate fechaUltimoCambio;
+    private LocalDateTime fechaUltimoCambio;
     private ContenidoMultimedia contenidoMultimedia;
     private EstadoHecho estado;
     private Long idContribuyente;

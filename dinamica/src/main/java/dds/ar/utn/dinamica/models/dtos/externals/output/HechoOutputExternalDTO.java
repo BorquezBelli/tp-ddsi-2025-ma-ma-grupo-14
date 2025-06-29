@@ -2,18 +2,20 @@ package dds.ar.utn.dinamica.models.dtos.externals.output;
 
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class HechoOutputExternalDTO {
-    private Long id;
     private String titulo;
     private String descripcion;
     private String categoria;
     private Double latitud;
     private Double longitud;
-    private String fecha;
+    private String fechaAcontecimiento;
+    private String fechaReporte; //fecha de creacion
+    private Long idDeHechoEnFuente;
     private String tipoContenidoMultimedia;
     private String path;
-    private Character origen = 'e';
-    private String fechaUltimoIngresoDeDatos; //ojo este puede traer conflico0s mas adelante
-    private Boolean eliminado;
+    private String nombreDeOrigen;
+    private List<String> consensos;
 }
