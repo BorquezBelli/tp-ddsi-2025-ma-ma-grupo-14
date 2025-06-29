@@ -82,4 +82,11 @@ public class Hecho {
                 && longitud.equals(hecho.longitud)
                 && fechaAcontecimiento.equals(hecho.fechaAcontecimiento);
     }
+
+    public boolean fueActualizado(Hecho hecho){
+        return !esIgual(hecho)
+                || !fechaReporte.equals(hecho.fechaReporte)
+                || !tipoContenidoMultimedia.equals(hecho.tipoContenidoMultimedia)
+                || !path.equals(hecho.path);
+    }
 }

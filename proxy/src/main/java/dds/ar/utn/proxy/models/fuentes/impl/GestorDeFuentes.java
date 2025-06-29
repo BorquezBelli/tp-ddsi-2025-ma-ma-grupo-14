@@ -28,17 +28,17 @@ public class GestorDeFuentes implements IGestorDeFuentes {
     @Override
     public List<Coleccion> buscarTodasLasColecciones(String idFuente) {
         return List.of();
-    }
+    } //TODO
 
     @Override
     public List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador) {
         return List.of();
-    }
+    } //TODO
 
     @Override
     public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacionInputDTO) {
         return null;
-    }
+    } //TODO
 
     @Override
     public List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro) {

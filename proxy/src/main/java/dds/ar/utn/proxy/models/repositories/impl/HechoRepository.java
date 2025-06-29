@@ -52,16 +52,21 @@ public class HechoRepository implements IHechoRepository {
     }
 
     private Hecho actualizarHechoExistente(Hecho hechoEnRepository, Hecho hechoConNuevosDatos){
-        hechoEnRepository.setIdDeLaFuente(hechoConNuevosDatos.getIdDeLaFuente());
-        hechoEnRepository.setTitulo(hechoConNuevosDatos.getTitulo());
-        hechoEnRepository.setDescripcion(hechoConNuevosDatos.getDescripcion());
-        hechoEnRepository.setCategoria(hechoConNuevosDatos.getCategoria());
-        hechoEnRepository.setLatitud(hechoConNuevosDatos.getLatitud());
-        hechoEnRepository.setLongitud(hechoConNuevosDatos.getLongitud());
-        hechoEnRepository.setFechaAcontecimiento(hechoConNuevosDatos.getFechaAcontecimiento());
-        hechoEnRepository.setFechaReporte(hechoConNuevosDatos.getFechaReporte());
-        hechoEnRepository.setTipoContenidoMultimedia(hechoConNuevosDatos.getTipoContenidoMultimedia());
-        hechoEnRepository.setPath(hechoConNuevosDatos.getPath());
+
+        if(hechoEnRepository.fueActualizado(hechoConNuevosDatos)){
+
+            hechoEnRepository.setTitulo(hechoConNuevosDatos.getTitulo());
+            hechoEnRepository.setDescripcion(hechoConNuevosDatos.getDescripcion());
+            hechoEnRepository.setCategoria(hechoConNuevosDatos.getCategoria());
+            hechoEnRepository.setLatitud(hechoConNuevosDatos.getLatitud());
+            hechoEnRepository.setLongitud(hechoConNuevosDatos.getLongitud());
+            hechoEnRepository.setFechaAcontecimiento(hechoConNuevosDatos.getFechaAcontecimiento());
+            hechoEnRepository.setFechaReporte(hechoConNuevosDatos.getFechaReporte());
+            hechoEnRepository.setTipoContenidoMultimedia(hechoConNuevosDatos.getTipoContenidoMultimedia());
+            hechoEnRepository.setPath(hechoConNuevosDatos.getPath());
+            hechoEnRepository.setModificado(true);
+
+        }
 
         return save(hechoEnRepository);
     }

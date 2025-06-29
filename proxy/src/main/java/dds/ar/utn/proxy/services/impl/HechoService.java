@@ -34,7 +34,7 @@ public class HechoService implements IHechoService {
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechos(){
         List<Hecho> todosLosHechos = gestorFuentes.buscarTodosLosHechos();
-        return todosLosHechos.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList(); //TODO actualizar DTO con lo de agregador.
+        return todosLosHechos.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
     }
 
     @Override
@@ -80,7 +80,7 @@ public class HechoService implements IHechoService {
     @Override
     public boolean esConsensuado(HechoAChequearConsensoDTO hechoAChequearConsensoDTO) {
         gestorFuentes.buscarTodosLosHechos(); //Con eso actualizo el REPO a lo mas nuevo de metamapa y API
-        Hecho hechoAChequearConsenso = Hecho.of(null,hechoAChequearConsensoDTO.getTitulo(),hechoAChequearConsensoDTO.getDescripcion(),hechoAChequearConsensoDTO.getCategoria(),hechoAChequearConsensoDTO.getLatitud(), hechoAChequearConsensoDTO.getLongitud(), hechoAChequearConsensoDTO.getFechaAcontecimiento(),null,null,null,null,null,null);
+        Hecho hechoAChequearConsenso = Hecho.of(null,hechoAChequearConsensoDTO.getTitulo(),hechoAChequearConsensoDTO.getDescripcion(),hechoAChequearConsensoDTO.getCategoria(),hechoAChequearConsensoDTO.getLatitud(), hechoAChequearConsensoDTO.getLongitud(), hechoAChequearConsensoDTO.getFechaAcontecimiento(),null,null,null,null,null,null,null);
         List<Hecho> hechosIguales = hechoRepository.hechosIguales(hechoAChequearConsenso);
         if(!hechosIguales.isEmpty()){
             List<Hecho> hechoConMismoTitulo = hechoRepository.buscarPorTitulo(hechoAChequearConsenso.getTitulo());
