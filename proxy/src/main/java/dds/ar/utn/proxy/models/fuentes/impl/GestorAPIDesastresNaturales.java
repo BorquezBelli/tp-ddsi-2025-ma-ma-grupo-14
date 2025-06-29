@@ -54,9 +54,7 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
                     .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId(),"API_EXTERNA"))
                     .map(hechoRepository::persistirHecho)
                     .filter(hecho -> !hecho.getEliminado())
-                    .filter(Hecho::getModificado)
-                    .peek(hecho -> hecho.setModificado(false))//peek busca modificar el HECHO y no la LISTA;
-                    .map(hechoRepository::persistirHecho);
+                    .filter(Hecho::getModificado);
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();

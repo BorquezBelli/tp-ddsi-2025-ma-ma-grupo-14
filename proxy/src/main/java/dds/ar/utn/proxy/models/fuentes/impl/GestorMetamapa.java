@@ -53,7 +53,6 @@ public class GestorMetamapa implements IFuenteAvanzada {
         return fuentesConfig.getFuentes().stream()
                 .filter(fuenteConfig -> fuenteConfig.getTipo().equals("METAMAPA"))
                 .flatMap(this::procesarInstancia)
-                .filter(hecho -> !hecho.getEliminado())
                 .collect(Collectors.toList());
     }
 
@@ -64,7 +63,9 @@ public class GestorMetamapa implements IFuenteAvanzada {
             List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDesdeInstancia(instancia);
             return hechosDTO.stream()
                     .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId(),"METAMAPA"))
-                    .map(hechoRepository::persistirHecho);
+                    .map(hechoRepository::persistirHecho)
+                    .filter(hecho -> !hecho.getEliminado());
+
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();
@@ -147,7 +148,9 @@ public class GestorMetamapa implements IFuenteAvanzada {
             List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosfiltradosDesdeInstancia(instancia,filtro);
             return hechosDTO.stream()
                     .map(dto -> this.conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId(),"METAMAPA"))
-                    .map(hechoRepository::persistirHecho);
+                    .map(hechoRepository::persistirHecho)
+                    .filter(hecho -> !hecho.getEliminado());
+
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();
