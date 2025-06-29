@@ -52,7 +52,7 @@ public class HechoRepository implements IHechoRepository {
     }
 
     private Hecho actualizarHechoExistente(Hecho hechoEnRepository, Hecho hechoConNuevosDatos){
-        hechoEnRepository.setNombreFuente(hechoConNuevosDatos.getNombreFuente());
+        hechoEnRepository.setIdDeLaFuente(hechoConNuevosDatos.getIdDeLaFuente());
         hechoEnRepository.setTitulo(hechoConNuevosDatos.getTitulo());
         hechoEnRepository.setDescripcion(hechoConNuevosDatos.getDescripcion());
         hechoEnRepository.setCategoria(hechoConNuevosDatos.getCategoria());

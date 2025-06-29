@@ -20,7 +20,8 @@ public class Hecho {
     private String categoria;
     private Double latitud;
     private Double longitud;
-    private String fecha;
+    private String fechaAcontecimiento;
+    private String fechaReporte;
     private String tipoContenidoMultimedia;
     private String path;
     //Metadata de los hechos
@@ -45,7 +46,8 @@ public class Hecho {
                            String categoria,
                            Double latitud,
                            Double longitud,
-                           String fecha,
+                           String fechaAcontecimiento,
+                           String fechaReporte,
                            String tipoContenidoMultimedia,
                            String path,
                            String idDeLaFuente,
@@ -58,7 +60,8 @@ public class Hecho {
                 categoria(categoria).
                 latitud(latitud).
                 longitud(longitud).
-                fecha(fecha).
+                fechaAcontecimiento(fechaAcontecimiento).
+                fechaReporte(fechaReporte).
                 tipoContenidoMultimedia(tipoContenidoMultimedia).
                 path(path).
                 idDeLaFuente(idDeLaFuente).

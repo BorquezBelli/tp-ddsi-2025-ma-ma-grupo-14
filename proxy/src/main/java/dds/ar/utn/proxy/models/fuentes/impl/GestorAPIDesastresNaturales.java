@@ -55,7 +55,8 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
                     .map(hechoRepository::persistirHecho)
                     .filter(hecho -> !hecho.getEliminado())
                     .filter(Hecho::getModificado)
-                    .peek(hecho -> hecho.setModificado(false));//peek busca modificar el HECHO y no la LISTA;
+                    .peek(hecho -> hecho.setModificado(false))//peek busca modificar el HECHO y no la LISTA;
+                    .map(hechoRepository::persistirHecho);
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();
