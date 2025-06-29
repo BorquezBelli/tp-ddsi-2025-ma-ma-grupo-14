@@ -21,4 +21,5 @@ public class HechoOutputDTO {
     private String path;
     private String nombreDeFuente;
     private List<String> consensos;
+    private String tipoDeFuente;
 }

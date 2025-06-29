@@ -10,7 +10,7 @@ import java.util.List;
 @Component
 public class ConversorDTOAHecho implements IConversorDTOAHecho {
     @Override
-    public Hecho convertirDTOAHecho(HechoServiciosExternosDTO dto, String idFuente) {
+    public Hecho convertirDTOAHecho(HechoServiciosExternosDTO dto, String idFuente, String tipoDeFuente) {
         return Hecho.of(
                 dto.getId(),
                 dto.getTitulo(),
@@ -23,6 +23,7 @@ public class ConversorDTOAHecho implements IConversorDTOAHecho {
                 dto.getTipoContenidoMultimedia(),
                 dto.getPath(),
                 idFuente,
+                tipoDeFuente,
                 false,
                 true
         );

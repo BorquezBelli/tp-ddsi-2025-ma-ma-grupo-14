@@ -51,7 +51,7 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
         try {
             List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDeAPI(instancia);
             return hechosDTO.stream()
-                    .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId()))
+                    .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId(),"API_EXTERNA"))
                     .map(hechoRepository::persistirHecho)
                     .filter(hecho -> !hecho.getEliminado())
                     .filter(Hecho::getModificado)

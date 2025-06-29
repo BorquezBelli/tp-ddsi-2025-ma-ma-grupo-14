@@ -27,6 +27,7 @@ public class Hecho {
     //Metadata de los hechos
     private Long idSistema; //ID que le asigno cuando entra a PROXY
     private String idDeLaFuente; //Nombre de la fuente de la que viene
+    private String tipoDeFuente;
     private Boolean eliminado;
     private Boolean modificado;
     private List<String> consensos;
@@ -51,6 +52,7 @@ public class Hecho {
                            String tipoContenidoMultimedia,
                            String path,
                            String idDeLaFuente,
+                           String tipoDeFuente,
                            Boolean eliminado,
                            Boolean modificado) {
         return builder().
@@ -65,6 +67,7 @@ public class Hecho {
                 tipoContenidoMultimedia(tipoContenidoMultimedia).
                 path(path).
                 idDeLaFuente(idDeLaFuente).
+                tipoDeFuente(tipoDeFuente).
                 eliminado(eliminado).
                 modificado(modificado).
                 build();

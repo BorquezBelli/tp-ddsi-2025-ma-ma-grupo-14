@@ -22,6 +22,7 @@ public class ConversorHechoADTO implements IConversorHechoADTO {
         hechoOutputDTO.setPath(hecho.getPath());
         hechoOutputDTO.setNombreDeFuente(hecho.getIdDeLaFuente());
         hechoOutputDTO.setConsensos(hecho.getConsensos());
+        hechoOutputDTO.setTipoDeFuente(hecho.getTipoDeFuente());
         return hechoOutputDTO;
     }
 }
