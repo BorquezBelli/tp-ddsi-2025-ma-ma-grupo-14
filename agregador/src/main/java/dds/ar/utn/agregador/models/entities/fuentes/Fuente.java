@@ -2,6 +2,7 @@ package dds.ar.utn.agregador.models.entities.fuentes;
 
 import dds.ar.utn.agregador.models.dto.externals.inputs.HechoInputDTOExternal;
 import dds.ar.utn.agregador.models.dto.externals.outputs.ConsensoEvaluado;
+import dds.ar.utn.agregador.models.dto.externals.outputs.HechoAEvaluarConsenso;
 import dds.ar.utn.agregador.models.dto.externals.outputs.ListaDeConsensosEvaluados;
 import dds.ar.utn.agregador.models.entities.colecciones.Consenso;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
@@ -127,7 +128,7 @@ public class Fuente {
 
         if (tipo == TipoDeFuente.PROXY) {
             String uri = "hechos/consenso";
-            webClient.put()
+            webClient.patch()
                     .uri(uri)
                     .bodyValue(evaluaciones)
                     .retrieve()
@@ -139,15 +140,16 @@ public class Fuente {
 
     public boolean esConsensuado(Hecho hecho) {
 
-        Long idDeHechoEnFuente = 1L;; //todo obtener el id del hecho en la fuente
 
-        String uri = String.format("hechos/%d/consenso", idDeHechoEnFuente);
-        // Esperamos un valor booleano (true/false)
+        String uri = "hechos/consenso";
+        HechoAEvaluarConsenso hechoAEvaluarConsenso = HechoAEvaluarConsenso.of(hecho);
+
         return Boolean.TRUE.equals(
-                webClient.get()
+                webClient.post()
                 .uri(uri)
-                .retrieve()
-                .bodyToMono(Boolean.class) // Esperamos un valor booleano (true/false)
+                        .bodyValue(hechoAEvaluarConsenso)
+                        .retrieve()
+                        .bodyToMono(Boolean.class) // Esperamos un valor booleano (true/false)
                 .block()
         ); // Disparamos la operación sin bloquear ni procesar la respuesta
     }
