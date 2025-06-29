@@ -238,7 +238,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     public Mono<Void> actualizarColecciones() {
         List<Coleccion> colecciones = coleccionRepository.findAll();
         List<Hecho> todosLosHechosNoEliminadosDelRepositorio= hechoRepository.findByEliminado(false);
-        List<Hecho> todosLosHechosNoEliminadosDelRepositorioNuevosOModificados = todosLosHechosNoEliminadosDelRepositorio.stream().filter(Hecho::recibioDatosHaceMenosDeUnaHora).toList();
+        List<Hecho> todosLosHechosNoEliminadosDelRepositorioNuevosOModificados = todosLosHechosNoEliminadosDelRepositorio.stream().filter(Hecho::modificadoEnAgregador).toList();
 
         return Flux.fromStream(colecciones.stream())
                 .flatMap(c->{

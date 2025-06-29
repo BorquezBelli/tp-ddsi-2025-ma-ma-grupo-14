@@ -57,28 +57,11 @@ public class Hecho {
         .build();
     }
 
-    public static Hecho of(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fecha, ContenidoMultimedia contenidoMultimedia,LocalDateTime fechaDeCreacion,Origen origen) {
-        return builder()
-                .titulo(titulo)
-                .descripcion(descripcion)
-                .categoria(categoria)
-                .ubicacion(ubicacion)
-                .fecha(fecha)
-                .contenidoMultimedia(contenidoMultimedia)
-                .etiquetas(new HashSet<>())
-                .eliminado(false)
-                .ultimaModificacion(fechaDeCreacion)
-                .origen(origen)//todo debe llegar fecha de creacion de los modulos
-                .consensos(new ArrayList<>())
-                .build();
-    }
-
-
     public void agregarEtiqueta(Etiqueta etiqueta) {
         if (this.getOrigen().getTipo() != TipoDeOrigen.CONTRIBUYENTE)
             throw new HechoInvalidoException( String.format("No se puede etiquetar el hecho %s porque es de tipo %s ", id ,this.getOrigen().getTipo().toString()));
         etiquetas.add(etiqueta);
-        ultimaModificacion = LocalDateTime.now();
+        modificadoEnAgregador = true;
     }
 
     public void agregarConsenso(Consenso consenso){
@@ -100,9 +83,13 @@ public class Hecho {
         return new HashSet<>(consensos).containsAll(consensosNecesarios);
     }
 
-    public boolean recibioDatosHaceMenosDeUnaHora(){
-        Duration duration = Duration.between(this.getUltimaModificacion(), LocalDateTime.now());
-        return duration.toHours() < 1 && duration.toMinutes() >= 0;
+    public boolean modificadoEnAgregador(){
+        if(modificadoEnAgregador){
+            modificadoEnAgregador = false;
+            return true;
+        }else{
+            return false;
+        }
     }
 
 }
