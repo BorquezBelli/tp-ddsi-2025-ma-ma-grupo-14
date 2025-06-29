@@ -47,6 +47,7 @@ public class HechoService implements IHechoService {
     public List<HechoOutputExternalDTO> findAllAgregador() {
         return this.hechoRepository.findAll()
                 .stream()
+                .filter(hecho -> !hecho.getEliminado())
                 .map(this::hechoOutputExternalDTO)
                 .toList();
     }
@@ -55,6 +56,7 @@ public class HechoService implements IHechoService {
     public List<HechoOutputExternalDTO> findAllAgregadorModificados() {
         List<Hecho> hechosModificados = this.hechoRepository.findAll()
                 .stream()
+                .filter(hecho -> !hecho.getEliminado())
                 .filter(Hecho::getModificado)
                 .toList();
 
@@ -116,10 +118,7 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO update(HechoInputDTO hechoInputDTO) {
-        Hecho hecho = this.hechoRepository.findById(hechoInputDTO.getId()).orElse(null);
-        if (hecho == null) { //TODO 404 o excepcion personalizada
-            throw new IllegalArgumentException("Hecho con ID: " + hechoInputDTO.getId() + " no encontrado");
-        } //Creo q esta verificacion va en el repo
+        Hecho hecho = buscarPorIdInterno(hechoInputDTO.getId());
         if (hechoInputDTO.getIdContribuyente() == null) {
             throw new IllegalArgumentException("Contribuyente ANONIMO no puede editar un hecho");
         }
@@ -129,13 +128,10 @@ public class HechoService implements IHechoService {
         if (hecho.getFechaCreacion().plusDays(diasEdicionHechos).isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("No se puede modificar un hecho creado hace mas de una semana");
         }
-
-        hecho = this.hechoFromInputDTO(hechoInputDTO);
-
         this.hechoRepository.update(hechoInputDTO.getId(), hecho);
         return this.hechoOutputDTO(hecho);
     }
-
+    /* AUXILIAR METHODS */
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
         HechoOutputDTO dto = new HechoOutputDTO();
         dto.setId(hecho.getId());
