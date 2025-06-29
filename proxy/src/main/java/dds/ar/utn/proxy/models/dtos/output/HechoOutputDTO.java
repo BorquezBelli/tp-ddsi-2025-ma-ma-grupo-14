@@ -3,6 +3,8 @@ package dds.ar.utn.proxy.models.dtos.output;
 
 import lombok.Data;
 
+import java.util.List;
+
 
 @Data
 public class HechoOutputDTO {
@@ -12,9 +14,11 @@ public class HechoOutputDTO {
     private String categoria;
     private Double latitud;
     private Double longitud;
-    private String fecha;
+    private String fechaAcontecimiento;
+    private String fechaReporte;
     private Long id;
     private String tipoContenidoMultimedia;
     private String path;
-    private Character origen;
+    private String nombreDeFuente;
+    private List<String> consensos;
 }

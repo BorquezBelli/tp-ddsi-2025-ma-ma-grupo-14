@@ -19,10 +19,12 @@ public class ConversorDTOAHecho implements IConversorDTOAHecho {
                 dto.getLatitud(),
                 dto.getLongitud(),
                 dto.getFecha_hecho(),
+                dto.getCreated_at(),
                 dto.getTipoContenidoMultimedia(),
                 dto.getPath(),
                 idFuente,
                 false,
-                true);
+                true
+        );
     }
 }
