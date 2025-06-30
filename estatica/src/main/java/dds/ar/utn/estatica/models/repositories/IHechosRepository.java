@@ -8,5 +8,6 @@ public interface IHechosRepository {
     public Hecho findById(Long id);
     public List<Hecho> findAll();
     public void save(Hecho hecho);
-    public void delete(Hecho hecho);
+    public void mark(Long id);
+    public void delete(Long id);
 }

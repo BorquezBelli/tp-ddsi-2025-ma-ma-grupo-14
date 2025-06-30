@@ -56,7 +56,7 @@ public class HechosService implements IHechosService {
     public void eliminar(Long id) {
         Hecho hecho = this.hechosRepository.findById(id);
         if (hecho != null) {
-            this.hechosRepository.delete(hecho);
+            this.hechosRepository.delete(id);
         }
     }
 

@@ -38,7 +38,14 @@ public class HechosRepository implements IHechosRepository {
     }
 
     @Override
-    public void delete(Hecho hecho) {
-            this.hechos.remove(hecho);
+    public void mark(Long id) {
+        Hecho hecho = findById(id);
+        hecho.setEliminado(true);
+        this.hechos.set(id.intValue(), hecho);
+    }
+
+    @Override
+    public void delete(Long id) {
+            this.hechos.remove(findById(id));
     }
 }
