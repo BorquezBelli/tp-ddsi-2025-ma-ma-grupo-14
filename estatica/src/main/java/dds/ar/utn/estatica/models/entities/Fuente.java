@@ -10,5 +10,6 @@ public class Fuente {
     private String nombre;
     @Getter @Setter
     private String archivo;
-    public ILector lector = new LectorCSV();
+    @Getter @Setter
+    private ILector lector;
 }

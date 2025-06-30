@@ -36,7 +36,8 @@ public class SeederService implements ISeederService {
             String filename = files[i].getName();
             fuentes[i].setNombre(filename.substring(0, filename.lastIndexOf('.')));
             fuentes[i].setArchivo(parent+"/"+filename);
-            List<Hecho> leidos = fuentes[i].lector.obtenerHechos(fuentes[i].getArchivo());
+            fuentes[i].setLector(new LectorCSV());
+            List<Hecho> leidos = fuentes[i].getLector().leerHechos(fuentes[i].getArchivo());
             for (Hecho h : leidos) {
                 h.setPath(fuentes[i].getArchivo());
                 hechosRepository.save(h);
