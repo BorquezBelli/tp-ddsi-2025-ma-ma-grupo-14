@@ -40,12 +40,16 @@ public class HechosRepository implements IHechosRepository {
     @Override
     public void mark(Long id) {
         Hecho hecho = findById(id);
-        hecho.setEliminado(true);
-        this.hechos.set(id.intValue(), hecho);
+        if (hecho != null) {
+            hecho.setEliminado(true);
+            this.hechos.set(id.intValue(), hecho);
+        }
     }
 
     @Override
     public void delete(Long id) {
+        if (this.findById(id).getEliminado() == true) {
             this.hechos.remove(findById(id));
+        }
     }
 }
