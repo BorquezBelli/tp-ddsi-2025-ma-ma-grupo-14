@@ -7,19 +7,18 @@ import lombok.Getter;
 import java.time.LocalDate;
 
 @Getter
-public class CriterioIntervaloDeTiempo implements ICriterio {
+public class CriterioIntervaloFechaDeAcontecimiento implements ICriterio {
     private final LocalDate fechaBase;
     private final LocalDate fechaFinal;
 
-    public CriterioIntervaloDeTiempo(LocalDate fechaBase, LocalDate fechaFinal) {
+    public CriterioIntervaloFechaDeAcontecimiento(LocalDate fechaBase, LocalDate fechaFinal) {
         this.fechaBase = fechaBase;
         this.fechaFinal = fechaFinal;
     }
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
-        LocalDate fechaHecho = unHecho.getFecha();
-
+        LocalDate fechaHecho = unHecho.getFechaAcontecimiento();
         return fechaHecho.isAfter(fechaBase) && fechaHecho.isBefore(fechaFinal);
     }
 }

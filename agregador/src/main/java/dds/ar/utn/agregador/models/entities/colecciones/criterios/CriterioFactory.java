@@ -35,8 +35,8 @@ public class CriterioFactory {
         return new CriterioUbicacion(ubicacion);
     }
 
-    public static CriterioIntervaloDeTiempo crearCriterioIntervaloDeTiempo(LocalDate fechaBase, LocalDate fechaFinal){
-        return new CriterioIntervaloDeTiempo(fechaBase,fechaFinal);
+    public static CriterioIntervaloFechaDeAcontecimiento crearCriterioIntervaloDeTiempo(LocalDate fechaBase, LocalDate fechaFinal){
+        return new CriterioIntervaloFechaDeAcontecimiento(fechaBase,fechaFinal);
     }
 
 }

@@ -54,7 +54,6 @@ public class Fuente {
                 .tipo(tipo)
                 .webClient(WebClient.create(path))//todo -> no se si esto esta bien
                 .build();
-
     }
 
     public List<Hecho> obtenerHechosDeUnOrigen(Origen origen) {
