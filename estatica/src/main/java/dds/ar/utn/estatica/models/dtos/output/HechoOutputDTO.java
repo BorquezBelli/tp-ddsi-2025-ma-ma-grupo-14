@@ -1,8 +1,9 @@
 package dds.ar.utn.estatica.models.dtos.output;
 
+import lombok.Builder;
 import lombok.Data;
 
-@Data
+@Data @Builder
 public class HechoOutputDTO {
     private String titulo;
     private String descripcion;

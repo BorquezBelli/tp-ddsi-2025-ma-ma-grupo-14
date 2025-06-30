@@ -62,17 +62,16 @@ public class HechosService implements IHechosService {
     }
 
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
-        HechoOutputDTO hechoDTO = new HechoOutputDTO();
-        hechoDTO.setTitulo(hecho.getTitulo());
-        hechoDTO.setDescripcion(hecho.getDescripcion());
-        hechoDTO.setCategoria(hecho.getCategoria());
-        hechoDTO.setLatitud(hecho.getLatitud());
-        hechoDTO.setLongitud(hecho.getLongitud());
-        hechoDTO.setFecha(hecho.getFecha().toString());
-        hechoDTO.setId(hecho.getId());
-        hechoDTO.setTipoContenidoMultimedia(hechoDTO.getTipoContenidoMultimedia());
-        hechoDTO.setPath(hecho.getPath());
-        return hechoDTO;
+        return HechoOutputDTO.builder()
+                .titulo(hecho.getTitulo())
+                .descripcion(hecho.getDescripcion())
+                .categoria(hecho.getCategoria())
+                .latitud(hecho.getLatitud())
+                .longitud(hecho.getLongitud())
+                .fecha(hecho.getFecha().toString())
+                .id(hecho.getId())
+                .tipoContenidoMultimedia(hecho.getTipoContenidoMultimedia().toString())
+                .path(hecho.getPath())
+                .build();
     }
-
 }
