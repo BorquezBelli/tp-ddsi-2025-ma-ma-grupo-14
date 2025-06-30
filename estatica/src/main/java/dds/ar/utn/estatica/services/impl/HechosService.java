@@ -41,13 +41,13 @@ public class HechosService implements IHechosService {
 
     @Override
     public HechoOutputDTO crear(HechoInputDTO hechoInputDTO) {
-        Hecho hecho = new Hecho();
-        hecho.setTitulo(hechoInputDTO.getTitulo());
-        hecho.setDescripcion(hechoInputDTO.getDescripcion());
-        hecho.setCategoria(hechoInputDTO.getCategoria());
-        hecho.setUbicacion(new Ubicacion(hechoInputDTO.getLatitud(),hechoInputDTO.getLongitud()));
-        hecho.setFecha(LocalDate.parse(hechoInputDTO.getFecha()));
-
+        Hecho hecho = Hecho.builder()
+                .titulo(hechoInputDTO.getTitulo())
+                .descripcion(hechoInputDTO.getDescripcion())
+                .categoria(hechoInputDTO.getCategoria())
+                .ubicacion(new Ubicacion(hechoInputDTO.getLatitud(), hechoInputDTO.getLongitud()))
+                .fecha(LocalDate.parse(hechoInputDTO.getFecha()))
+                .build();
         this.hechosRepository.save(hecho);
         return this.hechoOutputDTO(hecho);
     }
