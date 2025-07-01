@@ -2,6 +2,7 @@ package dds.ar.utn.dinamica.controllers;
 
 
 import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
+import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.dinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,15 @@ public class HechoController {
     public List<HechoOutputExternalDTO> findAllAgregador() {
         return hechoService.findAllAgregador();
     }
+
+    @GetMapping("/agregador/modificados")
+    public List<HechoOutputExternalDTO> findAllAgregadorModificados() {return hechoService.findAllAgregadorModificados();}
+
+    @PatchMapping("/agregador/eliminar/{id}")
+    public void softDelete(@PathVariable Long id) { hechoService.softDelete(id); }
+
+    @PostMapping("/agregador/consensuado")
+    public boolean estaConsensuado(@RequestBody HechoInputDTO hechoInputDTO) { return false; } //TODO: Implementar la logica de comparacion de hechos
 
     @GetMapping("/agregador/{id}")
     public HechoOutputExternalDTO findByIdAgregador(@PathVariable Long id) {
