@@ -1,13 +1,14 @@
 package dds.ar.utn.agregador.controllers;
 
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.CriterioDePertenenciaInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.ICondicionInputDTO;
+import dds.ar.utn.agregador.models.dto.inputs.ICriterioInputDTO;
+import dds.ar.utn.agregador.models.dto.inputs.NavegarColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
-import dds.ar.utn.agregador.services.IColeccionService;
+import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
 
 import java.util.List;
 
@@ -17,8 +18,6 @@ public class ColeccionController {
 
     @Autowired
     private IColeccionService coleccionService;
-
-    //se puede tener un seeder de colecciones
 
     @GetMapping
     public List<ColeccionOutputDTO> mostrarColecciones() {
@@ -31,8 +30,8 @@ public class ColeccionController {
     }
 
     @PutMapping()
-    public ColeccionOutputDTO crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO, @RequestBody CriterioDePertenenciaInputDTO criterioDePertenenciaInputDTO) {
-        return coleccionService.crear(coleccionInputDTO,criterioDePertenenciaInputDTO);
+    public ColeccionOutputDTO crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO, @RequestBody ICriterioInputDTO...criteriosInputDTO) {
+        return coleccionService.crear(coleccionInputDTO,criteriosInputDTO);
     }
 
     @DeleteMapping("/{handle}")
@@ -41,12 +40,32 @@ public class ColeccionController {
     }
 
     @GetMapping("/{handle}/hechos")
-    public List<HechoOutputDTO> navegarColeccion(@PathVariable String handle,@RequestBody ICondicionInputDTO... condicionesInputDTO) {
-        return coleccionService.navegarColeccion(handle, condicionesInputDTO);
+    public List<HechoOutputDTO> navegarColeccion(@PathVariable String handle, @RequestBody NavegarColeccionInputDTO navegarColeccionInputDTO) {
+        return coleccionService.navegarColeccion(handle, navegarColeccionInputDTO.getModoDeNavegacion(), navegarColeccionInputDTO.getCriterios());
     }
 
-    @PatchMapping("/{handle}/criterio")
-    public void establecerCriterio(@PathVariable String handle,@RequestBody ICondicionInputDTO... condicionesInputDTO) {//todo cuidado con esto, como sabe a que clase instanciar? posiblemente tenga solucion con query params
-        coleccionService.establecerCriterioDePertenencia(handle,condicionesInputDTO);
+    @PatchMapping("/{handle}/criterios")
+    public void establecerCriterios(@PathVariable String handle,@RequestBody ICriterioInputDTO... criteriosInputDTO) {
+        coleccionService.establecerCriteriosDePertenencia(handle,criteriosInputDTO);
+    }
+
+    @PostMapping ("/{handle}/consensos/{idConsenso}")
+    public void agregarConsenso(@PathVariable String handle, @PathVariable String idConsenso) {
+        coleccionService.agregarConsenso(handle,idConsenso);
+    }
+
+    @DeleteMapping("/{handle}/consensos/{idConsenso}")
+    public void quitarConsenso(@PathVariable String handle,@PathVariable String idConsenso) {
+        coleccionService.quitarConsenso(handle,idConsenso);
+    }
+
+    @PostMapping ("/{handle}/consensos/{idOrigen}")
+    public void agregarOrigen(@PathVariable String handle, @PathVariable String idOrigen) {
+        coleccionService.agregarOrigen(handle,idOrigen);
+    }
+
+    @DeleteMapping("/{handle}/consensos/{idOrigen}")
+    public void quitarOrigen(@PathVariable String handle,@PathVariable String idOrigen) {
+        coleccionService.quitarOrigen(handle,idOrigen);
     }
 }

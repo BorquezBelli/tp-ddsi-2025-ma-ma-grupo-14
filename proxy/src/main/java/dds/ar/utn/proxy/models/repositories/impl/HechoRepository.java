@@ -17,7 +17,7 @@ public class HechoRepository implements IHechoRepository {
 
     @Override
     public Hecho findByIDFuente(String id) { //CAMBIAR NOMBRE
-        return hechos.stream().filter(hecho -> hecho.getIdFuente().equals(id)).findFirst().orElse(null);
+        return hechos.stream().filter(hecho -> hecho.getIdDeLaFuente().equals(id)).findFirst().orElse(null);
     }
 
     @Override
@@ -41,7 +41,7 @@ public class HechoRepository implements IHechoRepository {
     //PERO ESTAR ATENTO A SI LLEGO A IMPLEMENTAR PARALELISMO Y AHI NECESITO HACER UN ATOMIC O ALGO ASI
     @Override
     public Hecho persistirHecho(Hecho hecho) { //CAMBIAR NOMBRE
-        Hecho hechoEnRepository = findByIDFuente(hecho.getIdFuente());
+        Hecho hechoEnRepository = findByIDFuente(hecho.getIdDeLaFuente());
 
         if (hechoEnRepository == null) {
             hecho.setIdSistema(++ultimoId);  // Generación del ID
@@ -52,25 +52,41 @@ public class HechoRepository implements IHechoRepository {
     }
 
     private Hecho actualizarHechoExistente(Hecho hechoEnRepository, Hecho hechoConNuevosDatos){
-        hechoEnRepository.setNombreFuente(hechoConNuevosDatos.getNombreFuente());
-        hechoEnRepository.setTitulo(hechoConNuevosDatos.getTitulo());
-        hechoEnRepository.setDescripcion(hechoConNuevosDatos.getDescripcion());
-        hechoEnRepository.setCategoria(hechoConNuevosDatos.getCategoria());
-        hechoEnRepository.setLatitud(hechoConNuevosDatos.getLatitud());
-        hechoEnRepository.setLongitud(hechoConNuevosDatos.getLongitud());
-        hechoEnRepository.setFecha(hechoConNuevosDatos.getFecha());
-        hechoEnRepository.setTipoContenidoMultimedia(hechoConNuevosDatos.getTipoContenidoMultimedia());
-        hechoEnRepository.setPath(hechoConNuevosDatos.getPath());
+
+        if(hechoEnRepository.fueActualizado(hechoConNuevosDatos)){
+
+            hechoEnRepository.setTitulo(hechoConNuevosDatos.getTitulo());
+            hechoEnRepository.setDescripcion(hechoConNuevosDatos.getDescripcion());
+            hechoEnRepository.setCategoria(hechoConNuevosDatos.getCategoria());
+            hechoEnRepository.setLatitud(hechoConNuevosDatos.getLatitud());
+            hechoEnRepository.setLongitud(hechoConNuevosDatos.getLongitud());
+            hechoEnRepository.setFechaAcontecimiento(hechoConNuevosDatos.getFechaAcontecimiento());
+            hechoEnRepository.setFechaReporte(hechoConNuevosDatos.getFechaReporte());
+            hechoEnRepository.setTipoContenidoMultimedia(hechoConNuevosDatos.getTipoContenidoMultimedia());
+            hechoEnRepository.setPath(hechoConNuevosDatos.getPath());
+            hechoEnRepository.setModificado(true);
+
+        }
 
         return save(hechoEnRepository);
     }
 
     @Override
     public Hecho delete(Long id) {
-        Hecho hechoAEliminar =  hechos.stream().filter(hecho -> Objects.equals(hecho.getIdSistema(), id)).findFirst().orElse(null);
+        Hecho hechoAEliminar =  hechos.stream().filter(hecho -> hecho.getIdSistema().equals(id)).findFirst().orElse(null);
         hechoAEliminar.setEliminado(true);
-        this.save(hechoAEliminar);
+        save(hechoAEliminar);
         return hechoAEliminar;
+    }
+
+    @Override
+    public List<Hecho> hechosIguales(Hecho hechoAChequearConsenso) {
+        return hechos.stream().filter(hecho -> hecho.esIgual(hechoAChequearConsenso)).toList();
+    }
+
+    @Override
+    public List<Hecho> buscarPorTitulo(String titulo) {
+        return hechos.stream().filter(hecho -> hecho.getTitulo().equals(titulo)).toList();
     }
 }
 

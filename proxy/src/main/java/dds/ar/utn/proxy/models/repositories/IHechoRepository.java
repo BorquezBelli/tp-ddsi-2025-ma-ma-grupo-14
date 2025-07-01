@@ -11,4 +11,6 @@ public interface IHechoRepository {
     public Hecho buscarPorId(Long id);
     Hecho persistirHecho(Hecho hecho);
     Hecho delete(Long id);
+    List<Hecho> hechosIguales(Hecho hechoAChequearConsenso);
+    List<Hecho> buscarPorTitulo(String titulo);
 }

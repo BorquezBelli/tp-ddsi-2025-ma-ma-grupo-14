@@ -1,57 +1,50 @@
 package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
+import dds.ar.utn.proxy.models.dtos.input.HechoAChequearConsensoDTO;
+import dds.ar.utn.proxy.models.dtos.input.HechoConsensuadoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
+import dds.ar.utn.proxy.models.fuentes.IGestorDeFuentes;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
-import dds.ar.utn.proxy.services.IAPIService;
 import dds.ar.utn.proxy.services.IHechoService;
-import dds.ar.utn.proxy.services.IMetamapaService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 @Service
 public class HechoService implements IHechoService {
 
     private final IHechoRepository hechoRepository;
-    private final IAPIService apiDesastresNaturalesService;
-    private final IMetamapaService metamapaService;
-    private final IConversorHechoADTO conversorHechoADTO;
+    private final IGestorDeFuentes gestorFuentes;
+
+    @Autowired
+    private IConversorHechoADTO conversorHechoADTO;
 
     public HechoService(IHechoRepository hechoRepository,
-                        IAPIService apiDesastresNaturalesService,
-                        IMetamapaService metamapaService,
-                        IConversorHechoADTO conversorHechoADTO) {
+                        IGestorDeFuentes gestorFuentes) {
 
         this.hechoRepository = hechoRepository;
-        this.apiDesastresNaturalesService = apiDesastresNaturalesService;
-        this.metamapaService = metamapaService;
-        this.conversorHechoADTO = conversorHechoADTO;
+        this.gestorFuentes = gestorFuentes;
     }
 
 
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechos(){
-        List<Hecho> hechosMetamapas = this.metamapaService.buscarTodosLosHechos();
-        List<Hecho> hechosAPIs = this.apiDesastresNaturalesService.buscarTodosLosHechos();
+        List<Hecho> todosLosHechos = gestorFuentes.buscarTodosLosHechos();
+        this.setearComoNoModificados(todosLosHechos);
 
-        List<Hecho> todosLosHechos = Stream.concat(hechosMetamapas.stream(), hechosAPIs.stream()).toList();
         return todosLosHechos.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
     }
 
     @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosFiltrando(String categoria,
-                                                              String fecha_reporte_desde,
-                                                              String fecha_reporte_hasta,
-                                                              String fecha_acontecimiento_desde,
-                                                              String fecha_acontecimiento_hasta,
-                                                              String ubicacion) {
+    public List<HechoOutputDTO> buscarTodosLosHechosFiltrando(String nombreFuente, String categoria, String fecha_reporte_desde, String fecha_reporte_hasta, String fecha_acontecimiento_desde, String fecha_acontecimiento_hasta, String ubicacion) {
 
         Filtro filtro = Filtro.of(categoria, fecha_reporte_desde, fecha_reporte_hasta, fecha_acontecimiento_desde, fecha_acontecimiento_hasta, ubicacion);
-        List<Hecho> todosLosHechosFiltrados =  this.metamapaService.buscarTodosLosHechosFiltrando(filtro);
+        List<Hecho> todosLosHechosFiltrados =  gestorFuentes.buscarTodosLosHechosFiltrando(nombreFuente, filtro);
+        this.setearComoNoModificados(todosLosHechosFiltrados);
         return todosLosHechosFiltrados.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
 
     }
@@ -60,6 +53,50 @@ public class HechoService implements IHechoService {
     public HechoOutputDTO eliminar(Long id) {
         Hecho hechoElminado = this.hechoRepository.delete(id);
         return conversorHechoADTO.convertirHechoADTO(hechoElminado);
+    }
+
+    @Override
+    public List<HechoOutputDTO> buscarTodosLosHechosDe(String tipoDeFuente) {
+        List<Hecho> hechosDeFuente = gestorFuentes.buscarTodosLosHechosDe(tipoDeFuente);
+        this.setearComoNoModificados(hechosDeFuente);
+        return hechosDeFuente.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
+    }
+
+    @Override
+    public List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
+        List<Hecho> hechosDeFuente = gestorFuentes.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente);
+        this.setearComoNoModificados(hechosDeFuente);
+        return hechosDeFuente.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
+    }
+
+    @Override
+    public boolean agregarConsenso(List<HechoConsensuadoDTO> listaHechosConsensuadosDTO) {
+        for (HechoConsensuadoDTO hechoConsensuadoDTO : listaHechosConsensuadosDTO) {
+            Hecho hechoAAgregarConsenso = hechoRepository.buscarPorId(hechoConsensuadoDTO.getIdHecho());
+            if (hechoAAgregarConsenso != null) {
+                hechoAAgregarConsenso.agregarConsenso(hechoConsensuadoDTO.getConsensos());
+                hechoAAgregarConsenso.setModificado(true);
+                hechoRepository.save(hechoAAgregarConsenso);
+            } else return false;
+        }
+        return true;
+    }
+
+    @Override
+    public boolean esConsensuado(HechoAChequearConsensoDTO hechoAChequearConsensoDTO) {
+        gestorFuentes.buscarTodosLosHechos(); //Con eso actualizo el REPO a lo mas nuevo de metamapa y API
+        Hecho hechoAChequearConsenso = Hecho.of(null,hechoAChequearConsensoDTO.getTitulo(),hechoAChequearConsensoDTO.getDescripcion(),hechoAChequearConsensoDTO.getCategoria(),hechoAChequearConsensoDTO.getLatitud(), hechoAChequearConsensoDTO.getLongitud(), hechoAChequearConsensoDTO.getFechaAcontecimiento(),null,null,null,null,null,null,null);
+        List<Hecho> hechosIguales = hechoRepository.hechosIguales(hechoAChequearConsenso);
+        if(!hechosIguales.isEmpty()){
+            List<Hecho> hechoConMismoTitulo = hechoRepository.buscarPorTitulo(hechoAChequearConsenso.getTitulo());
+            return hechoConMismoTitulo.stream().allMatch(hechoAChequearConsenso::esIgual);
+        }else return false;
+
+    }
+
+    private void setearComoNoModificados(List<Hecho> hechos){
+        hechos.stream().peek(hecho -> hecho.setModificado(false));
+        hechos.stream().map(hechoRepository::persistirHecho);
     }
 
 }

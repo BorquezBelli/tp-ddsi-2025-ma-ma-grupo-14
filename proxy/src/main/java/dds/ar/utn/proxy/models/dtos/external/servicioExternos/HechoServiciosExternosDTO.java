@@ -11,6 +11,7 @@ public class HechoServiciosExternosDTO {
     private Double latitud;
     private Double longitud;
     private String fecha_hecho;
+    private String created_at;
     private String tipoContenidoMultimedia;
     private String path;
 

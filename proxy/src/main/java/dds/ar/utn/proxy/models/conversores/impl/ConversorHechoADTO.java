@@ -10,16 +10,19 @@ public class ConversorHechoADTO implements IConversorHechoADTO {
     @Override
     public HechoOutputDTO convertirHechoADTO(Hecho hecho){
         HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-        hechoOutputDTO.setId(hecho.getIdSistema());
         hechoOutputDTO.setTitulo(hecho.getTitulo());
         hechoOutputDTO.setDescripcion(hecho.getDescripcion());
         hechoOutputDTO.setCategoria(hecho.getCategoria());
         hechoOutputDTO.setLatitud(hecho.getLatitud());
         hechoOutputDTO.setLongitud(hecho.getLongitud());
-        hechoOutputDTO.setFecha(hecho.getFecha());
+        hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
+        hechoOutputDTO.setFechaReporte(hecho.getFechaReporte());
+        hechoOutputDTO.setId(hecho.getIdSistema());
         hechoOutputDTO.setTipoContenidoMultimedia(hecho.getTipoContenidoMultimedia());
         hechoOutputDTO.setPath(hecho.getPath());
-        hechoOutputDTO.setOrigen('p');
+        hechoOutputDTO.setNombreDeFuente(hecho.getIdDeLaFuente());
+        hechoOutputDTO.setConsensos(hecho.getConsensos());
+        hechoOutputDTO.setTipoDeFuente(hecho.getTipoDeFuente());
         return hechoOutputDTO;
     }
 }
