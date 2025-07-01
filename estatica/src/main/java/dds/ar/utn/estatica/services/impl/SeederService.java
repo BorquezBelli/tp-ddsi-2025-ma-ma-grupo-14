@@ -1,5 +1,6 @@
 package dds.ar.utn.estatica.services.impl;
 
+import dds.ar.utn.estatica.models.entities.fuente.EstrategiaDeLecturaCSV;
 import dds.ar.utn.estatica.models.entities.fuente.Fuente;
 import dds.ar.utn.estatica.models.entities.Hecho;
 import dds.ar.utn.estatica.models.entities.lector.LectorCSV;
@@ -35,8 +36,8 @@ public class SeederService implements ISeederService {
             String filename = files[i].getName();
             fuentes[i].setNombre(filename.substring(0, filename.lastIndexOf('.')));
             fuentes[i].setArchivo(parent+"/"+filename);
-            fuentes[i].setLector(new LectorCSV());
-            List<Hecho> leidos = fuentes[i].getLector().leerHechos(fuentes[i].getArchivo());
+            fuentes[i].cambiarEstrategia(new EstrategiaDeLecturaCSV());
+            List<Hecho> leidos = fuentes[i].leerArchivo();
             for (Hecho h : leidos) {
                 h.setPath(fuentes[i].getArchivo());
                 hechosRepository.save(h);
