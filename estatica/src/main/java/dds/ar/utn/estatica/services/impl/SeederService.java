@@ -1,8 +1,7 @@
 package dds.ar.utn.estatica.services.impl;
 
-import dds.ar.utn.estatica.models.entities.Fuente;
+import dds.ar.utn.estatica.models.entities.fuente.Fuente;
 import dds.ar.utn.estatica.models.entities.Hecho;
-import dds.ar.utn.estatica.models.entities.lector.ILector;
 import dds.ar.utn.estatica.models.entities.lector.LectorCSV;
 import dds.ar.utn.estatica.models.repositories.IHechosRepository;
 import dds.ar.utn.estatica.services.ISeederService;
