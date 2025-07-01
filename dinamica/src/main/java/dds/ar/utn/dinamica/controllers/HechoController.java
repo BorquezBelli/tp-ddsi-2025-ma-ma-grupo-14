@@ -29,6 +29,8 @@ public class HechoController {
     @PatchMapping("/agregador/eliminar/{id}")
     public void softDelete(@PathVariable Long id) { hechoService.softDelete(id); }
 
+    @PostMapping("/agregador/consensuado")
+    public boolean estaConsensuado(@RequestBody HechoInputDTO hechoInputDTO) { return false; } //TODO: Implementar la logica de comparacion de hechos
 
     @GetMapping("/agregador/{id}")
     public HechoOutputExternalDTO findByIdAgregador(@PathVariable Long id) {

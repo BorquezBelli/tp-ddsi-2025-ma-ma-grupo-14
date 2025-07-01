@@ -1,6 +1,7 @@
 package dds.ar.utn.dinamica.services.impl;
 
 import dds.ar.utn.dinamica.exceptions.HechoIDInvalidoException;
+import dds.ar.utn.dinamica.models.dtos.externals.input.ComparacionHechoDTO;
 import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
 import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
@@ -151,6 +152,7 @@ public class HechoService implements IHechoService {
         dto.setPath(hecho.getContenidoMultimedia().getPath());
         dto.setNombreDeOrigen("Dinamica");
         dto.setConsensos(Collections.emptyList()); // No hay consensos
+        dto.setTipoDeOrigen("CONTRIBUYENTE");
         return dto;
     }
 
@@ -173,5 +175,16 @@ public class HechoService implements IHechoService {
         }
         return this.hechoRepository.findById(id)
                 .orElseThrow(() -> new HechoIDInvalidoException("Hecho con ID: " + id + " no encontrado"));
+    }
+
+    private Hecho hechoFromComparacionHechoDTO(ComparacionHechoDTO comparacionHechoDTO) {
+        Hecho hecho = new Hecho();
+        hecho.setTitulo(comparacionHechoDTO.getTitulo());
+        hecho.setDescripcion(comparacionHechoDTO.getDescripcion());
+        hecho.setCategoria(comparacionHechoDTO.getCategoria());
+        hecho.getUbicacion().setLatitud(comparacionHechoDTO.getLatitud());
+        hecho.getUbicacion().setLongitud(comparacionHechoDTO.getLongitud());
+        hecho.setFechaAcontecimiento(LocalDateTime.parse(comparacionHechoDTO.getFechaDeAcontecimiento())); //TODO: ponerse de acuerdo con el formato de fecha
+        return hecho;
     }
 }
