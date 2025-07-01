@@ -15,6 +15,7 @@ public class Hecho {
     private Ubicacion ubicacion;
     private LocalDate fecha;
     private Boolean eliminado;
+    private Boolean nuevo;
     private TipoContenidoMultimedia tipoContenidoMultimedia;
     private String path;
 
