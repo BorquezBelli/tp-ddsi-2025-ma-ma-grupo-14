@@ -48,8 +48,8 @@ public class Coleccion {
                 .build();
     }
 
-    public void agregarCriterios(ICriterio... criterios){
-        criteriosDePertenencia.addAll(Arrays.asList(criterios));
+    public void agregarCriterios(List<ICriterio> criterios){
+        criteriosDePertenencia.addAll(criterios);
     }
 
     public void quitarCriterio(ICriterio criterio){
@@ -57,7 +57,7 @@ public class Coleccion {
     }
 
 
-    public List<Hecho> obtenerHechos(ICriterio... criteriosFiltro){
+    public List<Hecho> obtenerHechos(List<ICriterio> criteriosFiltro){
 
         List<Hecho> hechosPersistidos = this.hechos;
         List<Hecho> hechosNoPersistidos = obtenerHechosDeOrigen(TipoDeOrigen.METAMAPA).stream().filter(hecho -> this.criteriosDePertenencia.stream().allMatch(hecho::cumple)).toList();
@@ -72,7 +72,7 @@ public class Coleccion {
         //              o le limitamos los filtros al visualizador
         //              o le expandimos los filtros a las fuentes metamapa
 
-        if(criteriosFiltro == null || criteriosFiltro.length == 0){
+        if(criteriosFiltro == null || criteriosFiltro.isEmpty()){
             //si no hay criterios extra se devuelve asi nomas
             return hechosTotales;
         }else{
@@ -81,7 +81,7 @@ public class Coleccion {
         }
     }
 
-    public List<Hecho> obtenerHechosCurados(ICriterio... criterios){
+    public List<Hecho> obtenerHechosCurados(List<ICriterio> criterios){
         List<Hecho> hechos = this.obtenerHechos(criterios);//este ya devuelve todos los hechos que tengan que ser
         if(consensosNecesarios == null || consensosNecesarios.isEmpty()){
             return hechos;

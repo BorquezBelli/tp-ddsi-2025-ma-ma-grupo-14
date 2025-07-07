@@ -73,7 +73,7 @@ public class HechoService implements IHechoService, IHechoServiceForSolicitudSer
         if (hecho == null)
             throw new HechoInvalidoException(String.format("No se puede etiquetar el hecho %s ", id));
 
-        hecho.agregarEtiqueta(Etiqueta.of(etiquetaOutputDTO.getNombre(), etiquetaOutputDTO.getDescripcion()));
+        hecho.agregarEtiqueta(Etiqueta.of(etiquetaOutputDTO.getNombre()));
         hechoRepository.save(hecho);
     }
 

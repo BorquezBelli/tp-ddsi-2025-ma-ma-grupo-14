@@ -1,8 +1,8 @@
 package dds.ar.utn.agregador.services.colecciones.impl;
 
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
+import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.ICriterioInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.criterioTipoInputs.*;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.entities.colecciones.*;
@@ -10,16 +10,18 @@ import dds.ar.utn.agregador.models.entities.colecciones.criterios.CriterioFactor
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IModoDeNavegacion;
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeNavegacion;
+import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
-import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.origenes.Origen;
 import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.ModoDeNavegacionNoEspecificadoException;
 import dds.ar.utn.agregador.models.exceptions.OrigenNoExisteException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.models.repositories.IOrigenRepository;
@@ -30,12 +32,8 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.util.UUID;
-
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 
 @Service
@@ -66,13 +64,13 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO, ICriterioInputDTO...criteriosInputDTO) {
+    public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO, CriteriosInputDTO criteriosInputDTO) {
 
-        ICriterio[] criteriosDePertenencia = null;
+        List<ICriterio> criteriosDePertenencia = null;
 
-        if (criteriosInputDTO != null) {
-            criteriosDePertenencia = Arrays.stream(criteriosInputDTO).map(this::obtenerCriterio).toArray(ICriterio[]::new);
-        }
+        criteriosDePertenencia = this.obtenerCriterios(criteriosInputDTO);
+        //criteriosDePertenencia puede ser nulo, porque criteriosInputDTO puede tener todos los elementos con null
+        //esto se tiene que verificar previamente en establecerCriterios
 
         String handle = UUID.randomUUID().toString().replaceAll("-", "");
         Coleccion coleccion = Coleccion.of(
@@ -89,6 +87,8 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         coleccionRepository.save(coleccion);
 
         return coleccionOutputDTO(coleccion);
+
+
     }
 
     @Override
@@ -102,12 +102,10 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public List<HechoOutputDTO> navegarColeccion(String handle, ModoDeNavegacion codigoDeModoDeNavegacion, ICriterioInputDTO... criteriosInputDTO) {
-        ICriterio[] criterios = criteriosInputDTO == null
-                ? null
-                : Arrays.stream(criteriosInputDTO)
-                    .map(this::obtenerCriterio)
-                    .toArray(ICriterio[]::new);
+    public List<HechoOutputDTO> navegarColeccion(String handle, String codigoDeModoDeNavegacion, CriteriosInputDTO criteriosInputDTO) {
+
+        List<ICriterio> criteriosFiltro = this.obtenerCriterios(criteriosInputDTO);
+
         Coleccion coleccion = coleccionRepository.findByHandle(handle);
 
         if(coleccion == null)
@@ -117,19 +115,19 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         if (codigoDeModoDeNavegacion == null)
             throw new ModoDeNavegacionNoEspecificadoException("El modo de navegación no fue especificado");
 
+        IModoDeNavegacion modoDeNavegacion = ModoDeNavegacion.valueOf(codigoDeModoDeNavegacion).crearModo();
 
-        IModoDeNavegacion modoDeNavegacion = codigoDeModoDeNavegacion.crearModo();
-
-        List<Hecho> listaDeHechos = modoDeNavegacion.obtenerHechosAcordeAModo(coleccion);
+        List<Hecho> listaDeHechos = modoDeNavegacion.obtenerHechosAcordeAModo(coleccion,criteriosFiltro);
+        //todo 8/7/25 hacer el filtrado acorde a las fuentes
+        //todo 8/7/25 no trabajar con arrays, trabajar con list
 
         return listaDeHechos.stream().map(HechoOutputDTO::of).toList();
     }
 
     @Override
-    public boolean establecerCriteriosDePertenencia(String handle, ICriterioInputDTO... criteriosInputDTO) {
-        ICriterio[] criterios = Arrays.stream(criteriosInputDTO)
-                .map(this::obtenerCriterio)
-                .toArray(ICriterio[]::new);
+    public Boolean establecerCriteriosDePertenencia(String handle, CriteriosInputDTO criteriosInputDTO) {
+
+        List<ICriterio> criterios = this.obtenerCriterios(criteriosInputDTO);
 
         Coleccion coleccion = coleccionRepository.findByHandle(handle);
         if(coleccion == null)
@@ -198,38 +196,54 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         }
     }
 
-    public ICriterio obtenerCriterio(ICriterioInputDTO criterioInputDTO){ //todo esta funcion no debería tenerla el COleccionService pero bueno, como todavía no exponemos lo dejo asi
-        if(criterioInputDTO instanceof CriterioCategoriaInputDTO){
-            Categoria categoria = categoriaRepository.findByNameAndSaveIfNotExist(((CriterioCategoriaInputDTO) criterioInputDTO).getNombreCategoria());
-            return CriterioFactory.crearCriterioCategoria(categoria);
-        }
-        if(criterioInputDTO instanceof CriterioDescripcionInputDTO){
-            return CriterioFactory.crearCriterioDescripcion(((CriterioDescripcionInputDTO) criterioInputDTO).getDescripcion());
-        }
-        if(criterioInputDTO instanceof CriterioEtiquetaInputDTO){
-            Etiqueta etiqueta = Etiqueta.of(((CriterioEtiquetaInputDTO) criterioInputDTO).getNombreEtiqueta(),((CriterioEtiquetaInputDTO) criterioInputDTO).getDescripcionEtiqueta() );
-            return CriterioFactory.crearCriterioEtiqueta(etiqueta);
-        }
-        if(criterioInputDTO instanceof CriterioIntervaloDeTiempoInputDTO){
-            return CriterioFactory.crearCriterioIntervaloDeTiempo(
-                    LocalDate.parse(((CriterioIntervaloDeTiempoInputDTO) criterioInputDTO).getFechaBase(),DateTimeFormatter.ofPattern("yyyy-MM-dd")),
-                    LocalDate.parse(((CriterioIntervaloDeTiempoInputDTO) criterioInputDTO).getFechaFinal(),DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-        }
-        if(criterioInputDTO instanceof CriterioOrigenInputDTO){
-            String idOrigen = ((CriterioOrigenInputDTO) criterioInputDTO).getIdOrigen();
-            Origen origen = origenRepository.findById(idOrigen);
-            return CriterioFactory.crearCriterioOrigen(origen);
+    private List<ICriterio> obtenerCriterios(CriteriosInputDTO criteriosInputDTO){
 
+        List<ICriterio> criterios = new ArrayList<ICriterio>();
+
+        String titulo = criteriosInputDTO.getTitulo();
+        String nombreCategoria = criteriosInputDTO.getCategoria();
+        String descripcion = criteriosInputDTO.getDescripcion();
+        Set<String> etiquetas = criteriosInputDTO.getEtiquetas();
+        String fechaAcontecimientoDesde =criteriosInputDTO.getFechaAcontecimientoDesde();
+        String fechaAcontecimientoHasta = criteriosInputDTO.getFechaAcontecimientoHasta();
+        String fechaReporteDesde = criteriosInputDTO.getFechaReporteDesde();
+        String fechaReporteHasta= criteriosInputDTO.getFechaReporteHasta();
+        Double latitud = criteriosInputDTO.getLatitud();
+        Double longitud = criteriosInputDTO.getLongitud();
+
+        if(titulo!=null)
+            criterios.add(CriterioFactory.crearCriterioTitulo(titulo));
+
+        if(nombreCategoria!=null){
+            Categoria categoria = categoriaRepository.findByNameAndSaveIfNotExist(nombreCategoria);
+            criterios.add(CriterioFactory.crearCriterioCategoria(categoria));
         }
-        if(criterioInputDTO instanceof CriterioTituloInputDTO){
-            return CriterioFactory.crearCriterioTitulo(((CriterioTituloInputDTO) criterioInputDTO).getTitulo());
+        if(descripcion!=null)
+            criterios.add(CriterioFactory.crearCriterioDescripcion(descripcion));
+
+        if(etiquetas != null){
+            for(String nombreEtiqueta : criteriosInputDTO.getEtiquetas()){
+                Etiqueta etiqueta = Etiqueta.of(nombreEtiqueta);
+                criterios.add(CriterioFactory.crearCriterioEtiqueta(etiqueta));
+            }
         }
-        if(criterioInputDTO instanceof CriterioUbicacionInputDTO){
-            double latitud = ((CriterioUbicacionInputDTO) criterioInputDTO).getLatitud();
-            double longitud = ((CriterioUbicacionInputDTO) criterioInputDTO).getLongitud();
-            return CriterioFactory.crearCriterioUbicacion(Ubicacion.of(latitud,longitud));
-        }
-        return null;
+        if(latitud!=null)//no necesito verificar los 2, ya se que si esta uno, esta el otro
+            criterios.add(CriterioFactory.crearCriterioUbicacion(Ubicacion.of(latitud,longitud)));
+
+        if(fechaAcontecimientoDesde!=null)
+            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoDesde(LocalDate.parse(fechaAcontecimientoDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd"))));
+
+        if(fechaAcontecimientoHasta!=null)
+            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoHasta(LocalDate.parse(fechaAcontecimientoHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd"))));
+
+        if(fechaReporteDesde!=null)
+            criterios.add(CriterioFactory.crearCriterioFechaReporteDesde(LocalDateTime.parse(fechaReporteDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
+
+        if(fechaReporteHasta!=null)
+            criterios.add(CriterioFactory.crearCriterioFechaReporteHasta(LocalDateTime.parse(fechaReporteHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
+
+
+        return criterios;
     }
 
     @Override

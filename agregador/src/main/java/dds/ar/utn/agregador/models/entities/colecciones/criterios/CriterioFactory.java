@@ -8,6 +8,7 @@ import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class CriterioFactory {
 
@@ -23,10 +24,6 @@ public class CriterioFactory {
         return new CriterioEtiqueta(etiqueta);
     }
 
-    public static CriterioOrigen crearCriterioOrigen(Origen origen){
-        return new CriterioOrigen(origen);
-    }
-
     public static CriterioTitulo crearCriterioTitulo(String titulo){
         return new CriterioTitulo(titulo);
     }
@@ -35,8 +32,20 @@ public class CriterioFactory {
         return new CriterioUbicacion(ubicacion);
     }
 
-    public static CriterioIntervaloFechaDeAcontecimiento crearCriterioIntervaloDeTiempo(LocalDate fechaBase, LocalDate fechaFinal){
-        return new CriterioIntervaloFechaDeAcontecimiento(fechaBase,fechaFinal);
+
+    public static CriterioFechaAcontecimientoDesde crearCriterioFechaAcontecimientoDesde(LocalDate fechaAcontecimiento){
+        return new CriterioFechaAcontecimientoDesde(fechaAcontecimiento);
     }
 
+    public static CriterioFechaAcontecimientoHasta crearCriterioFechaAcontecimientoHasta(LocalDate fechaAcontecimiento){
+        return new CriterioFechaAcontecimientoHasta(fechaAcontecimiento);
+    }
+
+    public static CriterioFechaReporteDesde crearCriterioFechaReporteDesde(LocalDateTime fechaReporte){
+        return new CriterioFechaReporteDesde(fechaReporte);
+    }
+
+    public static CriterioFechaReporteHasta crearCriterioFechaReporteHasta(LocalDateTime fechaReporte){
+        return new CriterioFechaReporteHasta(fechaReporte);
+    }
 }

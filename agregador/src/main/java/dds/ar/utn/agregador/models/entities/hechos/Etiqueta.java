@@ -10,10 +10,9 @@ import lombok.*;
 @Builder
 public class Etiqueta {
     private String nombre;
-    private String descripcion;
 
     public static Etiqueta of(String nombre, String descripcion) {
-        return builder().nombre(nombre).descripcion(descripcion).build();
+        return builder().nombre(nombre).build();
     }
 
     public static Etiqueta of(String nombre) {
