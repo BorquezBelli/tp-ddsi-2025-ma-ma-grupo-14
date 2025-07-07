@@ -1,6 +1,5 @@
 package dds.ar.utn.agregador.models.dto.outputs.criterioTipoOutputs;
 
-import dds.ar.utn.agregador.models.dto.inputs.ICriterioInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ICriterioOutputDTO;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.impl.CriterioOrigen;
@@ -13,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class CriterioOrigenOutputDTO implements ICriterioInputDTO {
+public class CriterioOrigenOutputDTO {
     private String nombreOrigen;
     private String idOrigen;
 

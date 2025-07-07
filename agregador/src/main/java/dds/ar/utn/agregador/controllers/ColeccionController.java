@@ -2,8 +2,6 @@ package dds.ar.utn.agregador.controllers;
 
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.ICriterioInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.NavegarColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
