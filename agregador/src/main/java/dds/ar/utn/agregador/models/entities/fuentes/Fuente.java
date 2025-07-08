@@ -161,7 +161,8 @@ public class Fuente {
                 ContenidoMultimedia.of(tipoContenidoMultimedia.valueOf(hechoInputDTOExternal.getTipoContenidoMultimedia()),hechoInputDTOExternal.getPath()),
                 LocalDateTime.parse(hechoInputDTOExternal.getFechaAcontecimiento(),DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss")),
                 origen,
-                hechoInputDTOExternal.getConsensos().stream().map(Consenso::valueOf).toList()
+                hechoInputDTOExternal.getConsensos().stream().map(Consenso::valueOf).toList(),
+                hechoInputDTOExternal.getContribuyente()
         );
 
         hecho.setId(String.format("%d-%d",this.id,hechoInputDTOExternal.getIdDeHechoEnFuente()));

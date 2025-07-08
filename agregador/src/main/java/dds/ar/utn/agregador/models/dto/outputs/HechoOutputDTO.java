@@ -20,6 +20,7 @@ public class HechoOutputDTO {
     private String fecha;
     private String contenidoMultimedia;
     private String id; //debe ser en formato "{inicial origen}+{id origen}"
+    private String contribuyente;
 
     public static HechoOutputDTO of(Hecho hecho){
         return HechoOutputDTO
@@ -31,6 +32,7 @@ public class HechoOutputDTO {
                 .fecha(hecho.getFechaAcontecimiento().toString())
                 .contenidoMultimedia(hecho.getContenidoMultimedia().getPath())
                 .id(hecho.getId())
+                .contribuyente(hecho.getContribuyente())
                 .build();
     }
 }

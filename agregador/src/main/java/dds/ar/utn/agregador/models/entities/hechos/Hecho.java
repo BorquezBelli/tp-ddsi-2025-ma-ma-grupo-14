@@ -39,8 +39,9 @@ public class Hecho {
     private Boolean modificadoEnAgregador;
     private List<Consenso> consensos;
     private Origen origen;
+    private String contribuyente;
 
-    public static Hecho of(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fechaAcontecimiento, ContenidoMultimedia contenidoMultimedia,LocalDateTime fechaDeReporte,Origen origen, List<Consenso> consensos) {
+    public static Hecho of(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fechaAcontecimiento, ContenidoMultimedia contenidoMultimedia,LocalDateTime fechaDeReporte,Origen origen, List<Consenso> consensos,String contribuyente) {
         return builder()
                 .titulo(titulo)
                 .descripcion(descripcion)
@@ -54,6 +55,7 @@ public class Hecho {
                 .modificadoEnAgregador(true)
                 .origen(origen)
                 .consensos(consensos)
+                .contribuyente(contribuyente)
         .build();
     }
 

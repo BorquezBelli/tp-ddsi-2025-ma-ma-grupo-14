@@ -19,4 +19,5 @@ public class HechoInputDTOExternal {
         private String nombreDeOrigen;
         private List<String> consensos;
         private String tipoDeOrigen;
+        private String contribuyente;
 }

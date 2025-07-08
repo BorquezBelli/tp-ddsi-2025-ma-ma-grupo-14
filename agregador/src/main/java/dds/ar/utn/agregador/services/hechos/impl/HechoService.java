@@ -98,7 +98,8 @@ public class HechoService implements IHechoService, IHechoServiceForSolicitudSer
                 ContenidoMultimedia.of(tipoContenidoMultimedia.valueOf(hechoInputDTO.getTipoContenidoMultimedia()),hechoInputDTO.getPath()),
                 LocalDateTime.parse(hechoInputDTO.getFecha(),DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss")),
                 origenManual,
-                new ArrayList<>()
+                new ArrayList<>(),
+                hechoInputDTO.getNombreAdminsitrador()
         );
 
         hecho.setId(String.format("%s-%d",hecho.getOrigen().getId(),generatedId));

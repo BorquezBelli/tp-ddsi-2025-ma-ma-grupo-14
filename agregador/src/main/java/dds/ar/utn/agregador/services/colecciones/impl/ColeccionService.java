@@ -119,8 +119,8 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         List<Hecho> listaDeHechos = modoDeNavegacion.obtenerHechosAcordeAModo(coleccion,criteriosFiltro);
 
-        //todo 8/7/25 hacer el filtrado acorde a las fuentes
-        //todo 8/7/25 no trabajar con arrays, trabajar con list
+        //todo hacer el filtrado acorde a las fuentes
+        //todo no trabajar con arrays, trabajar con list
 
         return listaDeHechos.stream().map(HechoOutputDTO::of).toList();
     }

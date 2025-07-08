@@ -13,4 +13,5 @@ public class HechoInputDTO {
     private String fecha;
     private String tipoContenidoMultimedia;
     private String path;
+    private String nombreAdminsitrador;
 }
