@@ -4,6 +4,7 @@ import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -13,14 +14,14 @@ import java.util.List;
 import java.util.Set;
 
 @RestController
-@RequestMapping("/api/colecciones")
-public class ColeccionController {
+@RequestMapping("/api/administrativa/colecciones")
+public class ColeccionControllerAdministrativo {
 
     @Autowired
     private IColeccionService coleccionService;
 
     @GetMapping
-    public List<ColeccionOutputDTO> mostrarColecciones() {
+    public List<MostrarColeccionOutputDTO> mostrarColecciones() {
         return coleccionService.findAll();
     }
 

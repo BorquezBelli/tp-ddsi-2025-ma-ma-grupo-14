@@ -4,12 +4,13 @@ import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
 
 import java.util.List;
 
 public interface IColeccionService {
 
-    List<ColeccionOutputDTO> findAll();
+    List<MostrarColeccionOutputDTO> findAll();
     ColeccionOutputDTO findByHandle(String handle);
     ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO, CriteriosInputDTO criteriosInputDTO);
     void eliminar(String handle);

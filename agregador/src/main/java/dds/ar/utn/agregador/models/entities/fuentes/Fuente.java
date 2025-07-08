@@ -57,7 +57,6 @@ public class Fuente {
     }
 
     public List<Hecho> obtenerHechosDeUnOrigen(Origen origen) {
-
         String uri = String.format("hechos/%s/%s", origen.getTipo(), origen.getId());
         return webClient.get()
                 .uri(uri)

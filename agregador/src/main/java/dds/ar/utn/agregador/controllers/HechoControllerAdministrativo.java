@@ -11,8 +11,8 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/hechos")
-public class HechoController {
+@RequestMapping("/api/administrativa/hechos")
+public class HechoControllerAdministrativo {
 
     @Autowired
     private IHechoService hechoService;

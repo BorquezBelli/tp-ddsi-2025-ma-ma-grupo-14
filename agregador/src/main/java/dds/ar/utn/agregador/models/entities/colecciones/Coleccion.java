@@ -61,23 +61,16 @@ public class Coleccion {
 
         List<Hecho> hechosPersistidos = this.hechos;
         List<Hecho> hechosNoPersistidos = obtenerHechosDeOrigen(TipoDeOrigen.METAMAPA).stream().filter(hecho -> this.criteriosDePertenencia.stream().allMatch(hecho::cumple)).toList();
+        //todo lo que hacemos es obtener los hechos de metamapa y despues los filtramos, NO, hay que mandarle los filtros, que el los filtra y nosotros simplemente recibirlos.
 
         List<Hecho> hechosTotales = Stream.concat(hechosPersistidos.stream(),hechosNoPersistidos.stream()).collect(Collectors.toList());
-
-        //todo: nosotros tenemos una cantidad de filtros que pidio el usuario para navegar la coleccion
-        //      no sabemos de qué tipo son, sabemos que las apis METAMAPA SOLO ACEPTAN UN PAR
-        //      queremos que el filtrado lo haga la fuente METAMAPA, no pedir todos y que los filtros los aplique el agregador como hacemos ahora
-        //      problema: debemos revisar cuales filtros que pidio el usuario se aceptan por parte de las fuentes metamapa
-        //          el endpoint que acceden los visualizadores es el mismo que acceden otra instancia metamapa?
-        //              o le limitamos los filtros al visualizador
-        //              o le expandimos los filtros a las fuentes metamapa
 
         if(criteriosFiltro == null || criteriosFiltro.isEmpty()){
             //si no hay criterios extra se devuelve asi nomas
             return hechosTotales;
         }else{
             //si hay criterios extra, devolver los que cumplan con esta lista
-            return hechosTotales.stream().filter(hecho-> Arrays.stream(criteriosFiltro).allMatch(hecho::cumple)).toList();
+            return hechosTotales.stream().filter(hecho-> criteriosFiltro.stream().allMatch(hecho::cumple)).toList();
         }
     }
 
@@ -161,8 +154,5 @@ public class Coleccion {
     public List<Hecho> filtrarPorOrigenes(List<Hecho> hechos){
         return hechos.stream().filter(hecho-> origenesAsociados.contains(hecho.getOrigen())).toList();
     }
-
-
-
 
 }

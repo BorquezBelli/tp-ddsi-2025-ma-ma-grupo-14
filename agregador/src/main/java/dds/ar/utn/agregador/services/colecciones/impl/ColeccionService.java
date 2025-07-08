@@ -4,6 +4,7 @@ import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
 import dds.ar.utn.agregador.models.entities.colecciones.*;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.CriterioFactory;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
@@ -51,9 +52,9 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     private IOrigenRepository origenRepository;
 
     @Override
-    public List<ColeccionOutputDTO> findAll() {
+    public List<MostrarColeccionOutputDTO> findAll() {
         List<Coleccion> colecciones = this.coleccionRepository.findAll();
-        return colecciones.stream().map(this::coleccionOutputDTO).toList();
+        return colecciones.stream().map(c -> MostrarColeccionOutputDTO.of(c.getTitulo(),c.getDescripcion())).toList();
     }
 
     @Override
@@ -117,6 +118,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         IModoDeNavegacion modoDeNavegacion = ModoDeNavegacion.valueOf(codigoDeModoDeNavegacion).crearModo();
 
         List<Hecho> listaDeHechos = modoDeNavegacion.obtenerHechosAcordeAModo(coleccion,criteriosFiltro);
+
         //todo 8/7/25 hacer el filtrado acorde a las fuentes
         //todo 8/7/25 no trabajar con arrays, trabajar con list
 
