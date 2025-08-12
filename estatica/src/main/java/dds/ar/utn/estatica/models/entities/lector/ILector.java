@@ -5,5 +5,6 @@ import dds.ar.utn.estatica.models.entities.Hecho;
 import java.util.List;
 
 public interface ILector {
-    public List<Hecho> obtenerHechos(String path);
+    public List<String> interpretarLinea(String linea, char delimitador, char subdivision);
+    public List<Hecho> leerHechos(String path);
 }

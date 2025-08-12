@@ -1,0 +1,13 @@
+package dds.ar.utn.estatica.models.entities.lector;
+
+public class FactoryLector {
+    public static ILector crearLector(String archivo) {
+        ILector lector = null;
+        String extension = archivo.substring(archivo.indexOf('.'));
+        switch (extension) {
+            case "csv": lector = new LectorCSV(); break;
+            default: throw new RuntimeException("No soportado todavia");
+        }
+        return lector;
+    }
+}

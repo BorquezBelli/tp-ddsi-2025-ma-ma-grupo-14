@@ -4,6 +4,7 @@ import dds.ar.utn.dinamica.models.entities.EstadoHecho;
 import lombok.Data;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 public class HechoOutputDTO {
@@ -14,7 +15,7 @@ public class HechoOutputDTO {
     private Double latitud;
     private Double longitud;
     private LocalDate fechaCreacion;
-    private LocalDate fechaUltimoCambio;
+    private LocalDateTime fechaUltimoCambio;
     private String tipoContenidoMultimedia;
     private String path;
     private EstadoHecho estado;

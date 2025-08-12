@@ -4,32 +4,33 @@ import dds.ar.utn.proxy.models.conversores.IConversorColeccionADTO;
 import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
 import dds.ar.utn.proxy.models.dtos.output.ColeccionOutputDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
+import dds.ar.utn.proxy.models.fuentes.IGestorDeFuentes;
 import dds.ar.utn.proxy.services.IColeccionService;
-import dds.ar.utn.proxy.services.IMetamapaService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class ColeccionService implements IColeccionService {
-    private final IMetamapaService metamapaService;
-    private final IConversorHechoADTO conversorHechoADTO;
-    private final IConversorColeccionADTO conversorColeccionADTO;
+    private final IGestorDeFuentes gestorFuentes;
+    @Autowired
+    private IConversorHechoADTO conversorHechoADTO;
+    @Autowired
+    private IConversorColeccionADTO conversorColeccionADTO;
 
-    public ColeccionService(IMetamapaService metamapaService, IConversorHechoADTO conversorHechoADTO, IConversorColeccionADTO conversorColeccionADTO) {
-        this.metamapaService = metamapaService;
-        this.conversorHechoADTO = conversorHechoADTO;
-        this.conversorColeccionADTO = conversorColeccionADTO;
+    public ColeccionService(IGestorDeFuentes gestorFuentes) {
+        this.gestorFuentes = gestorFuentes;
     }
 
     @Override
-    public List<ColeccionOutputDTO> buscarTodasLasColeccionesDe(String nombreMetamapa) {
-        return this.metamapaService.buscarTodasLasColecciones(nombreMetamapa).stream().map(conversorColeccionADTO::convertirColeccionADTO).toList();
+    public List<ColeccionOutputDTO> buscarTodasLasColeccionesDe(String idFuente) {
+        return gestorFuentes.buscarTodasLasColecciones(idFuente).stream().map(conversorColeccionADTO::convertirColeccionADTO).toList();
     }
 
     @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosDeLaColeccionDe(String nombreMetamapa, String handle) {
-        return this.metamapaService.buscarHechosDeColeccion(nombreMetamapa , handle).stream().map(conversorHechoADTO::convertirHechoADTO).toList();
+    public List<HechoOutputDTO> buscarTodosLosHechosDeLaColeccionDe(String idFuente, String handle) {
+        return gestorFuentes.buscarHechosDeColeccion(idFuente , handle).stream().map(conversorHechoADTO::convertirHechoADTO).toList();
     }
 
 }

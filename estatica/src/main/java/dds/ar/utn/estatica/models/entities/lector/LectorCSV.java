@@ -12,7 +12,7 @@ import java.util.Scanner;
 
 public class LectorCSV implements ILector {
 
-    public List<String> parserCSV(String linea, char delimitador, char subdivision){
+    public List<String> interpretarLinea(String linea, char delimitador, char subdivision){
         List<String> camposAretornar = new ArrayList<>();
         Integer i = 0;
         Integer inicio;
@@ -34,27 +34,20 @@ public class LectorCSV implements ILector {
         return camposAretornar;
     }
 
-    public List<Hecho> obtenerHechos(String direccionArchivo) {
+    public List<Hecho> leerHechos(String direccionArchivo) {
         List<Hecho> hechosAretornar = new ArrayList<>();
-        try (Scanner scanner = new Scanner(new File(direccionArchivo))) { //estructura para procesar CSVs
+        try (Scanner scanner = new Scanner(new File(direccionArchivo))) {
             scanner.nextLine();
             while (scanner.hasNextLine()) {
                 String lineaCSV = scanner.nextLine();
-                List<String> hechosCSV = this.parserCSV(lineaCSV,',','\"');
-                String tituloHecho = hechosCSV.get(0);
-                String descripcionHecho = hechosCSV.get(1);
-                String categoriaHecho = hechosCSV.get(2);
-                Double latitudHecho = Double.parseDouble(hechosCSV.get(3));
-                Double longitudHecho = Double.parseDouble(hechosCSV.get(4));
-                Ubicacion ubicacionHecho = new Ubicacion(latitudHecho,longitudHecho);
+                List<String> hechosCSV = this.interpretarLinea(lineaCSV,',','\"');
                 DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                LocalDate fechaHecho = LocalDate.parse(hechosCSV.get(5),formatoFecha);
                 Hecho hechoAgregado = Hecho.builder()
-                        .titulo(tituloHecho)
-                        .descripcion(descripcionHecho)
-                        .categoria(categoriaHecho)
-                        .ubicacion(ubicacionHecho)
-                        .fecha(fechaHecho)
+                        .titulo(hechosCSV.get(0))
+                        .descripcion(hechosCSV.get(1))
+                        .categoria(hechosCSV.get(2))
+                        .ubicacion(new Ubicacion(Double.parseDouble(hechosCSV.get(3)),Double.parseDouble(hechosCSV.get(4))))
+                        .fecha(LocalDate.parse(hechosCSV.get(5),formatoFecha))
                         .build();
                 hechosAretornar.add(hechoAgregado);
             }
