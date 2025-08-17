@@ -1,0 +1,23 @@
+* {
+  font-family: 'Poppins', sans-serif;
+}
+
+h1 {
+  color: #EE3951;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+
+/* Botones personalizados */
+.btn-primary {
+  background-color: #EE3951;
+  border-color: #be2e42;
+  font-weight: 500;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+}
+
+.btn-primary:hover {
+  background-color: #0056b3;
+  border-color: #0056b3;
+}
