@@ -1,3 +1,29 @@
-.categoria,.fecha-acontecimiento,.origen,.ubicacion{
-background-color: #417CFA;
+.hecho-detalle{
+    min-height: 700px;
 }
+
+.categoria,.fecha-acontecimiento,.origen,.ubicacion{
+background-color: rgba(64,124,250,1);
+}
+
+.hecho-metadato{
+height: 50px;
+}
+
+.categoria, .fecha-acontecimiento,.origen,.ubicacion{       
+border-radius: 10px 10px 0 0;
+height: 20%;
+padding: 2px;
+margin: 0;        
+}
+
+.categoria-hecho,.fecha-acontecimiento-hecho,.origen-hecho,.ubicacion-hecho{       
+background-color: rgba(64,124,250,.5);
+padding: 10px;
+border-radius: 0 0 10px 10px;
+}
+
+.multimedia{
+    background-color: red;
+}
+
