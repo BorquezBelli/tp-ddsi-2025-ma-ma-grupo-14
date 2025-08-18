@@ -1,1 +1,18 @@
 
+.nombre-coleccion{
+    color: #EE3951;
+    font-weight: 650;
+}
+
+.columna-hechosI{
+    color: blue;
+}
+
+.card-title{
+    background-color: #417CFA;
+    padding: 6px;
+}
+
+.card{
+    background-color: #CFDEFE;
+}
