@@ -1,11 +1,18 @@
-* {
-  font-family: 'Poppins', sans-serif;
-}
-
 h1 {
+  font-family: 'Poppins', sans-serif;
   color: #EE3951;
   font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
   margin-bottom: 1.5rem;
+}
+
+h2 {
+  font-family: 'Poppins', sans-serif;
+  color: #EE3951;
+  font-weight: 600;
+  margin-bottom: 1rem;
 }
 
 /* Botones personalizados */
