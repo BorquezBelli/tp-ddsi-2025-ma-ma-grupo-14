@@ -37,3 +37,13 @@ nav{
 .navbar-toggler{
   border: none;
 }
+
+/*Para el MetaMapa del NAV*/
+.poppins-regular {
+  font-family: "Poppins", sans-serif;
+  font-weight: 900;
+  font-size:40px;
+  font-style: normal;
+  color: black;
+}
+
