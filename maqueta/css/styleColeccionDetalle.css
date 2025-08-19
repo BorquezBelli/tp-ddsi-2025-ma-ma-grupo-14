@@ -7,6 +7,8 @@
 .nombre-coleccion{
     color: #EE3951;
     font-weight: 650;
+    text-align:center;
+    padding: 10px;
 }
 
 .columna-hechosI{
@@ -49,4 +51,20 @@
     font-family: var(--fuente-principal);
     font-weight:800;
 }
+
+<style>
+  .form-check-input[type="radio"] {
+    accent-color: #dc3545 !important; /* fuerza rojo */
+    border-color: #dc3545 !important;
+  }
+  .form-check-input[type="radio"]:checked {
+    background-color: #dc3545 !important;
+    border-color: #dc3545 !important;
+  }
+  .form-check-input[type="radio"]:focus {
+    box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25) !important;
+    border-color: #dc3545 !important;
+  }
+</style>
+
 
