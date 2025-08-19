@@ -1,3 +1,8 @@
+:root{
+    --fuente-principal:'Poppins', sans-serif;
+    --color-principal-azul:#417CFA; /*No tiene sentido el nombre pero no sabia que nombre ponerle sin el nombre dle color*/
+    --color-secundario-celeeste: #CFDEFE;
+}
 
 .nombre-coleccion{
     color: #EE3951;
@@ -9,10 +14,39 @@
 }
 
 .card-title{
-    background-color: #417CFA;
+    background-color: var(--color-principal-azul);
     padding: 6px;
 }
 
-.card{
-    background-color: #CFDEFE;
+.contenedor-card{
+    margin-top: -10px;
+    background-color: var(--color-secundario-celeeste);
 }
+
+.subCategorias{
+    color: var(--color-principal-azul);
+    font-size: 20px;
+    font-weight:700;
+    font-family: var(--fuente-principal);
+    margin-bottom: -5px;
+}
+
+.iconos-categorias{
+    margin-right: 10px;
+}
+
+.valorSubCategorias{
+    font-family: var(--fuente-principal);
+    margin-left:30px
+}
+
+.columnaCategorias{
+    border-left: 1px var(--color-principal-azul) solid;
+}
+
+.tituloHecho{
+    color: white;
+    font-family: var(--fuente-principal);
+    font-weight:800;
+}
+
