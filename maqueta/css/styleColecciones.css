@@ -1,0 +1,13 @@
+.titulo{
+    color: #EE3951;
+    font-weight: 650;
+    text-align:center;
+    padding: 10px;
+    margin-top:10px;
+}
+
+.card-title{
+    color: white;
+    font-family: 'Poppins', sans-serif;;
+    font-weight:800;
+}
