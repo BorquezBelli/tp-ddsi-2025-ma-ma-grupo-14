@@ -8,11 +8,3 @@ html, body {
 main {
     flex: 1;
 }
-
-.admin-subtitle {
-    font-weight: normal;
-    font-size: 24px;
-    color: grey;
-    margin-left: 6px;
-    vertical-align: middle;
-}

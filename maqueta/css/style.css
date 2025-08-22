@@ -86,3 +86,12 @@ nav{
     background-color: #f0f0f0;
     text-decoration: none;
 }
+
+/*Para el subtitulo del nav Administrativo*/
+.admin-subtitle {
+    font-weight: normal;
+    font-size: 24px;
+    color: grey;
+    margin-left: 6px;
+    vertical-align: middle;
+}
