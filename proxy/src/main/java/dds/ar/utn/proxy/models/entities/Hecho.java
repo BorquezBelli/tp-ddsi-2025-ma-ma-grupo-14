@@ -30,16 +30,7 @@ public class Hecho {
     private String tipoDeFuente;
     private Boolean eliminado;
     private Boolean modificado;
-    private List<String> consensos;
 
-
-    public void agregarConsenso(List<String> consensosAAgregar) {
-        if (consensos == null) {
-            consensos = new ArrayList<>();
-        }
-        consensos.addAll(consensosAAgregar);
-        setModificado(true);
-    }
 
     public static Hecho of(Long idEnFuente,
                            String titulo,
