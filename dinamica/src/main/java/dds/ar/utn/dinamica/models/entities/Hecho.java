@@ -3,6 +3,9 @@ package dds.ar.utn.dinamica.models.entities;
 
 
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jdk.jfr.Enabled;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,6 +14,8 @@ import java.time.LocalDateTime;
 
 @Getter
 @Setter
+@Entity
+@Table(name = "hechos")
 public class Hecho {
     private Long id;
     private String titulo;
