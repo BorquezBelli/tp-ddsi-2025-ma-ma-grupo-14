@@ -18,11 +18,12 @@ import java.util.stream.Stream;
 @Setter
 public class Coleccion {
 
+    //id
+    private String handle;
+
     private String titulo;
     private String descripcion;
     private List<Hecho> hechos;
-
-    private String handle;
 
     private List<Criterio> criteriosDePertenencia;
 
