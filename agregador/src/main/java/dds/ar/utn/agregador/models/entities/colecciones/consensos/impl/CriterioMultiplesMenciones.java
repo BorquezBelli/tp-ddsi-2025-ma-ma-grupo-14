@@ -5,10 +5,9 @@ import dds.ar.utn.agregador.models.entities.colecciones.consensos.ICriterioConse
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 
 public class CriterioMultiplesMenciones implements ICriterioConsenso {
-    int minimoNumeroMenciones = 2;
     @Override
-    public void aplicarCriterio(int cantidadFuentesQueContienenAlHecho, int cantidadFuentesTotales, Hecho hecho){
-        if(cantidadFuentesQueContienenAlHecho >= minimoNumeroMenciones){
+    public void aplicarCriterio(int cantidadFuentesQueContienenAlHecho, int cantidadMinimaNecesaria, Hecho hecho){
+        if(cantidadFuentesQueContienenAlHecho >= 2){
             hecho.agregarConsenso(Consenso.MULTIPLESMENCIONES);
         }
     };

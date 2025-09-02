@@ -1,6 +1,8 @@
-package dds.ar.utn.agregador.models.entities.colecciones.consensos.impl;
+package dds.ar.utn.agregador.models.entities.colecciones.consensos;
 
-import dds.ar.utn.agregador.models.entities.colecciones.consensos.ICriterioConsenso;
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.impl.CriterioAbsoluto;
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.impl.CriterioMayoriaSimple;
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.impl.CriterioMultiplesMenciones;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 

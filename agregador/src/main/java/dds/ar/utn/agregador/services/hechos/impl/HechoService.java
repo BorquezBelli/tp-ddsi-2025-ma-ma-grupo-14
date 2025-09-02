@@ -4,7 +4,7 @@ import dds.ar.utn.agregador.models.dto.externals.outputs.ConsensoEvaluado;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.HechoInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
-import dds.ar.utn.agregador.models.entities.colecciones.consensos.impl.ProcesoDeConsenso;
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.ProcesoDeConsenso;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
@@ -37,7 +37,6 @@ import java.time.format.DateTimeFormatter;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 

@@ -7,23 +7,20 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@Setter @Getter
 public class SolicitudDeEliminacion {
-    @Getter private String justificacion;
-    @Getter private String idDeHecho;
-    @Setter @Getter private Long id;
-
-    @Getter LocalDateTime fechaYHoraDeCreacion;
+    private Long id;
+    private String justificacion;
+    private String idDeHecho;
+    private LocalDateTime fechaYHoraDeCreacion;
     private LocalDateTime fechaYHoraDeEvaluacion = null;
     private String nombreDeEvaluador = null;
-
-    @Getter @Setter EstadoDeSolicitud estado;
-
+    EstadoDeSolicitud estado;
     public static SolicitudDeEliminacion of(String idHecho, String justificacion){
         return builder().idDeHecho(idHecho).justificacion(justificacion).fechaYHoraDeCreacion(LocalDateTime.now()).estado(EstadoDeSolicitud.PENDIENTE).build();
     }
-
-    public boolean evaluarSolicitud(Boolean fueAceptada,String nombreDeEvaluador){//no se si el nombre esta bien pero me parece mejor que serEvaluada
-        this.fechaYHoraDeEvaluacion = LocalDateTime.now(); //tiene mas sentido que se pase la fecha now y no por parametros, pero nosotros para las pruebas lo hacemos asi
+    public boolean evaluarSolicitud(Boolean fueAceptada,String nombreDeEvaluador){
+        this.fechaYHoraDeEvaluacion = LocalDateTime.now();
         this.nombreDeEvaluador = nombreDeEvaluador;
 
         if (fueAceptada){
@@ -34,5 +31,4 @@ public class SolicitudDeEliminacion {
 
         return fueAceptada;
     }
-
 }
