@@ -28,7 +28,7 @@ public class HechoOutputDTO {
                 .titulo(hecho.getTitulo())
                 .descripcion(hecho.getDescripcion())
                 .categoria(hecho.getCategoria().getNombre())
-                .ubicacion(String.format("(%s;%s)",hecho.getUbicacion().getLatitud().toString(),hecho.getUbicacion().getLongitud().toString()))
+                .ubicacion(String.format("(%s;%s)",hecho.getCoordenada().getLatitud().toString(),hecho.getCoordenada().getLongitud().toString()))
                 .fecha(hecho.getFechaAcontecimiento().toString())
                 .contenidoMultimedia(hecho.getContenidoMultimedia().getPath())
                 .id(hecho.getId())

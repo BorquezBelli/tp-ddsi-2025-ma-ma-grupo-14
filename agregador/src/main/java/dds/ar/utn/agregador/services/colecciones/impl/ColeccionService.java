@@ -12,7 +12,7 @@ import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IModoDe
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
 import dds.ar.utn.agregador.models.entities.origenes.Origen;
 import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.ModoDeNavegacionNoEspecificadoException;
@@ -228,7 +228,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             }
         }
         if(latitud!=null)//no necesito verificar los 2, ya se que si esta uno, esta el otro
-            criterios.add(CriterioFactory.crearCriterioUbicacion(Ubicacion.of(latitud,longitud)));
+            criterios.add(CriterioFactory.crearCriterioUbicacion(Coordenada.of(latitud,longitud)));
 
         if(fechaAcontecimientoDesde!=null)
             criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoDesde(LocalDate.parse(fechaAcontecimientoDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd"))));

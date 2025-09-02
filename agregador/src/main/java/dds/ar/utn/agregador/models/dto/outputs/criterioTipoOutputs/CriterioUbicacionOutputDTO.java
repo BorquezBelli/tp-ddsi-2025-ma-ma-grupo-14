@@ -20,8 +20,8 @@ public class CriterioUbicacionOutputDTO implements ICriterioOutputDTO {
         if (criterio instanceof CriterioUbicacion){
             return CriterioUbicacionOutputDTO
                     .builder()
-                    .latitud(((CriterioUbicacion) criterio).getUbicacion().getLatitud())
-                    .longitud(((CriterioUbicacion) criterio).getUbicacion().getLongitud())
+                    .latitud(((CriterioUbicacion) criterio).getCoordenada().getLatitud())
+                    .longitud(((CriterioUbicacion) criterio).getCoordenada().getLongitud())
                     .build();
         }
         return null;

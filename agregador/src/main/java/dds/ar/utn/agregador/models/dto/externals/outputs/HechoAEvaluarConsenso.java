@@ -3,7 +3,6 @@ package dds.ar.utn.agregador.models.dto.externals.outputs;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @AllArgsConstructor
@@ -22,8 +21,8 @@ public class HechoAEvaluarConsenso {
                 .titulo(hecho.getTitulo())
                 .descripcion(hecho.getDescripcion())
                 .categoria(hecho.getCategoria().getNombre())
-                .latitud(hecho.getUbicacion().getLatitud())
-                .longitud(hecho.getUbicacion().getLongitud())
+                .latitud(hecho.getCoordenada().getLatitud())
+                .longitud(hecho.getCoordenada().getLongitud())
                 .fechaDeAcontecimiento(hecho.getFechaAcontecimiento().toString())
                 .build();
     }

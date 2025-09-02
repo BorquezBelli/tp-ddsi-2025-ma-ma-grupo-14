@@ -1,4 +1,4 @@
-package dds.ar.utn.agregador.models.entities.solicitudes;
+package dds.ar.utn.agregador.models.exceptions;
 
 // Definición de la excepción personalizada
 public class JustificacionInvalidaException extends RuntimeException {

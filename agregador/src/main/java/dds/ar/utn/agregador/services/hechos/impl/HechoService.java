@@ -8,8 +8,7 @@ import dds.ar.utn.agregador.models.entities.colecciones.consensos.ProcesoDeConse
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.InformacionDeId;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.tipoContenidoMultimedia;
@@ -92,7 +91,7 @@ public class HechoService implements IHechoService, IHechoServiceForSolicitudSer
                 hechoInputDTO.getTitulo(),
                 hechoInputDTO.getDescripcion(),
                 categoriaRepository.findByNameAndSaveIfNotExist(hechoInputDTO.getCategoria()),
-                Ubicacion.of(hechoInputDTO.getLatitud(),hechoInputDTO.getLongitud()),
+                Coordenada.of(hechoInputDTO.getLatitud(),hechoInputDTO.getLongitud()),
                 LocalDate.parse(hechoInputDTO.getFecha(),DateTimeFormatter.ofPattern("yyyy-MM-dd")),
                 ContenidoMultimedia.of(tipoContenidoMultimedia.valueOf(hechoInputDTO.getTipoContenidoMultimedia()),hechoInputDTO.getPath()),
                 LocalDateTime.parse(hechoInputDTO.getFecha(),DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss")),
@@ -123,7 +122,7 @@ public class HechoService implements IHechoService, IHechoServiceForSolicitudSer
                                     hechoEnRepositorio.setTitulo(hecho.getTitulo());
                                     hechoEnRepositorio.setDescripcion(hecho.getDescripcion());
                                     hechoEnRepositorio.setCategoria(hecho.getCategoria());
-                                    hechoEnRepositorio.setUbicacion(hecho.getUbicacion());
+                                    hechoEnRepositorio.setCoordenada(hecho.getCoordenada());
                                     hechoEnRepositorio.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
                                     hechoEnRepositorio.setContenidoMultimedia(hecho.getContenidoMultimedia());
                                     hechoEnRepositorio.setModificadoEnAgregador(true);

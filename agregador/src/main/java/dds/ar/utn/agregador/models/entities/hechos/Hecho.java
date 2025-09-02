@@ -2,16 +2,14 @@ package dds.ar.utn.agregador.models.entities.hechos;
 
 import dds.ar.utn.agregador.models.entities.colecciones.Consenso;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.*;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
-import dds.ar.utn.agregador.models.entities.origenes.Origen;
-import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -28,31 +26,32 @@ public class Hecho {
     private String titulo;
     private String descripcion;
     private Categoria categoria;
-    private Ubicacion ubicacion;
+    private Coordenada coordenada;
+    private Provincia provincia;
+    private Municipio municipio;
+    private Ciudad ciudad;
     private LocalDate fechaAcontecimiento;
     private LocalDateTime fechaReporte;
     private ContenidoMultimedia contenidoMultimedia;
-    private Set<Etiqueta> etiquetas;
+    private List<Etiqueta> etiquetas;
     private Boolean eliminado;
     private Boolean modificadoEnAgregador;
     private List<Consenso> consensos;
-    private Origen origen;
+
     private String contribuyente;
 
-    public static Hecho of(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fechaAcontecimiento, ContenidoMultimedia contenidoMultimedia,LocalDateTime fechaDeReporte,Origen origen, List<Consenso> consensos,String contribuyente) {
+    public static Hecho of(String titulo, String descripcion, Categoria categoria, Double latitud, Double longitud, LocalDate fechaAcontecimiento, ContenidoMultimedia contenidoMultimedia, LocalDateTime fechaDeReporte, String contribuyente) {
         return builder()
                 .titulo(titulo)
                 .descripcion(descripcion)
                 .categoria(categoria)
-                .ubicacion(ubicacion)
+                .coordenada(Coordenada.of(latitud, longitud))
                 .fechaAcontecimiento(fechaAcontecimiento)
                 .fechaReporte(fechaDeReporte)
                 .contenidoMultimedia(contenidoMultimedia)
-                .etiquetas(new HashSet<>())
+                .etiquetas(new ArrayList<>())
                 .eliminado(false)
                 .modificadoEnAgregador(true)
-                .origen(origen)
-                .consensos(consensos)
                 .contribuyente(contribuyente)
         .build();
     }

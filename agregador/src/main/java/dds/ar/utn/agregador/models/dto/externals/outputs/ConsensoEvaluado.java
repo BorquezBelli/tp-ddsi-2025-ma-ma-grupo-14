@@ -1,12 +1,9 @@
 package dds.ar.utn.agregador.models.dto.externals.outputs;
 
-import dds.ar.utn.agregador.models.entities.colecciones.Consenso;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.InformacionDeId;
 import lombok.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @NoArgsConstructor

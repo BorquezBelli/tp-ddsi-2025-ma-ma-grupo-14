@@ -2,9 +2,8 @@ package dds.ar.utn.agregador.models.entities.colecciones;
 
 
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
+import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.origenes.Origen;
-import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
 import lombok.*;
 
 import java.util.*;
@@ -18,31 +17,20 @@ import java.util.stream.Stream;
 @Setter
 public class Coleccion {
 
-    //id
     private String handle;
-
     private String titulo;
     private String descripcion;
     private List<Hecho> hechos;
-
     private List<Criterio> criteriosDePertenencia;
-
-    private Boolean criteriosDePertenenciaModificados;
-
-    private Boolean origenesModificados;
-
-    private Set<Consenso> consensosNecesarios;
-
-    private Set<Origen> origenesAsociados;
+    private List<Fuente> fuentes;
 
     public static Coleccion of(String handle, String titulo, String descripcion) {
         return Coleccion.builder()
                 .handle(handle)
                 .titulo(titulo)
                 .descripcion(descripcion)
-                .consensosNecesarios(new HashSet<>())
                 .criteriosDePertenencia(new ArrayList<>())
-                .origenesAsociados(new HashSet<>())
+                .fuentes(new ArrayList<>())
                 .hechos(new ArrayList<>())
                 .build();
     }

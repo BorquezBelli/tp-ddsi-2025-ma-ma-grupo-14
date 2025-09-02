@@ -11,16 +11,16 @@ import java.util.Objects;
 @NoArgsConstructor
 @Builder
 @Getter
-public class Ubicacion {
+public class Coordenada {
     private Double latitud;
     private Double longitud;
 
-    public static Ubicacion of(Double latitud, Double longitud) {
+    public static Coordenada of(Double latitud, Double longitud) {
         return builder().latitud(latitud).longitud(longitud).build();
     }
 
-    public boolean esElMismoLugarQue(Ubicacion otraUbicacion){
-        return Objects.equals(this.latitud, otraUbicacion.latitud) && Objects.equals(this.longitud, otraUbicacion.longitud);
+    public boolean esElMismoLugarQue(Coordenada otraCoordenada){
+        return Objects.equals(this.latitud, otraCoordenada.latitud) && Objects.equals(this.longitud, otraCoordenada.longitud);
     }
 
 }

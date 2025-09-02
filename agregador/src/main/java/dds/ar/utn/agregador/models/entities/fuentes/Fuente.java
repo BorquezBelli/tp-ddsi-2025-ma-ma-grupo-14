@@ -6,16 +6,13 @@ import dds.ar.utn.agregador.models.dto.externals.outputs.HechoAEvaluarConsenso;
 import dds.ar.utn.agregador.models.dto.externals.outputs.ListaDeConsensosEvaluados;
 import dds.ar.utn.agregador.models.entities.colecciones.Consenso;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.tipoContenidoMultimedia;
 import dds.ar.utn.agregador.models.entities.origenes.Origen;
 import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
 import dds.ar.utn.agregador.models.dto.externals.inputs.ListaDeHechosInputDTO;
-import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
-import dds.ar.utn.agregador.models.repositories.IOrigenRepository;
 import lombok.*;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -38,7 +35,7 @@ public class Fuente {
     private String path;
     private TipoDeFuente tipo;
     private WebClient webClient;
-    
+
     public static Fuente of(Long id, String nombre, String descripcion, String path, TipoDeFuente tipo) {
         return builder()
                 .id(id)
@@ -150,7 +147,7 @@ public class Fuente {
                 hechoInputDTOExternal.getTitulo(),
                 hechoInputDTOExternal.getDescripcion(),
                 categoriaRepository.findByNameAndSaveIfNotExist(hechoInputDTOExternal.getCategoria()),
-                Ubicacion.of(hechoInputDTOExternal.getLatitud(),hechoInputDTOExternal.getLongitud()),
+                Coordenada.of(hechoInputDTOExternal.getLatitud(),hechoInputDTOExternal.getLongitud()),
                 LocalDate.parse(hechoInputDTOExternal.getFechaAcontecimiento(), DateTimeFormatter.ofPattern("yyyy-MM-dd")),
                 ContenidoMultimedia.of(tipoContenidoMultimedia.valueOf(hechoInputDTOExternal.getTipoContenidoMultimedia()),hechoInputDTOExternal.getPath()),
                 LocalDateTime.parse(hechoInputDTOExternal.getFechaAcontecimiento(),DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss")),

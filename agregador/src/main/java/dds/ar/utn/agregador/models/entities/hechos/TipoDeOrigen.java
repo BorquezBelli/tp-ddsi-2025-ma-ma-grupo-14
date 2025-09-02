@@ -1,4 +1,4 @@
-package dds.ar.utn.agregador.models.entities.origenes;
+package dds.ar.utn.agregador.models.entities.hechos;
 
 public enum TipoDeOrigen {
     MANUAL,
