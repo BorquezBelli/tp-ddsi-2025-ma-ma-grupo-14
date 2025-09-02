@@ -1,5 +1,6 @@
 package dds.ar.utn.proxy.models.entities;
 
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -11,6 +12,8 @@ import java.util.List;
 @Builder
 @Getter
 @Setter
+@Entity
+@Table(name = "hechos")
 public class Hecho {
 
     //Datos que me llegan de las fuentes
@@ -25,6 +28,8 @@ public class Hecho {
     private String tipoContenidoMultimedia;
     private String path;
     //Metadata de los hechos
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idSistema; //ID que le asigno cuando entra a PROXY
     private String idDeLaFuente; //Nombre de la fuente de la que viene
     private String tipoDeFuente;
