@@ -33,7 +33,6 @@ public class ColeccionControllerAdministrativo {
     @PutMapping()
     public ColeccionOutputDTO crearColeccion(
             @RequestBody ColeccionInputDTO coleccionInputDTO,
-            @RequestParam(required = false) String titulo,
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String descripcion,
             @RequestParam(value = "etiqueta", required = false) Set<String> etiquetas,
@@ -41,6 +40,8 @@ public class ColeccionControllerAdministrativo {
             @RequestParam(required = false) String fechaAcontecimientoHasta,
             @RequestParam(required = false) String fechaReporteDesde,
             @RequestParam(required = false) String fechaReporteHasta,
+
+            @RequestParam(required = false) String titulo,
             @RequestParam(required = false) Double latitud,
             @RequestParam(required = false) Double longitud
     ){
