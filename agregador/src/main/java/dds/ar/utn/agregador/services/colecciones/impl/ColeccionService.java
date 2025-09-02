@@ -7,7 +7,7 @@ import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
 import dds.ar.utn.agregador.models.entities.colecciones.*;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.CriterioFactory;
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IModoDeNavegacion;
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeNavegacion;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
@@ -66,7 +66,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     @Override
     public ColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO, CriteriosInputDTO criteriosInputDTO) {
 
-        List<ICriterio> criteriosDePertenencia = null;
+        List<Criterio> criteriosDePertenencia = null;
 
         criteriosDePertenencia = this.obtenerCriterios(criteriosInputDTO);
         //criteriosDePertenencia puede ser nulo, porque criteriosInputDTO puede tener todos los elementos con null
@@ -104,7 +104,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     @Override
     public List<HechoOutputDTO> navegarColeccion(String handle, String codigoDeModoDeNavegacion, CriteriosInputDTO criteriosInputDTO) {
 
-        List<ICriterio> criteriosFiltro = this.obtenerCriterios(criteriosInputDTO);
+        List<Criterio> criteriosFiltro = this.obtenerCriterios(criteriosInputDTO);
 
         Coleccion coleccion = coleccionRepository.findByHandle(handle);
 
@@ -128,7 +128,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     @Override
     public Boolean establecerCriteriosDePertenencia(String handle, CriteriosInputDTO criteriosInputDTO) {
 
-        List<ICriterio> criterios = this.obtenerCriterios(criteriosInputDTO);
+        List<Criterio> criterios = this.obtenerCriterios(criteriosInputDTO);
 
         Coleccion coleccion = coleccionRepository.findByHandle(handle);
         if(coleccion == null)
@@ -197,9 +197,9 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         }
     }
 
-    private List<ICriterio> obtenerCriterios(CriteriosInputDTO criteriosInputDTO){
+    private List<Criterio> obtenerCriterios(CriteriosInputDTO criteriosInputDTO){
 
-        List<ICriterio> criterios = new ArrayList<ICriterio>();
+        List<Criterio> criterios = new ArrayList<Criterio>();
 
         String titulo = criteriosInputDTO.getTitulo();
         String nombreCategoria = criteriosInputDTO.getCategoria();

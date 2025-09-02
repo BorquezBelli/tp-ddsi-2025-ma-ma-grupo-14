@@ -1,11 +1,11 @@
 package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 
 import java.time.LocalDate;
 
-public class CriterioFechaAcontecimientoHasta implements ICriterio {
+public class CriterioFechaAcontecimientoHasta extends Criterio {
 
     LocalDate fechaAcontecimiento;
 

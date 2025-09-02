@@ -1,14 +1,12 @@
 package dds.ar.utn.agregador.models.entities.colecciones;
 
 
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.origenes.Origen;
 import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
 import lombok.*;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -26,7 +24,7 @@ public class Coleccion {
 
     private String handle;
 
-    private List<ICriterio> criteriosDePertenencia;
+    private List<Criterio> criteriosDePertenencia;
 
     private Boolean criteriosDePertenenciaModificados;
 
@@ -48,16 +46,16 @@ public class Coleccion {
                 .build();
     }
 
-    public void agregarCriterios(List<ICriterio> criterios){
+    public void agregarCriterios(List<Criterio> criterios){
         criteriosDePertenencia.addAll(criterios);
     }
 
-    public void quitarCriterio(ICriterio criterio){
+    public void quitarCriterio(Criterio criterio){
         criteriosDePertenencia.remove(criterio);
     }
 
 
-    public List<Hecho> obtenerHechos(List<ICriterio> criteriosFiltro){
+    public List<Hecho> obtenerHechos(List<Criterio> criteriosFiltro){
 
         List<Hecho> hechosPersistidos = this.hechos;
         List<Hecho> hechosNoPersistidos = obtenerHechosDeOrigen(TipoDeOrigen.METAMAPA).stream().filter(hecho -> this.criteriosDePertenencia.stream().allMatch(hecho::cumple)).toList();
@@ -74,7 +72,7 @@ public class Coleccion {
         }
     }
 
-    public List<Hecho> obtenerHechosCurados(List<ICriterio> criterios){
+    public List<Hecho> obtenerHechosCurados(List<Criterio> criterios){
         List<Hecho> hechos = this.obtenerHechos(criterios);//este ya devuelve todos los hechos que tengan que ser
         if(consensosNecesarios == null || consensosNecesarios.isEmpty()){
             return hechos;

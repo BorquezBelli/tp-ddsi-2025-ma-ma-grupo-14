@@ -15,10 +15,17 @@ public class SolicitudDeEliminacion {
     private LocalDateTime fechaYHoraDeCreacion;
     private LocalDateTime fechaYHoraDeEvaluacion = null;
     private String nombreDeEvaluador = null;
-    EstadoDeSolicitud estado;
+    private EstadoDeSolicitud estado;
+
     public static SolicitudDeEliminacion of(String idHecho, String justificacion){
-        return builder().idDeHecho(idHecho).justificacion(justificacion).fechaYHoraDeCreacion(LocalDateTime.now()).estado(EstadoDeSolicitud.PENDIENTE).build();
+        return builder()
+                .idDeHecho(idHecho)
+                .justificacion(justificacion)
+                .fechaYHoraDeCreacion(LocalDateTime.now())
+                .estado(EstadoDeSolicitud.PENDIENTE)
+                .build();
     }
+
     public boolean evaluarSolicitud(Boolean fueAceptada,String nombreDeEvaluador){
         this.fechaYHoraDeEvaluacion = LocalDateTime.now();
         this.nombreDeEvaluador = nombreDeEvaluador;

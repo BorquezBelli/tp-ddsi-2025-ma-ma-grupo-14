@@ -1,7 +1,7 @@
 package dds.ar.utn.agregador.models.entities.hechos;
 
 import dds.ar.utn.agregador.models.entities.colecciones.Consenso;
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
@@ -10,10 +10,8 @@ import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import lombok.*;
 
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -75,7 +73,7 @@ public class Hecho {
     }
 
 
-    public boolean cumple(ICriterio criterio) {
+    public boolean cumple(Criterio criterio) {
         return criterio.esCumplidoPor(this);
     }
 
@@ -92,6 +90,10 @@ public class Hecho {
         }else{
             return false;
         }
+    }
+
+    public TipoDeOrigen getTipoDeOrigen() {
+       return null;//todo
     }
 
 }

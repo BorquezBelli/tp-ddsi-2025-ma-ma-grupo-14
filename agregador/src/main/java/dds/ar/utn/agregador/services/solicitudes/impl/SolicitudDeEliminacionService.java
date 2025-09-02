@@ -16,6 +16,8 @@ import java.util.List;
 @Service
 public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionService {
 
+    private Integer LIMITE_VALIDEZ = 500;
+
     @Autowired
     private ISolicitudDeEliminacionRepository solicitudDeEliminacionRepository;
 
@@ -32,11 +34,12 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     public SolicitudOutputDTO crear(SolicitudInputDTO solicitudInputDTO) {
 
         String idHecho = solicitudInputDTO.getIdDeHecho();
+
         if(this.detectorDeSpam.esSpam(solicitudInputDTO.getJustificacion()))
             throw new SolicitudInvalidaException("La solicitud es spam.");
-        if(solicitudInputDTO.getJustificacion().length()<500)
-            throw new SolicitudInvalidaException("La justificacion no es valida.");
 
+        if(solicitudInputDTO.getJustificacion().length() < LIMITE_VALIDEZ)
+            throw new SolicitudInvalidaException("La justificacion no es valida.");
 
         if(hechoServiceForSolicitudService.existeHecho(idHecho)){
             SolicitudDeEliminacion solicitudDeEliminacion = SolicitudDeEliminacion.of(idHecho,solicitudInputDTO.getJustificacion());

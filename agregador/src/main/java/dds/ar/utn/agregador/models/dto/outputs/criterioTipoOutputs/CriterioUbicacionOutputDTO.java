@@ -1,7 +1,7 @@
 package dds.ar.utn.agregador.models.dto.outputs.criterioTipoOutputs;
 
 import dds.ar.utn.agregador.models.dto.outputs.ICriterioOutputDTO;
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.impl.CriterioUbicacion;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,7 +16,7 @@ public class CriterioUbicacionOutputDTO implements ICriterioOutputDTO {
     private Double latitud;
     private Double longitud;
 
-    public ICriterioOutputDTO of(ICriterio criterio){
+    public ICriterioOutputDTO of(Criterio criterio){
         if (criterio instanceof CriterioUbicacion){
             return CriterioUbicacionOutputDTO
                     .builder()

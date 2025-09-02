@@ -5,6 +5,7 @@ import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
 import dds.ar.utn.agregador.models.entities.origenes.Origen;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
+import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
 
 
 import java.time.LocalDate;
@@ -47,5 +48,9 @@ public class CriterioFactory {
 
     public static CriterioFechaReporteHasta crearCriterioFechaReporteHasta(LocalDateTime fechaReporte){
         return new CriterioFechaReporteHasta(fechaReporte);
+    }
+
+    public static CriterioTipoDeOrigen crearCriterioTipoDeOrigen(TipoDeOrigen tipoOrigen){
+        return new CriterioTipoDeOrigen(tipoOrigen);
     }
 }

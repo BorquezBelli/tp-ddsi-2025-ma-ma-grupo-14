@@ -1,11 +1,11 @@
 package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import lombok.Getter;
 
 @Getter
-public class CriterioDescripcion implements ICriterio {
+public class CriterioDescripcion extends Criterio {
     private final String descripcion;
 
     public CriterioDescripcion(String descripcion) {
