@@ -1,6 +1,6 @@
 package dds.ar.utn.agregador.models.entities.hechos;
 
-import dds.ar.utn.agregador.models.entities.colecciones.Consenso;
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.*;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;

@@ -1,6 +1,7 @@
 package dds.ar.utn.agregador.models.entities.colecciones;
 
 
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;

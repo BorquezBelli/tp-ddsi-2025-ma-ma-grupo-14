@@ -1,6 +1,6 @@
 package dds.ar.utn.agregador.models.entities.colecciones.consensos.impl;
 
-import dds.ar.utn.agregador.models.entities.colecciones.Consenso;
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
 import dds.ar.utn.agregador.models.entities.colecciones.consensos.ICriterioConsenso;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 

@@ -50,6 +50,11 @@ public class HechoService implements IHechoService, IHechoServiceForSolicitudSer
     @Autowired
     private IFuenteRepository fuenteRepository;
 
+    // seria:
+    //intenta recuperar las fuentes, si no podes, si es null, levantalas del archivo y guardalas en en el repo
+
+
+
     @Autowired
     private OrigenRepository origenRepository;
 

@@ -4,16 +4,14 @@ import dds.ar.utn.agregador.models.dto.externals.inputs.HechoInputDTOExternal;
 import dds.ar.utn.agregador.models.dto.externals.outputs.ConsensoEvaluado;
 import dds.ar.utn.agregador.models.dto.externals.outputs.HechoAEvaluarConsenso;
 import dds.ar.utn.agregador.models.dto.externals.outputs.ListaDeConsensosEvaluados;
-import dds.ar.utn.agregador.models.entities.colecciones.Consenso;
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.tipoContenidoMultimedia;
-import dds.ar.utn.agregador.models.entities.origenes.Origen;
-import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
 import dds.ar.utn.agregador.models.dto.externals.inputs.ListaDeHechosInputDTO;
+import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
@@ -27,21 +25,31 @@ import java.util.List;
 @Builder
 @Getter
 @Setter
-@Component
-public class Fuente {
-    private String nombre;
-    private String descripcion;
-    private Long id;
-    private String path;
-    private TipoDeFuente tipo;
-    private WebClient webClient;
 
-    public static Fuente of(Long id, String nombre, String descripcion, String path, TipoDeFuente tipo) {
+public class Fuente {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name="url")
+    private String url;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="TipoDeFuente",nullable = false)
+    private TipoDeFuente tipo;
+
+    private WebClient webClient; //no hace falta persistir, se puede generar con el path cada vez que se el ORM lo instancie con el constructor
+
+    // todo preguntar si realmente hace falta hacer un adapter, ya que creo que siempre que conozcamos la url, estaremos acoplados a que sea api rest
+    // hace falta persistir las fuentes si o si ya que son conocidas por otros modulos
+    // cuando levanto el service por primera vez, busco las url, instancio fuentes y las guardo
+    // fijate al principio de hecho service qué dice
+
+    public static Fuente of(Long id, String nombre, String url, String path, TipoDeFuente tipo) {
         return builder()
                 .id(id)
-                .nombre(nombre)
-                .descripcion(descripcion)
-                .path(path)
+                .url(path)
                 .tipo(tipo)
                 .webClient(WebClient.create(path))//todo -> no se si esto esta bien
                 .build();

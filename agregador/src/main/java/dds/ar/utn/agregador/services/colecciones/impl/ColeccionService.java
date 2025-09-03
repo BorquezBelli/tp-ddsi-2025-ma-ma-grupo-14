@@ -6,9 +6,11 @@ import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
 import dds.ar.utn.agregador.models.entities.colecciones.*;
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.CriterioFactory;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IModoDeNavegacion;
+import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
@@ -269,6 +271,15 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
     private ColeccionOutputDTO coleccionOutputDTO(Coleccion coleccion) {
         return ColeccionOutputDTO.of(coleccion);
+    }
+
+    public void aplicarAlgoritmos(Hecho hecho, List<Fuente>fuentes) {
+
+        int cantidadDeFuentesQueTienenAlHechoConsensuado = (int) fuentes.stream().filter(f -> f.esConsensuado(hecho)).count();
+
+        hecho.vaciarConsensos();
+
+        criterios.forEach( criterio -> {criterio.aplicarCriterio(cantidadDeFuentesQueTienenAlHechoConsensuado,fuentes.size(),hecho);});
     }
 
 }
