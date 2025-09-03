@@ -10,7 +10,9 @@ import lombok.*;
 @Embeddable
 public class ContenidoMultimedia {
     @Enumerated(EnumType.STRING)
+    @Column(name="tipo_contenido_multimedia")
     private tipoContenidoMultimedia tipo;
+    @Column(name = "path")
     private String path;
 
     public static ContenidoMultimedia of(tipoContenidoMultimedia tipo, String path) {

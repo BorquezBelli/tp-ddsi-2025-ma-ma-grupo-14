@@ -12,6 +12,8 @@ import lombok.*;
 
 @Embeddable
 public class Etiqueta {
+
+    @Column(name = "nombre")
     private String nombre;
 
     public static Etiqueta of(String nombre) {
