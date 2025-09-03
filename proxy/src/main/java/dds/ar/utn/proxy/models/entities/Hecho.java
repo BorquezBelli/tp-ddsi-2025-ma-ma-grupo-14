@@ -27,9 +27,6 @@ public class Hecho {
     @Column(name = "eliminado", nullable = false)
     private Boolean eliminado;
 
-    @Column(name = "modificado", nullable = false)
-    private Boolean modificado;
-
     //Datos que me llegan de las fuentes
     @Column(name = "id_en_origen")
     private Long idEnFuente;
@@ -75,8 +72,7 @@ public class Hecho {
                            String fechaReporte,
                            String tipoContenidoMultimedia,
                            String path,
-                           Boolean eliminado,
-                           Boolean modificado) {
+                           Boolean eliminado){
         return builder().
                 idEnFuente(idEnFuente).
                 titulo(titulo).
@@ -89,7 +85,6 @@ public class Hecho {
                 tipoContenidoMultimedia(tipoContenidoMultimedia).
                 path(path).
                 eliminado(eliminado).
-                modificado(modificado).
                 build();
     }
 

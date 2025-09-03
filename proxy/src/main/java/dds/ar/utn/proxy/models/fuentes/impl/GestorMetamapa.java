@@ -60,7 +60,7 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
     private Stream<HechoServiciosExternosDTO> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
         try {
-            return obtenerHechosDesdeInstancia(instancia).stream();
+            return obtenerHechosDesdeInstancia(instancia).stream().peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setTipoFuente("METAMAPA"));
 
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());

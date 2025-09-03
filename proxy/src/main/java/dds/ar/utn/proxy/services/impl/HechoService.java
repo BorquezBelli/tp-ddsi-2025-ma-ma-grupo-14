@@ -37,18 +37,16 @@ public class HechoService implements IHechoService {
         this.categoriaService = categoriaService;
     }
 
-    //REVISAR
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechos(){
         List<HechoServiciosExternosDTO> todosLosHechosServiciosExternosDTO = gestorFuentes.buscarTodosLosHechos();
-        List<Hecho> hechos = todosLosHechosServiciosExternosDTO.stream().map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, categoriaService.normalizarCategoria(dto.getCategoria()))).toList();
-        hechos.stream().map(hecho -> hechoRepository.persistirHecho(hecho))
-                .filter(hecho -> !hecho.getEliminado())
-                .filter(Hecho::getModificado);
 
-        this.setearComoNoModificados(hechos);
+        List<Hecho> hechos = todosLosHechosServiciosExternosDTO.stream()
+                .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, categoriaService.normalizarCategoria(dto.getCategoria()))).toList();
 
-        return hechos.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
+        List<Hecho> hechosAEnviar = hechos.stream().map(hechoRepository::persistirHecho).filter(hecho -> !hecho.getEliminado()).toList();
+
+        return hechosAEnviar.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
     }
 
     @Override
@@ -56,7 +54,6 @@ public class HechoService implements IHechoService {
 
         Filtro filtro = Filtro.of(categoria, fecha_reporte_desde, fecha_reporte_hasta, fecha_acontecimiento_desde, fecha_acontecimiento_hasta, ubicacion);
         List<Hecho> todosLosHechosFiltrados =  gestorFuentes.buscarTodosLosHechosFiltrando(nombreFuente, filtro);
-        this.setearComoNoModificados(todosLosHechosFiltrados);
         return todosLosHechosFiltrados.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
 
     }
@@ -94,9 +91,5 @@ public class HechoService implements IHechoService {
 
     }
 
-    private void setearComoNoModificados(List<Hecho> hechos){
-        hechos.stream().peek(hecho -> hecho.setModificado(false));
-        hechos.stream().map(hechoRepository::persistirHecho);
-    }
 
 }
