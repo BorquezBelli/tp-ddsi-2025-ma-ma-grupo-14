@@ -22,7 +22,7 @@ public class SolicitudDeEliminacion {
     private String justificacion;
 
     @Column(name = "id_hecho", nullable = false)
-    private String idDeHecho;
+    private String idDeHecho; //todo consultar: falsa foreign key
 
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaYHoraDeCreacion;
@@ -34,7 +34,7 @@ public class SolicitudDeEliminacion {
     private String nombreDeEvaluador = null;
 
     @Enumerated(EnumType.STRING)
-    @Column(name="estado_solicitud",nullable = false)
+    @Column(name="estado",nullable = false)
     private EstadoDeSolicitud estado;
 
     public static SolicitudDeEliminacion of(String idHecho, String justificacion){
