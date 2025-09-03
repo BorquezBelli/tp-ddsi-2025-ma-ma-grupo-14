@@ -1,9 +1,11 @@
 package dds.ar.utn.proxy.utils.Impl;
 
 import dds.ar.utn.proxy.utils.INormalizador;
+import org.springframework.stereotype.Component;
 
 import java.text.Normalizer;
 
+@Component
 public class Normalizador implements INormalizador {
     @Override
     public String normalizar(String texto) {

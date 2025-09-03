@@ -102,7 +102,10 @@ public class GestorMetamapa implements IFuenteAvanzada {
     }
 
 
+    @Override
+    public List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador){ return List.of();}
 
+    /*
     @Override
     public List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador) {
         return webClient.get()
@@ -117,6 +120,12 @@ public class GestorMetamapa implements IFuenteAvanzada {
                 .block();
     }
 
+     */
+
+    @Override
+    public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacion){return solicitudEliminacion;}
+
+    /*
     //Deberia devolver una SolicitudDeEliminacion o el bool que me devuelve? CREO que el BOOL.
     //Atento para proximas entregas, para esta no es necesario detallar esto pero estar atento.
     @Override
@@ -133,7 +142,12 @@ public class GestorMetamapa implements IFuenteAvanzada {
         return solicitudEliminacion;
     }
 
+     */
 
+    @Override
+    public List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro){return List.of();}
+
+    /*
     @Override
     public List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro) {
         return this.procesarInstanciaFiltrandoHechos(this.buscarFuenteEspecifica(nombreFuente), filtro).toList();
@@ -169,6 +183,8 @@ public class GestorMetamapa implements IFuenteAvanzada {
                 .map(HechosResponseServiciosExternosDTO::getHechosDTOS)
                 .orElse(Collections.emptyList());
     }
+     */
+
 
     //No me convence pero por el momento lo dejo asi. Cuando tenga mas tiempo pienso una idea mejor
     @Override

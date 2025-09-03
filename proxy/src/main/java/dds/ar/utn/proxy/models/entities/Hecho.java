@@ -37,7 +37,7 @@ public class Hecho {
     @Column(name = "descripcion")
     private String descripcion;
 
-    @ManyToMany
+    @ManyToOne
     @JoinColumn(name = "categoria", referencedColumnName = "nombre_normalizado")
     private Categoria categoria;
 

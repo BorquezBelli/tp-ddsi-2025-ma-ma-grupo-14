@@ -12,7 +12,7 @@ public class ConversorHechoADTO implements IConversorHechoADTO {
         HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
         hechoOutputDTO.setTitulo(hecho.getTitulo());
         hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-        hechoOutputDTO.setCategoria(hecho.getCategoria());
+        hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre_desnormalizado());
         hechoOutputDTO.setLatitud(hecho.getLatitud());
         hechoOutputDTO.setLongitud(hecho.getLongitud());
         hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());

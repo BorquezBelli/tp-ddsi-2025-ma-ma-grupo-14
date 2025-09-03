@@ -67,17 +67,29 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechosDe(String tipoDeFuente) {
-        List<Hecho> hechosDeFuente = gestorFuentes.buscarTodosLosHechosDe(tipoDeFuente);
-        this.setearComoNoModificados(hechosDeFuente);
-        return hechosDeFuente.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
+        return List.of();
     }
 
+    /*
+    @Override
+    public List<HechoOutputDTO> buscarTodosLosHechosDe(String tipoDeFuente) {
+        List<Hecho> hechosDeFuente = gestorFuentes.buscarTodosLosHechosDe(tipoDeFuente);
+        return hechosDeFuente.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
+    }
+    */
+
+    @Override
+    public List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente){
+        return List.of();
+    }
+    /*
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
         List<Hecho> hechosDeFuente = gestorFuentes.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente);
         this.setearComoNoModificados(hechosDeFuente);
         return hechosDeFuente.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
     }
+     */
 
 
     @Override
