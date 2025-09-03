@@ -43,21 +43,17 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
     }
 
     @Override
-    public List<Hecho> buscarTodosLosHechos() {
+    public List<HechoServiciosExternosDTO> buscarTodosLosHechos() {
         return fuentesConfig.getFuentes().stream()
                 .filter(fuente -> fuente.getTipo().equals("API_EXTERNA"))
                 .flatMap(this::procesarInstancia)
                 .collect(Collectors.toList());
     }
 
-    private Stream<Hecho> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
+    private Stream<HechoServiciosExternosDTO> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
         try {
-            List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDeAPI(instancia);
-            return hechosDTO.stream()
-                    .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId(), "API_EXTERNA"))
-                    .map(hechoRepository::persistirHecho)
-                    .filter(hecho -> !hecho.getEliminado())
-                    .filter(Hecho::getModificado);
+           return obtenerHechosDeAPI(instancia).stream()
+                   .peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setTipoFuente("API_EXTERNA"));
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();
@@ -119,14 +115,14 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
 
     //No me convence pero por el momento lo dejo asi. Cuando tenga mas tiempo pienso una idea mejor
     @Override
-    public List<Hecho> buscarTodosLosHechosDe(String tipoDeFuente) {
+    public List<HechoServiciosExternosDTO>  buscarTodosLosHechosDe(String tipoDeFuente) {
         if (tipoDeFuente.equals("API_EXTERNA")){
             return this.buscarTodosLosHechos();
         }else return List.of();
     }
 
     @Override
-    public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
+    public List<HechoServiciosExternosDTO>  buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
         if (tipoDeFuente.equals("API_EXTERNA")) {
             FuentesConfig.FuenteConfig instanciaObtenida = this.buscarFuenteEspecifica(idFuente);
                 if (instanciaObtenida != null) { //Este if es simplemente para chequear que encontro la instancia que se busca.

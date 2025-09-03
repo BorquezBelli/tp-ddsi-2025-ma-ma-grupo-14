@@ -40,8 +40,9 @@ public class Hecho {
     @Column(name = "descripcion")
     private String descripcion;
 
-
-    private String categoria;
+    @ManyToMany
+    @JoinColumn(name = "categoria", referencedColumnName = "nombre_normalizado")
+    private Categoria categoria;
 
     @Column(name = "latitud")
     private Double latitud;
@@ -67,15 +68,13 @@ public class Hecho {
     public static Hecho of(Long idEnFuente,
                            String titulo,
                            String descripcion,
-                           String categoria,
+                           Categoria categoria,
                            Double latitud,
                            Double longitud,
                            String fechaAcontecimiento,
                            String fechaReporte,
                            String tipoContenidoMultimedia,
                            String path,
-                           String idDeLaFuente,
-                           String tipoDeFuente,
                            Boolean eliminado,
                            Boolean modificado) {
         return builder().
@@ -89,8 +88,6 @@ public class Hecho {
                 fechaReporte(fechaReporte).
                 tipoContenidoMultimedia(tipoContenidoMultimedia).
                 path(path).
-                idDeLaFuente(idDeLaFuente).
-                tipoDeFuente(tipoDeFuente).
                 eliminado(eliminado).
                 modificado(modificado).
                 build();

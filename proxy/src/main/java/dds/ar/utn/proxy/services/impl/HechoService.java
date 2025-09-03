@@ -1,12 +1,15 @@
 package dds.ar.utn.proxy.services.impl;
 
+import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.input.HechoAChequearConsensoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.fuentes.IGestorDeFuentes;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
+import dds.ar.utn.proxy.services.ICategoriaService;
 import dds.ar.utn.proxy.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,24 +21,34 @@ public class HechoService implements IHechoService {
 
     private final IHechoRepository hechoRepository;
     private final IGestorDeFuentes gestorFuentes;
+    private final ICategoriaService categoriaService;
 
     @Autowired
     private IConversorHechoADTO conversorHechoADTO;
+    @Autowired
+    private IConversorDTOAHecho conversorDTOAHecho;
 
     public HechoService(IHechoRepository hechoRepository,
-                        IGestorDeFuentes gestorFuentes) {
+                        IGestorDeFuentes gestorFuentes,
+                        ICategoriaService categoriaService) {
 
         this.hechoRepository = hechoRepository;
         this.gestorFuentes = gestorFuentes;
+        this.categoriaService = categoriaService;
     }
 
-
+    //REVISAR
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechos(){
-        List<Hecho> todosLosHechos = gestorFuentes.buscarTodosLosHechos();
-        this.setearComoNoModificados(todosLosHechos);
+        List<HechoServiciosExternosDTO> todosLosHechosServiciosExternosDTO = gestorFuentes.buscarTodosLosHechos();
+        List<Hecho> hechos = todosLosHechosServiciosExternosDTO.stream().map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, categoriaService.normalizarCategoria(dto.getCategoria()))).toList();
+        hechos.stream().map(hecho -> hechoRepository.persistirHecho(hecho))
+                .filter(hecho -> !hecho.getEliminado())
+                .filter(Hecho::getModificado);
 
-        return todosLosHechos.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
+        this.setearComoNoModificados(hechos);
+
+        return hechos.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
     }
 
     @Override
