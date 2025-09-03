@@ -44,7 +44,7 @@ public class HechoRepository implements IHechoRepository {
         Hecho hechoEnRepository = findByIDFuente(hecho.getIdDeLaFuente());
 
         if (hechoEnRepository == null) {
-            hecho.setIdSistema(++ultimoId);  // Generación del ID
+            //hecho.setIdSistema(++ultimoId);  // Generación del ID
             return save(hecho);
         }else{
             return actualizarHechoExistente(hechoEnRepository, hecho);

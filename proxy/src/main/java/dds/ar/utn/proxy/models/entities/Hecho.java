@@ -15,26 +15,53 @@ import java.util.List;
 @Entity
 @Table(name = "hechos")
 public class Hecho {
-
-    //Datos que me llegan de las fuentes
-    private Long idEnFuente;
-    private String titulo;
-    private String descripcion;
-    private String categoria;
-    private Double latitud;
-    private Double longitud;
-    private String fechaAcontecimiento;
-    private String fechaReporte;
-    private String tipoContenidoMultimedia;
-    private String path;
     //Metadata de los hechos
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idSistema; //ID que le asigno cuando entra a PROXY
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private String idSistema; //ID que le asigno cuando entra a PROXY
+
+    //Estos valores todavia no los guardo, tengo que hablar con los de agregador para ver bien que quieren hacer
     private String idDeLaFuente; //Nombre de la fuente de la que viene
     private String tipoDeFuente;
+
+    @Column(name = "eliminado", nullable = false)
     private Boolean eliminado;
+
+    @Column(name = "modificado", nullable = false)
     private Boolean modificado;
+
+    //Datos que me llegan de las fuentes
+    @Column(name = "id_en_origen")
+    private Long idEnFuente;
+
+    @Column(name = "titulo")
+    private String titulo;
+
+    @Column(name = "descripcion")
+    private String descripcion;
+
+
+    private String categoria;
+
+    @Column(name = "latitud")
+    private Double latitud;
+
+    @Column(name = "longitud")
+    private Double longitud;
+
+    @Column(name = "fecha_acontecimiento")
+    private String fechaAcontecimiento;
+
+    @Column(name = "fecha_reporte")
+    private String fechaReporte;
+
+    @Column(name = "tipo_contenido_multimedia")
+    private String tipoContenidoMultimedia;
+
+    @Column(name = "path_contenido_multimedia")
+    private String path;
+
+
 
 
     public static Hecho of(Long idEnFuente,
