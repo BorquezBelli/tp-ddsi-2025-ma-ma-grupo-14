@@ -4,6 +4,7 @@ package dds.ar.utn.agregador.models.entities.colecciones;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.*;
@@ -15,18 +16,54 @@ import java.util.stream.Stream;
 @NoArgsConstructor
 @Getter
 @Setter
+@Entity
+@Table(name = "colecciones")
 public class Coleccion {
 
-    private String handle;
+    @Id @GeneratedValue(strategy = GenerationType.UUID)
+    private String id;
+
+    @Column(name="titulo")
     private String titulo;
+
+    @Column(name="descripcion")
     private String descripcion;
+
+    //MANY TO MANY UNIDIRECCIONAL
+    @ManyToMany
+    @JoinTable(
+            name="coleccion_hecho",
+            joinColumns = @JoinColumn(name = "coleccion_id",referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "hecho_id",referencedColumnName = "id")
+    )
     private List<Hecho> hechos;
+
+    //ONE TO MANY UNI-DIRECCIONAL
+    @OneToMany
+    @JoinColumn(name = "coleccion_id",referencedColumnName = "id")
     private List<Criterio> criteriosDePertenencia;
+
+    //MANY TO MANY UNIDIRECCIONAL
+    @ManyToMany
+    @JoinTable(
+            name="coleccion_fuente",
+            joinColumns = @JoinColumn(name = "coleccion_id",referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "fuente_id",referencedColumnName = "id")
+    )
     private List<Fuente> fuentes;
 
-    public static Coleccion of(String handle, String titulo, String descripcion) {
+    //ONE TO MANY UNIDIRECCIONAL
+    @Enumerated(EnumType.STRING)
+    @ElementCollection()
+    @CollectionTable(name = "coleccion_consenso",
+            joinColumns = @JoinColumn(name = "coleccion_id",referencedColumnName="id")
+    )
+    @Column(name = "consenso")
+    private List<Consenso> consensosNecesarios;
+
+    public static Coleccion of(String id, String titulo, String descripcion) {
         return Coleccion.builder()
-                .handle(handle)
+                .id(id)
                 .titulo(titulo)
                 .descripcion(descripcion)
                 .criteriosDePertenencia(new ArrayList<>())

@@ -3,9 +3,14 @@ package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.Getter;
 
 @Getter
+
+@Entity
+@Table(name="criterios_etiqueta")
 public class CriterioEtiqueta extends Criterio {
 
     public CriterioEtiqueta(Etiqueta unaEtiqueta) {

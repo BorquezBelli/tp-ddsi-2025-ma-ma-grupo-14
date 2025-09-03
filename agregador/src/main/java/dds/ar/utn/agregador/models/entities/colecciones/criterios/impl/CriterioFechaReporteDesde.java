@@ -2,9 +2,13 @@ package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name="criterios_fecha_reporte_desde")
 public class CriterioFechaReporteDesde extends Criterio {
 
     LocalDateTime fechaReporte;

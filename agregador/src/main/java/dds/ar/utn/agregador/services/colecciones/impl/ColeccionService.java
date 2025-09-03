@@ -13,7 +13,6 @@ import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
-import dds.ar.utn.agregador.models.entities.origenes.Origen;
 import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.ModoDeNavegacionNoEspecificadoException;
 import dds.ar.utn.agregador.models.exceptions.OrigenNoExisteException;
@@ -45,9 +44,6 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
     @Autowired
     private IHechoRepository hechoRepository;
-
-    @Autowired
-    private IOrigenRepository origenRepository;
 
     @Override
     public List<MostrarColeccionOutputDTO> findAll() {
