@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.models.entities.solicitudes;
 
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -8,13 +9,32 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Builder
 @Setter @Getter
+
+@Entity
+@Table(name="solicitudes")
 public class SolicitudDeEliminacion {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "justificacion", columnDefinition = "TEXT")
     private String justificacion;
+
+    @Column(name = "id_hecho", nullable = false)
     private String idDeHecho;
+
+    @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaYHoraDeCreacion;
+
+    @Column(name = "fecha_evaluacion")
     private LocalDateTime fechaYHoraDeEvaluacion = null;
+
+    @Column(name = "evaluador")
     private String nombreDeEvaluador = null;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="estado_solicitud",nullable = false)
     private EstadoDeSolicitud estado;
 
     public static SolicitudDeEliminacion of(String idHecho, String justificacion){
