@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.models.entities.hechos.contenido;
 
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -9,9 +10,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 @Getter
+
+@Entity
+@Table(name = "municipios")
 public class Municipio {
-    private String clave;//este es el normalizado
-    private String nombre; //este es el no normalizado
+    @Id
+    private String clave;
+    @Column(name="nombre",nullable = false)
+    private String nombre;
     public static Municipio of(String nombre, String clave) {
         return Municipio.builder()
                 .nombre(nombre)

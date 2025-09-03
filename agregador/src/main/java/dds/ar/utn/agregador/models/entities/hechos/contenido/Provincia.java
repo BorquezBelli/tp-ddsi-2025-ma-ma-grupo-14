@@ -4,14 +4,20 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import jakarta.persistence.*;
 
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
 @Getter
+
+@Entity
+@Table(name = "provincias")
 public class Provincia {
-    private String clave;//este es el normalizado
-    private String nombre; //este es el no normalizado
+    @Id
+    private String clave;
+    @Column(name="nombre",nullable = false)
+    private String nombre;
     public static Provincia of(String nombre, String clave) {
         return Provincia.builder()
                 .nombre(nombre)

@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.models.entities.hechos.contenido;
 
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -11,6 +12,8 @@ import java.util.Objects;
 @NoArgsConstructor
 @Builder
 @Getter
+
+@Embeddable
 public class Coordenada {
     private Double latitud;
     private Double longitud;
