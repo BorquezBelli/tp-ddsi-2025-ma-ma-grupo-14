@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.models.entities.hechos;
 
+import jakarta.persistence.*;
 import lombok.*;
 
 @Getter
@@ -8,12 +9,10 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+
+@Embeddable
 public class Etiqueta {
     private String nombre;
-
-    public static Etiqueta of(String nombre, String descripcion) {
-        return builder().nombre(nombre).build();
-    }
 
     public static Etiqueta of(String nombre) {
         return builder().nombre(nombre).build();

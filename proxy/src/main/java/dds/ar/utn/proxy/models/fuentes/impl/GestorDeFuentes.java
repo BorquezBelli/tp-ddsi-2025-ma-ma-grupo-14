@@ -1,5 +1,6 @@
 package dds.ar.utn.proxy.models.fuentes.impl;
 
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.entities.Coleccion;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -49,21 +50,21 @@ public class GestorDeFuentes implements IGestorDeFuentes {
 
 
     @Override
-    public List<Hecho> buscarTodosLosHechos() {
+    public List<HechoServiciosExternosDTO>  buscarTodosLosHechos() {
         return fuentesBasicas.stream()
                 .flatMap(fuente -> fuente.buscarTodosLosHechos().stream())
                 .toList();
     }
 
     @Override
-    public List<Hecho> buscarTodosLosHechosDe(String tipoDeFuente) {
+    public List<HechoServiciosExternosDTO>  buscarTodosLosHechosDe(String tipoDeFuente) {
         return fuentesBasicas.stream()
                 .flatMap(fuente -> fuente.buscarTodosLosHechosDe(tipoDeFuente).stream())
                 .toList();
     }
 
     @Override
-    public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
+    public List<HechoServiciosExternosDTO>  buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
         return fuentesBasicas.stream()
                 .flatMap(fuente -> fuente.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente).stream())
                 .toList();

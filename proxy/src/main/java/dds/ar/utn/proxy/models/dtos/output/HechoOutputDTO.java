@@ -16,10 +16,9 @@ public class HechoOutputDTO {
     private Double longitud;
     private String fechaAcontecimiento;
     private String fechaReporte;
-    private Long id;
+    private String id;
     private String tipoContenidoMultimedia;
     private String path;
     private String nombreDeFuente;
-    private List<String> consensos;
     private String tipoDeFuente;
 }

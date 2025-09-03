@@ -14,6 +14,7 @@ public class HechoServiciosExternosDTO {
     private String created_at;
     private String tipoContenidoMultimedia;
     private String path;
+    private String tipoFuente;
 
 }
 

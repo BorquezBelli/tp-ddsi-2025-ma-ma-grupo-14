@@ -6,6 +6,7 @@ import dds.ar.utn.agregador.models.entities.hechos.contenido.*;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import lombok.*;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -19,26 +20,66 @@ import java.util.Set;
 @Builder
 @Getter
 @Setter
+
+@Entity
+@Table(name="hechos")
 public class Hecho {
 
+    @Id
     private String id;
 
+    @Column(name = "titulo", nullable = false)
     private String titulo;
-    private String descripcion;
-    private Categoria categoria;
-    private Coordenada coordenada;
-    private Provincia provincia;
-    private Municipio municipio;
-    private Ciudad ciudad;
-    private LocalDate fechaAcontecimiento;
-    private LocalDateTime fechaReporte;
-    private ContenidoMultimedia contenidoMultimedia;
-    private List<Etiqueta> etiquetas;
-    private Boolean eliminado;
-    private Boolean modificadoEnAgregador;
-    private List<Consenso> consensos;
 
+    @Column(name = "descripcion", columnDefinition = "TEXT")
+    private String descripcion;
+
+    @Column(name = "fecha_acontecimiento", nullable = false)
+    private LocalDate fechaAcontecimiento;
+
+    @Column(name = "fecha_reporte", nullable = false)
+    private LocalDateTime fechaReporte;
+
+    @Column(name = "eliminado", nullable = false)
+    private Boolean eliminado;
+
+    @Column(name = "modificado_en_agregador", nullable = false)
+    private Boolean modificadoEnAgregador;
+
+    @Column(name = "contribuyente")
     private String contribuyente;
+
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "categoria_clave", nullable = false)
+    private Categoria categoria;
+
+    @Embedded
+    private Coordenada coordenada;
+
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "provincia_clave", nullable = false)
+    private Provincia provincia;
+
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "municipio_clave", nullable = false)
+    private Municipio municipio;
+
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "ciudad_clave", nullable = false)
+    private Ciudad ciudad;
+
+    @Embedded
+    private ContenidoMultimedia contenidoMultimedia;
+
+    @ElementCollection
+    @CollectionTable(name = "hecho_etiquetas", joinColumns = @JoinColumn(name = "hecho_id"))
+    private List<Etiqueta> etiquetas;
+
+    @Enumerated(EnumType.STRING)
+    @ElementCollection
+    @CollectionTable(name = "hecho_consenso", joinColumns = @JoinColumn(name = "hecho_id",referencedColumnName="id"))
+    @Column(name = "consenso")
+    private List<Consenso> consensos;
 
     public static Hecho of(String titulo, String descripcion, Categoria categoria, Double latitud, Double longitud, LocalDate fechaAcontecimiento, ContenidoMultimedia contenidoMultimedia, LocalDateTime fechaDeReporte, String contribuyente) {
         return builder()

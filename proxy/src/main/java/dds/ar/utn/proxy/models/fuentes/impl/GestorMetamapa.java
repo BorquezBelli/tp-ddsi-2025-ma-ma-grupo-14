@@ -49,7 +49,7 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
 
     @Override
-    public List<Hecho> buscarTodosLosHechos() {
+    public List<HechoServiciosExternosDTO>  buscarTodosLosHechos() {
         return fuentesConfig.getFuentes().stream()
                 .filter(fuenteConfig -> fuenteConfig.getTipo().equals("METAMAPA"))
                 .flatMap(this::procesarInstancia)
@@ -58,13 +58,9 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
 
 
-    private Stream<Hecho> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
+    private Stream<HechoServiciosExternosDTO> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
         try {
-            List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosDesdeInstancia(instancia);
-            return hechosDTO.stream()
-                    .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId(),"METAMAPA"))
-                    .map(hechoRepository::persistirHecho)
-                    .filter(hecho -> !hecho.getEliminado());
+            return obtenerHechosDesdeInstancia(instancia).stream().peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setTipoFuente("METAMAPA"));
 
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
@@ -106,7 +102,10 @@ public class GestorMetamapa implements IFuenteAvanzada {
     }
 
 
+    @Override
+    public List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador){ return List.of();}
 
+    /*
     @Override
     public List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador) {
         return webClient.get()
@@ -121,6 +120,12 @@ public class GestorMetamapa implements IFuenteAvanzada {
                 .block();
     }
 
+     */
+
+    @Override
+    public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacion){return solicitudEliminacion;}
+
+    /*
     //Deberia devolver una SolicitudDeEliminacion o el bool que me devuelve? CREO que el BOOL.
     //Atento para proximas entregas, para esta no es necesario detallar esto pero estar atento.
     @Override
@@ -137,7 +142,12 @@ public class GestorMetamapa implements IFuenteAvanzada {
         return solicitudEliminacion;
     }
 
+     */
 
+    @Override
+    public List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro){return List.of();}
+
+    /*
     @Override
     public List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro) {
         return this.procesarInstanciaFiltrandoHechos(this.buscarFuenteEspecifica(nombreFuente), filtro).toList();
@@ -173,17 +183,19 @@ public class GestorMetamapa implements IFuenteAvanzada {
                 .map(HechosResponseServiciosExternosDTO::getHechosDTOS)
                 .orElse(Collections.emptyList());
     }
+     */
+
 
     //No me convence pero por el momento lo dejo asi. Cuando tenga mas tiempo pienso una idea mejor
     @Override
-    public List<Hecho> buscarTodosLosHechosDe(String tipoDeFuente) {
+    public List<HechoServiciosExternosDTO> buscarTodosLosHechosDe(String tipoDeFuente) {
         if (tipoDeFuente.equals("METAMAPA")){
             return this.buscarTodosLosHechos();
         }else return List.of();
     }
 
     @Override
-    public List<Hecho> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
+    public List<HechoServiciosExternosDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
         if (tipoDeFuente.equals("METAMAPA")) {
             FuentesConfig.FuenteConfig instanciaObtenida = this.buscarFuenteEspecifica(idFuente);
             if (instanciaObtenida != null) { //Este if es simplemente para chequear que encontro la instancia que se busca.
