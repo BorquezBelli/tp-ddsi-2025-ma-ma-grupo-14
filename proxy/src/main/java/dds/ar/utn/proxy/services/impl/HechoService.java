@@ -44,7 +44,7 @@ public class HechoService implements IHechoService {
         List<Hecho> hechos = todosLosHechosServiciosExternosDTO.stream()
                 .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, categoriaService.normalizarCategoria(dto.getCategoria()))).toList();
 
-        List<Hecho> hechosAEnviar = hechos.stream().map(hechoRepository::persistirHecho).filter(hecho -> !hecho.getEliminado()).toList();
+        List<Hecho> hechosAEnviar = hechos.stream().map(hechoRepository::save).filter(hecho -> !hecho.getEliminado()).toList();
 
         return hechosAEnviar.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
     }
@@ -59,9 +59,10 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public HechoOutputDTO eliminar(Long id) {
-        Hecho hechoElminado = this.hechoRepository.delete(id);
-        return conversorHechoADTO.convertirHechoADTO(hechoElminado);
+    public HechoOutputDTO eliminar(String id) {
+        Hecho hechoAEliminar = this.hechoRepository.findById(id).orElse(null);
+        hechoAEliminar.setEliminado(true);
+        return conversorHechoADTO.convertirHechoADTO(hechoAEliminar);
     }
 
     @Override
@@ -81,15 +82,22 @@ public class HechoService implements IHechoService {
 
     @Override
     public boolean esConsensuado(HechoAChequearConsensoDTO hechoAChequearConsensoDTO) {
-        gestorFuentes.buscarTodosLosHechos(); //Con eso actualizo el REPO a lo mas nuevo de metamapa y API
-        Hecho hechoAChequearConsenso = Hecho.of(null,hechoAChequearConsensoDTO.getTitulo(),hechoAChequearConsensoDTO.getDescripcion(),hechoAChequearConsensoDTO.getCategoria(),hechoAChequearConsensoDTO.getLatitud(), hechoAChequearConsensoDTO.getLongitud(), hechoAChequearConsensoDTO.getFechaAcontecimiento(),null,null,null,null,null,null,null);
-        List<Hecho> hechosIguales = hechoRepository.hechosIguales(hechoAChequearConsenso);
+        this.buscarTodosLosHechos(); //Con eso actualizo el REPO a lo mas nuevo de metamapa y API
+        Hecho hechoAChequearConsenso = Hecho.of(null,hechoAChequearConsensoDTO.getTitulo(),hechoAChequearConsensoDTO.getDescripcion(),categoriaService.normalizarCategoria(hechoAChequearConsensoDTO.getCategoria()),hechoAChequearConsensoDTO.getLatitud(), hechoAChequearConsensoDTO.getLongitud(), hechoAChequearConsensoDTO.getFechaAcontecimiento(),null,null,null,null);
+        List<Hecho> hechosIguales = this.hechosIguales(hechoAChequearConsenso);
         if(!hechosIguales.isEmpty()){
-            List<Hecho> hechoConMismoTitulo = hechoRepository.buscarPorTitulo(hechoAChequearConsenso.getTitulo());
+            List<Hecho> hechoConMismoTitulo = this.buscarPorTitulo(hechoAChequearConsenso.getTitulo());
             return hechoConMismoTitulo.stream().allMatch(hechoAChequearConsenso::esIgual);
         }else return false;
+    }
 
+    public List<Hecho> hechosIguales(Hecho hechoAChequearConsenso) {
+        return hechoRepository.findAllByTituloAndDescripcionAndCategoriaAndLatitudAndLongitudAndFechaAcontecimiento(
+                hechoAChequearConsenso.getTitulo(), hechoAChequearConsenso.getDescripcion(), hechoAChequearConsenso.getCategoria(), hechoAChequearConsenso.getLatitud(), hechoAChequearConsenso.getLongitud(), hechoAChequearConsenso.getFechaAcontecimiento());
     }
 
 
+    public List<Hecho> buscarPorTitulo(String titulo) {
+        return hechoRepository.findAllByTitulo(titulo);
+    }
 }
