@@ -5,7 +5,7 @@ import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 public class CriterioMunicipio {
     private final String claveMunicipio;
 
-    public CriterioProvincia(String claveMunicipio) {
+    public CriterioMunicipio(String claveMunicipio) {
         this.claveMunicipio = claveMunicipio;
     }
     @Override

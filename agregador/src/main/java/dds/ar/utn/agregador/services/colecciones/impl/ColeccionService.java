@@ -23,7 +23,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
-import dds.ar.utn.agregador.models.repositories.IOrigenRepository;
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForColeccionScheduler;
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;

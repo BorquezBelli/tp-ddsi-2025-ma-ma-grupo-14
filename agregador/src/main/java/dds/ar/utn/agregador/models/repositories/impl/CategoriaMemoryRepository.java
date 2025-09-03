@@ -2,21 +2,18 @@ package dds.ar.utn.agregador.models.repositories.impl;
 
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
-import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.text.Normalizer;
-//SIEMPRE NORMALIZA EL REPOSITORY
-//con normalizeString(input)
 
-@Repository
-public class CategoriaRepository implements ICategoriaRepository {
+
+public class CategoriaMemoryRepository implements ICategoriaRepository {
 
     private final Map<String,Categoria> categorias;
 
-    public CategoriaRepository() {
+    public CategoriaMemoryRepository() {
         this.categorias = new HashMap<>();
     }
 
@@ -52,6 +49,7 @@ public class CategoriaRepository implements ICategoriaRepository {
         }
         return categoria;
     }
+
     private String normalizeString(String input) {
         if (input == null) return "";
         // Normaliza separando caracteres base de diacríticos (NFD)

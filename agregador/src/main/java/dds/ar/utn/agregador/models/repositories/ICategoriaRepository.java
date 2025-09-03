@@ -1,15 +1,10 @@
 package dds.ar.utn.agregador.models.repositories;
 
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Collection;
 
-public interface ICategoriaRepository {
-
-    public Categoria findByNombre(String nombre);
-    public void save (String nombre);
-    public void delete(String nombre);
-    public Collection<Categoria> findAll();
-    public Categoria findByNameAndSaveIfNotExist(String nombre);
+public interface ICategoriaRepository extends JpaRepository<Categoria, String> {
 
 }

@@ -18,7 +18,6 @@ import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
-import dds.ar.utn.agregador.models.repositories.impl.OrigenRepository;
 import dds.ar.utn.agregador.services.hechos.IHechoService;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForConsensoScheduler;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForHechoScheduler;

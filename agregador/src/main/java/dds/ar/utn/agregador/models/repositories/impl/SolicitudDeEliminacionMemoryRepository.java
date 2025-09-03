@@ -7,12 +7,12 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-@Repository
-public class SolicitudDeEliminacionRepository implements ISolicitudDeEliminacionRepository {
+
+public class SolicitudDeEliminacionMemoryRepository implements ISolicitudDeEliminacionRepository {
 
     private List<SolicitudDeEliminacion> solicitudes;
 
-    public SolicitudDeEliminacionRepository(List<SolicitudDeEliminacion> solicitudes) {
+    public SolicitudDeEliminacionMemoryRepository(List<SolicitudDeEliminacion> solicitudes) {
         this.solicitudes = solicitudes;
     }
 

@@ -4,18 +4,16 @@ import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
-@Repository
-public class ColeccionRepository implements IColeccionRepository {
+
+public class ColeccionMemoryRepository implements IColeccionRepository {
 
     private final Map<String,Coleccion> colecciones;
 
-    public ColeccionRepository() {
+    public ColeccionMemoryRepository() {
         colecciones = new HashMap<>();
     }
 

@@ -8,13 +8,13 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 
-@Repository
-public class FuenteRepository implements IFuenteRepository {
+
+public class FuenteMemoryRepository implements IFuenteRepository {
 
     private final List<Fuente> fuentes;
 
 
-   public FuenteRepository(){
+   public FuenteMemoryRepository(){
         fuentes=new ArrayList<>();
     }
 

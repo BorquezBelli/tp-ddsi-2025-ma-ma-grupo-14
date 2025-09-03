@@ -1,5 +1,7 @@
 package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 
+import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+
 public class CriterioProvincia {
     private final String claveProvincia;
 

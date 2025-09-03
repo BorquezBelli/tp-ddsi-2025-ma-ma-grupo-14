@@ -11,12 +11,12 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 
-@Repository
-public class HechoRepository implements IHechoRepository {
+
+public class HechoMemoryRepository implements IHechoRepository {
 
     private final Map<String,Hecho> hechos;
 
-    public HechoRepository() {
+    public HechoMemoryRepository() {
         hechos = new HashMap<>();
     }
 
