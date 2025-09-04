@@ -2,6 +2,7 @@ package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -11,6 +12,8 @@ import lombok.Getter;
 @Entity
 @Table(name="criterios_ciudad")
 public class CriterioDescripcion extends Criterio {
+
+    @Column(name = "descripcion")
     private final String descripcion;
 
     public CriterioDescripcion(String descripcion) {
@@ -19,6 +22,6 @@ public class CriterioDescripcion extends Criterio {
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
-        return unHecho.getDescripcion().equals(descripcion);
+        return unHecho.getDescripcion().contains(descripcion);
     }
 }

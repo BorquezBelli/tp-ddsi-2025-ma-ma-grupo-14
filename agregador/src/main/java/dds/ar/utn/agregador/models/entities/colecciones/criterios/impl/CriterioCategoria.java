@@ -10,6 +10,9 @@ import lombok.Getter;
 @Entity
 @Table(name="criterios_categoria")
 public class CriterioCategoria  extends Criterio {
+
+    @ManyToOne
+    @JoinColumn(name = "categoria_id")
     private final Categoria categoria;
 
     public CriterioCategoria(Categoria categoria) {
@@ -18,6 +21,6 @@ public class CriterioCategoria  extends Criterio {
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho) {
-        return unHecho.getCategoria().getNombre().equals(categoria.getNombre());
+        return unHecho.getCategoria().equals(this.categoria);
     }
 }

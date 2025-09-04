@@ -4,8 +4,7 @@ package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.TipoDeOrigen;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 
 
@@ -14,6 +13,8 @@ import lombok.Getter;
 @Table(name="criterios_tipo_de_origen")
 public class CriterioTipoDeOrigen extends Criterio {
 
+    @Enumerated(EnumType.STRING)
+    @Column(name="tipo_de_origen")
     private final TipoDeOrigen tipoDeOrigen;
 
     public CriterioTipoDeOrigen(TipoDeOrigen origen) {
@@ -22,6 +23,6 @@ public class CriterioTipoDeOrigen extends Criterio {
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
-        return unHecho.getTipoDeOrigen() == tipoDeOrigen;
+        return unHecho.getTipoDeOrigen().equals(tipoDeOrigen) ;
     }
 }
