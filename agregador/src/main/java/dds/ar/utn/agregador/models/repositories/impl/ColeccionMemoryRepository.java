@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 
-public class ColeccionMemoryRepository implements IColeccionRepository {
+public class ColeccionMemoryRepository {
 
     private final Map<String,Coleccion> colecciones;
 
@@ -17,22 +17,18 @@ public class ColeccionMemoryRepository implements IColeccionRepository {
         colecciones = new HashMap<>();
     }
 
-    @Override
     public Coleccion findByHandle(String handle) {
         return this.colecciones.get(handle);
     }
 
-    @Override
     public void save(Coleccion coleccion) {
-        colecciones.put(coleccion.getHandle(), coleccion);
+        colecciones.put(coleccion.getId(), coleccion);
     }
 
-    @Override
     public void delete(Coleccion coleccion) {
-        colecciones.remove(coleccion.getHandle());
+        colecciones.remove(coleccion.getId());
     }
 
-    @Override
     public List<Coleccion> findAll() {
         return colecciones.values().stream().toList();
     }

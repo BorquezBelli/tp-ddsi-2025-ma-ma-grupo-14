@@ -1,6 +1,5 @@
 package dds.ar.utn.agregador.controllers;
 
-import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CrearColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
@@ -8,7 +7,7 @@ import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+
 import org.springframework.web.bind.annotation.*;
 
 
@@ -33,8 +32,8 @@ public class ColeccionControllerAdministrativo {
     }
 
     @PutMapping()
-    public MostrarColeccionOutputDTO crearColeccion(@RequestBody CrearColeccionInputDTO) {
-        return coleccionService.crear(CrearColeccionInputDTO);
+    public MostrarColeccionOutputDTO crearColeccion(@RequestBody CrearColeccionInputDTO crearColeccionInputDTO) {
+        return coleccionService.crear(crearColeccionInputDTO);
     }
 
     @DeleteMapping("/{id}")
@@ -68,7 +67,7 @@ public class ColeccionControllerAdministrativo {
 
         CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO(); // todo como llegan los datos
 
-        return coleccionService.navegarColeccion(id, modoDeNavegacion, criteriosInputDTO);
+        return coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criteriosInputDTO);
     }
 
     @PatchMapping("/{id}/criterios")
@@ -107,13 +106,13 @@ public class ColeccionControllerAdministrativo {
         coleccionService.quitarConsenso(id,idConsenso);
     }
 
-    @PostMapping ("/{id}/{idOrigen}")
-    public void agregarOrigen(@PathVariable String id, @PathVariable String idOrigen) {
-        coleccionService.agregarOrigen(id,idOrigen);
+    @PostMapping ("/{id}/{idFuente}")
+    public void agregarOrigen(@PathVariable String id, @PathVariable Long idFuente) {
+        coleccionService.agregarFuente(id,idFuente);
     }
 
-    @DeleteMapping("/{id}/{idOrigen}")
-    public void quitarOrigen(@PathVariable String id,@PathVariable String idOrigen) {
-        coleccionService.quitarOrigen(id,idOrigen);
+    @DeleteMapping("/{id}/{idFuente}")
+    public void quitarOrigen(@PathVariable String id,@PathVariable Long idFuente) {
+        coleccionService.quitarFuente(id,idFuente);
     }
 }
