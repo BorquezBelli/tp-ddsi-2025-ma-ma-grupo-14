@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 
-public class SolicitudDeEliminacionMemoryRepository implements ISolicitudDeEliminacionRepository {
+public class SolicitudDeEliminacionMemoryRepository  {
 
     private List<SolicitudDeEliminacion> solicitudes;
 
@@ -16,29 +16,24 @@ public class SolicitudDeEliminacionMemoryRepository implements ISolicitudDeElimi
         this.solicitudes = solicitudes;
     }
 
-    @Override
-    public SolicitudDeEliminacion findById(Long id) {
+        public SolicitudDeEliminacion findById(Long id) {
         return this.solicitudes.stream().filter(s -> s.getId().equals(id)).findFirst().orElse(null);
     }
 
-    @Override
-    public void save(SolicitudDeEliminacion solicitudDeEliminacion) {
+        public void save(SolicitudDeEliminacion solicitudDeEliminacion) {
         solicitudDeEliminacion.setId((long) this.solicitudes.size());
         this.solicitudes.add(solicitudDeEliminacion);
     }
 
-    @Override
-    public void delete(SolicitudDeEliminacion solicitudDeEliminacion) {
+        public void delete(SolicitudDeEliminacion solicitudDeEliminacion) {
         this.solicitudes.remove(solicitudDeEliminacion);
     }
 
-    @Override
-    public List<SolicitudDeEliminacion> findAll() {
+        public List<SolicitudDeEliminacion> findAll() {
         return solicitudes;
     }
 
-    @Override
-    public List<SolicitudDeEliminacion> findByEstado(EstadoDeSolicitud estado) {
+       public List<SolicitudDeEliminacion> findByEstado(EstadoDeSolicitud estado) {
         return List.of();
     }
 }

@@ -94,8 +94,8 @@ public class Fuente {
                 .block();
     }
 
-    public void eliminarHecho(Long id) {
-        String uri = String.format("hechos/%d", id);
+    public void eliminarHecho(String id) {
+        String uri = String.format("hechos/%s", id);
         webClient.delete()
                 .uri(uri)
                 .retrieve()
@@ -187,6 +187,10 @@ public class Fuente {
     }
 
     public List<Hecho> navegarColeccionMetamapa(String id, IModoDeNavegacion modoDeNavegacion, List<Criterio> criteriosFiltro) {
+        return null;
+    }
+
+    public Hecho pedirHechoMetamapa(String id){
         return null;
     }
 }

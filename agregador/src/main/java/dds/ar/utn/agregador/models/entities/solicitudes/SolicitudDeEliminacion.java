@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.models.entities.solicitudes;
 
+import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -37,6 +38,13 @@ public class SolicitudDeEliminacion {
     @Column(name="estado",nullable = false)
     private EstadoDeSolicitud estado;
 
+    @Column(name="es_spam")
+    private Boolean esSpam;
+
+    @ManyToOne
+    @JoinColumn(name = "fuente_proxy_id")
+    private Fuente fuenteProxy;
+
     public static SolicitudDeEliminacion of(String idHecho, String justificacion){
         return builder()
                 .idDeHecho(idHecho)
@@ -46,7 +54,7 @@ public class SolicitudDeEliminacion {
                 .build();
     }
 
-    public boolean evaluarSolicitud(Boolean fueAceptada,String nombreDeEvaluador){
+    public Boolean evaluarSolicitud(Boolean fueAceptada,String nombreDeEvaluador){
         this.fechaYHoraDeEvaluacion = LocalDateTime.now();
         this.nombreDeEvaluador = nombreDeEvaluador;
 

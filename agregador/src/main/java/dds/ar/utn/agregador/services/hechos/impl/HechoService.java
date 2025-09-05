@@ -21,7 +21,6 @@ import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.hechos.IHechoService;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForConsensoScheduler;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForHechoScheduler;
-import dds.ar.utn.agregador.services.hechos.IHechoServiceForSolicitudService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -39,7 +38,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 
 @Service
-public class HechoService implements IHechoService, IHechoServiceForSolicitudService, IHechoServiceForHechoScheduler, IHechoServiceForConsensoScheduler {
+public class HechoService implements IHechoService, IHechoServiceForHechoScheduler, IHechoServiceForConsensoScheduler {
 
     @Autowired
     private IHechoRepository hechoRepository;

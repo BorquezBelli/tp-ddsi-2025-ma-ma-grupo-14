@@ -6,4 +6,5 @@ import lombok.Data;
 public class SolicitudInputDTO {
     private String justificacion;
     private String idDeHecho;
+    private Long idFuenteProxy;
 }

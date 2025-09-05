@@ -2,6 +2,7 @@ package dds.ar.utn.agregador.models.entities.hechos;
 
 import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
+import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.*;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
@@ -80,6 +81,10 @@ public class Hecho {
     @CollectionTable(name = "hecho_consenso", joinColumns = @JoinColumn(name = "hecho_id",referencedColumnName="id"))
     @Column(name = "consenso")
     private Set<Consenso> consensos;
+
+    @ManyToOne
+    @JoinColumn(name = "fuente_id", nullable = false)
+    private Fuente fuente;
 
     public static Hecho of(String titulo, String descripcion, Categoria categoria, Double latitud, Double longitud, LocalDate fechaAcontecimiento, ContenidoMultimedia contenidoMultimedia, LocalDateTime fechaDeReporte, String contribuyente) {
         return builder()

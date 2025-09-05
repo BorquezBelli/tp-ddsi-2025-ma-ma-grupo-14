@@ -8,7 +8,7 @@ import java.util.List;
 public interface ISolicitudDeEliminacionService {
 
     public SolicitudOutputDTO crear(SolicitudInputDTO solicitudInputDTO);
-    public void evaluar(Long id,boolean evaluacion,String nombreEvaluador);
+    public Void evaluar(Long id,Boolean evaluacion,String nombreEvaluador);
     public SolicitudOutputDTO findById(Long id);
     public List<SolicitudOutputDTO> findAll();
 }

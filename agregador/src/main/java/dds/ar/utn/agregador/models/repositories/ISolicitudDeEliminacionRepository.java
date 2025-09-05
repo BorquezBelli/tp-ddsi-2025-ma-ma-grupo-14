@@ -8,4 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface ISolicitudDeEliminacionRepository extends JpaRepository<SolicitudDeEliminacion, Long> {
+
+    SolicitudDeEliminacion findSolicitudDeEliminacionById(Long id);
 }

@@ -9,4 +9,6 @@ import java.util.Set;
 public interface IHechoRepository extends JpaRepository<Hecho, String> {
 
     Set<Hecho> findByEliminado(Boolean eliminada);
+
+    Hecho findHechoById(String id);
 }
