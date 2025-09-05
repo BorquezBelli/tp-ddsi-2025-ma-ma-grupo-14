@@ -6,4 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface IColeccionRepository extends JpaRepository<Coleccion,String> {
 
+    Coleccion findColeccionById(String id);
 }

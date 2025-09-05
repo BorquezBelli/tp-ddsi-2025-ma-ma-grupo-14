@@ -7,6 +7,7 @@ import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -25,38 +26,19 @@ public class ColeccionControllerAdministrativo {
         return coleccionService.findAll();
     }
 
-    @GetMapping("/{handle}")
-    public ColeccionOutputDTO findByHandle(@PathVariable String handle) {
-        return coleccionService.findByHandle(handle);
+    @GetMapping("/{id}")
+    public ColeccionOutputDTO findById(@PathVariable String id, @RequestParam(required = false) Long idFuenteProxy) {
+        return coleccionService.findById(id,idFuenteProxy); //para qué es este endpoint?
     }
 
     @PutMapping()
-    public ColeccionOutputDTO crearColeccion(
-            @RequestBody ColeccionInputDTO coleccionInputDTO,
-            @RequestParam(required = false) String categoria,
-            @RequestParam(required = false) String descripcion,
-            @RequestParam(value = "etiqueta", required = false) Set<String> etiquetas,
-            @RequestParam(required = false) String fechaAcontecimientoDesde,
-            @RequestParam(required = false) String fechaAcontecimientoHasta,
-            @RequestParam(required = false) String fechaReporteDesde,
-            @RequestParam(required = false) String fechaReporteHasta,
-
-            @RequestParam(required = false) String titulo,
-            @RequestParam(required = false) Double latitud,
-            @RequestParam(required = false) Double longitud
-    ){
-
-        if(latitud == null ^ longitud == null)
-            return null; //todo devolver excepcion que se especifico longitud pero no latitud y viceversa
-
-        CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO(titulo,categoria,descripcion,etiquetas,fechaAcontecimientoDesde,fechaAcontecimientoHasta,fechaReporteDesde,fechaReporteHasta,latitud,longitud);
-
-        return coleccionService.crear(coleccionInputDTO,criteriosInputDTO);
+    public MostrarColeccionOutputDTO crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO){
+        return coleccionService.crear(coleccionInputDTO);
     }
 
-    @DeleteMapping("/{handle}")
-    public void eliminarColeccion(@PathVariable String handle) {
-        coleccionService.eliminar(handle);
+    @DeleteMapping("/{id}")
+    public void eliminarColeccion(@PathVariable String id,  @RequestParam(required = false) Long idFuenteProxy) {
+        coleccionService.eliminar(id,idFuenteProxy);
     }
 
     @GetMapping("/{handle}/hechos")

@@ -30,6 +30,8 @@ public class Coleccion {
     @Column(name="descripcion")
     private String descripcion;
 
+    @Column(name ="eliminada")
+    private Boolean eliminada;
     //MANY TO MANY UNIDIRECCIONAL
     @ManyToMany
     @JoinTable(
@@ -53,6 +55,8 @@ public class Coleccion {
     )
     private List<Fuente> fuentes;
 
+    private Fuente fuenteProxyDeOrigen;
+
     //ONE TO MANY UNIDIRECCIONAL
     @Enumerated(EnumType.STRING)
     @ElementCollection()
@@ -62,9 +66,8 @@ public class Coleccion {
     @Column(name = "consenso")
     private List<Consenso> consensosNecesarios;
 
-    public static Coleccion of(String id, String titulo, String descripcion) {
+    public static Coleccion of( String titulo, String descripcion) {
         return Coleccion.builder()
-                .id(id)
                 .titulo(titulo)
                 .descripcion(descripcion)
                 .criteriosDePertenencia(new ArrayList<>())
@@ -178,6 +181,10 @@ public class Coleccion {
 
     public List<Hecho> filtrarPorOrigenes(List<Hecho> hechos){
         return hechos.stream().filter(hecho-> origenesAsociados.contains(hecho.getOrigen())).toList();
+    }
+
+    public void marcarEliminada(){
+        eliminada=true;
     }
 
 }

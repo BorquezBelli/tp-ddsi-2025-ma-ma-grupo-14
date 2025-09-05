@@ -4,6 +4,7 @@ import dds.ar.utn.agregador.models.dto.externals.inputs.HechoInputDTOExternal;
 import dds.ar.utn.agregador.models.dto.externals.outputs.ConsensoEvaluado;
 import dds.ar.utn.agregador.models.dto.externals.outputs.HechoAEvaluarConsenso;
 import dds.ar.utn.agregador.models.dto.externals.outputs.ListaDeConsensosEvaluados;
+import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
 import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
@@ -18,6 +19,7 @@ import reactor.core.publisher.Mono;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 @NoArgsConstructor
@@ -167,5 +169,17 @@ public class Fuente {
         hecho.setId(String.format("%d-%d",this.id,hechoInputDTOExternal.getIdDeHechoEnFuente()));
 
         return hecho;
+    }
+
+
+    public List<Coleccion> pedirColeccionesMetamapaVacias(){
+        if(tipo == TipoDeFuente.PROXY){
+            //todo pedir colecciones metamappa SIN HECHOS, solo queremos mostrarlas
+        }
+        return new ArrayList<>();// ESTA VACIA
+    }
+
+    public void eliminarColeccionMetamapa(String id){
+        return;
     }
 }
