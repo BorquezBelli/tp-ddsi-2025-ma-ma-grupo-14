@@ -43,8 +43,8 @@ public class Hecho {
     @Column(name = "eliminado", nullable = false)
     private Boolean eliminado;
 
-    @Column(name = "modificado_en_agregador", nullable = false)
-    private Boolean modificadoEnAgregador;
+    @Column(name = "debe_recalcularse_en_todas_las_colecciones", nullable = false)
+    private Boolean debeRecalcularseEnTodasLasColecciones;
 
     @Column(name = "contribuyente")
     private String contribuyente;

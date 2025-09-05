@@ -5,6 +5,7 @@ import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import dds.ar.utn.agregador.models.entities.hechos.TipoDeOrigen;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -39,7 +40,7 @@ public class Coleccion {
             joinColumns = @JoinColumn(name = "coleccion_id",referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "hecho_id",referencedColumnName = "id")
     )
-    private List<Hecho> hechos;
+    private Set<Hecho> hechos;
 
     //ONE TO MANY UNI-DIRECCIONAL
     @OneToMany
@@ -67,13 +68,16 @@ public class Coleccion {
     @Column(name = "consenso")
     private Set<Consenso> consensosNecesarios;
 
+    @Column(name="debe_actualizarse_por_completo")
+    private Boolean debeActualizarsePorCompleto;
+
     public static Coleccion of( String titulo, String descripcion) {
         return Coleccion.builder()
                 .titulo(titulo)
                 .descripcion(descripcion)
                 .criteriosDePertenencia(new ArrayList<>())
                 .fuentes(new HashSet<>())
-                .hechos(new ArrayList<>())
+                .hechos(new HashSet<>())
                 .consensosNecesarios(new HashSet<>())
                 .build();
     }
@@ -89,7 +93,7 @@ public class Coleccion {
 
     public List<Hecho> obtenerHechos(List<Criterio> criteriosFiltro){
 
-        List<Hecho> hechosPersistidos = this.hechos;
+        Set<Hecho> hechosPersistidos = this.hechos;
         List<Hecho> hechosNoPersistidos = obtenerHechosDeOrigen(TipoDeOrigen.METAMAPA).stream().filter(hecho -> this.criteriosDePertenencia.stream().allMatch(hecho::cumple)).toList();
         //todo lo que hacemos es obtener los hechos de metamapa y despues los filtramos, NO, hay que mandarle los filtros, que el los filtra y nosotros simplemente recibirlos.
 
@@ -157,32 +161,12 @@ public class Coleccion {
         hechos.clear();
     }
 
-    public Boolean debeRecalcularPorCompleto(){
-        return this.cambioDeCriterios() || this.cambioDeOrigenes();
-    }
-
-    private Boolean cambioDeCriterios(){
-        if(criteriosDePertenenciaModificados){
-            criteriosDePertenenciaModificados = false;
-            return true;
-        }
-        return false;
-    }
-
-    private Boolean cambioDeOrigenes(){
-        if(origenesModificados){
-            criteriosDePertenenciaModificados = false;
-            return true;
-        }
-        return false;
-    }
-
-    public void calcularHechos(List<Hecho> hechos){
+    public void calcularHechos(Set<Hecho> hechos){
         this.filtrarPorOrigenes(hechos).forEach(this::agregarHechoSiCumpleCriterios);
     }
 
-    public List<Hecho> filtrarPorOrigenes(List<Hecho> hechos){
-        return hechos.stream().filter(hecho-> origenesAsociados.contains(hecho.getOrigen())).toList();
+    public Set<Hecho> filtrarPorFuentes(List<Hecho> hechos){
+        return null;
     }
 
     public void marcarEliminada(){
@@ -191,6 +175,14 @@ public class Coleccion {
 
     public void vaciarCriterios(){
         return;
+    }
+
+    public void quitarHechosARecalcular(){
+        hechos.forEach(h -> {
+            if(h.getDebeRecalcularseEnTodasLasColecciones()){
+                hechos.remove(h);
+            }
+        });
     }
 
 }

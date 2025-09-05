@@ -34,9 +34,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -57,7 +59,8 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     @Override
     public List<MostrarColeccionOutputDTO> findAll() {
 
-        List<Coleccion> coleccionesPersistidas = this.coleccionRepository.findAll();
+        List<Coleccion> coleccionesPersistidas = this.coleccionRepository.findByEliminada(Boolean.FALSE);
+
         List<Fuente> fuentesProxy = this.fuenteRepository.findByTipo(TipoDeFuente.PROXY);
 
         List<Coleccion> coleccionesMetamappa = fuentesProxy.stream().flatMap(f -> f.pedirColeccionesMetamapaVacias().stream()).toList();
@@ -285,29 +288,27 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public Mono<Void> actualizarColecciones() {
-        List<Coleccion> colecciones = coleccionRepository.findAll();
-        List<Hecho> todosLosHechosNoEliminadosDelRepositorio= hechoRepository.findByEliminado(false);
-        List<Hecho> todosLosHechosNoEliminadosDelRepositorioNuevosOModificados = todosLosHechosNoEliminadosDelRepositorio.stream().filter(Hecho::modificadoEnAgregador).toList();
+    public Void actualizarColecciones() {
 
-        return Flux.fromStream(colecciones.stream())
-                .flatMap(c->{
-                    if(c.debeRecalcularPorCompleto()){
-                        c.vaciar();
-                        c.calcularHechos(todosLosHechosNoEliminadosDelRepositorio);
-                        coleccionRepository.save(c);
-                    }else{
-                        c.calcularHechos(todosLosHechosNoEliminadosDelRepositorioNuevosOModificados);
-                        coleccionRepository.save(c);
-                    }
-                    return Mono.empty();
-                })
-                .onErrorResume(e->{
-                    //todo loggeamos la operacion
-                    return Mono.empty();
-                })
-                .then();
+        List<Coleccion> colecciones = this.coleccionRepository.findByEliminada(Boolean.FALSE);
+        Set<Hecho> hechos = this.hechoRepository.findByEliminado(Boolean.FALSE);
+        Set<Hecho> hechosRecalculablesEnTodasLasColecciones = hechos.stream().filter(Hecho::getDebeRecalcularseEnTodasLasColecciones).collect(Collectors.toSet());
 
+        colecciones.forEach(c -> {
+            if(c.getDebeActualizarsePorCompleto()){
+                c.vaciar();
+                c.calcularHechos(hechos);//LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
+                coleccionRepository.save(c);
+                c.setDebeActualizarsePorCompleto(Boolean.FALSE);
+            }else{
+                c.quitarHechosARecalcular();
+                c.calcularHechos(hechosRecalculablesEnTodasLasColecciones);//NUEVOS O MODIFICADOS EN REPO // LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
+                        //si alguno ya pertencia, no hay problema, si no pertencia,ahora pertenece
+                coleccionRepository.save(c);
+            }
+        });
+
+        return null;
     }
 
     public void aplicarAlgoritmos(Hecho hecho, List<Fuente>fuentes) {
