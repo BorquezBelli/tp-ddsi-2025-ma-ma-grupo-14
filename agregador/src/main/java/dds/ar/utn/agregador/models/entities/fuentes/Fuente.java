@@ -6,6 +6,8 @@ import dds.ar.utn.agregador.models.dto.externals.outputs.HechoAEvaluarConsenso;
 import dds.ar.utn.agregador.models.dto.externals.outputs.ListaDeConsensosEvaluados;
 import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
 import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
+import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IModoDeNavegacion;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
@@ -27,7 +29,8 @@ import java.util.List;
 @Builder
 @Getter
 @Setter
-
+@Entity
+@Table(name="fuentes")
 public class Fuente {
 
     @Id
@@ -181,5 +184,9 @@ public class Fuente {
 
     public void eliminarColeccionMetamapa(String id){
         return;
+    }
+
+    public List<Hecho> navegarColeccionMetamapa(String id, IModoDeNavegacion modoDeNavegacion, List<Criterio> criteriosFiltro) {
+        return null;
     }
 }

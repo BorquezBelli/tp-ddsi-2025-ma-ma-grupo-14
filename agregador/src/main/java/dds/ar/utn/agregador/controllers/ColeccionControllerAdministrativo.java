@@ -1,6 +1,7 @@
 package dds.ar.utn.agregador.controllers;
 
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
+import dds.ar.utn.agregador.models.dto.inputs.CrearColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
@@ -32,8 +33,8 @@ public class ColeccionControllerAdministrativo {
     }
 
     @PutMapping()
-    public MostrarColeccionOutputDTO crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO){
-        return coleccionService.crear(coleccionInputDTO);
+    public MostrarColeccionOutputDTO crearColeccion(@RequestBody CrearColeccionInputDTO) {
+        return coleccionService.crear(CrearColeccionInputDTO);
     }
 
     @DeleteMapping("/{id}")
@@ -41,9 +42,10 @@ public class ColeccionControllerAdministrativo {
         coleccionService.eliminar(id,idFuenteProxy);
     }
 
-    @GetMapping("/{handle}/hechos")
+    @GetMapping("/{id}/hechos")
     public List<HechoOutputDTO> navegarColeccion(
-            @PathVariable String handle,
+            @PathVariable String id,
+            @RequestParam(required = false) Long idFuenteProxy,
             @RequestParam String modoDeNavegacion,
             @RequestParam(required = false) String titulo,
             @RequestParam(required = false) String categoria,
@@ -54,20 +56,24 @@ public class ColeccionControllerAdministrativo {
             @RequestParam(required = false) String fechaReporteDesde,
             @RequestParam(required = false) String fechaReporteHasta,
             @RequestParam(required = false) Double latitud,
-            @RequestParam(required = false) Double longitud
+            @RequestParam(required = false) Double longitud,
+            @RequestParam(required = false) String provincia,
+            @RequestParam(required = false) String ciudad,
+            @RequestParam(required = false) String municipio,
+            @RequestParam(required = false) String pais
     ) {
 
         if(latitud == null ^ longitud == null)
             return null; //todo devolver excepcion que se especifico longitud pero no latitud y viceversa
 
-        CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO(titulo,categoria,descripcion,etiquetas,fechaAcontecimientoDesde,fechaAcontecimientoHasta,fechaReporteDesde,fechaReporteHasta,latitud,longitud);
+        CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO(); // todo como llegan los datos
 
-        return coleccionService.navegarColeccion(handle, modoDeNavegacion, criteriosInputDTO);
+        return coleccionService.navegarColeccion(id, modoDeNavegacion, criteriosInputDTO);
     }
 
-    @PatchMapping("/{handle}/criterios")
+    @PatchMapping("/{id}/criterios")
     public void establecerCriterios(
-            @PathVariable String handle,
+            @PathVariable String id,
             @RequestParam(required = false) String titulo,
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String descripcion,
@@ -86,28 +92,28 @@ public class ColeccionControllerAdministrativo {
         if(titulo == null && categoria == null && descripcion == null && etiquetas == null && fechaAcontecimientoDesde == null && fechaAcontecimientoHasta == null && fechaReporteDesde == null && fechaReporteHasta == null && latitud == null && longitud == null)
             return ;//todo tirar excepcion de: se debe proporcionar por lo menos 1 criterio
 
-        CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO(titulo,categoria,descripcion,etiquetas,fechaAcontecimientoDesde,fechaAcontecimientoHasta,fechaReporteDesde,fechaReporteHasta,latitud,longitud);
+        CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO();
 
-        coleccionService.establecerCriteriosDePertenencia(handle,criteriosInputDTO);
+        coleccionService.establecerCriteriosDePertenencia(id,criteriosInputDTO);
     }
 
-    @PostMapping ("/{handle}/consensos/{idConsenso}")
-    public void agregarConsenso(@PathVariable String handle, @PathVariable String idConsenso) {
-        coleccionService.agregarConsenso(handle,idConsenso);
+    @PostMapping ("/{id}/consensos/{idConsenso}")
+    public void agregarConsenso(@PathVariable String id, @PathVariable String idConsenso) {
+        coleccionService.agregarConsenso(id,idConsenso);
     }
 
-    @DeleteMapping("/{handle}/consensos/{idConsenso}")
-    public void quitarConsenso(@PathVariable String handle,@PathVariable String idConsenso) {
-        coleccionService.quitarConsenso(handle,idConsenso);
+    @DeleteMapping("/{id}/consensos/{idConsenso}")
+    public void quitarConsenso(@PathVariable String id,@PathVariable String idConsenso) {
+        coleccionService.quitarConsenso(id,idConsenso);
     }
 
-    @PostMapping ("/{handle}/consensos/{idOrigen}")
-    public void agregarOrigen(@PathVariable String handle, @PathVariable String idOrigen) {
-        coleccionService.agregarOrigen(handle,idOrigen);
+    @PostMapping ("/{id}/{idOrigen}")
+    public void agregarOrigen(@PathVariable String id, @PathVariable String idOrigen) {
+        coleccionService.agregarOrigen(id,idOrigen);
     }
 
-    @DeleteMapping("/{handle}/consensos/{idOrigen}")
-    public void quitarOrigen(@PathVariable String handle,@PathVariable String idOrigen) {
-        coleccionService.quitarOrigen(handle,idOrigen);
+    @DeleteMapping("/{id}/{idOrigen}")
+    public void quitarOrigen(@PathVariable String id,@PathVariable String idOrigen) {
+        coleccionService.quitarOrigen(id,idOrigen);
     }
 }

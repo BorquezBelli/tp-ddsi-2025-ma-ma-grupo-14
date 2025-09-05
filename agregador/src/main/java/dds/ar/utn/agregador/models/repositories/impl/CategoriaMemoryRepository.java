@@ -9,7 +9,7 @@ import java.util.Map;
 import java.text.Normalizer;
 
 
-public class CategoriaMemoryRepository implements ICategoriaRepository {
+public class CategoriaMemoryRepository {
 
     private final Map<String,Categoria> categorias;
 
@@ -17,27 +17,22 @@ public class CategoriaMemoryRepository implements ICategoriaRepository {
         this.categorias = new HashMap<>();
     }
 
-    @Override
     public Categoria findByNombre(String nombre) {
         return categorias.get(this.normalizeString(nombre));
     }
 
-    @Override
     public void save(String nombre) {
         categorias.computeIfAbsent(this.normalizeString(nombre),Categoria::of);
     }
 
-    @Override
     public void delete(String nombre) {
         categorias.remove(this.normalizeString(nombre));
     }
 
-    @Override
     public Collection<Categoria> findAll() {
         return categorias.values();
     }
 
-    @Override
     public Categoria findByNameAndSaveIfNotExist(String nombre){
         Categoria categoria = this.findByNombre(nombre);
         if(categoria == null){ //si no encuentra una categoria con ese nombre, ¿ que hacemos?

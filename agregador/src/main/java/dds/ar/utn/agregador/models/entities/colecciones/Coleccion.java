@@ -53,8 +53,9 @@ public class Coleccion {
             joinColumns = @JoinColumn(name = "coleccion_id",referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "fuente_id",referencedColumnName = "id")
     )
-    private List<Fuente> fuentes;
+    private Set<Fuente> fuentes;
 
+    @Transient  //esto es para que no se persista este atributo
     private Fuente fuenteProxyDeOrigen;
 
     //ONE TO MANY UNIDIRECCIONAL
@@ -64,15 +65,16 @@ public class Coleccion {
             joinColumns = @JoinColumn(name = "coleccion_id",referencedColumnName="id")
     )
     @Column(name = "consenso")
-    private List<Consenso> consensosNecesarios;
+    private Set<Consenso> consensosNecesarios;
 
     public static Coleccion of( String titulo, String descripcion) {
         return Coleccion.builder()
                 .titulo(titulo)
                 .descripcion(descripcion)
                 .criteriosDePertenencia(new ArrayList<>())
-                .fuentes(new ArrayList<>())
+                .fuentes(new HashSet<>())
                 .hechos(new ArrayList<>())
+                .consensosNecesarios(new HashSet<>())
                 .build();
     }
 
@@ -141,13 +143,13 @@ public class Coleccion {
         consensosNecesarios.remove(consenso);
     }
 
-    public void agregarOrigen(Origen origen){
-        origenesAsociados.add(origen);
+    public void agregarFuente(Fuente fuente){
+        fuentes.add(fuente);
         this.setOrigenesModificados(true);
     }
 
-    public void quitarOrigen(Origen origen){
-        origenesAsociados.remove(origen);
+    public void quitarFuente(Fuente fuente){
+        fuentes.remove(fuente);
         this.setOrigenesModificados(true);
     }
 
@@ -185,6 +187,10 @@ public class Coleccion {
 
     public void marcarEliminada(){
         eliminada=true;
+    }
+
+    public void vaciarCriterios(){
+        return;
     }
 
 }

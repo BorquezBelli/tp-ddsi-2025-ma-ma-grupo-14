@@ -35,7 +35,7 @@ public class Hecho {
     private String descripcion;
 
     @Column(name = "fecha_acontecimiento", nullable = false)
-    private LocalDate fechaAcontecimiento;
+    private LocalDateTime fechaAcontecimiento;
 
     @Column(name = "fecha_reporte", nullable = false)
     private LocalDateTime fechaReporte;
@@ -73,13 +73,13 @@ public class Hecho {
 
     @ElementCollection
     @CollectionTable(name = "hecho_etiquetas", joinColumns = @JoinColumn(name = "hecho_id"))
-    private List<Etiqueta> etiquetas;
+    private Set<Etiqueta> etiquetas;
 
     @Enumerated(EnumType.STRING)
     @ElementCollection
     @CollectionTable(name = "hecho_consenso", joinColumns = @JoinColumn(name = "hecho_id",referencedColumnName="id"))
     @Column(name = "consenso")
-    private List<Consenso> consensos;
+    private Set<Consenso> consensos;
 
     public static Hecho of(String titulo, String descripcion, Categoria categoria, Double latitud, Double longitud, LocalDate fechaAcontecimiento, ContenidoMultimedia contenidoMultimedia, LocalDateTime fechaDeReporte, String contribuyente) {
         return builder()
@@ -137,4 +137,3 @@ public class Hecho {
     }
 
 }
-
