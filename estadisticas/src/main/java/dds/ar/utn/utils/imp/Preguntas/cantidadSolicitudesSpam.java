@@ -1,8 +1,8 @@
-package dds.ar.utn.RealizadorDeConsultas.Preguntas;
+package dds.ar.utn.utils.imp.Preguntas;
 
 
 
-import dds.ar.utn.models.entities.Repositories.ISolicitudDeEliminacionRepository;
+import dds.ar.utn.models.repositories.ISolicitudDeEliminacionRepository;
 import dds.ar.utn.models.entities.Respuestas.Respuesta;
 import dds.ar.utn.models.entities.Respuestas.TipoPregunta;
 

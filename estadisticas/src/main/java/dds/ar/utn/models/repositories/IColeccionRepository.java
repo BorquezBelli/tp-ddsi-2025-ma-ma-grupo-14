@@ -1,4 +1,4 @@
-package dds.ar.utn.models.entities.Repositories;
+package dds.ar.utn.models.repositories;
 
 
 import dds.ar.utn.models.entities.Coleccion;

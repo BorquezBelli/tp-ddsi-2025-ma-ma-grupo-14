@@ -1,10 +1,10 @@
-package dds.ar.utn.RealizadorDeConsultas.Preguntas;
+package dds.ar.utn.utils.imp.Preguntas;
 
 
 
 import dds.ar.utn.models.entities.Categoria;
-import dds.ar.utn.models.entities.Repositories.ICategoriaRepository;
-import dds.ar.utn.models.entities.Repositories.IHechoRepository;
+import dds.ar.utn.models.repositories.ICategoriaRepository;
+import dds.ar.utn.models.repositories.IHechoRepository;
 import dds.ar.utn.models.entities.Respuestas.Respuesta;
 import dds.ar.utn.models.entities.Respuestas.TipoPregunta;
 

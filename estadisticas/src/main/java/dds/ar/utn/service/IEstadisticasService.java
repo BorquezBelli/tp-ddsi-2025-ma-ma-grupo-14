@@ -10,4 +10,5 @@ public interface IEstadisticasService {
     String buscarProvinciaConMasHechosDeCategoria(String categoria);
     String buscarHoraConMasHechosDeCategoria(String categoria);
     String buscarCantidadDeSolicitudesDeEliminacionSpam();
+    String generarArchivoCSV();
 }

@@ -1,8 +1,8 @@
 package dds.ar.utn.schedulers;
 
 
-import dds.ar.utn.RealizadorDeConsultas.Preguntas.IPregunta;
-import dds.ar.utn.models.entities.Repositories.IRespuestaRepository;
+import dds.ar.utn.utils.imp.Preguntas.IPregunta;
+import dds.ar.utn.models.repositories.IRespuestaRepository;
 import dds.ar.utn.models.entities.Respuestas.Respuesta;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;

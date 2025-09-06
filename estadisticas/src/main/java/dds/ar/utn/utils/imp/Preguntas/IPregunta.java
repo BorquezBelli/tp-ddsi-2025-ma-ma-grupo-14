@@ -1,4 +1,4 @@
-package dds.ar.utn.RealizadorDeConsultas.Preguntas;
+package dds.ar.utn.utils.imp.Preguntas;
 
 
 import dds.ar.utn.models.entities.Respuestas.Respuesta;

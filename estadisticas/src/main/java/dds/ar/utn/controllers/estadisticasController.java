@@ -1,11 +1,11 @@
 package dds.ar.utn.controllers;
 
 import dds.ar.utn.service.IEstadisticasService;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.core.io.*;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
+import java.io.*;
+import java.nio.file.*;
 
 @RestController
 @RequestMapping("/estadisticas")
@@ -43,5 +43,26 @@ public class estadisticasController {
     public ResponseEntity<String> cantidadSolicitudesEliminacionSpam(){
         String respuesta = estadisticasService.buscarCantidadDeSolicitudesDeEliminacionSpam();
         return ResponseEntity.ok(respuesta);
+    }
+
+    @GetMapping(value = "/generar-csv", produces = "text/csv")
+    public ResponseEntity<Resource> generarArchivoCSV() {
+        try {
+            String rutaArchivo = estadisticasService.generarArchivoCSV();
+            File file = new File(rutaArchivo);
+            Path path = file.toPath();
+            Resource resource = new UrlResource(path.toUri());
+            if (resource.exists() && resource.isReadable()) {
+                String nombreArchivo = file.getName();
+                return ResponseEntity.ok()
+                        .contentType(MediaType.parseMediaType("text/csv"))
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + nombreArchivo + "\"")
+                        .body(resource);
+            } else {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 }
