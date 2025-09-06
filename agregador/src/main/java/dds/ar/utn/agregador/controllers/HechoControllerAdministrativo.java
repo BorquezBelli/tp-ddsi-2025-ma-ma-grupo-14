@@ -28,13 +28,8 @@ public class HechoControllerAdministrativo {
     }
 
     @GetMapping("/{id}")
-    public HechoOutputDTO findById(@PathVariable String id) {
-        return hechoService.buscarHechoDTOPorId(id);
-    }
-
-    @PutMapping
-    public HechoOutputDTO crear(@RequestBody HechoInputDTO hechoInputDTO) {
-        return hechoService.crearHechoManualmente(hechoInputDTO);
+    public HechoOutputDTO findById(@PathVariable String id, @RequestParam(required = false) Long idFuenteProxy) {
+        return hechoService.buscarHechoDTOPorId(id,idFuenteProxy);
     }
 
 }

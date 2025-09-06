@@ -10,7 +10,7 @@ import java.util.List;
 public interface IHechoService {
 
     public void etiquetar(String id, EtiquetaInputDTO etiquetaOutputDTO );
-    public HechoOutputDTO buscarHechoDTOPorId(String id);
+    public HechoOutputDTO buscarHechoDTOPorId(String id, Long idFuenteProxy);
     public HechoOutputDTO crearHechoManualmente(HechoInputDTO hechoInputDTO);
     public Mono<List<HechoOutputDTO>> buscarTodosLosHechosDTOActuales();//este es para el visualizador
     //buscar hechos persistidos y filtrar por eliminado

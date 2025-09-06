@@ -2,18 +2,14 @@ package dds.ar.utn.agregador.services.hechos.impl;
 
 import dds.ar.utn.agregador.models.dto.externals.outputs.ConsensoEvaluado;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.HechoInputDTO;
+
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.entities.colecciones.consensos.ProcesoDeConsenso;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.tipoContenidoMultimedia;
-import dds.ar.utn.agregador.models.entities.origenes.Origen;
-import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
+import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
@@ -28,11 +24,6 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import org.springframework.beans.factory.annotation.Value;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -52,11 +43,6 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     // seria:
     //intenta recuperar las fuentes, si no podes, si es null, levantalas del archivo y guardalas en en el repo
 
-
-
-    @Autowired
-    private OrigenRepository origenRepository;
-
     private final ProcesoDeConsenso procesoDeConsenso;
 
     private final AtomicLong manualIdGenerator = new AtomicLong(1);
@@ -70,7 +56,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
     @Override
     public void etiquetar(String id, EtiquetaInputDTO etiquetaOutputDTO) {
-        Hecho hecho = hechoRepository.findById(id);
+        Hecho hecho = hechoRepository.findHechoById(id);
         if (hecho == null)
             throw new HechoInvalidoException(String.format("No se puede etiquetar el hecho %s ", id));
 
@@ -78,37 +64,6 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         hechoRepository.save(hecho);
     }
 
-    @Override
-    public HechoOutputDTO crearHechoManualmente(HechoInputDTO hechoInputDTO) {
-
-        Long generatedId = manualIdGenerator.incrementAndGet();
-
-        Origen origenManual = origenRepository.findById("manual");
-
-        if (origenManual==null) {
-            origenManual =  Origen.of("Origen Manual","manual",TipoDeOrigen.MANUAL,null);
-            origenRepository.save(origenManual);
-        }
-
-        Hecho hecho = Hecho.of(
-                hechoInputDTO.getTitulo(),
-                hechoInputDTO.getDescripcion(),
-                categoriaRepository.findByNameAndSaveIfNotExist(hechoInputDTO.getCategoria()),
-                Coordenada.of(hechoInputDTO.getLatitud(),hechoInputDTO.getLongitud()),
-                LocalDate.parse(hechoInputDTO.getFecha(),DateTimeFormatter.ofPattern("yyyy-MM-dd")),
-                ContenidoMultimedia.of(tipoContenidoMultimedia.valueOf(hechoInputDTO.getTipoContenidoMultimedia()),hechoInputDTO.getPath()),
-                LocalDateTime.parse(hechoInputDTO.getFecha(),DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss")),
-                origenManual,
-                new ArrayList<>(),
-                hechoInputDTO.getNombreAdminsitrador()
-        );
-
-        hecho.setId(String.format("%s-%d",hecho.getOrigen().getId(),generatedId));
-
-        hechoRepository.save(hecho);
-
-        return HechoOutputDTO.of(hecho);
-    }
 
     @Override
     public Mono<Void> actualizarRepositorio() { //esta bien que devuelva mono porque lo usa un scheduler
@@ -146,8 +101,20 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     }
 
     @Override
-    public HechoOutputDTO buscarHechoDTOPorId(String id) {
-        Hecho hecho = this.buscarHecho(id);
+    public HechoOutputDTO buscarHechoDTOPorId(String id,Long idFuenteProxy) {
+        Hecho hecho = null;
+        if(idFuenteProxy != null){
+            Fuente fuente = fuenteRepository.findFuenteById(idFuenteProxy);
+            if(fuente == null)
+                throw new FuenteNoExisteException(String.format("No existe la fuente de id %d ", idFuenteProxy));
+            hecho = fuente.pedirHechoMetamapa(id);
+            if(hecho == null)
+                throw new HechoInvalidoException(String.format("No existe el hecho de id %s en la fuente %d ",id,idFuenteProxy));
+        }else{
+            hecho = hechoRepository.findHechoById(id);
+            if(hecho == null)
+                throw new HechoInvalidoException(String.format("No existe el hecho de id %s",id));
+        }
         return HechoOutputDTO.of(hecho);
     }
 
@@ -251,26 +218,5 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
     }
 
-    private Hecho buscarHecho(String id){
-        InformacionDeId informacionDeId= InformacionDeId.of(id);
-
-        Hecho hecho = hechoRepository.findById(id);
-
-        if(hecho == null ){
-            Fuente fuente = fuenteRepository.findById(informacionDeId.getIdDeFuenteEnAgregador());
-            if(fuente == null)
-                throw new HechoInvalidoException("No hay ninguna fuente a la que pueda pertenecer ese hecho");
-
-            hecho = fuente.obtenerHechoPorId(informacionDeId.getIdDeHechoEnFuente());
-        }
-
-        if (hecho == null)
-            throw new HechoInvalidoException("No existe este hecho");
-
-        if (!hecho.getEliminado())
-            throw new HechoInvalidoException("Hecho eliminado");
-
-        return hecho;
-    }
 
 }
