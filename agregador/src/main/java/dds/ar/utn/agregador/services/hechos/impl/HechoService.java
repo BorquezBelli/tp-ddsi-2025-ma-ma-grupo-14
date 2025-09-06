@@ -147,41 +147,23 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
     }
 
-
     @Override
-    public Mono<Void> actualizarConsensos() {
-        List<Fuente> todasLasFuentes = fuenteRepository.findAll();
-        List<Fuente> fuentesProxy = fuenteRepository.findByTipoDeFuente(TipoDeFuente.PROXY);
-        Flux<Hecho> flujoDeHechosPersistidos = this.obtenerHechosPersistidos().flatMapMany(Flux::fromIterable)
-                .flatMap(hecho -> {
-                   procesoDeConsenso.aplicarAlgoritmos(hecho,todasLasFuentes);
-                   hechoRepository.save(hecho);
-                   return Mono.just(hecho);
-                });
+    public Void actualizarConsensos() {
 
-        Flux<Fuente> flujoFuentesProxy = Flux.fromIterable(fuentesProxy)
-                .flatMap(fuente -> {
-                    List<Hecho> hechosMetamapa = fuente.obtenerHechosPorTipoDeOrigen(TipoDeOrigen.METAMAPA);
-                    return Flux.fromIterable(hechosMetamapa)// Procesar hechosMetamapa en paralelo con un nuevo Flux
-                            .flatMap(hechoMetamapa -> {
-                                procesoDeConsenso.aplicarAlgoritmos(hechoMetamapa,todasLasFuentes);
-                                return Mono.just(ConsensoEvaluado.of(hechoMetamapa));
-                            })
-                            .collectList()//transformo Flux<Resultado> en Mono<List<Resultado>>
-                            .map(resultados -> {
-                                fuente.enviarResultadosDeEvaluacionDeConsenso(resultados);
-                                return fuente;
-                            });
-                });
+        List<Fuente> fuentes = fuenteRepository.findAll();
 
-        return Flux.merge(flujoDeHechosPersistidos, flujoFuentesProxy)
-                .then()
-                .onErrorResume(e -> {
-                    //todo loggear la operacion
-                    System.err.println("Error procesando flujos: " + e.getMessage());
-                    return Mono.empty();
-                });
+        Set<Hecho> hechos = hechoRepository.findByEliminado(Boolean.FALSE);
 
+        hechos = hechos.stream().filter(Hecho::getDebeRecalcularseConsensos).collect(Collectors.toSet());
+
+        hechos.forEach(hecho -> {
+            procesoDeConsenso.aplicarAlgoritmos(hecho, fuentes);
+            hecho.setDebeRecalcularseConsensos(Boolean.FALSE);
+        });
+
+        hechoRepository.saveAll(hechos);
+
+        return null;
     }
 
 

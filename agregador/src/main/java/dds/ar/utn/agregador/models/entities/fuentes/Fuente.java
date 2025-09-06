@@ -48,6 +48,7 @@ public class Fuente {
     @Column(name="tipo_de_fuente",nullable = false)
     private TipoDeFuente tipo;
 
+    @Transient
     private WebClient webClient; //no hace falta persistir, se puede generar con el path cada vez que se el ORM lo instancie con el constructor
 
     // todo preguntar si realmente hace falta hacer un adapter, ya que creo que siempre que conozcamos la url, estaremos acoplados a que sea api rest
@@ -64,16 +65,6 @@ public class Fuente {
                 .build();
     }
 
-    public List<Hecho> obtenerHechosDeUnOrigen(Origen origen) {
-        String uri = String.format("hechos/%s/%s", origen.getTipo(), origen.getId());
-        return webClient.get()
-                .uri(uri)
-                .retrieve()
-                .bodyToMono(ListaDeHechosInputDTO.class)
-                .map(ListaDeHechosInputDTO::getHechos)
-                .map(listHDTOExt -> listHDTOExt.stream().map(this::generarHecho).toList())
-                .block();
-    }
 
     public List<Hecho> obtenerHechosPorTipoDeOrigen(TipoDeOrigen tipo) {
 
@@ -216,7 +207,7 @@ public class Fuente {
 
     public List<Coleccion> pedirColeccionesMetamapaVacias(){
         if(tipo == TipoDeFuente.PROXY){
-            //todo pedir colecciones metamappa SIN HECHOS, solo queremos mostrarlas
+            //todo pedir colecciones metamapa SIN HECHOS, solo queremos mostrarlas
         }
         return new ArrayList<>();// ESTA VACIA
     }
