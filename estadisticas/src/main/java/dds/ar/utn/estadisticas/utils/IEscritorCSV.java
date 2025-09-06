@@ -1,4 +1,4 @@
-package dds.ar.utn.agregador.utils;
+package dds.ar.utn.estadisticas.utils;
 
 public interface IEscritorCSV {
     public String escribirArchivoCSV(String... valores);

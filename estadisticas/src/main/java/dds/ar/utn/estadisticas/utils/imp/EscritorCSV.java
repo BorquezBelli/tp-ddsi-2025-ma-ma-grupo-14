@@ -1,5 +1,5 @@
-package dds.ar.utn.agregador.utils.impl;
-import dds.ar.utn.agregador.utils.IEscritorCSV;
+package dds.ar.utn.estadisticas.utils.imp;
+import dds.ar.utn.estadisticas.utils.IEscritorCSV;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
