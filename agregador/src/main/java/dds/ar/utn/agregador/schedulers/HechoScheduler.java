@@ -20,10 +20,7 @@ public class HechoScheduler {
 
     @Scheduled(fixedRate = 3600000)//el periodo debe ser de mas o menos de una hora?
     public void actualizarRepositorioDeHechos() {
-        hechoService.actualizarRepositorio()//este procesa sincronicamente
-                .doOnSuccess(v -> logger.info("Repositorio de hechos actualizado"))
-                .doOnError(e -> logger.error("Error en la actualización de repositorio de hechos {}", e.getMessage()))
-                .subscribe();
+        hechoService.actualizarRepositorio();
     }
 
 

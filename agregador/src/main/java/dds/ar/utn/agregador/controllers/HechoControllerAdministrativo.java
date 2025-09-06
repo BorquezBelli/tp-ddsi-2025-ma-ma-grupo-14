@@ -18,7 +18,7 @@ public class HechoControllerAdministrativo {
     private IHechoService hechoService;
 
     @GetMapping
-    public Mono<List<HechoOutputDTO>> findAll() {
+    public Set<HechoOutputDTO> findAll() {
         return hechoService.buscarTodosLosHechosDTOActuales();
     }
 

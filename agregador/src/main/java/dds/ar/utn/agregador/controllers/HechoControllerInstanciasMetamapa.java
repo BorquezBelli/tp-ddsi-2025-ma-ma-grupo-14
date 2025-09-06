@@ -1,14 +1,14 @@
 package dds.ar.utn.agregador.controllers;
 
-import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
+
 import dds.ar.utn.agregador.models.dto.inputs.HechoInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.services.hechos.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Mono;
 
-import java.util.List;
+
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/metamapa/hechos")
@@ -18,7 +18,7 @@ public class HechoControllerInstanciasMetamapa {
     private IHechoService hechoService;
 
     @GetMapping
-    public Mono<List<HechoOutputDTO>> findAll() {
+    public Set<HechoOutputDTO> findAll() {
         return hechoService.buscarTodosLosHechosDTOActuales();
     }
 

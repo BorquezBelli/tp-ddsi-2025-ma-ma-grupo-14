@@ -29,6 +29,7 @@ import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForColeccionScheduler;
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -288,6 +289,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         return criterios;
     }
 
+    @Transactional
     @Override
     public Void actualizarColecciones() {
 
@@ -299,15 +301,20 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             if(c.getDebeActualizarsePorCompleto()){
                 c.vaciar();
                 c.calcularHechos(hechos);//LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
-                coleccionRepository.save(c);
                 c.setDebeActualizarsePorCompleto(Boolean.FALSE);
             }else{
                 c.quitarHechosARecalcular();
                 c.calcularHechos(hechosRecalculablesEnTodasLasColecciones);//NUEVOS O MODIFICADOS EN REPO // LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
                         //si alguno ya pertencia, no hay problema, si no pertencia,ahora pertenece
-                coleccionRepository.save(c);
             }
         });
+
+        hechosRecalculablesEnTodasLasColecciones.forEach(h -> {
+            h.setDebeRecalcularseEnTodasLasColecciones(Boolean.FALSE);
+        });
+
+        hechoRepository.saveAll(hechosRecalculablesEnTodasLasColecciones);
+        coleccionRepository.saveAll(colecciones);
 
         return null;
     }

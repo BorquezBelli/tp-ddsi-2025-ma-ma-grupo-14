@@ -3,6 +3,7 @@ package dds.ar.utn.agregador.models.entities.hechos;
 import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
+import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.*;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
@@ -21,7 +22,6 @@ import java.util.Set;
 @Builder
 @Getter
 @Setter
-
 @Entity
 @Table(name="hechos")
 public class Hecho {
@@ -46,6 +46,9 @@ public class Hecho {
 
     @Column(name = "debe_recalcularse_en_todas_las_colecciones", nullable = false)
     private Boolean debeRecalcularseEnTodasLasColecciones;
+
+    @Column(name = "debe_recalcularse_consensos", nullable = false)
+    private Boolean debeRecalcularseConsensos;
 
     @Column(name = "contribuyente")
     private String contribuyente;
@@ -81,6 +84,10 @@ public class Hecho {
     @CollectionTable(name = "hecho_consenso", joinColumns = @JoinColumn(name = "hecho_id",referencedColumnName="id"))
     @Column(name = "consenso")
     private Set<Consenso> consensos;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="tipo_de_origen",nullable = false)
+    private TipoDeOrigen tipoDeOrigen;
 
     @ManyToOne
     @JoinColumn(name = "fuente_id", nullable = false)

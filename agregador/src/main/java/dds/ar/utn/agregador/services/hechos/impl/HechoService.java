@@ -17,6 +17,7 @@ import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.hechos.IHechoService;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForConsensoScheduler;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForHechoScheduler;
+import dds.ar.utn.agregador.utils.INormalizador;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -24,8 +25,12 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import org.springframework.beans.factory.annotation.Value;
 
+import java.util.HashSet;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 
 @Service
@@ -43,9 +48,10 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     // seria:
     //intenta recuperar las fuentes, si no podes, si es null, levantalas del archivo y guardalas en en el repo
 
-    private final ProcesoDeConsenso procesoDeConsenso;
+    @Autowired
+    private INormalizador normalizador;
 
-    private final AtomicLong manualIdGenerator = new AtomicLong(1);
+    private final ProcesoDeConsenso procesoDeConsenso;
 
     public HechoService(WebClient.Builder clientBuilder,
                         @Value("${fuenteEstatica.port}") int fuenteEstaticaPort,
@@ -66,38 +72,36 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
 
     @Override
-    public Mono<Void> actualizarRepositorio() { //esta bien que devuelva mono porque lo usa un scheduler
+    public Void actualizarRepositorio() {
 
-        List<Fuente> fuentes = fuenteRepository.findAll();
+        List <Fuente> fuentes = fuenteRepository.findAll();
+        //Pedir los hechos actualizables a las fuentes, por cada uno hacer un save
 
-        return Flux.fromIterable(fuentes)
-                .flatMap(Fuente::obtenerHechosActualizables)
-                .flatMap(hechos -> {
-                    hechos.forEach(
-                            hecho ->{
-                                Hecho hechoEnRepositorio = hechoRepository.findById(hecho.getId());
-                                if (hechoEnRepositorio != null){
-                                    hechoEnRepositorio.setTitulo(hecho.getTitulo());
-                                    hechoEnRepositorio.setDescripcion(hecho.getDescripcion());
-                                    hechoEnRepositorio.setCategoria(hecho.getCategoria());
-                                    hechoEnRepositorio.setCoordenada(hecho.getCoordenada());
-                                    hechoEnRepositorio.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
-                                    hechoEnRepositorio.setContenidoMultimedia(hecho.getContenidoMultimedia());
-                                    hechoEnRepositorio.setModificadoEnAgregador(true);
-                                    hechoRepository.save(hechoEnRepositorio);
-                                }else {
-                                    hechoRepository.save(hecho);
-                                }
-                            }
-                    );
-                    return Mono.empty();
-                })
-                .onErrorResume(e -> {
-                    //todo loggeamos la operacion
-                    return Mono.empty();
-                })
-                .then();
+        fuentes.forEach(fuente -> {
+            Set<Hecho> hechos =  fuente.pedirHechosActualizables(normalizador);
 
+            hechos.forEach(hecho -> {
+                Hecho hechoOriginal = hechoRepository.findHechoById(hecho.getId());
+                if(hechoOriginal!=null){
+                    //EL HECHO YA EXISTE, COPIO SU INFORMACION
+                    hecho.setEliminado(hechoOriginal.getEliminado());
+                    hecho.setEtiquetas(hechoOriginal.getEtiquetas());
+                    hecho.setConsensos(hechoOriginal.getConsensos());
+                    hecho.setDebeRecalcularseEnTodasLasColecciones(Boolean.TRUE);
+                    hecho.setDebeRecalcularseConsensos(Boolean.TRUE);
+                }else{
+                    hecho.setEliminado(Boolean.FALSE);
+                    hecho.setEtiquetas(new HashSet<>());
+                    hecho.setConsensos(new HashSet<>());
+                    hecho.setDebeRecalcularseEnTodasLasColecciones(Boolean.TRUE);
+                    hecho.setDebeRecalcularseConsensos(Boolean.TRUE);
+                }
+            });
+            hechoRepository.saveAll(hechos);
+
+        });
+
+        return null;
     }
 
     @Override
@@ -120,67 +124,29 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
 
     @Override
-    public Mono<List<HechoOutputDTO>> buscarTodosLosHechosDTOActuales() {
-        Mono<List<Hecho>> hechosPersistidosMono = obtenerHechosPersistidos();
-        Mono<List<Hecho>> hechosNoPersistidosMono = obtenerHechosNoPersistidos();
+    public Set<HechoOutputDTO> buscarTodosLosHechosDTOActuales() {
 
-        return Flux.concat(
-                        hechosPersistidosMono.flatMapMany(Flux::fromIterable),
-                        hechosNoPersistidosMono.flatMapMany(Flux::fromIterable)
-                )
-                .map(HechoOutputDTO::of)
-                .collectList();
+        //BUSCAR TODOS LOS HECHOS DEL REPO Y PEDIR A TODAS LAS FUENTES PROXY LOS HECHOS METAMAPA
+        Set<Hecho> hechosInternos = hechoRepository.findByEliminado(Boolean.FALSE);
+
+        List<Fuente> fuentesProxy = fuenteRepository.findByTipo(TipoDeFuente.PROXY);
+
+        Set<Hecho> hechosExternos = fuentesProxy.stream()
+                .filter(Objects::nonNull) // Filtra fuentes nulas
+                .flatMap(fuente -> {
+                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(); // Llamar una sola vez
+                    return hechos != null ? hechos.stream() : Stream.empty();
+                })
+                .collect(Collectors.toSet());
+
+        Set<Hecho> todosLosHechos = new HashSet<>(hechosInternos); // Copia el primer set
+        todosLosHechos.addAll(hechosExternos); // Agrega todos los elementos del segundo set
+
+
+        return todosLosHechos.stream().map(HechoOutputDTO::of).collect(Collectors.toSet());
+
     }
 
-    private Mono<List<Hecho>> obtenerHechosPersistidos() {
-        return Mono.just(hechoRepository.findByEliminado(false));
-    }
-
-    private Mono<List<Hecho>> obtenerHechosNoPersistidos(){
-
-        return Flux.fromIterable(fuenteRepository.findByTipoDeFuente(TipoDeFuente.PROXY))
-                .flatMap(fuente ->
-                        Mono.justOrEmpty(fuente.obtenerHechosPorTipoDeOrigen(TipoDeOrigen.METAMAPA))
-                                .flatMapMany(Flux::fromIterable)
-                                .switchIfEmpty(Flux.empty())
-                )
-                .collectList();
-
-        //¿por que no lo siguiente?
-        /*
-        return Flux.fromIterable(fuenteRepository.findByTipoDeFuente(TipoDeFuente.PROXY))
-                .map(fuente -> fuente.obtenerHechosPorTipoDeOrigen(TipoDeOrigen.METAMAPA))
-                .collectList()
-                .map(listaDeListas -> listaDeListas.stream().flatMap(List::stream).toList());
-
-         */
-    }
-
-    @Override
-    public boolean existeHecho(String id) {
-        try{
-            this.buscarHecho(id);
-            return true;
-        }catch (HechoInvalidoException e){
-            return false;
-        }
-    }
-
-    @Override
-    public void marcarEliminadoPorId(String id) {
-        InformacionDeId informacionDeId = InformacionDeId.of(id);
-        Fuente fuente = fuenteRepository.findById(informacionDeId.getIdDeFuenteEnAgregador());
-
-        Hecho hecho = hechoRepository.findById(id);
-
-        if(hecho != null ){
-            hecho.setEliminado(true);
-            hecho.setModificadoEnAgregador(true);
-            hechoRepository.save(hecho);
-        }
-
-        fuente.eliminarHecho(informacionDeId.getIdDeHechoEnFuente());
-    }
 
     @Override
     public Mono<Void> actualizarConsensos() {
