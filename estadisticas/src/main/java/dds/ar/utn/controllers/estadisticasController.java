@@ -1,5 +1,6 @@
 package dds.ar.utn.controllers;
 
+import dds.ar.utn.service.IEstadisticasService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
