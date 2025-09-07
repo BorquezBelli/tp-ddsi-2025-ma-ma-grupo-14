@@ -1,12 +1,12 @@
 package dds.ar.utn.dinamica.models.entities;
 
 import jakarta.persistence.*;
-import jdk.jfr.Enabled;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -27,15 +27,12 @@ public class Hecho extends Persistente{
     private LocalDateTime fechaAcontecimiento;
     @Column(name= "fecha_creacion", nullable = false)
     private LocalDate fechaCreacion;
-    @OneToMany
-    @JoinColumn(name = "contenido_multimedia_id", referencedColumnName = "id")
-    private List<ContenidoMultimedia> contenidoMultimedia;
+    @OneToMany(mappedBy = "hecho", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private List<ContenidoMultimedia> contenidoMultimedia = new ArrayList<>();
     @Enumerated(EnumType.STRING)
     @Column(name = "estado_hecho", nullable = false)
     private EstadoHecho estado;
     private Long idContribuyente; //TODO cambiarlo x contribuyente
-    @Column(name = "eliminado", nullable = false)
-    private Boolean eliminado;
     @Column(name = "modificado", nullable = false)
     private Boolean modificado;
     @ManyToOne(fetch = FetchType.LAZY)

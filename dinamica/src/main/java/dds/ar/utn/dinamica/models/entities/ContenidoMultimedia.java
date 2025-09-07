@@ -1,8 +1,6 @@
 package dds.ar.utn.dinamica.models.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,4 +13,9 @@ public class ContenidoMultimedia extends Persistente {
     private String tipo;
     @Column(name = "path", nullable = false)
     private String path;
+    @Column(name = "nombre", nullable = false)
+    private String nombre;
+    @ManyToOne
+    @JoinColumn(name = "hecho_id", nullable = false)
+    private Hecho hecho;
 }

@@ -50,7 +50,7 @@ public class HechoService implements IHechoService {
     public List<HechoOutputExternalDTO> findAllAgregador() {
         return this.hechoRepository.findAll()
                 .stream()
-                .filter(hecho -> !hecho.getEliminado())
+                .filter(hecho -> !hecho.getActivo())
                 .map(this::hechoOutputExternalDTO)
                 .toList();
     }
@@ -59,13 +59,13 @@ public class HechoService implements IHechoService {
     public List<HechoOutputExternalDTO> findAllAgregadorModificados() {
         List<Hecho> hechosModificados = this.hechoRepository.findAll()
                 .stream()
-                .filter(hecho -> !hecho.getEliminado())
+                .filter(hecho -> !hecho.getActivo())
                 .filter(Hecho::getModificado)
                 .toList();
 
         hechosModificados.forEach(hecho -> {
             hecho.setModificado(false);
-            this.hechoRepository.update(hecho.getId(), hecho);
+            this.hechoRepository.save(hecho);
         });
         return hechosModificados.stream()
                 .map(this::hechoOutputExternalDTO)
@@ -80,15 +80,15 @@ public class HechoService implements IHechoService {
         //Si la persona es anonima lleva estado EN_REVISION y si esta registrada se aprueba directamente?
         hecho.setEstado(EstadoHecho.EN_REVISION);
         hecho.setIdContribuyente(hechoInputDTO.getIdContribuyente());
-        this.hechoRepository.create(hecho);
+        this.hechoRepository.save(hecho);
         return this.hechoOutputDTO(hecho);
     }
 
     @Override
     public void softDelete(Long id){
         Hecho hecho = buscarPorIdInterno(id);
-        hecho.setEliminado(true); //marcar como eliminado no se considera una modificación de informacion
-        this.hechoRepository.update(hecho.getId(), hecho);
+        hecho.setActivo(false); //marcar como eliminado no se considera una modificación de informacion
+        this.hechoRepository.save(hecho);
 
     }
 
@@ -117,7 +117,7 @@ public class HechoService implements IHechoService {
         if (hecho.getFechaCreacion().plusDays(diasEdicionHechos).isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("No se puede modificar un hecho creado hace mas de una semana");
         }
-        this.hechoRepository.update(hechoInputDTO.getId(), hecho);
+        this.hechoRepository.save(hecho);
         return this.hechoOutputDTO(hecho);
     }
     /* AUXILIAR METHODS */
