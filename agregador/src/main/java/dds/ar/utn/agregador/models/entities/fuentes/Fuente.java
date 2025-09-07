@@ -191,6 +191,13 @@ public class Fuente {
         return new ArrayList<>();// ESTA VACIA
     }
 
+    public List<Coleccion> pedirColeccionesMetamapa(){
+        if(tipo == TipoDeFuente.PROXY){
+            //todo pedir colecciones metamapa SIN HECHOS, solo queremos mostrarlas
+        }
+        return new ArrayList<>();// ESTA VACIA
+    }
+
     public void eliminarColeccionMetamapa(String id){
         return;
     }

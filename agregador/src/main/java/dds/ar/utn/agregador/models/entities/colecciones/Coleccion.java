@@ -99,6 +99,14 @@ public class Coleccion {
 
         List<Hecho> hechosTotales = Stream.concat(hechosPersistidos.stream(),hechosNoPersistidos.stream()).collect(Collectors.toList());
 
+        //TODO IMPORTANTE
+        //primero obtener los hechos de la coleccion
+        //si la coleccion tiene fuentes proxy asociadas, pedir hechos
+
+        //si la coleccion es interna, puede tener fuentes proxy asociadas
+        //si la coleccion es externa, no tendra fuentes
+
+
         if(criteriosFiltro == null || criteriosFiltro.isEmpty()){
             //si no hay criterios extra se devuelve asi nomas
             return hechosTotales;

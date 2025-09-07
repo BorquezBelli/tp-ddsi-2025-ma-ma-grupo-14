@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionService, ISolicitudDeEliminacionServiceForEstadisticasController {
@@ -127,6 +128,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
     @Override
     public List<SolicitudEstadisticasDTO> informarSolicitudesDeEliminacion() {
-        return List.of();
+        List<SolicitudDeEliminacion> solicitudes = solicitudDeEliminacionRepository.findAll();
+        return solicitudes.stream().map(SolicitudEstadisticasDTO::of).collect(Collectors.toList());
     }
 }

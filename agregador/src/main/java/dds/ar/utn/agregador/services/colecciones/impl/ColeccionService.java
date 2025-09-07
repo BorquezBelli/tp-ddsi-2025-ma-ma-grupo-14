@@ -1,6 +1,7 @@
 package dds.ar.utn.agregador.services.colecciones.impl;
 
 import dds.ar.utn.agregador.models.dto.externals.outputs.ColeccionEstadisticasDTO;
+import dds.ar.utn.agregador.models.dto.externals.outputs.HechoEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CrearColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 
@@ -21,7 +22,6 @@ import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
 import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.ModoDeNavegacionNoEspecificadoException;
-import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -38,7 +38,6 @@ import org.springframework.stereotype.Service;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
-
 
 @Service
 public class ColeccionService implements IColeccionService, IColeccionServiceForColeccionScheduler, IColeccionServiceForEstadisticasController {
@@ -321,6 +320,31 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
     @Override
     public List<ColeccionEstadisticasDTO> informarColecciones() {
-        return List.of();
+
+        List<ColeccionEstadisticasDTO> coleccionEstadisticasDTOS = new ArrayList<>();
+
+        List<Coleccion> colecciones = this.coleccionRepository.findAll();
+        //tenemos de las colecciones persistidas con los hechos persistidos, pero NO los hechos metamapa
+
+        List<Fuente> fuentesProxy = this.fuenteRepository.findByTipo(TipoDeFuente.PROXY);
+
+        List<Coleccion> coleccionesMetamapa = fuentesProxy.stream().flatMap(f -> f.pedirColeccionesMetamapa().stream()).toList();
+
+        colecciones.addAll(coleccionesMetamapa);
+
+        colecciones.forEach(coleccion -> {
+            ColeccionEstadisticasDTO coleccionEstadisticasDTO = new ColeccionEstadisticasDTO();
+            coleccionEstadisticasDTO.setId(coleccion.getId());
+            coleccionEstadisticasDTO.setTitulo(coleccion.getTitulo());
+            coleccionEstadisticasDTO.setHechos(
+                    coleccion.obtenerHechos(null).stream().map(HechoEstadisticasDTO::of).toList() //TODO EN la clase COLECCION se explica por qué da igual si es una coleccion interna o externa
+            );
+            coleccionEstadisticasDTO.setEliminada(coleccion.getEliminada());
+
+            coleccionEstadisticasDTOS.add(coleccionEstadisticasDTO);
+        });
+
+        return coleccionEstadisticasDTOS;
+
     }
 }
