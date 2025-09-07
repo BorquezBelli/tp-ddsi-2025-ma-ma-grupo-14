@@ -25,7 +25,7 @@ public class Coleccion {
     @Column(name = "titulo", nullable = false)
     private String titulo;
 
-    @ManyToMany
+    @ManyToMany(cascade = CascadeType.PERSIST)
     @JoinTable(
             name = "coleccion_hecho",
             joinColumns = @JoinColumn(name = "coleccion_id", referencedColumnName = "id"),
