@@ -47,33 +47,9 @@ public class EscritorCSV implements IEscritorCSV {
     }
 
     private String[] formatearRespuesta(Respuesta respuesta){
-        String consulta = "";
+        String consulta = respuesta.getTipoPregunta().toString();
         String valorRespuesta = respuesta.getRespuestaPregunta();
 
-        switch(respuesta.getTipoPregunta()){
-            case CANTIDAD_SOLICITUDES_SPAM:
-                consulta = "Solicitudes marcadas como spam:";
-                valorRespuesta = valorRespuesta.replace("Solicitudes marcadas como spam: ", "");
-                break;
-            case CATEGORIA_MAS_HECHOS:
-                consulta = "Categoría con más hechos:";
-                valorRespuesta = valorRespuesta.replace("Categoría con más hechos: ", "");
-                break;
-            case TOP_HORA_DE_CATEGORIA:
-                consulta = "Categoría: " + extraerCategoria(valorRespuesta) + " - Hora del día:";
-                valorRespuesta = extraerHoraYCantidad(valorRespuesta);
-                break;
-            case TOP_PROVINCIA_DE_CATEGORIA:
-                consulta = "Categoría: " + extraerCategoria(valorRespuesta) + " - Provincia:";
-                valorRespuesta = extraerProvinciaYCantidad(valorRespuesta);
-                break;
-            case TOP_PROVINCIA_COLECCION:
-                consulta = "Coleccion: " + extraerColeccion(valorRespuesta) + " - Provincia:";
-                valorRespuesta = extraerProvinciaYCantidad(valorRespuesta);
-                break;
-            default:
-                throw new IllegalArgumentException("Tipo de pregunta no soportado");
-        }
 
         return new String[]{consulta, valorRespuesta};
     }

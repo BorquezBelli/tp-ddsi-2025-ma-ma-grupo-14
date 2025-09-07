@@ -59,24 +59,7 @@ public class estadisticasService implements IEstadisticasService {
     @Override
     public String generarArchivoCSV() {
         //obtener respuestas
-        List<Respuesta> respuestas = respuestaRepository.findAll();
-        //ordenar respuestas por tipo
-        respuestas.sort(Comparator.comparing(respuesta -> {
-            switch (respuesta.getTipoPregunta()) {
-                case CANTIDAD_SOLICITUDES_SPAM:
-                    return 1;
-                case CATEGORIA_MAS_HECHOS:
-                    return 2;
-                case TOP_HORA_DE_CATEGORIA:
-                    return 3;
-                case TOP_PROVINCIA_DE_CATEGORIA:
-                    return 4;
-                case TOP_PROVINCIA_COLECCION:
-                    return 5;
-                default:
-                    return 6;
-            }
-        }));
+        List<Respuesta> respuestas = respuestaRepository.findAllByOrderByTipoPreguntaAsc();
         //crear csv
         return escritorCSV.escribirArchivoCSV(respuestas);
     }
