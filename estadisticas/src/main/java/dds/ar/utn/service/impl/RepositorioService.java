@@ -10,7 +10,9 @@ import dds.ar.utn.models.repositories.ISolicitudDeEliminacionRepository;
 import dds.ar.utn.service.IRepositorioService;
 import dds.ar.utn.utils.IAgregadorClient;
 import dds.ar.utn.utils.INormalizador;
+import org.springframework.stereotype.Service;
 
+@Service
 public class RepositorioService implements IRepositorioService {
     private final IAgregadorClient agregadorClient;
     private final INormalizador normalizador;
