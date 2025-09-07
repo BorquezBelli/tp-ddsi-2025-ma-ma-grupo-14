@@ -6,24 +6,23 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 //Dead code
-@Repository
-public class ContribuyenteRepository implements IContribuyenteRepository {
-    @Override
+public class ContribuyenteRepository{
+
     public List<Contribuyente> findAll() {
         return null;
     }
 
-    @Override
+
     public Contribuyente findById(Long id) {
         return null;
     }
 
-    @Override
+
     public Contribuyente create(Contribuyente contribuyente) {
         return null;
     }
 
-    @Override
+
     public void delete(Contribuyente contribuyente) {
 
     }
