@@ -203,8 +203,12 @@ public class Fuente {
         return null;
     }
 
-    public Set<Hecho> pedirHechosMetamapa(){
+    public Set<Hecho> pedirHechosMetamapaNoEliminados(){
         return null;
+    }
+
+    public Set<Hecho> pedirHechosMetamapa(){
+        return null; //se piden todos, independientemente si están eliminados o no
     }
 
 

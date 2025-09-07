@@ -32,6 +32,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
+
 @Service
 public class HechoService implements IHechoService, IHechoServiceForHechoScheduler, IHechoServiceForConsensoScheduler, IHechoServiceForEstadisticasController {
 
@@ -123,7 +124,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
 
     @Override
-    public Set<HechoOutputDTO> buscarTodosLosHechosDTOActuales() {
+    public Set<HechoOutputDTO> buscarTodosLosHechosActuales() {
 
         //BUSCAR TODOS LOS HECHOS DEL REPO Y PEDIR A TODAS LAS FUENTES PROXY LOS HECHOS METAMAPA
         Set<Hecho> hechosInternos = hechoRepository.findByEliminado(Boolean.FALSE);
@@ -133,7 +134,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         Set<Hecho> hechosExternos = fuentesProxy.stream()
                 .filter(Objects::nonNull) // Filtra fuentes nulas
                 .flatMap(fuente -> {
-                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(); // Llamar una sola vez
+                    Set<Hecho> hechos = fuente.pedirHechosMetamapaNoEliminados(); // Llamar una sola vez
                     return hechos != null ? hechos.stream() : Stream.empty();
                 })
                 .collect(Collectors.toSet());
@@ -168,6 +169,24 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
     @Override
     public List<HechoEstadisticasDTO> informarHechos() {
-        return List.of();
+
+        List<Hecho> hechosInternos = hechoRepository.findAll();
+
+        List<Fuente> fuentesProxy = fuenteRepository.findByTipo(TipoDeFuente.PROXY);
+
+        Set<Hecho> hechosExternos = fuentesProxy.stream()
+                .filter(Objects::nonNull) // Filtra fuentes nulas
+                .flatMap(fuente -> {
+                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(); // Llamar una sola vez
+                    return hechos != null ? hechos.stream() : Stream.empty();
+                })
+                .collect(Collectors.toSet());
+
+        Set<Hecho> todosLosHechos = new HashSet<>(hechosInternos); // Copia el primer set
+        todosLosHechos.addAll(hechosExternos); // Agrega todos los elementos del segundo set
+
+
+        return todosLosHechos.stream().map(HechoEstadisticasDTO::of).toList();
+
     }
 }

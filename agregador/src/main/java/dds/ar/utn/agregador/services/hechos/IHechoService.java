@@ -10,8 +10,7 @@ public interface IHechoService {
 
     void etiquetar(String id, EtiquetaInputDTO etiquetaOutputDTO );
     HechoOutputDTO buscarHechoDTOPorId(String id, Long idFuenteProxy);
-    Set<HechoOutputDTO> buscarTodosLosHechosDTOActuales();//este es para el visualizador
-
+    Set<HechoOutputDTO> buscarTodosLosHechosActuales();//este es para el visualizador
 
 
 }
