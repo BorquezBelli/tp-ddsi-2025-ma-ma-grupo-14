@@ -1,11 +1,8 @@
 package dds.ar.utn.agregador.models.entities.fuentes;
 
 import dds.ar.utn.agregador.models.dto.externals.inputs.HechoInputDTOExternal;
-import dds.ar.utn.agregador.models.dto.externals.outputs.ConsensoEvaluado;
 import dds.ar.utn.agregador.models.dto.externals.outputs.HechoAEvaluarConsenso;
-import dds.ar.utn.agregador.models.dto.externals.outputs.ListaDeConsensosEvaluados;
 import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
-import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IModoDeNavegacion;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
@@ -18,9 +15,7 @@ import dds.ar.utn.agregador.utils.INormalizador;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -107,22 +102,6 @@ public class Fuente {
                     .map(ListaDeHechosInputDTO::getHechos)
                     .map(listHDTOExt -> listHDTOExt.stream().map(hInDTOExt-> this.generarHecho(hInDTOExt,normalizador)).collect(Collectors.toSet()))
                     .block();
-
-    }
-
-    public void enviarResultadosDeEvaluacionDeConsenso(List<ConsensoEvaluado> listaDeEvaluaciones) {
-
-        ListaDeConsensosEvaluados evaluaciones = new ListaDeConsensosEvaluados(listaDeEvaluaciones);
-
-        if (tipo == TipoDeFuente.PROXY) {
-            String uri = "hechos/consenso";
-            webClient.patch()
-                    .uri(uri)
-                    .bodyValue(evaluaciones)
-                    .retrieve()
-                    .bodyToMono(Void.class) // Usar Void.class ya que no te interesa el cuerpo de la respuesta
-                    .subscribe(); // Suscribirte para disparar la operación sin bloquear
-        }
 
     }
 

@@ -1,6 +1,5 @@
 package dds.ar.utn.agregador.services.hechos.impl;
 
-import dds.ar.utn.agregador.models.dto.externals.outputs.ConsensoEvaluado;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
@@ -16,13 +15,12 @@ import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.hechos.IHechoService;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForConsensoScheduler;
+import dds.ar.utn.agregador.services.hechos.IHechoServiceForEstadisticasController;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForHechoScheduler;
 import dds.ar.utn.agregador.utils.INormalizador;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.util.HashSet;
@@ -34,7 +32,7 @@ import java.util.stream.Stream;
 
 
 @Service
-public class HechoService implements IHechoService, IHechoServiceForHechoScheduler, IHechoServiceForConsensoScheduler {
+public class HechoService implements IHechoService, IHechoServiceForHechoScheduler, IHechoServiceForConsensoScheduler, IHechoServiceForEstadisticasController {
 
     @Autowired
     private IHechoRepository hechoRepository;

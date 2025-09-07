@@ -29,6 +29,7 @@ import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForColeccionScheduler;
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
+import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForEstadisticasController;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -39,7 +40,7 @@ import java.util.stream.Collectors;
 
 
 @Service
-public class ColeccionService implements IColeccionService, IColeccionServiceForColeccionScheduler {
+public class ColeccionService implements IColeccionService, IColeccionServiceForColeccionScheduler, IColeccionServiceForEstadisticasController {
 
     @Autowired
     private IColeccionRepository coleccionRepository;
@@ -52,6 +53,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
     @Autowired
     private IHechoRepository hechoRepository;
+
 
     @Override
     public List<MostrarColeccionOutputDTO> findAll() {

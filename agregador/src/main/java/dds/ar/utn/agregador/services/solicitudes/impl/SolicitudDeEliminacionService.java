@@ -13,6 +13,7 @@ import dds.ar.utn.agregador.models.exceptions.SolicitudInvalidaException;
 import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionService;
+import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionServiceForEstadisticasController;
 import dds.ar.utn.agregador.utils.IDetectorDeSpam;
 import dds.ar.utn.agregador.models.repositories.ISolicitudDeEliminacionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +23,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionService {
+public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionService, ISolicitudDeEliminacionServiceForEstadisticasController {
 
     private final Integer LIMITE_VALIDEZ = 500;
 
