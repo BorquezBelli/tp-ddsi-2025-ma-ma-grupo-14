@@ -33,13 +33,17 @@ public class Hecho {
     @Column(name = "fecha_acontecimiento", nullable = false)
     private LocalDateTime fecha_acontecimiento;
 
-    public static Hecho of(String id, String titulo, Provincia provincia, Categoria categoria, LocalDateTime fecha_acontecimiento) {
+    @Column(name = "eliminado")
+    private boolean eliminado;
+
+    public static Hecho of(String id, String titulo, Provincia provincia, Categoria categoria, LocalDateTime fecha_acontecimiento, Boolean eliminado) {
         return Hecho.builder()
                 .id(id)
                 .titulo(titulo)
                 .provincia(provincia)
                 .categoria(categoria)
                 .fecha_acontecimiento(fecha_acontecimiento)
+                .eliminado(eliminado)
                 .build();
     }
 }

@@ -1,6 +1,9 @@
 package dds.ar.utn.models.dtos.input;
 
+import lombok.Data;
+
+@Data
 public class SolicitudInputDTO {
-    String id;
+    Long id;
     Boolean esSpam;
 }

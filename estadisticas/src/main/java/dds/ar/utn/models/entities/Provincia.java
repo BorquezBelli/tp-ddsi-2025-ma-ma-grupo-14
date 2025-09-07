@@ -23,10 +23,10 @@ public class Provincia {
     @Column(name = "nombre", nullable = false)
     private String nombre;
 
-    public static Provincia of(String nombre, String clave) {
+    public static Provincia of(String clave, String nombre) {
         return Provincia.builder()
+                .clave(clave)
                 .nombre(nombre)
-                .nombre(clave)
                 .build();
     }
 

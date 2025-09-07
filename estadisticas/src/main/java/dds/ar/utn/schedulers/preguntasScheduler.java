@@ -24,6 +24,8 @@ public class preguntasScheduler {
     public void realizarPregunta() {
         List<Respuesta>  respuestas = new ArrayList<>();
 
+
+
         for (IPregunta pregunta : preguntas) {
             respuestas.addAll(pregunta.realizarPregunta());
         }
