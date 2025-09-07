@@ -1,5 +1,6 @@
 package dds.ar.utn.dinamica.models.dtos.output;
 
+import dds.ar.utn.dinamica.models.dtos.MultimediaDTO;
 import dds.ar.utn.dinamica.models.entities.EstadoHecho;
 import lombok.Data;
 

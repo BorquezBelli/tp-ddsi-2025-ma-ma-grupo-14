@@ -5,8 +5,11 @@ import dds.ar.utn.dinamica.models.dtos.externals.input.ComparacionHechoDTO;
 import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
 import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
+import dds.ar.utn.dinamica.models.dtos.MultimediaDTO;
+import dds.ar.utn.dinamica.models.entities.ContenidoMultimedia;
 import dds.ar.utn.dinamica.models.entities.EstadoHecho;
 import dds.ar.utn.dinamica.models.entities.Hecho;
+import dds.ar.utn.dinamica.models.repositories.ICategoriaRepository;
 import dds.ar.utn.dinamica.models.repositories.IContribuyenteRepository;
 import dds.ar.utn.dinamica.models.repositories.IHechoRepository;
 import dds.ar.utn.dinamica.services.IHechoService;
@@ -16,7 +19,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -25,6 +27,8 @@ public class HechoService implements IHechoService {
     private IHechoRepository hechoRepository;
     @Autowired
     private IContribuyenteRepository contribuyenteRepository;
+    @Autowired
+    private ICategoriaRepository categoriaRepository;
 
     @Override
     public List<HechoOutputDTO> findAllAdmin() {
@@ -126,33 +130,51 @@ public class HechoService implements IHechoService {
         dto.setId(hecho.getId());
         dto.setTitulo(hecho.getTitulo());
         dto.setDescripcion(hecho.getDescripcion());
-        dto.setCategoria(hecho.getCategoria());
+        dto.setCategoria(hecho.getCategoria().getNombre());
         dto.setLatitud(hecho.getUbicacion().getLatitud());
         dto.setLongitud(hecho.getUbicacion().getLongitud());
         dto.setFechaCreacion(hecho.getFechaCreacion());
         dto.setFechaUltimoCambio(hecho.getFechaModificacion());
-        dto.setTipoContenidoMultimedia(hecho.getContenidoMultimedia().getTipo());
-        dto.setPath(hecho.getContenidoMultimedia().getPath());
         dto.setEstado(hecho.getEstado());
         dto.setIdContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getId() : null);
+        if(hecho.getContenidoMultimedia() != null) {
+            dto.setContenidoMultimedia(
+                    hecho.getContenidoMultimedia().stream()
+                            .map(contenido -> {
+                        MultimediaDTO contenidoDTO = new MultimediaDTO();
+                        contenidoDTO.setId(contenido.getId());
+                        contenidoDTO.setTipo(contenido.getTipo());
+                        contenidoDTO.setPath(contenido.getPath());
+                        contenidoDTO.setNombre(contenido.getNombre());
+                        contenidoDTO.setIdHecho(contenido.getId());
+                        return contenidoDTO;
+                    }).toList()
+            );
+        }
         return dto;
     }
 
     private HechoOutputExternalDTO hechoOutputExternalDTO(Hecho hecho){
         HechoOutputExternalDTO dto = new HechoOutputExternalDTO();
-        dto.setIdDeHechoEnFuente(hecho.getId());
+        dto.setId(hecho.getId().toString());
         dto.setTitulo(hecho.getTitulo());
         dto.setDescripcion(hecho.getDescripcion());
-        dto.setCategoria(hecho.getCategoria());
+        dto.setCategoria(hecho.getCategoria().getNombre());
         dto.setLatitud(hecho.getUbicacion().getLatitud());
         dto.setLongitud(hecho.getUbicacion().getLongitud());
         dto.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
         dto.setFechaReporte(hecho.getFechaCreacion().toString());
-        dto.setTipoContenidoMultimedia(hecho.getContenidoMultimedia().getTipo());
-        dto.setPath(hecho.getContenidoMultimedia().getPath());
-        dto.setNombreDeOrigen("Dinamica");
-        dto.setConsensos(Collections.emptyList()); // No hay consensos
+        dto.setTipoContenidoMultimedia(hecho.getContenidoMultimedia().get(0).getTipo()); //TODO: le paso el 1ro, pero hay q cambiarlo
+        dto.setPath(hecho.getContenidoMultimedia().get(0).getPath());
         dto.setTipoDeOrigen("CONTRIBUYENTE");
+        dto.setContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getNombre() : "ANONIMO");
+        /*
+        Por ahora se los seteo en null, pero creo que con la longitud y latitud
+        se pueden obtener estos datos con GEOREF
+         */
+        dto.setProvincia(null);
+        dto.setMunicipio(null);
+        dto.setCiudad(null);
         return dto;
     }
 
@@ -160,11 +182,22 @@ public class HechoService implements IHechoService {
         Hecho hecho = new Hecho();
         hecho.setTitulo(hechoInputDTO.getTitulo());
         hecho.setDescripcion(hechoInputDTO.getDescripcion());
-        hecho.setCategoria(hechoInputDTO.getCategoria());
+        hecho.setCategoria(this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria()));
         hecho.getUbicacion().setLatitud(hechoInputDTO.getLatitud());
         hecho.getUbicacion().setLongitud(hechoInputDTO.getLongitud());
-        hecho.getContenidoMultimedia().setTipo(hechoInputDTO.getTipoContenidoMultimedia());
-        hecho.getContenidoMultimedia().setPath(hechoInputDTO.getPath());
+        if(hechoInputDTO.getContenidoMultimedia() != null) {
+            hecho.setContenidoMultimedia(
+                    hechoInputDTO.getContenidoMultimedia().stream()
+                            .map(contenidoDTO -> {
+                                ContenidoMultimedia contenido = new ContenidoMultimedia();
+                                contenido.setId(contenidoDTO.getId());
+                                contenido.setTipo(contenidoDTO.getTipo());
+                                contenido.setPath(contenidoDTO.getPath());
+                                contenido.setNombre(contenidoDTO.getNombre());
+                                return contenido;
+                            }).toList()
+            );
+        }
         hecho.setEstado(EstadoHecho.EN_REVISION);
         return hecho;
     }
@@ -181,7 +214,7 @@ public class HechoService implements IHechoService {
         Hecho hecho = new Hecho();
         hecho.setTitulo(comparacionHechoDTO.getTitulo());
         hecho.setDescripcion(comparacionHechoDTO.getDescripcion());
-        hecho.setCategoria(comparacionHechoDTO.getCategoria());
+        hecho.setCategoria(this.categoriaRepository.findByNombre(comparacionHechoDTO.getCategoria()));
         hecho.getUbicacion().setLatitud(comparacionHechoDTO.getLatitud());
         hecho.getUbicacion().setLongitud(comparacionHechoDTO.getLongitud());
         hecho.setFechaAcontecimiento(LocalDateTime.parse(comparacionHechoDTO.getFechaDeAcontecimiento())); //TODO: ponerse de acuerdo con el formato de fecha
