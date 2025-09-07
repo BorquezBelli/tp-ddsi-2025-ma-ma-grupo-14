@@ -5,7 +5,7 @@ import dds.ar.utn.dinamica.models.repositories.IContribuyenteRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-//Para esta entrega me alcanza con el ID del contribuyente
+//Dead code
 @Repository
 public class ContribuyenteRepository implements IContribuyenteRepository {
     @Override

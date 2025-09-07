@@ -6,9 +6,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
-
+//Dead code
 @Repository
-public class HechoRepository implements IHechoRepository {
+public class HechoRepository{
     private final Map<Long, Hecho> hechos = new HashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(1);
 

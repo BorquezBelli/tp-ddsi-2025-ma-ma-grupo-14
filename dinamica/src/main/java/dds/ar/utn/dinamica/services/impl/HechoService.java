@@ -76,7 +76,7 @@ public class HechoService implements IHechoService {
     public HechoOutputDTO create(HechoInputDTO hechoInputDTO) {
         Hecho hecho = this.hechoFromInputDTO(hechoInputDTO);
         hecho.setFechaCreacion(LocalDate.now());
-        hecho.setFechaUltimoCambio(LocalDateTime.now());
+        hecho.setFechaModificacion(LocalDateTime.now());
         //Si la persona es anonima lleva estado EN_REVISION y si esta registrada se aprueba directamente?
         hecho.setEstado(EstadoHecho.EN_REVISION);
         hecho.setIdContribuyente(hechoInputDTO.getIdContribuyente());
@@ -130,7 +130,7 @@ public class HechoService implements IHechoService {
         dto.setLatitud(hecho.getUbicacion().getLatitud());
         dto.setLongitud(hecho.getUbicacion().getLongitud());
         dto.setFechaCreacion(hecho.getFechaCreacion());
-        dto.setFechaUltimoCambio(hecho.getFechaUltimoCambio());
+        dto.setFechaUltimoCambio(hecho.getFechaModificacion());
         dto.setTipoContenidoMultimedia(hecho.getContenidoMultimedia().getTipo());
         dto.setPath(hecho.getContenidoMultimedia().getPath());
         dto.setEstado(hecho.getEstado());
