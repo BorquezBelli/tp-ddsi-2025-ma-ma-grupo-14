@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.services.colecciones.impl;
 
+import dds.ar.utn.agregador.models.dto.externals.outputs.ColeccionEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CrearColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 
@@ -47,9 +48,6 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
     @Autowired
     private IFuenteRepository fuenteRepository;
-
-    @Autowired
-    private ICategoriaRepository categoriaRepository;
 
     @Autowired
     private IHechoRepository hechoRepository;
@@ -321,4 +319,8 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         return null;
     }
 
+    @Override
+    public List<ColeccionEstadisticasDTO> informarColecciones() {
+        return List.of();
+    }
 }

@@ -1,12 +1,18 @@
 package dds.ar.utn.agregador.controllers;
 
+import dds.ar.utn.agregador.models.dto.externals.outputs.ColeccionEstadisticasDTO;
+import dds.ar.utn.agregador.models.dto.externals.outputs.HechoEstadisticasDTO;
+import dds.ar.utn.agregador.models.dto.externals.outputs.SolicitudEstadisticasDTO;
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForColeccionScheduler;
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForEstadisticasController;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForEstadisticasController;
 import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionServiceForEstadisticasController;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/estadisticas")
@@ -21,5 +27,18 @@ public class EstadisticasController {
     @Autowired
     private ISolicitudDeEliminacionServiceForEstadisticasController solicitudDeEliminacionServiceForEstadisticasController;
 
-    public List<HechoEstadisticasDTO>
+    @PostMapping("/hechos")
+    public List<HechoEstadisticasDTO> informarHechos(){
+        return hechoServiceForEstadisticasController.informarHechos();
+    }
+
+    @PostMapping("/solicitudesDeEliminacion")
+    public List<SolicitudEstadisticasDTO> informarSolicitudes(){
+        return solicitudDeEliminacionServiceForEstadisticasController.informarSolicitudesDeEliminacion();
+    }
+
+    @PostMapping("/colecciones")
+    public List<ColeccionEstadisticasDTO> informarColecciones(){
+        return coleccionServiceForEstadisticasController.informarColecciones();
+    }
 }

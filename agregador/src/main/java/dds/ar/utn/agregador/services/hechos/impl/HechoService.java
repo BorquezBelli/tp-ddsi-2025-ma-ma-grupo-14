@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.services.hechos.impl;
 
+import dds.ar.utn.agregador.models.dto.externals.outputs.HechoEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
@@ -165,4 +166,8 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     }
 
 
+    @Override
+    public List<HechoEstadisticasDTO> informarHechos() {
+        return List.of();
+    }
 }

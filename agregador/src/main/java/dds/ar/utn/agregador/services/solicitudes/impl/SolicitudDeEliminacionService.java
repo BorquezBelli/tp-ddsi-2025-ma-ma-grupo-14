@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.services.solicitudes.impl;
 
+import dds.ar.utn.agregador.models.dto.externals.outputs.SolicitudEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
@@ -124,4 +125,8 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     }
 
 
+    @Override
+    public List<SolicitudEstadisticasDTO> informarSolicitudesDeEliminacion() {
+        return List.of();
+    }
 }
