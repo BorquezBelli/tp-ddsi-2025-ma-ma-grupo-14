@@ -72,8 +72,9 @@ public class Hecho {
     @JoinColumn(name = "ciudad_clave", nullable = false)
     private Ciudad ciudad;
 
-    @Embedded
-    private ContenidoMultimedia contenidoMultimedia;
+    @ElementCollection
+    @CollectionTable(name = "hecho_multimedia", joinColumns = @JoinColumn(name = "hecho_id"))
+    private Set<ContenidoMultimedia> multimedia;
 
     @ElementCollection
     @CollectionTable(name = "hecho_etiquetas", joinColumns = @JoinColumn(name = "hecho_id"))
@@ -93,7 +94,7 @@ public class Hecho {
     @JoinColumn(name = "fuente_id", nullable = false)
     private Fuente fuente;
 
-    public static Hecho of(String titulo, String descripcion, Categoria categoria, Double latitud, Double longitud, LocalDate fechaAcontecimiento, ContenidoMultimedia contenidoMultimedia, LocalDateTime fechaDeReporte, String contribuyente) {
+    public static Hecho of(String titulo, String descripcion, Categoria categoria, Double latitud, Double longitud, LocalDateTime fechaAcontecimiento, Set<ContenidoMultimedia> multimedia, LocalDateTime fechaDeReporte, String contribuyente) {
         return builder()
                 .titulo(titulo)
                 .descripcion(descripcion)
@@ -101,8 +102,8 @@ public class Hecho {
                 .coordenada(Coordenada.of(latitud, longitud))
                 .fechaAcontecimiento(fechaAcontecimiento)
                 .fechaReporte(fechaDeReporte)
-                .contenidoMultimedia(contenidoMultimedia)
-                .etiquetas(new ArrayList<>())
+                .multimedia(multimedia)
+                .etiquetas(new HashSet<>())
                 .eliminado(false)
                 .modificadoEnAgregador(true)
                 .contribuyente(contribuyente)
