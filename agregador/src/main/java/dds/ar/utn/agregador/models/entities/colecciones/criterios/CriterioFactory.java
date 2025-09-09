@@ -33,11 +33,11 @@ public class CriterioFactory {
     }
 
 
-    public static CriterioFechaAcontecimientoDesde crearCriterioFechaAcontecimientoDesde(LocalDate fechaAcontecimiento){
+    public static CriterioFechaAcontecimientoDesde crearCriterioFechaAcontecimientoDesde(LocalDateTime fechaAcontecimiento){
         return new CriterioFechaAcontecimientoDesde(fechaAcontecimiento);
     }
 
-    public static CriterioFechaAcontecimientoHasta crearCriterioFechaAcontecimientoHasta(LocalDate fechaAcontecimiento){
+    public static CriterioFechaAcontecimientoHasta crearCriterioFechaAcontecimientoHasta(LocalDateTime fechaAcontecimiento){
         return new CriterioFechaAcontecimientoHasta(fechaAcontecimiento);
     }
 

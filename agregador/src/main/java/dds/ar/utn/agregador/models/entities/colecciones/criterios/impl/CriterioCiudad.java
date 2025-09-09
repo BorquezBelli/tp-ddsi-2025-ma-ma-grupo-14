@@ -1,27 +1,35 @@
 package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Ciudad;
-import jakarta.persistence.Entity;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import lombok.*;
 
-
-@Entity
-@Table(name="criterios_ciudad")
-public class CriterioCiudad {
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Setter
+@Getter
+@Entity  @DiscriminatorValue("ciudad")
+public class CriterioCiudad extends Criterio {
 
     @ManyToOne
     @JoinColumn(name = "categoria_id")
     private Ciudad ciudad;
 
-    public CriterioCiudad(Ciudad ciudad) {
-        this.ciudad  = ciudad;
-    }
-
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
         return unHecho.getCiudad().equals(ciudad);
+    }
+
+    @Override
+    public String getQueryParamValue() {
+        return ciudad.getNombre();
+    }
+
+    @Override
+    public String getQueryParamName() {
+        return "ciudad";
     }
 }

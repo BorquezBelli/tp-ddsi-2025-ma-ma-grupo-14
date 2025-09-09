@@ -9,4 +9,5 @@ import java.util.List;
 public interface IModoDeNavegacion {
 
     List<Hecho> obtenerHechosAcordeAModo(Coleccion coleccion, List<Criterio> criterios);
+    String getQueryParamValue();
 }

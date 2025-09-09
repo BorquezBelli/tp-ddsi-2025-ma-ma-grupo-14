@@ -17,6 +17,7 @@ import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionService;
 import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionServiceForEstadisticasController;
 import dds.ar.utn.agregador.utils.IDetectorDeSpam;
 import dds.ar.utn.agregador.models.repositories.ISolicitudDeEliminacionRepository;
+import dds.ar.utn.agregador.utils.INormalizador;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -38,6 +39,8 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     @Autowired
     private IHechoRepository hechoRepository;
 
+    @Autowired
+    private INormalizador normalizador;
 
     private final IDetectorDeSpam detectorDeSpam;
 
@@ -73,7 +76,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
             if(fuente.getTipo() != TipoDeFuente.PROXY)
                 throw new RuntimeException(String.format("La fuente es de tipo %s, debe ser Proxy", fuente.getTipo().toString()));
             solicitudDeEliminacion.setFuenteProxy(fuente);
-            if(fuente.pedirHechoMetamapa(idHecho) == null)
+            if(fuente.pedirHechoMetamapa(idHecho,normalizador) == null)
                 throw new HechoInvalidoException(String.format("No existe el hecho %s en la fuente proxy %d", idHecho,fuente.getId()));
         }else{
             solicitudDeEliminacion.setFuenteProxy(null);

@@ -3,26 +3,35 @@ package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
-import lombok.Getter;
+import lombok.*;
 
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Setter
 @Getter
-
-@Entity
-@Table(name="criterios_etiqueta")
+@Entity  @DiscriminatorValue("etiqueta")
 public class CriterioEtiqueta extends Criterio {
 
-    public CriterioEtiqueta(Etiqueta unaEtiqueta) {
-        this.etiqueta = unaEtiqueta;
-    }
-
     @Embedded()
-    private final Etiqueta etiqueta;
+    private Etiqueta etiqueta;
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
         return unHecho.getEtiquetas().stream().anyMatch(unaEtiqueta -> unaEtiqueta.equals(etiqueta));
+    }
+
+    @Override
+    public String getQueryParamValue() {
+        return etiqueta.getNombre();
+    }
+
+    @Override
+    public String getQueryParamName() {
+        return "etiqueta";
     }
 }

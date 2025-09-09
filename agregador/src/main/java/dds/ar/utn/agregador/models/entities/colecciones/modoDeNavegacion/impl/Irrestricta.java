@@ -13,4 +13,9 @@ public class Irrestricta implements IModoDeNavegacion {
     public List<Hecho> obtenerHechosAcordeAModo(Coleccion coleccion, List<Criterio> criterios) {
         return coleccion.obtenerHechos(criterios);
     }
+
+    @Override
+    public String getQueryParamValue() {
+        return "Irrestricta";
+    }
 }

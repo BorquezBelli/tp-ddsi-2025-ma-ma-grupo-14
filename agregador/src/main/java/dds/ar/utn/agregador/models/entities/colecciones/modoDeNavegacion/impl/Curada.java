@@ -14,4 +14,9 @@ public class Curada implements IModoDeNavegacion {
     public List<Hecho> obtenerHechosAcordeAModo(Coleccion coleccion,List<Criterio> criterios) {
         return coleccion.obtenerHechosCurados(criterios);
     }
+
+    @Override
+    public String getQueryParamValue() {
+        return "Curada";
+    }
 }

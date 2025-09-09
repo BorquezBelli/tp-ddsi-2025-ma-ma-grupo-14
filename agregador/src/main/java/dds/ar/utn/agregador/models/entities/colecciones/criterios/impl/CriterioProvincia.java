@@ -1,24 +1,35 @@
 package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Provincia;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import lombok.*;
 
-@Entity
-@Table(name="criterios_provincia")
-public class CriterioProvincia {
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Setter
+@Getter
+@Entity  @DiscriminatorValue("provincia")
+public class CriterioProvincia extends Criterio {
 
-    @Column(name = "provincia")
-    private final Provincia provincia;
-
-    public CriterioProvincia(Provincia provincia) {
-        this.provincia = provincia;
-    }
+    @ManyToOne
+    @JoinColumn(name = "provincia_id")
+    private Provincia provincia;
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
         return unHecho.getProvincia().equals(provincia);
+    }
+
+    @Override
+    public String getQueryParamValue() {
+        return provincia.getNombre();
+    }
+
+    @Override
+    public String getQueryParamName() {
+        return "provincia";
     }
 }

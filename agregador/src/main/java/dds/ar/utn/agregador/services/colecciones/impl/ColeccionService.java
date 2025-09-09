@@ -31,6 +31,7 @@ import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForColeccionScheduler;
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForEstadisticasController;
+import dds.ar.utn.agregador.utils.INormalizador;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -50,6 +51,9 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
     @Autowired
     private IHechoRepository hechoRepository;
+
+    @Autowired
+    private INormalizador normalizador;
 
 
     @Override
@@ -133,7 +137,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             if(fuenteProxy == null) {
                 throw new FuenteNoExisteException(String.format("No existe la fuente de id %d",idFuenteProxy));
             }
-            List<Hecho> hechos = fuenteProxy.navegarColeccionMetamapa(id,modoDeNavegacion,criteriosFiltro);
+            List<Hecho> hechos = fuenteProxy.navegarColeccionMetamapa(id,modoDeNavegacion,criteriosFiltro,normalizador);
             return hechos.stream().map(HechoOutputDTO::of).toList();
         }else{
             Coleccion coleccion = coleccionRepository.findColeccionById(id);
@@ -273,10 +277,10 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             criterios.add(CriterioFactory.crearCriterioUbicacion(Coordenada.of(latitud,longitud)));
 
         if(fechaAcontecimientoDesde!=null)
-            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoDesde(LocalDate.parse(fechaAcontecimientoDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd"))));
+            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoDesde(LocalDateTime.parse(fechaAcontecimientoDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
 
         if(fechaAcontecimientoHasta!=null)
-            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoHasta(LocalDate.parse(fechaAcontecimientoHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd"))));
+            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoHasta(LocalDateTime.parse(fechaAcontecimientoHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
 
         if(fechaReporteDesde!=null)
             criterios.add(CriterioFactory.crearCriterioFechaReporteDesde(LocalDateTime.parse(fechaReporteDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
@@ -328,7 +332,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         List<Fuente> fuentesProxy = this.fuenteRepository.findByTipo(TipoDeFuente.PROXY);
 
-        List<Coleccion> coleccionesMetamapa = fuentesProxy.stream().flatMap(f -> f.pedirColeccionesMetamapa().stream()).toList();
+        List<Coleccion> coleccionesMetamapa = fuentesProxy.stream().flatMap(f -> f.pedirColeccionesMetamapa(normalizador).stream()).toList();
 
         colecciones.addAll(coleccionesMetamapa);
 

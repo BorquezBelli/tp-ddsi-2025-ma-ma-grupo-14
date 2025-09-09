@@ -19,6 +19,7 @@ public class ColeccionOutputDTO {
     private String descripcion;
     private String id;
     // todo private List<ICriterioOutputDTO> criteriosDePertenencia;
+    private List<HechoOutputDTO> hechos;
 
     public static ColeccionOutputDTO of(Coleccion coleccion) {
         return builder()

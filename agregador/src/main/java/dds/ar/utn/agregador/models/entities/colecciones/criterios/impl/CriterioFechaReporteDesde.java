@@ -3,24 +3,35 @@ package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name="criterios_fecha_reporte_desde")
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Setter
+@Getter
+@Entity  @DiscriminatorValue("fecha_reporte_desde")
 public class CriterioFechaReporteDesde extends Criterio {
 
     @Column(name = "fecha_reporte")
-    LocalDateTime fechaReporte;
-
-    public CriterioFechaReporteDesde(LocalDateTime fechaReporte) {
-        this.fechaReporte = fechaReporte;
-    }
+    private LocalDateTime fechaReporte;
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho) {
         return fechaReporte.isAfter(unHecho.getFechaReporte());
+    }
+
+    @Override
+    public String getQueryParamValue() {
+        return "";
+    }
+
+    @Override
+    public String getQueryParamName() {
+        return "fecha_reporte_desde";
     }
 }

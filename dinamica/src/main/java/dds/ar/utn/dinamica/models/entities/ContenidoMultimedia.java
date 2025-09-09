@@ -15,6 +15,7 @@ public class ContenidoMultimedia extends Persistente {
     private String path;
     @Column(name = "nombre", nullable = false)
     private String nombre;
+
     @ManyToOne
     @JoinColumn(name = "hecho_id", nullable = false)
     private Hecho hecho;
