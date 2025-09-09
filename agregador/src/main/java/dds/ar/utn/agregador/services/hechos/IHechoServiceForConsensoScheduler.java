@@ -4,5 +4,5 @@ import reactor.core.publisher.Mono;
 
 public interface IHechoServiceForConsensoScheduler {
 
-    Mono<Void> actualizarConsensos();
+    Void actualizarConsensos();
 }

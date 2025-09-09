@@ -1,22 +1,38 @@
 package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 
-import lombok.Getter;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
 
+import lombok.*;
+
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Setter
 @Getter
+@Entity  @DiscriminatorValue("tipo_de_origen")
+public class CriterioUbicacion extends Criterio {
 
-public class CriterioUbicacion implements ICriterio {
-    private final Ubicacion ubicacion;
-
-    public CriterioUbicacion(Ubicacion ubicacion) {
-        this.ubicacion = ubicacion;
-    }
+    @Embedded
+    private Coordenada coordenada;
 
     @Override
     public boolean esCumplidoPor(Hecho hecho) {
-        return hecho.getUbicacion().esElMismoLugarQue(ubicacion);
+        return hecho.getCoordenada().equals(coordenada);
+    }
+
+    @Override
+    public String getQueryParamValue() {
+        return String.format("(%f,%f)",coordenada.getLatitud(),coordenada.getLongitud());
+    }
+
+    @Override
+    public String getQueryParamName() {
+        return "coordenada";
     }
 }

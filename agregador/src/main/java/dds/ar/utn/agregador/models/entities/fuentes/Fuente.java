@@ -1,172 +1,306 @@
 package dds.ar.utn.agregador.models.entities.fuentes;
 
-import dds.ar.utn.agregador.models.dto.externals.inputs.HechoInputDTOExternal;
-import dds.ar.utn.agregador.models.dto.externals.outputs.ConsensoEvaluado;
+import dds.ar.utn.agregador.models.dto.externals.inputs.*;
 import dds.ar.utn.agregador.models.dto.externals.outputs.HechoAEvaluarConsenso;
-import dds.ar.utn.agregador.models.dto.externals.outputs.ListaDeConsensosEvaluados;
-import dds.ar.utn.agregador.models.entities.colecciones.Consenso;
+import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
+import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IModoDeNavegacion;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.hechos.TipoDeOrigen;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.*;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.tipoContenidoMultimedia;
-import dds.ar.utn.agregador.models.entities.origenes.Origen;
-import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
-import dds.ar.utn.agregador.models.dto.externals.inputs.ListaDeHechosInputDTO;
-import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
-import dds.ar.utn.agregador.models.repositories.IOrigenRepository;
+import dds.ar.utn.agregador.utils.INormalizador;
+import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
+import org.springframework.web.util.UriComponentsBuilder;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @Getter
 @Setter
-@Component
+@Entity
+@Table(name="fuentes")
 public class Fuente {
-    private String nombre;
-    private String descripcion;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String path;
+
+    @Column(name="url")
+    private String url;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="tipo_de_fuente",nullable = false)
     private TipoDeFuente tipo;
-    private WebClient webClient;
 
-    @Autowired
-    private ICategoriaRepository categoriaRepository;
+    @Transient
+    private WebClient webClient; //no hace falta persistir, se puede generar con el path cada vez que se el ORM lo instancie con el constructor
 
-    @Autowired
-    private IOrigenRepository origenRepository;
+    // hace falta persistir las fuentes si o si ya que son conocidas por otras clases modulos
+    // cuando levanto el service por primera vez, busco las url, instancio fuentes y las guardo
+    // fijate al principio de hecho service qué dice
 
-    public static Fuente of(Long id, String nombre, String descripcion, String path, TipoDeFuente tipo) {
+    public static Fuente of(Long id, String url, TipoDeFuente tipo) {
         return builder()
                 .id(id)
-                .nombre(nombre)
-                .descripcion(descripcion)
-                .path(path)
+                .url(url)
                 .tipo(tipo)
-                .webClient(WebClient.create(path))//todo -> no se si esto esta bien
+                .webClient(WebClient.create(url))//todo -> no se si esto esta bien
                 .build();
     }
 
-    public List<Hecho> obtenerHechosDeUnOrigen(Origen origen) {
-        String uri = String.format("hechos/%s/%s", origen.getTipo(), origen.getId());
-        return webClient.get()
-                .uri(uri)
-                .retrieve()
-                .bodyToMono(ListaDeHechosInputDTO.class)
-                .map(ListaDeHechosInputDTO::getHechos)
-                .map(listHDTOExt -> listHDTOExt.stream().map(this::generarHecho).toList())
-                .block();
-    }
 
-    public List<Hecho> obtenerHechosPorTipoDeOrigen(TipoDeOrigen tipo) {
-
-        String uri = String.format("hechos/%s", tipo.toString());
-        return webClient.get()
-                .uri(uri)
-                .retrieve()
-                .bodyToMono(ListaDeHechosInputDTO.class)
-                .map(ListaDeHechosInputDTO::getHechos)
-                .map(listHDTOExt -> listHDTOExt.stream().map(this::generarHecho).toList())
-                .block();
-        //joaco debe recibir esta peticion pero tiene que internamente no hacer ningun filtrado porque son todos de un mismo origen
-    }
-
-    public Hecho obtenerHechoPorId(Long id) {
-        String uri = String.format("hechos/%d", id);
-        return webClient.get()
-                .uri(uri)
-                .retrieve()
-                .bodyToMono(HechoInputDTOExternal.class)
-                .map(this::generarHecho)
-                .block();
-    }
-
-    public void eliminarHecho(Long id) {
-        String uri = String.format("hechos/%d", id);
+    public void eliminarHecho(String id) {
         webClient.delete()
-                .uri(uri)
+                .uri("hechos/{id}",id)
                 .retrieve()
                 .bodyToMono(Void.class) // Usar Void.class ya que no te interesa el cuerpo de la respuesta
                 .subscribe(); // Suscribirte para disparar la operación sin bloquear
     }
 
-    public Mono<List<Hecho>> obtenerHechosActualizables() {
-            String uri = "hechos/actualizables";
+    public Set<Hecho> pedirHechosActualizables(INormalizador normalizador) {
+        if( tipo.equals(TipoDeFuente.DINAMICA)){
             return webClient.get()
-                    .uri(uri)
+                    .uri("hechos/actualizables")
                     .retrieve()
                     .bodyToMono(ListaDeHechosInputDTO.class)
                     .map(ListaDeHechosInputDTO::getHechos)
-                    .map(listHDTOExt -> listHDTOExt.stream().map(this::generarHecho).toList());
-    }
-
-    public void enviarResultadosDeEvaluacionDeConsenso(List<ConsensoEvaluado> listaDeEvaluaciones) {
-
-        ListaDeConsensosEvaluados evaluaciones = new ListaDeConsensosEvaluados(listaDeEvaluaciones);
-
-        if (tipo == TipoDeFuente.PROXY) {
-            String uri = "hechos/consenso";
-            webClient.patch()
-                    .uri(uri)
-                    .bodyValue(evaluaciones)
-                    .retrieve()
-                    .bodyToMono(Void.class) // Usar Void.class ya que no te interesa el cuerpo de la respuesta
-                    .subscribe(); // Suscribirte para disparar la operación sin bloquear
+                    .map(listHDTOExt -> listHDTOExt.stream().map(hInDTOExt-> this.generarHecho(hInDTOExt,normalizador)).collect(Collectors.toSet()))
+                    .block();
+        }else{
+            return new HashSet<>();
         }
-
     }
 
-    public boolean esConsensuado(Hecho hecho) {
-
-
-        String uri = "hechos/consenso";
+    public Boolean esConsensuado(Hecho hecho) {
         HechoAEvaluarConsenso hechoAEvaluarConsenso = HechoAEvaluarConsenso.of(hecho);
-
         return Boolean.TRUE.equals(
                 webClient.post()
-                .uri(uri)
+                .uri("hechos/consenso")
                         .bodyValue(hechoAEvaluarConsenso)
                         .retrieve()
                         .bodyToMono(Boolean.class) // Esperamos un valor booleano (true/false)
                 .block()
-        ); // Disparamos la operación sin bloquear ni procesar la respuesta
+        );
     }
 
-    private Hecho generarHecho(HechoInputDTOExternal hechoInputDTOExternal){
+    private Hecho generarHecho(HechoInputDTOExternal hechoInputDTOExternal, INormalizador normalizador) {
 
-        String idOrigen = String.format("%s-%d", hechoInputDTOExternal.getNombreDeOrigen(), this.id);
+        //normalizar nombres de todas las provincias, categorias, etc
+        //normalizar fechas? ya vienen normalizadas
 
-        Origen origen =  origenRepository.findById(idOrigen);
+        String nombreCategoria = hechoInputDTOExternal.getCategoria();
+        Categoria categoria = nombreCategoria != null ?
+                Categoria.of(normalizador.normalizar(nombreCategoria),nombreCategoria)
+                : null;
 
-        if(origen ==null){
-            origen= Origen.of(hechoInputDTOExternal.getNombreDeOrigen(),idOrigen,TipoDeOrigen.valueOf(hechoInputDTOExternal.getTipoDeOrigen()),this);
-            origenRepository.save(origen);
-        }
+        String nombreProvincia = hechoInputDTOExternal.getProvincia();
+        Provincia provincia = nombreProvincia != null ?
+                Provincia.of(normalizador.normalizar(nombreProvincia),nombreProvincia)
+                : null;
 
-        Hecho hecho =Hecho.of(
-                hechoInputDTOExternal.getTitulo(),
-                hechoInputDTOExternal.getDescripcion(),
-                categoriaRepository.findByNameAndSaveIfNotExist(hechoInputDTOExternal.getCategoria()),
-                Ubicacion.of(hechoInputDTOExternal.getLatitud(),hechoInputDTOExternal.getLongitud()),
-                LocalDate.parse(hechoInputDTOExternal.getFechaAcontecimiento(), DateTimeFormatter.ofPattern("yyyy-MM-dd")),
-                ContenidoMultimedia.of(tipoContenidoMultimedia.valueOf(hechoInputDTOExternal.getTipoContenidoMultimedia()),hechoInputDTOExternal.getPath()),
-                LocalDateTime.parse(hechoInputDTOExternal.getFechaAcontecimiento(),DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss")),
-                origen,
-                hechoInputDTOExternal.getConsensos().stream().map(Consenso::valueOf).toList(),
-                hechoInputDTOExternal.getContribuyente()
+        String nombreMunicipio = hechoInputDTOExternal.getMunicipio();
+        Municipio municipio = nombreMunicipio != null ?
+                Municipio.of(normalizador.normalizar(nombreMunicipio),nombreMunicipio)
+                : null;
+
+        String nombreCiudad = hechoInputDTOExternal.getCiudad();
+        Ciudad ciudad = nombreCiudad != null ?
+                Ciudad.of(normalizador.normalizar(nombreCiudad),nombreCiudad)
+                : null;
+
+        Hecho hecho = new Hecho();
+        hecho.setId(hechoInputDTOExternal.getId());
+        hecho.setTitulo(hechoInputDTOExternal.getTitulo());
+        hecho.setDescripcion(hechoInputDTOExternal.getDescripcion());
+        hecho.setCategoria(categoria);
+        hecho.setCoordenada(Coordenada.of(hechoInputDTOExternal.getLatitud(),hechoInputDTOExternal.getLongitud()));
+        hecho.setFechaAcontecimiento(
+                LocalDateTime.parse(
+                        hechoInputDTOExternal.getFechaAcontecimiento(),
+                        DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss")
+                )
+        );
+        hecho.setFechaReporte(
+                LocalDateTime.parse(
+                        hechoInputDTOExternal.getFechaAcontecimiento(),
+                        DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss")
+                )
         );
 
-        hecho.setId(String.format("%d-%d",this.id,hechoInputDTOExternal.getIdDeHechoEnFuente()));
+        hecho.setMultimedia(
+                hechoInputDTOExternal.getContenidoMultimediaDTOExternalList().stream().map(
+                        contMultiExt ->{
+                            return ContenidoMultimedia.of(
+                                    tipoContenidoMultimedia.valueOf(contMultiExt.getTipoContenidoMultimedia()),
+                                    contMultiExt.getPath()
+                            );
+                        }
+                ).collect(Collectors.toSet())
+        );
+
+        hecho.setTipoDeOrigen(TipoDeOrigen.valueOf(hechoInputDTOExternal.getTipoDeOrigen()));
+        hecho.setContribuyente(hechoInputDTOExternal.getContribuyente());
+        hecho.setProvincia(provincia);
+        hecho.setMunicipio(municipio);
+        hecho.setCiudad(ciudad);
+        hecho.setFuente(this);
+
+        //LOS METADATOS NO SE MANEJAN ACA
+        //LOS MANEJA EL SERVICE, YA QUE SON RESPONSABILIDAD DE ÉL
+        //ESTOS SON
+            //booleano de eliminado
+            //booleano de si se debe recalcular el consenso
+            //etiquetas
+            //consensos
 
         return hecho;
     }
+
+
+    public List<Coleccion> pedirColeccionesMetamapaVacias(){
+        if(tipo == TipoDeFuente.PROXY){
+            return webClient.get()
+                    .uri("/colecciones")
+                    .retrieve()
+                    .bodyToMono(ListaDeColeccionesMetamapaVaciasInputDTOExt.class)
+                    .map(
+                            coleccionMetamapaVaciaInputDTOExt->{
+                        return coleccionMetamapaVaciaInputDTOExt.getColeccionesMetamapa().stream().map(
+                               coleccionMetamapa->{
+                                   Coleccion coleccion = Coleccion.of(
+                                           coleccionMetamapa.getTitulo(),
+                                           coleccionMetamapa.getDescripcion()
+                                   );
+                                   coleccion.setId(coleccionMetamapa.getId());
+                                   return coleccion;
+                               }
+                        ).toList();
+                        }
+                    )
+                    .block();
+        }
+        return new ArrayList<>();// ESTA VACIA
+    }
+
+    public List<Coleccion> pedirColeccionesMetamapa(INormalizador normalizador){
+        if(tipo == TipoDeFuente.PROXY){
+            return webClient.get()
+                    .uri("/colecciones")
+                    .retrieve()
+                    .bodyToMono(ListaDeColeccionesMetamapaInputDTOExt.class)
+                    .map(
+                            listaDeColeccionesMetamapaInputDTOExt->{
+                                return listaDeColeccionesMetamapaInputDTOExt.getColeccionesMetamapa().stream().map(
+                                        coleccionMetamapa->{
+
+                                            Coleccion coleccion = Coleccion.of(
+                                                    coleccionMetamapa.getTitulo(),
+                                                    coleccionMetamapa.getDescripcion()
+                                            );
+                                            coleccion.setId(coleccionMetamapa.getId());
+                                            coleccion.setEliminada(Boolean.FALSE);
+
+                                            coleccion.setHechos(
+                                                    coleccionMetamapa.getHechos().stream().map(
+                                                            hInputDTOExt-> this.generarHecho(hInputDTOExt,normalizador)
+                                                    ).collect(Collectors.toSet())
+                                            );
+                                            return coleccion;
+                                        }
+                                ).toList();
+                            }
+                    )
+                    .block();
+        }
+        return new ArrayList<>();// ESTA VACIA
+    }
+
+    public void eliminarColeccionMetamapa(String id){
+        if(tipo == TipoDeFuente.PROXY){
+            webClient.delete()
+                    .uri("colecciones/{id}",id)
+                    .retrieve()
+                    .bodyToMono(Void.class) // Usar Void.class ya que no te interesa el cuerpo de la respuesta
+                    .subscribe();
+        }
+    }
+
+    public List<Hecho> navegarColeccionMetamapa(String id, IModoDeNavegacion modoDeNavegacion, List<Criterio> criteriosFiltro,INormalizador normalizador) {
+        if(tipo == TipoDeFuente.PROXY){
+            return webClient.get()
+                    .uri( this.construirUriColeccionMetamapa(id,modoDeNavegacion,criteriosFiltro) )
+                    .retrieve()
+                    .bodyToMono(ListaDeHechosInputDTO.class)
+                    .map(ListaDeHechosInputDTO::getHechos)
+                    .map(listHDTOExt -> listHDTOExt.stream().map(hInDTOExt-> this.generarHecho(hInDTOExt,normalizador)).toList())
+                    .block();
+        }
+        return new ArrayList<>();// ESTA VACIA
+    }
+
+    public Hecho pedirHechoMetamapa(String id,INormalizador normalizador){
+        if(tipo == TipoDeFuente.PROXY){
+            return webClient.get()
+                    .uri("/hechos/{id}")
+                    .retrieve()
+                    .bodyToMono(HechoInputDTOExternal.class)
+                    .map(hechoInputDTOExternal -> this.generarHecho(hechoInputDTOExternal,normalizador))
+                    .block();
+        }
+        return null;// ESTA VACIA
+    }
+
+    public Set<Hecho> pedirHechosMetamapaNoEliminados(INormalizador normalizador){
+        if(tipo == TipoDeFuente.PROXY){
+            return webClient.get()
+                    .uri("/hechos/activos")
+                    .retrieve()
+                    .bodyToMono(ListaDeHechosInputDTO.class)
+                    .map(ListaDeHechosInputDTO::getHechos)
+                    .map(listHDTOExt -> listHDTOExt.stream().map(hInDTOExt-> this.generarHecho(hInDTOExt,normalizador)).collect(Collectors.toSet()))
+                    .block();
+        }
+        return null;// ESTA VACIA
+    }
+
+    public Set<Hecho> pedirHechosMetamapa(INormalizador normalizador){
+        if(tipo == TipoDeFuente.PROXY){
+            return webClient.get()
+                    .uri("/hechos/activos")
+                    .retrieve()
+                    .bodyToMono(ListaDeHechosInputDTO.class)
+                    .map(ListaDeHechosInputDTO::getHechos)
+                    .map(listHDTOExt -> listHDTOExt.stream().map(hInDTOExt-> this.generarHecho(hInDTOExt,normalizador)).collect(Collectors.toSet()))
+                    .block();
+        }
+        return null;// ESTA VACIA
+    }
+
+    private String construirUriColeccionMetamapa(String id,IModoDeNavegacion modoDeNavegacion,List<Criterio>criteriosFiltro) {
+
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("/colecciones/{id}");
+
+        builder.queryParam("modoDeNavegacion",modoDeNavegacion.getQueryParamValue());
+        // Iterar sobre los criterios y agregar los query params
+        for (Criterio criterio : criteriosFiltro) {
+            builder.queryParam(criterio.getQueryParamName(),criterio.getQueryParamValue());
+        }
+
+        return builder.build().toUriString();
+
+    }
+
+
 }

@@ -1,0 +1,72 @@
+:root{
+    --fuente-principal:'Poppins', sans-serif;
+    --color-principal-azul:#417CFA; /*No tiene sentido el nombre pero no sabia que nombre ponerle sin el nombre dle color*/
+    --color-secundario-celeeste: #CFDEFE;
+}
+
+.nombre-coleccion{
+    color: #EE3951;
+    font-weight: 650;
+    text-align:center;
+    padding: 10px;
+}
+
+.columna-hechosI{
+    color: blue;
+}
+
+.card-title{
+    background-color: var(--color-principal-azul);
+    padding: 6px;
+}
+
+.contenedor-card{
+    margin-top: -10px;
+    background-color: var(--color-secundario-celeeste);
+}
+
+.subCategorias{
+    color: var(--color-principal-azul);
+    font-size: 20px;
+    font-weight:700;
+    font-family: var(--fuente-principal);
+    margin-bottom: -5px;
+}
+
+.iconos-categorias{
+    margin-right: 10px;
+}
+
+.valorSubCategorias{
+    font-family: var(--fuente-principal);
+    margin-left:30px
+}
+
+.columnaCategorias{
+    border-left: 1px var(--color-principal-azul) solid;
+}
+
+.tituloHecho{
+    color: white;
+    font-family: var(--fuente-principal);
+    font-weight:800;
+}
+
+
+.form-check-input[type="radio"] {
+accent-color: #dc3545 !important; /* fuerza rojo */
+border-color: #dc3545 !important;
+}
+
+.form-check-input[type="radio"]:checked {
+background-color: #dc3545 !important;
+border-color: #dc3545 !important;
+}
+
+.form-check-input[type="radio"]:focus {
+box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25) !important;
+border-color: #dc3545 !important;
+}
+
+
+

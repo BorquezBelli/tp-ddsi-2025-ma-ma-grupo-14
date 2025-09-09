@@ -1,20 +1,37 @@
 package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
-public class CriterioFechaReporteHasta implements ICriterio {
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Setter
+@Getter
+@Entity  @DiscriminatorValue("fecha_reporte_hasta")
+public class CriterioFechaReporteHasta extends Criterio {
 
-    LocalDateTime fechaReporte;
-
-    public CriterioFechaReporteHasta(LocalDateTime fechaReporte) {
-        this.fechaReporte = fechaReporte;
-    }
+    @Column(name = "fecha_reporte")
+    private LocalDateTime fechaReporte;
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho) {
         return fechaReporte.isAfter(unHecho.getFechaReporte());
+    }
+
+    @Override
+    public String getQueryParamValue() {
+        return fechaReporte.toString();
+    }
+
+    @Override
+    public String getQueryParamName() {
+        return "fecha_reporte_hasta";
     }
 }

@@ -1,22 +1,37 @@
 package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 
-import lombok.Getter;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import lombok.*;
 
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Setter
 @Getter
+@Entity  @DiscriminatorValue("tipo_de_origen")
+public class CriterioTitulo extends Criterio {
 
-public class CriterioTitulo implements ICriterio {
-    private final String titulo;
-
-    public CriterioTitulo(String titulo) {
-        this.titulo = titulo;
-    }
+    @Column(name = "titulo")
+    private  String titulo;
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
-        return unHecho.getTitulo().equals(titulo);
+        return unHecho.getTitulo().contains(titulo);
+    }
+
+    @Override
+    public String getQueryParamValue() {
+        return titulo;
+    }
+
+    @Override
+    public String getQueryParamName() {
+        return "titulo";
     }
 
 

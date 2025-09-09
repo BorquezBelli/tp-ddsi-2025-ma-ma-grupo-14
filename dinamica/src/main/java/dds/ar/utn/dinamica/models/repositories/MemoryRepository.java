@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
-
+//dead code
 public abstract class MemoryRepository<T, ID> {
 
     protected final Map<ID, T> storage = new HashMap<>();

@@ -1,0 +1,32 @@
+:root{
+    --fuente-principal:'Poppins', sans-serif;
+    --color-principal-azul:#417CFA;
+    --color-secundario-celeste: #CFDEFE;
+}
+
+.titulo-principal{
+    color: #EE3951;
+    font-weight: 650;
+    text-align:center;
+    padding: 10px;
+}
+
+.contenedor-card{
+    margin-top: -10px;
+    background-color: var(--color-secundario-celeste);
+}
+
+.campos{
+    color: var(--color-principal-azul);
+    font-size: 20px;
+    font-weight:600;
+    font-family: var(--fuente-principal);
+}
+
+.textoBoton{
+    font-size: 24px;
+    font-weight:600;
+    font-family: var(--fuente-principal);
+}
+
+

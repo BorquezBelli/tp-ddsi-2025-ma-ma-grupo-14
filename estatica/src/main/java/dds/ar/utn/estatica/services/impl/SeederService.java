@@ -3,7 +3,6 @@ package dds.ar.utn.estatica.services.impl;
 import dds.ar.utn.estatica.models.entities.fuente.EstrategiaDeLecturaCSV;
 import dds.ar.utn.estatica.models.entities.fuente.Fuente;
 import dds.ar.utn.estatica.models.entities.Hecho;
-import dds.ar.utn.estatica.models.entities.lector.LectorCSV;
 import dds.ar.utn.estatica.models.repositories.IHechosRepository;
 import dds.ar.utn.estatica.services.ISeederService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -30,18 +30,20 @@ public class SeederService implements ISeederService {
         File file = classPathResource.getFile();
         File[] files = Objects.requireNonNull(file.listFiles());
         String parent = file.toPath().toString();
-        Fuente[] fuentes = new Fuente[files.length];
+        List<Fuente> fuentes =  new ArrayList<>();
 
         for (int i = 0; i < files.length; i++) {
             String filename = files[i].getName();
-            fuentes[i].setNombre(filename.substring(0, filename.lastIndexOf('.')));
-            fuentes[i].setArchivo(parent+"/"+filename);
-            fuentes[i].cambiarEstrategia(new EstrategiaDeLecturaCSV());
-            List<Hecho> leidos = fuentes[i].leerArchivo();
+            Fuente fuente = new Fuente();
+            fuente.setNombre(filename.substring(0, filename.lastIndexOf('.')));
+            fuente.setArchivo(parent+"/"+filename);
+            fuente.cambiarEstrategia(new EstrategiaDeLecturaCSV());
+            List<Hecho> leidos = fuente.leerArchivo();
             for (Hecho h : leidos) {
-                h.setPath(fuentes[i].getArchivo());
+                h.setPath(fuente.getArchivo());
                 hechosRepository.save(h);
             }
+            fuentes.add(fuente);
         }
     }
 

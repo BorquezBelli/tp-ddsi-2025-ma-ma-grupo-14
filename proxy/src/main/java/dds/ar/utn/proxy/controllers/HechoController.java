@@ -1,7 +1,6 @@
 package dds.ar.utn.proxy.controllers;
 
 import dds.ar.utn.proxy.models.dtos.input.HechoAChequearConsensoDTO;
-import dds.ar.utn.proxy.models.dtos.input.HechosConsensuadosDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.services.IHechoService;
@@ -24,7 +23,7 @@ public class HechoController {
     public List<HechoOutputDTO> buscarTodos(){return this.hechoService.buscarTodosLosHechos();}
 
     @DeleteMapping("/{id}")
-    public HechoOutputDTO eliminar(@PathVariable Long id){return this.hechoService.eliminar(id);}
+    public HechoOutputDTO eliminar(@PathVariable String id){return this.hechoService.eliminar(id);}
 
     @GetMapping("/filtered/{nombreFuente}")
     public List<HechoOutputDTO> buscarTodosFiltrando(
@@ -51,11 +50,6 @@ public class HechoController {
     @GetMapping("/{tipoDeFuente}/{idFuente}")
     public List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(@PathVariable String tipoDeFuente, @PathVariable String idFuente){
         return hechoService.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente);
-    }
-
-    @GetMapping("/consenso")//PREGUNTAR A LOS DE AGREGADOR QUE ESPERAN QUE LES LLEGUE
-    public boolean etiquetarHecho(@RequestBody HechosConsensuadosDTO hechosConsensuados){
-        return hechoService.agregarConsenso(hechosConsensuados.getListaHechosConsensuadosDTO());
     }
 
     @GetMapping("/consensuado")//TODO ver como lo tienen en agregador

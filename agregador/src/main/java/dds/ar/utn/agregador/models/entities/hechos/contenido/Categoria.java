@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.models.entities.hechos.contenido;
 
+import jakarta.persistence.*;
 import lombok.*;
 
 @Getter
@@ -8,9 +9,15 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 
+@Entity
+@Table(name = "categorias")
 public class Categoria {
-    private String nombre; //este es el nombre normalizado
-    public static Categoria of(String nombre) {
-        return Categoria.builder().nombre(nombre).build();
+    @Id
+    private String clave;
+    @Column(name="nombre",nullable = false)
+    private String nombre;
+
+    public static Categoria of(String clave, String nombre) {
+        return Categoria.builder().clave(clave).nombre(nombre).build();
     }
 }

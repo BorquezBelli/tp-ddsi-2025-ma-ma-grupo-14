@@ -1,14 +1,14 @@
 package dds.ar.utn.agregador.models.entities.colecciones;
 
 
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
+import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.origenes.Origen;
-import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
+import dds.ar.utn.agregador.models.entities.hechos.TipoDeOrigen;
+import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -18,52 +18,94 @@ import java.util.stream.Stream;
 @NoArgsConstructor
 @Getter
 @Setter
+@Entity
+@Table(name = "colecciones")
 public class Coleccion {
 
+    @Id @GeneratedValue(strategy = GenerationType.UUID)
+    private String id;
+
+    @Column(name="titulo")
     private String titulo;
+
+    @Column(name="descripcion")
     private String descripcion;
-    private List<Hecho> hechos;
 
-    private String handle;
+    @Column(name ="eliminada")
+    private Boolean eliminada;
+    //MANY TO MANY UNIDIRECCIONAL
+    @ManyToMany
+    @JoinTable(
+            name="coleccion_hecho",
+            joinColumns = @JoinColumn(name = "coleccion_id",referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "hecho_id",referencedColumnName = "id")
+    )
+    private Set<Hecho> hechos;
 
-    private List<ICriterio> criteriosDePertenencia;
+    //ONE TO MANY UNI-DIRECCIONAL
+    @OneToMany
+    @JoinColumn(name = "coleccion_id",referencedColumnName = "id")
+    private List<Criterio> criteriosDePertenencia;
 
-    private Boolean criteriosDePertenenciaModificados;
+    //MANY TO MANY UNIDIRECCIONAL
+    @ManyToMany
+    @JoinTable(
+            name="coleccion_fuente",
+            joinColumns = @JoinColumn(name = "coleccion_id",referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "fuente_id",referencedColumnName = "id")
+    )
+    private Set<Fuente> fuentes;
 
-    private Boolean origenesModificados;
+    @Transient  //esto es para que no se persista este atributo
+    private Fuente fuenteProxyDeOrigen;
 
+    //ONE TO MANY UNIDIRECCIONAL
+    @Enumerated(EnumType.STRING)
+    @ElementCollection()
+    @CollectionTable(name = "coleccion_consenso",
+            joinColumns = @JoinColumn(name = "coleccion_id",referencedColumnName="id")
+    )
+    @Column(name = "consenso")
     private Set<Consenso> consensosNecesarios;
 
-    private Set<Origen> origenesAsociados;
+    @Column(name="debe_actualizarse_por_completo")
+    private Boolean debeActualizarsePorCompleto;
 
-    public static Coleccion of(String handle, String titulo, String descripcion) {
+    public static Coleccion of( String titulo, String descripcion) {
         return Coleccion.builder()
-                .handle(handle)
                 .titulo(titulo)
                 .descripcion(descripcion)
-                .consensosNecesarios(new HashSet<>())
                 .criteriosDePertenencia(new ArrayList<>())
-                .origenesAsociados(new HashSet<>())
-                .hechos(new ArrayList<>())
+                .fuentes(new HashSet<>())
+                .hechos(new HashSet<>())
+                .consensosNecesarios(new HashSet<>())
                 .build();
     }
 
-    public void agregarCriterios(List<ICriterio> criterios){
+    public void agregarCriterios(List<Criterio> criterios){
         criteriosDePertenencia.addAll(criterios);
     }
 
-    public void quitarCriterio(ICriterio criterio){
+    public void quitarCriterio(Criterio criterio){
         criteriosDePertenencia.remove(criterio);
     }
 
 
-    public List<Hecho> obtenerHechos(List<ICriterio> criteriosFiltro){
+    public List<Hecho> obtenerHechos(List<Criterio> criteriosFiltro){
 
-        List<Hecho> hechosPersistidos = this.hechos;
+        Set<Hecho> hechosPersistidos = this.hechos;
         List<Hecho> hechosNoPersistidos = obtenerHechosDeOrigen(TipoDeOrigen.METAMAPA).stream().filter(hecho -> this.criteriosDePertenencia.stream().allMatch(hecho::cumple)).toList();
         //todo lo que hacemos es obtener los hechos de metamapa y despues los filtramos, NO, hay que mandarle los filtros, que el los filtra y nosotros simplemente recibirlos.
 
         List<Hecho> hechosTotales = Stream.concat(hechosPersistidos.stream(),hechosNoPersistidos.stream()).collect(Collectors.toList());
+
+        //TODO IMPORTANTE
+        //primero obtener los hechos de la coleccion
+        //si la coleccion tiene fuentes proxy asociadas, pedir hechos
+
+        //si la coleccion es interna, puede tener fuentes proxy asociadas
+        //si la coleccion es externa, no tendra fuentes
+
 
         if(criteriosFiltro == null || criteriosFiltro.isEmpty()){
             //si no hay criterios extra se devuelve asi nomas
@@ -74,7 +116,7 @@ public class Coleccion {
         }
     }
 
-    public List<Hecho> obtenerHechosCurados(List<ICriterio> criterios){
+    public List<Hecho> obtenerHechosCurados(List<Criterio> criterios){
         List<Hecho> hechos = this.obtenerHechos(criterios);//este ya devuelve todos los hechos que tengan que ser
         if(consensosNecesarios == null || consensosNecesarios.isEmpty()){
             return hechos;
@@ -113,13 +155,13 @@ public class Coleccion {
         consensosNecesarios.remove(consenso);
     }
 
-    public void agregarOrigen(Origen origen){
-        origenesAsociados.add(origen);
+    public void agregarFuente(Fuente fuente){
+        fuentes.add(fuente);
         this.setOrigenesModificados(true);
     }
 
-    public void quitarOrigen(Origen origen){
-        origenesAsociados.remove(origen);
+    public void quitarFuente(Fuente fuente){
+        fuentes.remove(fuente);
         this.setOrigenesModificados(true);
     }
 
@@ -127,32 +169,28 @@ public class Coleccion {
         hechos.clear();
     }
 
-    public Boolean debeRecalcularPorCompleto(){
-        return this.cambioDeCriterios() || this.cambioDeOrigenes();
-    }
-
-    private Boolean cambioDeCriterios(){
-        if(criteriosDePertenenciaModificados){
-            criteriosDePertenenciaModificados = false;
-            return true;
-        }
-        return false;
-    }
-
-    private Boolean cambioDeOrigenes(){
-        if(origenesModificados){
-            criteriosDePertenenciaModificados = false;
-            return true;
-        }
-        return false;
-    }
-
-    public void calcularHechos(List<Hecho> hechos){
+    public void calcularHechos(Set<Hecho> hechos){
         this.filtrarPorOrigenes(hechos).forEach(this::agregarHechoSiCumpleCriterios);
     }
 
-    public List<Hecho> filtrarPorOrigenes(List<Hecho> hechos){
-        return hechos.stream().filter(hecho-> origenesAsociados.contains(hecho.getOrigen())).toList();
+    public Set<Hecho> filtrarPorFuentes(List<Hecho> hechos){
+        return null;
+    }
+
+    public void marcarEliminada(){
+        eliminada=true;
+    }
+
+    public void vaciarCriterios(){
+        return;
+    }
+
+    public void quitarHechosARecalcular(){
+        hechos.forEach(h -> {
+            if(h.getDebeRecalcularseEnTodasLasColecciones()){
+                hechos.remove(h);
+            }
+        });
     }
 
 }

@@ -1,14 +1,12 @@
 package dds.ar.utn.agregador.controllers;
 
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
-import dds.ar.utn.agregador.models.dto.inputs.HechoInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.services.hechos.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Mono;
 
-import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/administrativa/hechos")
@@ -18,8 +16,8 @@ public class HechoControllerAdministrativo {
     private IHechoService hechoService;
 
     @GetMapping
-    public Mono<List<HechoOutputDTO>> findAll() {
-        return hechoService.buscarTodosLosHechosDTOActuales();
+    public Set<HechoOutputDTO> findAll() {
+        return hechoService.buscarTodosLosHechosActuales();
     }
 
     @PutMapping("/{id}/etiquetas")
@@ -28,13 +26,8 @@ public class HechoControllerAdministrativo {
     }
 
     @GetMapping("/{id}")
-    public HechoOutputDTO findById(@PathVariable String id) {
-        return hechoService.buscarHechoDTOPorId(id);
-    }
-
-    @PutMapping
-    public HechoOutputDTO crear(@RequestBody HechoInputDTO hechoInputDTO) {
-        return hechoService.crearHechoManualmente(hechoInputDTO);
+    public HechoOutputDTO findById(@PathVariable String id, @RequestParam(required = false) Long idFuenteProxy) {
+        return hechoService.buscarHechoDTOPorId(id,idFuenteProxy);
     }
 
 }

@@ -1,0 +1,97 @@
+h1 {
+  font-family: 'Poppins', sans-serif;
+  color: #EE3951;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  margin-bottom: 1.5rem;
+}
+
+h2 {
+  font-family: 'Poppins', sans-serif;
+  color: #EE3951;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+/* Botones personalizados */
+.btn-primary {
+  background-color: #EE3951;
+  border-color: #be2e42;
+  font-weight: 500;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+}
+
+.btn-primary:hover {
+  background-color: #0056b3;
+  border-color: #0056b3;
+}
+
+.btn-secondary {
+  background-color: #0056b3;
+  border-color: #0056b3;
+  font-weight: 500;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+}
+
+.btn-secondary:hover {
+  background-color: #EE3951;
+  border-color: #EE3951;
+}
+
+nav{
+  background-color: #fff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.navbar-toggler{
+  border: none;
+}
+
+/*Para el MetaMapa del NAV*/
+.poppins-regular {
+  font-family: "Poppins", sans-serif;
+  font-weight: 900;
+  font-size:40px;
+  font-style: normal;
+  color: black;
+}
+
+
+/*Para la paginacion*/
+.pagination .page-link {
+    border: none;
+    color: #333; /* Darker text */
+    padding: 8px 12px;
+    margin: 0 4px;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #333; /* Dark active button */
+    color: white;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #ccc; /* Lighter text for disabled */
+    pointer-events: none;
+    background-color: transparent;
+}
+
+.pagination .page-link:hover {
+    background-color: #f0f0f0;
+    text-decoration: none;
+}
+
+/*Para el subtitulo del nav Administrativo*/
+.admin-subtitle {
+    font-weight: normal;
+    font-size: 24px;
+    color: grey;
+    margin-left: 6px;
+    vertical-align: middle;
+}

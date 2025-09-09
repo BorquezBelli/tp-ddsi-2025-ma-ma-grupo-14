@@ -2,9 +2,9 @@ package dds.ar.utn.agregador.models.entities.colecciones.criterios;
 
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.impl.*;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
-import dds.ar.utn.agregador.models.entities.origenes.Origen;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
+import dds.ar.utn.agregador.models.entities.hechos.TipoDeOrigen;
 
 
 import java.time.LocalDate;
@@ -28,16 +28,16 @@ public class CriterioFactory {
         return new CriterioTitulo(titulo);
     }
 
-    public static CriterioUbicacion crearCriterioUbicacion(Ubicacion ubicacion){
-        return new CriterioUbicacion(ubicacion);
+    public static CriterioUbicacion crearCriterioUbicacion(Coordenada coordenada){
+        return new CriterioUbicacion(coordenada);
     }
 
 
-    public static CriterioFechaAcontecimientoDesde crearCriterioFechaAcontecimientoDesde(LocalDate fechaAcontecimiento){
+    public static CriterioFechaAcontecimientoDesde crearCriterioFechaAcontecimientoDesde(LocalDateTime fechaAcontecimiento){
         return new CriterioFechaAcontecimientoDesde(fechaAcontecimiento);
     }
 
-    public static CriterioFechaAcontecimientoHasta crearCriterioFechaAcontecimientoHasta(LocalDate fechaAcontecimiento){
+    public static CriterioFechaAcontecimientoHasta crearCriterioFechaAcontecimientoHasta(LocalDateTime fechaAcontecimiento){
         return new CriterioFechaAcontecimientoHasta(fechaAcontecimiento);
     }
 
@@ -47,5 +47,9 @@ public class CriterioFactory {
 
     public static CriterioFechaReporteHasta crearCriterioFechaReporteHasta(LocalDateTime fechaReporte){
         return new CriterioFechaReporteHasta(fechaReporte);
+    }
+
+    public static CriterioTipoDeOrigen crearCriterioTipoDeOrigen(TipoDeOrigen tipoOrigen){
+        return new CriterioTipoDeOrigen(tipoOrigen);
     }
 }

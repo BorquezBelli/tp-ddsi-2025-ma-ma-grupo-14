@@ -20,7 +20,7 @@ public class SolicitudDeEliminacionControllerAdministrativo {
     }
 
     @PutMapping("/{id}")
-    public void evaluar(@PathVariable Long id, @RequestBody boolean evaluacion,@RequestBody String nombreEvaluador) {
+    public void evaluar(@PathVariable Long id, @RequestBody Boolean evaluacion,@RequestBody String nombreEvaluador) {
         solicitudDeEliminacionService.evaluar(id, evaluacion,nombreEvaluador);
     }
 

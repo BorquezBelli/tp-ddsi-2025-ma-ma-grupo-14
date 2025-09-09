@@ -2,21 +2,13 @@ package dds.ar.utn.agregador.models.repositories;
 
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public interface IFuenteRepository {
+public interface IFuenteRepository extends JpaRepository<Fuente, Long> {
 
+    List<Fuente> findByTipo(TipoDeFuente tipodefuente);
 
-    void agregarFuente(Fuente fuente);
-
-    Fuente findById(Long id);
-
-    void delete(Fuente fuente);
-
-    List<Fuente> findAll();
-
-    List<Fuente> findByTipoDeFuente(TipoDeFuente tipoDeFuente);
-
+    Fuente findFuenteById(Long id);
 }

@@ -1,26 +1,46 @@
 package dds.ar.utn.agregador.services.solicitudes.impl;
 
+import dds.ar.utn.agregador.models.dto.externals.outputs.SolicitudEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
+import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
+import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
+import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import dds.ar.utn.agregador.models.entities.solicitudes.EstadoDeSolicitud;
 import dds.ar.utn.agregador.models.entities.solicitudes.SolicitudDeEliminacion;
+import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
+import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.exceptions.SolicitudInvalidaException;
-import dds.ar.utn.agregador.services.hechos.IHechoServiceForSolicitudService;
+import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
+import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionService;
+import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionServiceForEstadisticasController;
 import dds.ar.utn.agregador.utils.IDetectorDeSpam;
 import dds.ar.utn.agregador.models.repositories.ISolicitudDeEliminacionRepository;
+import dds.ar.utn.agregador.utils.INormalizador;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
-public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionService {
+public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionService, ISolicitudDeEliminacionServiceForEstadisticasController {
+
+    private final Integer LIMITE_VALIDEZ = 500;
 
     @Autowired
     private ISolicitudDeEliminacionRepository solicitudDeEliminacionRepository;
 
     @Autowired
-    private IHechoServiceForSolicitudService hechoServiceForSolicitudService;
+    private IFuenteRepository fuenteRepository;
+
+    @Autowired
+    private IHechoRepository hechoRepository;
+
+    @Autowired
+    private INormalizador normalizador;
 
     private final IDetectorDeSpam detectorDeSpam;
 
@@ -32,33 +52,73 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     public SolicitudOutputDTO crear(SolicitudInputDTO solicitudInputDTO) {
 
         String idHecho = solicitudInputDTO.getIdDeHecho();
-        if(this.detectorDeSpam.esSpam(solicitudInputDTO.getJustificacion()))
-            throw new SolicitudInvalidaException("La solicitud es spam.");
-        if(solicitudInputDTO.getJustificacion().length()<500)
+        Long idFuenteProxy = solicitudInputDTO.getIdFuenteProxy();
+
+        if(solicitudInputDTO.getJustificacion().length() < LIMITE_VALIDEZ)
             throw new SolicitudInvalidaException("La justificacion no es valida.");
 
+        SolicitudDeEliminacion solicitudDeEliminacion = SolicitudDeEliminacion.of(
+                idHecho,
+                solicitudInputDTO.getJustificacion()
+        );
 
-        if(hechoServiceForSolicitudService.existeHecho(idHecho)){
-            SolicitudDeEliminacion solicitudDeEliminacion = SolicitudDeEliminacion.of(idHecho,solicitudInputDTO.getJustificacion());
-            solicitudDeEliminacionRepository.save(solicitudDeEliminacion);
-            return solicitudOutputDTO(solicitudDeEliminacion);
+        if(this.detectorDeSpam.esSpam(solicitudInputDTO.getJustificacion())){
+            solicitudDeEliminacion.setEsSpam(true);
+            solicitudDeEliminacion.setEstado(EstadoDeSolicitud.RECHAZADA);
         }else{
-            throw new SolicitudInvalidaException("No existe este hecho");
+            solicitudDeEliminacion.setEsSpam(false);
         }
+
+        if(idFuenteProxy != null){
+            Fuente fuente = fuenteRepository.findFuenteById(idFuenteProxy);
+            if(fuente == null)
+                throw new FuenteNoExisteException(String.format("La fuente de id %d no existe", idFuenteProxy));
+            if(fuente.getTipo() != TipoDeFuente.PROXY)
+                throw new RuntimeException(String.format("La fuente es de tipo %s, debe ser Proxy", fuente.getTipo().toString()));
+            solicitudDeEliminacion.setFuenteProxy(fuente);
+            if(fuente.pedirHechoMetamapa(idHecho,normalizador) == null)
+                throw new HechoInvalidoException(String.format("No existe el hecho %s en la fuente proxy %d", idHecho,fuente.getId()));
+        }else{
+            solicitudDeEliminacion.setFuenteProxy(null);
+            if (hechoRepository.findHechoById(idHecho) == null)
+                throw new HechoInvalidoException(String.format("No existe el hecho %s ",idHecho));
+        }
+
+        solicitudDeEliminacionRepository.save(solicitudDeEliminacion);
+
+
+        return SolicitudOutputDTO.of(solicitudDeEliminacion);
+
     }
 
     @Override
-    public void evaluar(Long id, boolean evaluacion,String nombreEvaluador) {
-        SolicitudDeEliminacion solicitud = solicitudDeEliminacionRepository.findById(id);
-        if(solicitud.evaluarSolicitud(evaluacion,nombreEvaluador)){ //aca evaluamos, si fue aceptada, debemos hacer save del estado del hecho en el repo
-            hechoServiceForSolicitudService.marcarEliminadoPorId(solicitud.getIdDeHecho()); //le pedimos al service que haga deleteById(idHecho)
+    public Void evaluar(Long id, Boolean evaluacion,String nombreEvaluador) {
+
+        SolicitudDeEliminacion solicitud = solicitudDeEliminacionRepository.findSolicitudDeEliminacionById(id);
+
+        if(solicitud == null){
+            throw new SolicitudInvalidaException(String.format("No existe el solicitud %d", id));
         }
+
+        if(solicitud.evaluarSolicitud(evaluacion,nombreEvaluador)){ //aca evaluamos, si fue aceptada, debemos hacer save del estado del hecho en el repo
+            Hecho hecho = hechoRepository.findHechoById(solicitud.getIdDeHecho());
+            if(hecho != null){
+                hecho.setEliminado(Boolean.TRUE);
+                hechoRepository.save(hecho);
+                hecho.getFuente().eliminarHecho(solicitud.getIdDeHecho());
+            }else{
+                solicitud.getFuenteProxy().eliminarHecho(solicitud.getIdDeHecho());
+            }
+        }
+
         solicitudDeEliminacionRepository.save(solicitud);
+
+        return null;
     }
 
     @Override
     public SolicitudOutputDTO findById(Long id) {
-        SolicitudDeEliminacion solicitud = solicitudDeEliminacionRepository.findById(id);
+        SolicitudDeEliminacion solicitud = solicitudDeEliminacionRepository.findSolicitudDeEliminacionById(id);
         return SolicitudOutputDTO.of(solicitud);
     }
 
@@ -68,8 +128,10 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
         return solicitudes.stream().map(SolicitudOutputDTO::of).toList();
     }
 
-    private SolicitudOutputDTO solicitudOutputDTO (SolicitudDeEliminacion solicitudDeEliminacion){
-        return SolicitudOutputDTO.of(solicitudDeEliminacion);
-    }
 
+    @Override
+    public List<SolicitudEstadisticasDTO> informarSolicitudesDeEliminacion() {
+        List<SolicitudDeEliminacion> solicitudes = solicitudDeEliminacionRepository.findAll();
+        return solicitudes.stream().map(SolicitudEstadisticasDTO::of).collect(Collectors.toList());
+    }
 }

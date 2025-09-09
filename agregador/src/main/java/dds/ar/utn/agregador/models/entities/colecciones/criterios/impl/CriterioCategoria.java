@@ -1,20 +1,35 @@
 package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
-import lombok.Getter;
+import jakarta.persistence.*;
+import lombok.*;
 
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Setter
 @Getter
-public class CriterioCategoria  implements ICriterio {
-    private final Categoria categoria;
+@Entity  @DiscriminatorValue("categoria")
+public class CriterioCategoria  extends Criterio {
 
-    public CriterioCategoria(Categoria categoria) {
-        this.categoria = categoria;
-    }
+    @ManyToOne
+    @JoinColumn(name = "categoria_id")
+    private Categoria categoria;
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho) {
-        return unHecho.getCategoria().getNombre().equals(categoria.getNombre());
+        return unHecho.getCategoria().equals(this.categoria);
+    }
+
+    @Override
+    public String getQueryParamValue() {
+        return categoria.getNombre();
+    }
+
+    @Override
+    public String getQueryParamName() {
+        return "categoria";
     }
 }

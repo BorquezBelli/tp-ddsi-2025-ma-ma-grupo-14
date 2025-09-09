@@ -1,16 +1,15 @@
 package dds.ar.utn.agregador.models.entities.hechos;
 
-import dds.ar.utn.agregador.models.entities.colecciones.Consenso;
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Ubicacion;
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
+import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
+import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.*;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.contenidoMultimedia.ContenidoMultimedia;
-import dds.ar.utn.agregador.models.entities.origenes.Origen;
-import dds.ar.utn.agregador.models.entities.origenes.TipoDeOrigen;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import lombok.*;
+import jakarta.persistence.*;
 
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -23,38 +22,90 @@ import java.util.Set;
 @Builder
 @Getter
 @Setter
+@Entity
+@Table(name="hechos")
 public class Hecho {
 
+    @Id
     private String id;
 
+    @Column(name = "titulo", nullable = false)
     private String titulo;
+
+    @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
-    private Categoria categoria;
-    private Ubicacion ubicacion;
-    private LocalDate fechaAcontecimiento;
+
+    @Column(name = "fecha_acontecimiento", nullable = false)
+    private LocalDateTime fechaAcontecimiento;
+
+    @Column(name = "fecha_reporte", nullable = false)
     private LocalDateTime fechaReporte;
-    private ContenidoMultimedia contenidoMultimedia;
-    private Set<Etiqueta> etiquetas;
+
+    @Column(name = "eliminado", nullable = false)
     private Boolean eliminado;
-    private Boolean modificadoEnAgregador;
-    private List<Consenso> consensos;
-    private Origen origen;
+
+    @Column(name = "debe_recalcularse_en_todas_las_colecciones", nullable = false)
+    private Boolean debeRecalcularseEnTodasLasColecciones;
+
+    @Column(name = "debe_recalcularse_consensos", nullable = false)
+    private Boolean debeRecalcularseConsensos;
+
+    @Column(name = "contribuyente")
     private String contribuyente;
 
-    public static Hecho of(String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, LocalDate fechaAcontecimiento, ContenidoMultimedia contenidoMultimedia,LocalDateTime fechaDeReporte,Origen origen, List<Consenso> consensos,String contribuyente) {
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "categoria_clave", nullable = false)
+    private Categoria categoria;
+
+    @Embedded
+    private Coordenada coordenada;
+
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "provincia_clave", nullable = false)
+    private Provincia provincia;
+
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "municipio_clave", nullable = false)
+    private Municipio municipio;
+
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "ciudad_clave", nullable = false)
+    private Ciudad ciudad;
+
+    @ElementCollection
+    @CollectionTable(name = "hecho_multimedia", joinColumns = @JoinColumn(name = "hecho_id"))
+    private Set<ContenidoMultimedia> multimedia;
+
+    @ElementCollection
+    @CollectionTable(name = "hecho_etiquetas", joinColumns = @JoinColumn(name = "hecho_id"))
+    private Set<Etiqueta> etiquetas;
+
+    @Enumerated(EnumType.STRING)
+    @ElementCollection
+    @CollectionTable(name = "hecho_consenso", joinColumns = @JoinColumn(name = "hecho_id",referencedColumnName="id"))
+    @Column(name = "consenso")
+    private Set<Consenso> consensos;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="tipo_de_origen",nullable = false)
+    private TipoDeOrigen tipoDeOrigen;
+
+    @ManyToOne
+    @JoinColumn(name = "fuente_id", nullable = false)
+    private Fuente fuente;
+
+    public static Hecho of(String titulo, String descripcion, Categoria categoria, Double latitud, Double longitud, LocalDateTime fechaAcontecimiento, Set<ContenidoMultimedia> multimedia, LocalDateTime fechaDeReporte, String contribuyente) {
         return builder()
                 .titulo(titulo)
                 .descripcion(descripcion)
                 .categoria(categoria)
-                .ubicacion(ubicacion)
+                .coordenada(Coordenada.of(latitud, longitud))
                 .fechaAcontecimiento(fechaAcontecimiento)
                 .fechaReporte(fechaDeReporte)
-                .contenidoMultimedia(contenidoMultimedia)
+                .multimedia(multimedia)
                 .etiquetas(new HashSet<>())
                 .eliminado(false)
                 .modificadoEnAgregador(true)
-                .origen(origen)
-                .consensos(consensos)
                 .contribuyente(contribuyente)
         .build();
     }
@@ -75,7 +126,7 @@ public class Hecho {
     }
 
 
-    public boolean cumple(ICriterio criterio) {
+    public boolean cumple(Criterio criterio) {
         return criterio.esCumplidoPor(this);
     }
 
@@ -94,5 +145,8 @@ public class Hecho {
         }
     }
 
-}
+    public TipoDeOrigen getTipoDeOrigen() {
+       return null;//todo
+    }
 
+}

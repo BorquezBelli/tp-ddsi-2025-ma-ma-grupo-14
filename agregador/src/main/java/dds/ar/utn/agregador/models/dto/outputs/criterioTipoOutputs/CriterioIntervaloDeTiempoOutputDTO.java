@@ -1,8 +1,7 @@
 package dds.ar.utn.agregador.models.dto.outputs.criterioTipoOutputs;
 
 import dds.ar.utn.agregador.models.dto.outputs.ICriterioOutputDTO;
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.ICriterio;
-import dds.ar.utn.agregador.models.entities.colecciones.criterios.impl.CriterioIntervaloFechaDeAcontecimiento;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +16,7 @@ public class CriterioIntervaloDeTiempoOutputDTO implements ICriterioOutputDTO {
     private String fechaBase;
     private String fechaFinal;
 
-    public ICriterioOutputDTO of(ICriterio criterio){
+    public ICriterioOutputDTO of(Criterio criterio){
         if (criterio instanceof CriterioIntervaloFechaDeAcontecimiento){
             return CriterioIntervaloDeTiempoOutputDTO
                     .builder()

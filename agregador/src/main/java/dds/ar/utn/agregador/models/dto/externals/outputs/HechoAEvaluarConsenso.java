@@ -3,7 +3,6 @@ package dds.ar.utn.agregador.models.dto.externals.outputs;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @AllArgsConstructor
@@ -15,6 +14,9 @@ public class HechoAEvaluarConsenso {
     String categoria;
     Double latitud;
     Double longitud;
+    String provincia;
+    String municipio;
+    String ciudad;
     String fechaDeAcontecimiento;
 
     public static HechoAEvaluarConsenso of (Hecho hecho){
@@ -22,9 +24,14 @@ public class HechoAEvaluarConsenso {
                 .titulo(hecho.getTitulo())
                 .descripcion(hecho.getDescripcion())
                 .categoria(hecho.getCategoria().getNombre())
-                .latitud(hecho.getUbicacion().getLatitud())
-                .longitud(hecho.getUbicacion().getLongitud())
+                .latitud(hecho.getCoordenada().getLatitud())
+                .longitud(hecho.getCoordenada().getLongitud())
+                .provincia(hecho.getProvincia().getNombre())
+                .municipio(hecho.getMunicipio().getNombre())
+                .ciudad(hecho.getCiudad().getNombre())
                 .fechaDeAcontecimiento(hecho.getFechaAcontecimiento().toString())
                 .build();
     }
+
+    //todo fundamental que los pibes NORMALIZEN lo que se les manda
 }

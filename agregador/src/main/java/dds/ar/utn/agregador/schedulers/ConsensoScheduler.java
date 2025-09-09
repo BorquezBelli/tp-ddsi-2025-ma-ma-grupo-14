@@ -15,10 +15,7 @@ public class ConsensoScheduler {
     }
 
     @Scheduled(cron = "0 10 3 * * ?")
-    public void  actualizarConsensos() {
-        hechoServiceForConsensoScheduler.actualizarConsensos()
-                .doOnSuccess(v -> logger.info("Consensos actualizados con éxito"))
-                .doOnError(e -> logger.error("Error al actualizar consensos: {}", e.getMessage()))
-                .subscribe();//esto NO es ni de respuesta asincronica ni trabaja asincronicamente
+    public Void  actualizarConsensos() {
+        return hechoServiceForConsensoScheduler.actualizarConsensos();
     }
 }
