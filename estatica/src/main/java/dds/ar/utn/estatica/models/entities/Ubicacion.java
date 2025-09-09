@@ -1,12 +1,19 @@
 package dds.ar.utn.estatica.models.entities;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 import lombok.Getter;
 
 import java.util.Objects;
 @Getter
+@Embeddable
 public class Ubicacion {
+    @Column(name = "latitud")
     private Double latitud;
+
+    @Column(name = "longitud")
     private Double longitud;
+
     public Ubicacion(Double latitud, Double longitud) {
         this.latitud = latitud;
         this.longitud = longitud;
