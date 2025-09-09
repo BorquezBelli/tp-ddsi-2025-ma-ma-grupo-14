@@ -30,12 +30,16 @@ public class Hecho {
     @Column(name = "fecha")
     private LocalDate fecha;
 
+    @Column(name = "eliminado", columnDefinition = "BOOLEAN")
     private Boolean eliminado;
+
+    @Column(name = "nuevo", columnDefinition = "BOOLEAN")
     private Boolean nuevo;
 
     @Enumerated(EnumType.STRING)
     private TipoContenidoMultimedia tipoContenidoMultimedia;
 
+    @Column(name = "ruta_archivo")
     private String path;
 
     public double getLatitud(){return ubicacion.getLatitud();}
