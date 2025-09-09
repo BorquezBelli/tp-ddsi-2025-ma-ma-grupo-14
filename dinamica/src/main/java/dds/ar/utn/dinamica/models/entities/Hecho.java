@@ -20,7 +20,7 @@ public class Hecho extends Persistente{
     private String descripcion;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "categoria_id", nullable = false)
-    private Categoria categoria; //TODO modificar el service?
+    private Categoria categoria;
     @Embedded
     private Ubicacion ubicacion;
     @Column(name= "fecha_acontecimiento", nullable = false)
