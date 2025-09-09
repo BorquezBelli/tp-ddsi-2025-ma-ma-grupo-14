@@ -37,7 +37,7 @@ public class Hecho {
     @Column(name = "descripcion")
     private String descripcion;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "categoria", referencedColumnName = "nombre_normalizado")
     private Categoria categoria;
 
@@ -57,7 +57,7 @@ public class Hecho {
     private String tipoContenidoMultimedia;
 
     @Column(name = "path_contenido_multimedia")
-    private String path;
+    private String path; // Hay que hacerlo lista
 
 
 
