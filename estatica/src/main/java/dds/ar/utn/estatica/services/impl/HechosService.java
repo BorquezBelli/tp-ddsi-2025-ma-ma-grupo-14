@@ -24,7 +24,8 @@ public class HechosService implements IHechosService {
     public List<HechoOutputDTO> buscarTodos() {
         List<Hecho> hechos = hechosRepository.findAll();
         for (Hecho hecho : hechos) {
-            hechosRepository.mark(hecho.getId(),"nonuevo");
+            hecho.setNuevo(false);
+            hechosRepository.save(hecho);
         }
         return hechos
                 .stream()
@@ -35,10 +36,7 @@ public class HechosService implements IHechosService {
 
     @Override
     public HechoOutputDTO buscarPorId(Long id) {
-        Hecho hecho = this.hechosRepository.findById(id);
-        if (hecho == null) {
-            return null;
-        }
+        Hecho hecho = this.hechosRepository.findById(id).get();
         return this.hechoOutputDTO(hecho);
     }
 
@@ -57,11 +55,9 @@ public class HechosService implements IHechosService {
 
     @Override
     public void eliminar(Long id) {
-        Hecho hecho = this.hechosRepository.findById(id);
-        if (hecho != null) {
-            this.hechosRepository.mark(id,"eliminado");
-            this.hechosRepository.delete(id);
-        }
+        Hecho hecho = this.hechosRepository.findById(id).get();
+            hecho.setEliminado(true);
+            this.hechosRepository.save(hecho);
     }
 
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
