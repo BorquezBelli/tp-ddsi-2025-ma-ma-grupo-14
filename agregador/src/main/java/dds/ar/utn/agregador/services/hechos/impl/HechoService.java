@@ -10,6 +10,7 @@ import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 
+import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
@@ -106,28 +107,22 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
     @Override
     public HechoOutputDTO buscarHechoDTOPorId(String id,Long idFuenteProxy) {
+
         Hecho hecho = null;
-
-        /*
-        En cambio, si usamos SOLO EL ID, podemos buscarlo en repo, y luego preguntarle a las fuentes proxy si alguien lo tiene
-	    internamente cada una recibe el id, y sabe si lo tiene ya que persisten QUÉ hechos de otros metamapa tienen, y con eso ya pueden saber a que instancia de metamapa pedirla
-        internamente cada una lo busca, la que lo tenga, lo devuelve (obtenemos una colecciones de respuestas, elegimos la primera)
-        */
-        //todo corregir
-        hecho = hechoRepository.findHechoById(id);
-
-        if(hecho==null){
-            List<Fuente> fuentesProxy = fuenteRepository.findByTipo(TipoDeFuente.PROXY);
-            for (Fuente fuente : fuentesProxy) {
-               hecho = fuente.pedirHechoMetamapa(id, normalizador);
-                if (hecho != null) {
-                    return HechoOutputDTO.of(hecho); // Devuelve el primer Hecho no nulo encontrado
-                }
-            }
+        if(idFuenteProxy != null){
+            Fuente fuente = fuenteRepository.findFuenteById(idFuenteProxy);
+            if(fuente == null)
+                throw new FuenteNoExisteException(String.format("No existe la fuente de id %d ", idFuenteProxy));
+            hecho = fuente.pedirHechoMetamapa(id);
+            if(hecho == null)
+                throw new HechoInvalidoException(String.format("No existe el hecho de id %s en la fuente %d ",id,idFuenteProxy));
         }else{
-            return HechoOutputDTO.of(hecho);
+            hecho = hechoRepository.findHechoById(id);
+            if(hecho == null)
+                throw new HechoInvalidoException(String.format("No existe el hecho de id %s",id));
         }
-        throw new HechoInvalidoException(String.format("No existe el hecho de id %s en la fuente %d ",id,idFuenteProxy));
+        return HechoOutputDTO.of(hecho);
+
 
     }
 
