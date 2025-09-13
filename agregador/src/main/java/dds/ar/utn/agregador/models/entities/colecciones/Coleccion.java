@@ -9,6 +9,7 @@ import dds.ar.utn.agregador.models.entities.hechos.TipoDeOrigen;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -68,8 +69,11 @@ public class Coleccion {
     @Column(name = "consenso")
     private Set<Consenso> consensosNecesarios;
 
-    @Column(name="debe_actualizarse_por_completo")
-    private Boolean debeActualizarsePorCompleto;
+    @Column(name="ultima_fecha_actualizacion")
+    private LocalDateTime ultimaFechaActualizacion;
+
+    @Column(name="ultima_fecha_cambio_de_contenido")
+    private LocalDateTime ultimaFechaCambioDeContenido;
 
     public static Coleccion of( String titulo, String descripcion) {
         return Coleccion.builder()
@@ -185,12 +189,8 @@ public class Coleccion {
         return;
     }
 
-    public void quitarHechosARecalcular(){
-        hechos.forEach(h -> {
-            if(h.getDebeRecalcularseEnTodasLasColecciones()){
-                hechos.remove(h);
-            }
-        });
+    public void quitarHechos(Set<Hecho> hechosAQuitar){
+        hechos.removeAll(hechosAQuitar);
     }
 
 }

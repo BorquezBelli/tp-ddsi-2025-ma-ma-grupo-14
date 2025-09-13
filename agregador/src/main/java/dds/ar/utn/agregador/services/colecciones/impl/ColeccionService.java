@@ -23,7 +23,7 @@ import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.ModoDeNavegacionNoEspecificadoException;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
-import java.time.LocalDate;
+
 import java.time.LocalDateTime;
 
 import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
@@ -32,9 +32,11 @@ import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForColeccionSc
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForEstadisticasController;
 import dds.ar.utn.agregador.utils.INormalizador;
+import dds.ar.utn.agregador.utils.IServicioEstadisticas;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -55,6 +57,8 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     @Autowired
     private INormalizador normalizador;
 
+    @Autowired
+    private IServicioEstadisticas servicioEstadisticas;
 
     @Override
     public List<MostrarColeccionOutputDTO> findAll() {
@@ -91,6 +95,11 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
                 crearColeccionInputDTO.getColeccionInputDTO().getDescripcion()
         );
 
+        coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
+
+        //todo que intente agregar todos los hechos de agregador
+        //como no tiene asociadas fuentes, agregara todos
+
         coleccion.agregarCriterios(criteriosDePertenencia);
 
         coleccion = coleccionRepository.save(coleccion);
@@ -118,6 +127,8 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
                 coleccion.marcarEliminada();
                 coleccionRepository.save(coleccion);//marcar como eliminada y guardar
             }
+
+            //todo avisar a servicio estadisticas que se elimina un hecho
     }
 
     @Override
@@ -163,16 +174,12 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         if(coleccion == null)
             throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",id));
 
-        /*
-        todo consultar en entrega
-        para algunos debería haber algun tipo de verificacion para que no tenga ya un criterio de este tipo
-        es raro porque solo los conoce como interfaces
-        lo que podemos hacer es que no tengan criterios, si no lista de categorias necesarias
-        */
 
         coleccion.vaciarCriterios();
 
         coleccion.agregarCriterios(criterios);
+
+        coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
 
         coleccionRepository.save(coleccion);
     }
@@ -185,6 +192,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             if(coleccion==null)
                 return;
             coleccion.agregarConsenso(consenso);
+            coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
             coleccionRepository.save(coleccion);
         } catch (IllegalArgumentException e) {
             return;
@@ -199,6 +207,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             if(coleccion==null)
                 throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",id));
             coleccion.quitarConsenso(consenso);
+            coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
             coleccionRepository.save(coleccion);
         } catch ( IllegalArgumentException | ColeccionNoExisteException e) {
             return;
@@ -215,6 +224,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             if(coleccion==null)
                 throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",idColeccion));
             coleccion.agregarFuente(fuente);
+            coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
             coleccionRepository.save(coleccion);
         } catch (FuenteNoExisteException | ColeccionNoExisteException e ) {
             return;
@@ -231,6 +241,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             if(coleccion==null)
                 throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",idColeccion));
             coleccion.quitarFuente(fuente);
+            coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
             coleccionRepository.save(coleccion);
         } catch (FuenteNoExisteException | ColeccionNoExisteException e ) {
             return;
@@ -298,32 +309,42 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         List<Coleccion> colecciones = this.coleccionRepository.findByEliminada(Boolean.FALSE);
         Set<Hecho> hechos = this.hechoRepository.findByEliminado(Boolean.FALSE);
-        Set<Hecho> hechosRecalculablesEnTodasLasColecciones = hechos.stream().filter(Hecho::getDebeRecalcularseEnTodasLasColecciones).collect(Collectors.toSet());
+        Set<Hecho> hechosRecalculablesEnTodasLasColecciones = hechos.stream().filter(hecho -> hecho.getUltimaFechaActualizacion().isAfter(LocalDateTime.now().minusHours(1))).collect(Collectors.toSet()); //'1' porque las colecciones se actualizan cada una hora
 
-        colecciones.forEach(c -> {
-            if(c.getDebeActualizarsePorCompleto()){
-                c.vaciar();
-                c.calcularHechos(hechos);//LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
-                c.setDebeActualizarsePorCompleto(Boolean.FALSE);
+        colecciones.forEach(coleccion -> {
+            if(coleccion.getUltimaFechaActualizacion().isAfter(LocalDateTime.now().minusHours(1))) { // '1' porque las colecciones se actualizan cada una hora
+                coleccion.vaciar();
+                coleccion.calcularHechos(hechos);//LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
+                coleccion.setUltimaFechaCambioDeContenido(LocalDateTime.now());
+
+                // Si se actualizó (consensos, fuentes, etc), cambia el contenido
             }else{
-                c.quitarHechosARecalcular();
-                c.calcularHechos(hechosRecalculablesEnTodasLasColecciones);//NUEVOS O MODIFICADOS EN REPO // LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
-                        //si alguno ya pertencia, no hay problema, si no pertencia,ahora pertenece
+                Set<Hecho> contenidoAntesDelCambio = coleccion.getHechos();
+                coleccion.quitarHechos(hechosRecalculablesEnTodasLasColecciones);
+                //se quitan los hechos de la coleccion que pertenezcan a "hechosRecalculablesEnTodasLasColecciones"
+                coleccion.calcularHechos(hechosRecalculablesEnTodasLasColecciones);//NUEVOS O MODIFICADOS EN REPO // LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
+                //recalculamos la coleccion
+                Set<Hecho> contenidoDespuesDelCambio = coleccion.getHechos();
+
+
+                if(contenidoAntesDelCambio.containsAll(contenidoDespuesDelCambio) && contenidoDespuesDelCambio.containsAll(contenidoAntesDelCambio)){
+                    coleccion.setUltimaFechaCambioDeContenido(LocalDateTime.now());
+                }
+
+                //FUNDAMENTAL: Si cambió de contenido, marcar
+
+
             }
         });
 
-        hechosRecalculablesEnTodasLasColecciones.forEach(h -> {
-            h.setDebeRecalcularseEnTodasLasColecciones(Boolean.FALSE);
-        });
-
-        hechoRepository.saveAll(hechosRecalculablesEnTodasLasColecciones);
         coleccionRepository.saveAll(colecciones);
-
         return null;
     }
 
     @Override
-    public List<ColeccionEstadisticasDTO> informarColecciones() {
+    public List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteActualizacion) {
+
+        LocalDateTime fecha = LocalDateTime.parse(fechaLimiteActualizacion, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"));
 
         List<ColeccionEstadisticasDTO> coleccionEstadisticasDTOS = new ArrayList<>();
 
@@ -332,7 +353,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         List<Fuente> fuentesProxy = this.fuenteRepository.findByTipo(TipoDeFuente.PROXY);
 
-        List<Coleccion> coleccionesMetamapa = fuentesProxy.stream().flatMap(f -> f.pedirColeccionesMetamapa(normalizador).stream()).toList();
+        List<Coleccion> coleccionesMetamapa = fuentesProxy.stream().flatMap(f -> f.informarColeccionesMetamapa(normalizador,fechaLimiteActualizacion).stream()).toList();
 
         colecciones.addAll(coleccionesMetamapa);
 

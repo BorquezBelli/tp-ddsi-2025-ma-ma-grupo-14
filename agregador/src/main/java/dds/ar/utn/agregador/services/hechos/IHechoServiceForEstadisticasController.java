@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface IHechoServiceForEstadisticasController {
 
-    List<HechoEstadisticasDTO> informarHechos();
+    List<HechoEstadisticasDTO> informarHechos(String fechaLimiteActualizacion);
 }

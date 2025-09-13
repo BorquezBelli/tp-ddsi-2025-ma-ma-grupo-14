@@ -194,10 +194,13 @@ public class Fuente {
         return new ArrayList<>();// ESTA VACIA
     }
 
-    public List<Coleccion> pedirColeccionesMetamapa(INormalizador normalizador){
+    public List<Coleccion> informarColeccionesMetamapa(INormalizador normalizador, String fecha){
         if(tipo == TipoDeFuente.PROXY){
             return webClient.get()
-                    .uri("/colecciones")
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/colecciones/cambioDeContenido")
+                            .queryParam("fecha",fecha)
+                            .build())
                     .retrieve()
                     .bodyToMono(ListaDeColeccionesMetamapaInputDTOExt.class)
                     .map(
@@ -226,6 +229,7 @@ public class Fuente {
         }
         return new ArrayList<>();// ESTA VACIA
     }
+
 
     public void eliminarColeccionMetamapa(String id){
         if(tipo == TipoDeFuente.PROXY){
@@ -275,10 +279,14 @@ public class Fuente {
         return null;// ESTA VACIA
     }
 
-    public Set<Hecho> pedirHechosMetamapa(INormalizador normalizador){
+    public Set<Hecho> pedirHechosMetamapaActualizados(String fecha, INormalizador normalizador){
         if(tipo == TipoDeFuente.PROXY){
             return webClient.get()
-                    .uri("/hechos/activos")
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/hechos/actualizados")
+                            .queryParam("fecha",fecha)
+                            .build()
+                    )
                     .retrieve()
                     .bodyToMono(ListaDeHechosInputDTO.class)
                     .map(ListaDeHechosInputDTO::getHechos)
@@ -298,7 +306,7 @@ public class Fuente {
             builder.queryParam(criterio.getQueryParamName(),criterio.getQueryParamValue());
         }
 
-        return builder.build().toUriString();
+        return builder.buildAndExpand(id).toUriString();
 
     }
 

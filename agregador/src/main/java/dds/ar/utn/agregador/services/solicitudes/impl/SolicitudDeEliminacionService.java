@@ -22,6 +22,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -130,8 +132,12 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
 
     @Override
-    public List<SolicitudEstadisticasDTO> informarSolicitudesDeEliminacion() {
-        List<SolicitudDeEliminacion> solicitudes = solicitudDeEliminacionRepository.findAll();
+    public List<SolicitudEstadisticasDTO> informarSolicitudesDeEliminacion(String fechaLimiteActualizacion) {
+
+        LocalDateTime fecha = LocalDateTime.parse(fechaLimiteActualizacion, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"));
+
+        List<SolicitudDeEliminacion> solicitudes = solicitudDeEliminacionRepository.findByFechaYHoraDeCreacionAfter(fecha);
+
         return solicitudes.stream().map(SolicitudEstadisticasDTO::of).collect(Collectors.toList());
     }
 }

@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.controllers;
 
+import dds.ar.utn.agregador.models.dto.externals.outputs.ColeccionEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
@@ -46,4 +47,5 @@ public class ColeccionControllerInstanciasMetamapa {
 
         return coleccionService.navegarColeccion(id,idFuenteProxy ,modoDeNavegacion, criteriosInputDTO);
     }
+    
 }

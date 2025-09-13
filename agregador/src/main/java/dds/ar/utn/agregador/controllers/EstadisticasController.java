@@ -28,17 +28,17 @@ public class EstadisticasController {
     private ISolicitudDeEliminacionServiceForEstadisticasController solicitudDeEliminacionServiceForEstadisticasController;
 
     @PostMapping("/hechos")
-    public List<HechoEstadisticasDTO> informarHechos(){
-        return hechoServiceForEstadisticasController.informarHechos();
+    public List<HechoEstadisticasDTO> informarHechos(String fechaLimiteActualizacion){
+        return hechoServiceForEstadisticasController.informarHechos(fechaLimiteActualizacion);
     }
 
     @PostMapping("/solicitudesDeEliminacion")
-    public List<SolicitudEstadisticasDTO> informarSolicitudes(){
-        return solicitudDeEliminacionServiceForEstadisticasController.informarSolicitudesDeEliminacion();
+    public List<SolicitudEstadisticasDTO> informarSolicitudes(String fechaLimiteActualizacion ){
+        return solicitudDeEliminacionServiceForEstadisticasController.informarSolicitudesDeEliminacion(fechaLimiteActualizacion);
     }
 
     @PostMapping("/colecciones")
-    public List<ColeccionEstadisticasDTO> informarColecciones(){
-        return coleccionServiceForEstadisticasController.informarColecciones();
+    public List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteCambioDeContenido){
+        return coleccionServiceForEstadisticasController.informarColecciones(fechaLimiteCambioDeContenido);
     }
 }

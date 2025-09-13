@@ -21,5 +21,5 @@ public class HechoControllerInstanciasMetamapa {
         return hechoService.buscarTodosLosHechosActuales();
     }
 
-
+    //todo endpoint para informar hechos segun una fecha comparable
 }

@@ -20,12 +20,15 @@ import dds.ar.utn.agregador.services.hechos.IHechoServiceForConsensoScheduler;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForEstadisticasController;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForHechoScheduler;
 import dds.ar.utn.agregador.utils.INormalizador;
+import dds.ar.utn.agregador.utils.IServicioEstadisticas;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.beans.factory.annotation.Value;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -52,6 +55,9 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
     @Autowired
     private INormalizador normalizador;
+
+    @Autowired
+    private IServicioEstadisticas servicioEstadisticas;
 
     private final ProcesoDeConsenso procesoDeConsenso;
 
@@ -157,11 +163,11 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         Set<Hecho> hechos = hechoRepository.findByEliminado(Boolean.FALSE);
 
-        hechos = hechos.stream().filter(Hecho::getDebeRecalcularseConsensos).collect(Collectors.toSet());
+        hechos = hechos.stream().filter(hecho -> Duration.between(hecho.getUltimaFechaActualizacion(),LocalDateTime.now()).toHours()<1).collect(Collectors.toSet());
+        //chequea si para cada hecho se debe aplicar el algoritmo de consenso
 
         hechos.forEach(hecho -> {
             procesoDeConsenso.aplicarAlgoritmos(hecho, fuentes);
-            hecho.setDebeRecalcularseConsensos(Boolean.FALSE);
         });
 
         hechoRepository.saveAll(hechos);
@@ -171,16 +177,18 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
 
     @Override
-    public List<HechoEstadisticasDTO> informarHechos() {
+    public List<HechoEstadisticasDTO> informarHechos(String fechaLimiteActualizacion) {
 
-        List<Hecho> hechosInternos = hechoRepository.findAll();
+        LocalDateTime fecha = LocalDateTime.parse(fechaLimiteActualizacion, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"));
+
+        Set<Hecho> hechosInternos = hechoRepository.findByUltimaFechaActualizacionAfter(fecha);
 
         List<Fuente> fuentesProxy = fuenteRepository.findByTipo(TipoDeFuente.PROXY);
 
         Set<Hecho> hechosExternos = fuentesProxy.stream()
                 .filter(Objects::nonNull) // Filtra fuentes nulas
                 .flatMap(fuente -> {
-                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(normalizador); // Llamar una sola vez
+                    Set<Hecho> hechos = fuente.pedirHechosMetamapaActualizados(fechaLimiteActualizacion,normalizador); // Llamar una sola vez
                     return hechos != null ? hechos.stream() : Stream.empty();
                 })
                 .collect(Collectors.toSet());

@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface ISolicitudDeEliminacionServiceForEstadisticasController {
 
-    List<SolicitudEstadisticasDTO> informarSolicitudesDeEliminacion();
+    List<SolicitudEstadisticasDTO> informarSolicitudesDeEliminacion(String fechaLimiteActualizacion);
 }
