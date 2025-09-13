@@ -71,7 +71,7 @@ public class Coleccion {
     @Column(name="debe_actualizarse_por_completo")
     private Boolean debeActualizarsePorCompleto;
 
-    public static Coleccion of( String titulo, String descripcion) {
+    public static Coleccion of(String titulo, String descripcion) {
         return Coleccion.builder()
                 .titulo(titulo)
                 .descripcion(descripcion)

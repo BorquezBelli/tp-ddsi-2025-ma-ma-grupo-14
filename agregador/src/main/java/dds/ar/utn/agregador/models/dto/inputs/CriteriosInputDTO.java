@@ -15,18 +15,18 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CriteriosInputDTO {
-    private List<String> consensosDeseados;
-    private List<String> categoria;
-    private List<String> etiquetas;
+    private String titulo;
+    private String descripcion;
+    private String categoria;
+    private Double latitud;
+    private Double longitud;
+    private Set<String> etiquetas;
+    private String ciudad;
+    private String municipio;
+    private String provincia;
     private String fechaAcontecimientoDesde;
     private String fechaAcontecimientoHasta;
     private String fechaReporteDesde;
     private String fechaReporteHasta;
-    private String provincia;
-    private String municipio;
-    private String ciudad;
-    private String titulo;
-    private String descripcion;
-    private Double latitud;
-    private Double longitud;
+    private String tipoDeOrigen;
 }

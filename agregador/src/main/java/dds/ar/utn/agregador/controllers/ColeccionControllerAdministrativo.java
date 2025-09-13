@@ -5,12 +5,14 @@ import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
+import dds.ar.utn.agregador.models.exceptions.CoordenadaIncompletaException;
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.web.bind.annotation.*;
 
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -44,28 +46,54 @@ public class ColeccionControllerAdministrativo {
     @GetMapping("/{id}/hechos")
     public List<HechoOutputDTO> navegarColeccion(
             @PathVariable String id,
-            @RequestParam(required = false) Long idFuenteProxy,
-            @RequestParam String modoDeNavegacion,
             @RequestParam(required = false) String titulo,
-            @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String descripcion,
+            @RequestParam(required = false) String categoria,
+            @RequestParam(required = false) Double latitud,
+            @RequestParam(required = false) Double longitud,
             @RequestParam(value = "etiqueta", required = false) Set<String> etiquetas,
+            @RequestParam(required = false) String ciudad,
+            @RequestParam(required = false) String municipio,
+            @RequestParam(required = false) String provincia,
             @RequestParam(required = false) String fechaAcontecimientoDesde,
             @RequestParam(required = false) String fechaAcontecimientoHasta,
             @RequestParam(required = false) String fechaReporteDesde,
             @RequestParam(required = false) String fechaReporteHasta,
-            @RequestParam(required = false) Double latitud,
-            @RequestParam(required = false) Double longitud,
-            @RequestParam(required = false) String provincia,
-            @RequestParam(required = false) String ciudad,
-            @RequestParam(required = false) String municipio,
-            @RequestParam(required = false) String pais
+            @RequestParam(required = false) String tipoDeOrigen,
+            @RequestParam(required = false) Long idFuenteProxy,
+            @RequestParam String modoDeNavegacion
     ) {
-
+        CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO();
+        if(titulo!=null)
+            criteriosInputDTO.setTitulo(titulo);
+        if(descripcion!=null)
+            criteriosInputDTO.setDescripcion(descripcion);
+        if(categoria!=null)
+            criteriosInputDTO.setCategoria(categoria);
+        if(latitud !=null && longitud !=null){
+            criteriosInputDTO.setLatitud(latitud);
+            criteriosInputDTO.setLongitud(latitud);
+        }
         if(latitud == null ^ longitud == null)
-            return null; //todo devolver excepcion que se especifico longitud pero no latitud y viceversa
-
-        CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO(); // todo como llegan los datos
+            throw new CoordenadaIncompletaException("La coordenada pasada no esta completa.");
+        if (etiquetas != null && !etiquetas.isEmpty())
+            criteriosInputDTO.setEtiquetas(etiquetas);
+        if (ciudad != null)
+            criteriosInputDTO.setCiudad(ciudad);
+        if (municipio != null)
+            criteriosInputDTO.setMunicipio(municipio);
+        if (provincia != null)
+            criteriosInputDTO.setProvincia(provincia);
+        if (tipoDeOrigen != null)
+            criteriosInputDTO.setTipoDeOrigen(tipoDeOrigen);
+        if (fechaAcontecimientoDesde != null)
+            criteriosInputDTO.setFechaAcontecimientoDesde(fechaAcontecimientoDesde);
+        if (fechaAcontecimientoHasta != null)
+            criteriosInputDTO.setFechaAcontecimientoHasta(fechaAcontecimientoHasta);
+        if (fechaReporteDesde != null)
+            criteriosInputDTO.setFechaReporteDesde(fechaReporteDesde);
+        if (fechaReporteHasta != null)
+            criteriosInputDTO.setFechaReporteHasta(fechaReporteHasta);
 
         return coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criteriosInputDTO);
     }
@@ -85,11 +113,9 @@ public class ColeccionControllerAdministrativo {
             @RequestParam(required = false) Double longitud
     ) {
 
-        if(latitud == null ^ longitud == null)
-            return; //todo devolver excepcion que se especifico longitud pero no latitud y viceversa
+        //todo devolver excepcion que se especifico longitud pero no latitud y viceversa
 
-        if(titulo == null && categoria == null && descripcion == null && etiquetas == null && fechaAcontecimientoDesde == null && fechaAcontecimientoHasta == null && fechaReporteDesde == null && fechaReporteHasta == null && latitud == null && longitud == null)
-            return ;//todo tirar excepcion de: se debe proporcionar por lo menos 1 criterio
+        //todo tirar excepcion de: se debe proporcionar por lo menos 1 criterio
 
         CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO();
 

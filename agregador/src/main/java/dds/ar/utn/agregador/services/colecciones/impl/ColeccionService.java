@@ -17,13 +17,15 @@ import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeN
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeNavegacionConverter;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
+import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
+import dds.ar.utn.agregador.models.entities.hechos.TipoDeOrigen;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.*;
 import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.ModoDeNavegacionNoEspecificadoException;
+import dds.ar.utn.agregador.models.exceptions.TipoDeOrigenInvalidoException;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
@@ -125,8 +127,8 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         List<Criterio> criteriosFiltro = this.obtenerCriterios(filtros);
 
-        if (idModoDeNavegacion == null || (!idModoDeNavegacion.matches("(?i)curada") && !idModoDeNavegacion.matches("(?i)irrestricta")) )
-            throw new ModoDeNavegacionNoEspecificadoException("El modo de navegación no fue especificado");
+        if (!idModoDeNavegacion.matches("(?i)curada") && !idModoDeNavegacion.matches("(?i)irrestricta"))
+            throw new ModoDeNavegacionNoEspecificadoException("El modo de navegación no fue especificado correctamente.");
 
         ModoDeNavegacion tipoDeModoDeNavegacion = ModoDeNavegacion.valueOf(idModoDeNavegacion);
 
@@ -233,62 +235,78 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             coleccion.quitarFuente(fuente);
             coleccionRepository.save(coleccion);
         } catch (FuenteNoExisteException | ColeccionNoExisteException e ) {
-            return;
         }
     }
 
     private List<Criterio> obtenerCriterios(CriteriosInputDTO criteriosInputDTO){
-        //
+
         List<Criterio> criterios = new ArrayList<Criterio>();
-        //todo modificar despues de la entrega
+
         String titulo = criteriosInputDTO.getTitulo();
-        //todo String nombreCategoria = criteriosInputDTO.getCategoria();
         String descripcion = criteriosInputDTO.getDescripcion();
-        //todo Set<String> etiquetas = criteriosInputDTO.getEtiquetas();
-        String fechaAcontecimientoDesde =criteriosInputDTO.getFechaAcontecimientoDesde();
-        String fechaAcontecimientoHasta = criteriosInputDTO.getFechaAcontecimientoHasta();
-        String fechaReporteDesde = criteriosInputDTO.getFechaReporteDesde();
-        String fechaReporteHasta= criteriosInputDTO.getFechaReporteHasta();
+        String nombreCategoria = criteriosInputDTO.getCategoria();
         Double latitud = criteriosInputDTO.getLatitud();
         Double longitud = criteriosInputDTO.getLongitud();
+        Set<String> etiquetas = criteriosInputDTO.getEtiquetas();
+        String nombreCiudad = criteriosInputDTO.getCiudad();
+        String nombreMunicipio = criteriosInputDTO.getMunicipio();
+        String nombreProvincia = criteriosInputDTO.getProvincia();
+        String fechaAcontecimientoDesde = criteriosInputDTO.getFechaAcontecimientoDesde();
+        String fechaAcontecimientoHasta = criteriosInputDTO.getFechaAcontecimientoHasta();
+        String fechaReporteDesde = criteriosInputDTO.getFechaReporteDesde();
+        String fechaReporteHasta = criteriosInputDTO.getFechaReporteHasta();
+        String tipoDeOrigen = criteriosInputDTO.getTipoDeOrigen();
 
-        if(titulo!=null)
+        if(titulo!=null){
             criterios.add(CriterioFactory.crearCriterioTitulo(titulo));
-        /*
-        todo
-        if(nombreCategoria!=null){
-
         }
-        */
-
-        if(descripcion!=null)
+        if(descripcion!=null){
             criterios.add(CriterioFactory.crearCriterioDescripcion(descripcion));
-
-        /* todo
+        }
+        if(nombreCategoria!=null){
+            Categoria categoria = Categoria.of(normalizador.normalizar(nombreCategoria), nombreCategoria);
+            criterios.add(CriterioFactory.crearCriterioCategoria(categoria));
+        }
+        if(latitud!=null){//previamente se comprobo que si latitud existe, tmb la longitud
+            Coordenada coordenada = Coordenada.of(latitud, longitud);
+            criterios.add(CriterioFactory.crearCriterioCoordenada(coordenada));
+        }
         if(etiquetas != null){
             for(String nombreEtiqueta : criteriosInputDTO.getEtiquetas()){
                 Etiqueta etiqueta = Etiqueta.of(nombreEtiqueta);
                 criterios.add(CriterioFactory.crearCriterioEtiqueta(etiqueta));
             }
         }
-        * */
-
-        if(latitud!=null)//no necesito verificar los 2, ya se que si esta uno, esta el otro
-            criterios.add(CriterioFactory.crearCriterioUbicacion(Coordenada.of(latitud,longitud)));
-
+        if(nombreCiudad!=null){
+            Ciudad ciudad = Ciudad.of(nombreCiudad, normalizador.normalizar(nombreCiudad));
+            criterios.add(CriterioFactory.crearCriterioCiudad(ciudad));
+        }
+        if(nombreMunicipio!=null){
+            Municipio municipio = Municipio.of(nombreMunicipio, normalizador.normalizar(nombreMunicipio));
+            criterios.add(CriterioFactory.crearCriterioMunicipio(municipio));
+        }
+        if(nombreProvincia!=null){
+            Provincia provincia = Provincia.of(nombreProvincia, normalizador.normalizar(nombreProvincia));
+            criterios.add(CriterioFactory.crearCriterioProvincia(provincia));
+        }
         if(fechaAcontecimientoDesde!=null)
             criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoDesde(LocalDateTime.parse(fechaAcontecimientoDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
-
         if(fechaAcontecimientoHasta!=null)
             criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoHasta(LocalDateTime.parse(fechaAcontecimientoHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
-
         if(fechaReporteDesde!=null)
             criterios.add(CriterioFactory.crearCriterioFechaReporteDesde(LocalDateTime.parse(fechaReporteDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
-
         if(fechaReporteHasta!=null)
             criterios.add(CriterioFactory.crearCriterioFechaReporteHasta(LocalDateTime.parse(fechaReporteHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
 
-
+        if(tipoDeOrigen!=null){
+            TipoDeOrigen origen;
+            try {
+                origen = TipoDeOrigen.valueOf(tipoDeOrigen.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                throw new TipoDeOrigenInvalidoException("El TipoDeOrigen: " + tipoDeOrigen + " es invalido.");
+            }
+            criterios.add(CriterioFactory.crearCriterioTipoDeOrigen(origen));
+        }
         return criterios;
     }
 
