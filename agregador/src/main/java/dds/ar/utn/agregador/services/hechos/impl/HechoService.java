@@ -113,7 +113,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
             Fuente fuente = fuenteRepository.findFuenteById(idFuenteProxy);
             if(fuente == null)
                 throw new FuenteNoExisteException(String.format("No existe la fuente de id %d ", idFuenteProxy));
-            hecho = fuente.pedirHechoMetamapa(id);
+            hecho = fuente.pedirHechoMetamapa(id,normalizador);
             if(hecho == null)
                 throw new HechoInvalidoException(String.format("No existe el hecho de id %s en la fuente %d ",id,idFuenteProxy));
         }else{
