@@ -21,10 +21,7 @@ import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.TipoDeOrigen;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.*;
-import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
-import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
-import dds.ar.utn.agregador.models.exceptions.ModoDeNavegacionNoEspecificadoException;
-import dds.ar.utn.agregador.models.exceptions.TipoDeOrigenInvalidoException;
+import dds.ar.utn.agregador.models.exceptions.*;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
 import java.time.LocalDateTime;
 
@@ -37,6 +34,8 @@ import dds.ar.utn.agregador.utils.INormalizador;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -156,26 +155,14 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     public void establecerCriteriosDePertenencia(String id, CriteriosInputDTO criteriosInputDTO) {
 
         //NO HAY CASO DE: AGREGAR CRITERIO, QUITAR CRITERIO
-        //ES UNO SOLO, EN EL FRONT EL USUARIO MODIFICA LA LISTA Y MANDA TODA JUNTA
 
         List<Criterio> criterios = this.obtenerCriterios(criteriosInputDTO);
 
         Coleccion coleccion = coleccionRepository.findColeccionById(id);
-
         if(coleccion == null)
             throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",id));
-
-        /*
-        todo consultar en entrega
-        para algunos debería haber algun tipo de verificacion para que no tenga ya un criterio de este tipo
-        es raro porque solo los conoce como interfaces
-        lo que podemos hacer es que no tengan criterios, si no lista de categorias necesarias
-        */
-
         coleccion.vaciarCriterios();
-
         coleccion.agregarCriterios(criterios);
-
         coleccionRepository.save(coleccion);
     }
 
@@ -236,6 +223,43 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             coleccionRepository.save(coleccion);
         } catch (FuenteNoExisteException | ColeccionNoExisteException e ) {
         }
+    }
+
+    @Override
+    public CriteriosInputDTO obtenerCriteriosInputDTO(String titulo, String descripcion, String categoria, Double latitud, Double longitud, Set<String> etiquetas, String ciudad, String municipio, String provincia, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta, String tipoDeOrigen) {
+        CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO();
+        if(titulo!=null)
+            criteriosInputDTO.setTitulo(titulo);
+        if(descripcion!=null)
+            criteriosInputDTO.setDescripcion(descripcion);
+        if(categoria!=null)
+            criteriosInputDTO.setCategoria(categoria);
+        if(latitud !=null && longitud !=null){
+            criteriosInputDTO.setLatitud(latitud);
+            criteriosInputDTO.setLongitud(latitud);
+        }
+        if(latitud == null ^ longitud == null)
+            throw new CoordenadaIncompletaException("La coordenada pasada no esta completa.");
+        if (etiquetas != null && !etiquetas.isEmpty())
+            criteriosInputDTO.setEtiquetas(etiquetas);
+        if (ciudad != null)
+            criteriosInputDTO.setCiudad(ciudad);
+        if (municipio != null)
+            criteriosInputDTO.setMunicipio(municipio);
+        if (provincia != null)
+            criteriosInputDTO.setProvincia(provincia);
+        if (tipoDeOrigen != null)
+            criteriosInputDTO.setTipoDeOrigen(tipoDeOrigen);
+        if (fechaAcontecimientoDesde != null)
+            criteriosInputDTO.setFechaAcontecimientoDesde(fechaAcontecimientoDesde);
+        if (fechaAcontecimientoHasta != null)
+            criteriosInputDTO.setFechaAcontecimientoHasta(fechaAcontecimientoHasta);
+        if (fechaReporteDesde != null)
+            criteriosInputDTO.setFechaReporteDesde(fechaReporteDesde);
+        if (fechaReporteHasta != null)
+            criteriosInputDTO.setFechaReporteHasta(fechaReporteHasta);
+
+        return criteriosInputDTO;
     }
 
     private List<Criterio> obtenerCriterios(CriteriosInputDTO criteriosInputDTO){
