@@ -22,7 +22,7 @@ public class CriterioDescripcion extends Criterio {
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
-        return unHecho.getDescripcion().contains(descripcion);
+        return unHecho.getDescripcion().contains(this.descripcion);
     }
 
     @Override

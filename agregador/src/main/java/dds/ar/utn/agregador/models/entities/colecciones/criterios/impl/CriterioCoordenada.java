@@ -16,7 +16,7 @@ import lombok.*;
 @Setter
 @Getter
 @Entity  @DiscriminatorValue("tipo_de_origen")
-public class CriterioUbicacion extends Criterio {
+public class CriterioCoordenada extends Criterio {
 
     @Embedded
     private Coordenada coordenada;

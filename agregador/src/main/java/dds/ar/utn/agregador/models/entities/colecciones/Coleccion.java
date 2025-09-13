@@ -75,7 +75,7 @@ public class Coleccion {
     @Column(name="ultima_fecha_cambio_de_contenido")
     private LocalDateTime ultimaFechaCambioDeContenido;
 
-    public static Coleccion of( String titulo, String descripcion) {
+    public static Coleccion of(String titulo, String descripcion) {
         return Coleccion.builder()
                 .titulo(titulo)
                 .descripcion(descripcion)
