@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.beans.factory.annotation.Value;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -88,14 +89,12 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
                     hecho.setEliminado(hechoOriginal.getEliminado());
                     hecho.setEtiquetas(hechoOriginal.getEtiquetas());
                     hecho.setConsensos(hechoOriginal.getConsensos());
-                    hecho.setDebeRecalcularseEnTodasLasColecciones(Boolean.TRUE);
-                    hecho.setDebeRecalcularseConsensos(Boolean.TRUE);
+                    hecho.setUltimaFechaActualizacion(LocalDateTime.now());
                 }else{
                     hecho.setEliminado(Boolean.FALSE);
                     hecho.setEtiquetas(new HashSet<>());
                     hecho.setConsensos(new HashSet<>());
-                    hecho.setDebeRecalcularseEnTodasLasColecciones(Boolean.TRUE);
-                    hecho.setDebeRecalcularseConsensos(Boolean.TRUE);
+                    hecho.setUltimaFechaActualizacion(LocalDateTime.now());
                 }
             });
             hechoRepository.saveAll(hechos);

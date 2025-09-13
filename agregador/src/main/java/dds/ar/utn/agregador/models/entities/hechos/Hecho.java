@@ -44,11 +44,8 @@ public class Hecho {
     @Column(name = "eliminado", nullable = false)
     private Boolean eliminado;
 
-    @Column(name = "debe_recalcularse_en_todas_las_colecciones", nullable = false)
-    private Boolean debeRecalcularseEnTodasLasColecciones;
-
-    @Column(name = "debe_recalcularse_consensos", nullable = false)
-    private Boolean debeRecalcularseConsensos;
+    @Column(name = "ultima_fecha_actualizacion", nullable = false)
+    private LocalDateTime ultimaFechaActualizacion;
 
     @Column(name = "contribuyente")
     private String contribuyente;
@@ -105,7 +102,6 @@ public class Hecho {
                 .multimedia(multimedia)
                 .etiquetas(new HashSet<>())
                 .eliminado(false)
-                .modificadoEnAgregador(true)
                 .contribuyente(contribuyente)
         .build();
     }
