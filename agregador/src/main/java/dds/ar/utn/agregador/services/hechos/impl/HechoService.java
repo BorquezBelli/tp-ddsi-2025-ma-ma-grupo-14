@@ -113,7 +113,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 	    internamente cada una recibe el id, y sabe si lo tiene ya que persisten QUÉ hechos de otros metamapa tienen, y con eso ya pueden saber a que instancia de metamapa pedirla
         internamente cada una lo busca, la que lo tenga, lo devuelve (obtenemos una colecciones de respuestas, elegimos la primera)
         */
-
+        //todo corregir
         hecho = hechoRepository.findHechoById(id);
 
         if(hecho==null){
