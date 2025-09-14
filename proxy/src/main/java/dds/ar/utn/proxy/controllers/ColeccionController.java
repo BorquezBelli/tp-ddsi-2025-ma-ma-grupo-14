@@ -1,5 +1,6 @@
 package dds.ar.utn.proxy.controllers;
 
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.output.ColeccionOutputDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
@@ -19,31 +20,19 @@ public class ColeccionController {
         this.coleccionService = coleccionService;
     }
 
-    //MODIFICAR EL COLECCION OUTPUT DTO!!!!!!!!!!!
 
     @GetMapping
     public List<ColeccionOutputDTO> buscarTodasLasColecciones(){return this.coleccionService.buscarTodasLasColecciones();}
-    //TODO
 
-    /**
-     *En esta funcion se piden TODAS las colecciones de metamapa. Las coleccinoes "Vacias", es decir, las colecciones que son simplemente
-     * (ID, titulo, descripcion)
-     *
-     */
 
     @GetMapping("/cambioDeContenido")
-    public List<ColeccionOutputDTO> buscarTodasLasColecccionesActualizadas(@RequestBody String fechaActualizacion){
+    public List<ColeccionMetamapaDTO> buscarTodasLasColecccionesActualizadas(@RequestBody String fechaActualizacion){
         return this.coleccionService.buscarTodasLasColeccionesActualizadas(fechaActualizacion);}
-    //TODO
-    /**
-     * En esta funcion se piden TODAS las colecciones que se hayan actualizado en X tiempo
-     */
 
     @DeleteMapping("/{id}")
     public void eliminarColeccion(@PathVariable String id){
         this.coleccionService.eliminarColeccion(id);
     }
-    //TODO marcar como eliminada la coleccion
 
     @GetMapping("/{id}")
     public List<HechoOutputDTO> navegarColeccion(

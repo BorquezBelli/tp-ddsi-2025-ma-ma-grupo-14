@@ -18,12 +18,16 @@ import java.util.List;
 public class Coleccion {
     @Id
     private String id;
+
     @Column(name = "titulo")
     private String titulo;
+
     @Column(name = "descripcion")
     private String descripcion;
+
     @Column(name = "idMetamapaOrigen")
     private String idMetamapa;
+
     @Column(name = "eliminada")
     private Boolean eliminada;
 

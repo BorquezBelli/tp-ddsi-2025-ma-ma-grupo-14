@@ -32,13 +32,18 @@ public class AgregadorClient implements IAgregadorClient {
 
     @Override
     public List<ColeccionInputDTO> traerColecciones() {
-        return webClient.post().uri("/colecciones")
-                .bodyValue(LocalDateTime.now().minusHours(1).toString())
+        return webClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/api/metamapa/colecciones")
+                        .queryParam(LocalDateTime.now().minusHours(1).toString())
+                        .build())
                 .retrieve()
                 .bodyToFlux(ColeccionInputDTO.class)
                 .collectList()
                 .block();
     }
+
+
 
     @Override
     public List<SolicitudInputDTO> traerSolicitudes() {

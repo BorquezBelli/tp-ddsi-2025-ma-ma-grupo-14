@@ -10,6 +10,7 @@ import java.util.List;
 
 public interface IFuenteAvanzada extends IFuenteBase{
     List<ColeccionMetamapaDTO> buscarTodasLasColecciones();
+    List<ColeccionMetamapaDTO> buscarColeccionesActualizadasEn(String fechaActualizacion);
     //List<Coleccion> buscarTodasLasColecciones(String idFuente);
     //List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador);
     SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacionInputDTO);

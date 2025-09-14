@@ -56,13 +56,17 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public List<ColeccionOutputDTO> buscarTodasLasColeccionesActualizadas(String fechaActualizacion) {
-        return List.of();
+    public List<ColeccionMetamapaDTO> buscarTodasLasColeccionesActualizadas(String fechaActualizacion) {
+        return gestorFuentes.buscarColeccionesActualizadasEn(fechaActualizacion);
     }
 
     @Override
     public void eliminarColeccion(String id) {
-
+        Coleccion coleccionAEliminar = coleccionRepository.findById(id).orElse(null);
+        if (coleccionAEliminar != null) { // No manejo si me mandar a eliminar una coleccion no existene. Lo esquivo
+            coleccionAEliminar.setEliminada(true);
+            coleccionRepository.save(coleccionAEliminar);
+        }
     }
 
     @Override

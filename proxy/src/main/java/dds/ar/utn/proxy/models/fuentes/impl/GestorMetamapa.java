@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -126,15 +127,41 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
     private List<ColeccionMetamapaDTO> obtenerColeccionesDe(FuentesConfig.FuenteConfig instancia) {
         return webClient.get()
-                .uri(instancia.getUrl() + "/api/metamapa/colecciones")
+                .uri(instancia.getUrl() + "/api/administrativa/colecciones")
                 .retrieve()
                 .bodyToFlux(ColeccionMetamapaDTO.class)
                 .collectList()
                 .block();
     }
 
+    @Override
+    public List<ColeccionMetamapaDTO> buscarColeccionesActualizadasEn(String fechaActualizacion) {
+        return fuentesConfig.getFuentes().stream()
+                .filter(fuente -> fuente.getTipo().equals("METAMAPA"))
+                .flatMap(instancia -> this.procesarInstanciaColeccionesActualizadas(instancia,fechaActualizacion))
+                .collect(Collectors.toList());
+    }
 
+    private Stream<ColeccionMetamapaDTO> procesarInstanciaColeccionesActualizadas(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
+        try {
+            return obtenerColeccionesActualizadas(instancia,fechaActualizacion).stream();
+        }catch (Exception e){
+            log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            return Stream.empty();
+        }
+    }
 
+    private List<ColeccionMetamapaDTO> obtenerColeccionesActualizadas(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
+        return webClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path(instancia.getUrl() + "/api/metamapa/colecciones")
+                        .queryParam("fechaLimiteCambioDeContenido",fechaActualizacion)
+                        .build())
+                .retrieve()
+                .bodyToFlux(ColeccionMetamapaDTO.class)
+                .collectList()
+                .block();
+    }
 
 
 
