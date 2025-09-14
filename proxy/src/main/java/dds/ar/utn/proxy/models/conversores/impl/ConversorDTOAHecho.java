@@ -23,7 +23,7 @@ public class ConversorDTOAHecho implements IConversorDTOAHecho {
                 dto.getCreated_at(),
                 dto.getTipoContenidoMultimedia(),
                 dto.getPath(),
-                true
+                false
         );
     }
 }
