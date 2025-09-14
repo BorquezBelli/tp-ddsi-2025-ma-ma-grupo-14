@@ -33,11 +33,15 @@ public class Coleccion {
     )
     private Set<Hecho> hechos;
 
-    public static Coleccion of(String id, String titulo) {
+    @Column(name = "eliminada", nullable = false)
+    private Boolean eliminada;
+
+    public static Coleccion of(String id, String titulo, Boolean eliminada) {
         return Coleccion.builder()
                 .id(id)
                 .titulo(titulo)
                 .hechos(new HashSet<>())
+                .eliminada(eliminada)
                 .build();
     }
 }

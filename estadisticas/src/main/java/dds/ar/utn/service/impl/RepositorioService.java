@@ -63,7 +63,7 @@ public class RepositorioService implements IRepositorioService {
     @Override
     public void actualizarRepositorioColecciones() {
         for (ColeccionInputDTO dto : agregadorClient.traerColecciones()){
-            Coleccion coleccion = Coleccion.of(dto.getId(),dto.getTitulo());
+            Coleccion coleccion = Coleccion.of(dto.getId(),dto.getTitulo(),dto.getEliminada());
 
             for (HechoInputDTO hechoDTO : dto.getHechos()){
                 Categoria categoria = Categoria.of(normalizador.normalizar(hechoDTO.getCategoria()), hechoDTO.getCategoria());
@@ -89,6 +89,24 @@ public class RepositorioService implements IRepositorioService {
             SolicitudDeEliminacion solicitud = SolicitudDeEliminacion.of(dto.getId(),dto.getEsSpam());
 
             solicitudRepo.save(solicitud);
+        }
+    }
+
+    @Override
+    public void eliminarHecho(String idHecho) {
+        Hecho hecho = hechoRepo.findById(idHecho).orElse(null);
+        if(hecho != null){
+          hecho.setEliminado(true);
+          hechoRepo.save(hecho);
+        }
+    }
+
+    @Override
+    public void eliminarColeccion(String idColeccion) {
+        Coleccion coleccion = colecccionRepo.findById(idColeccion).orElse(null);
+        if (coleccion != null){
+            coleccion.setEliminada(true);
+            colecccionRepo.save(coleccion);
         }
     }
 }

@@ -5,4 +5,6 @@ public interface IRepositorioService {
     public void actualizarRepositorioHechos();
     public void actualizarRepositorioColecciones();
     public void actualizarRepositorioSolicitudes();
+    public void eliminarHecho(String idHecho);
+    public void eliminarColeccion(String idColeccion);
 }

@@ -9,4 +9,5 @@ public class ColeccionInputDTO {
     String id;
     String titulo;
     List<HechoInputDTO> hechos;
+    Boolean eliminada;
 }
