@@ -74,5 +74,10 @@ public class ColeccionControllerInstanciasMetamapa {
 
         return coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criteriosInputDTO);
     }
-    
+
+    @PostMapping("/colecciones")
+    public List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteCambioDeContenido){
+        return coleccionService.informarColecciones(fechaLimiteCambioDeContenido);
+    }
+
 }

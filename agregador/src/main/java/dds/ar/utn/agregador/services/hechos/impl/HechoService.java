@@ -56,8 +56,6 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     @Autowired
     private INormalizador normalizador;
 
-    @Autowired
-    private IServicioEstadisticas servicioEstadisticas;
 
     private final ProcesoDeConsenso procesoDeConsenso;
 

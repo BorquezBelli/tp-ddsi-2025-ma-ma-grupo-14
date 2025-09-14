@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.services.colecciones;
 
+import dds.ar.utn.agregador.models.dto.externals.outputs.ColeccionEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CrearColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
@@ -22,4 +23,5 @@ public interface IColeccionService {
     void quitarConsenso(String id, String idConsenso);
     void agregarFuente(String idColeccion, Long idFuente);
     void quitarFuente(String idColeccion, Long idFuente);
+    List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteCambioDeContenido);
 }

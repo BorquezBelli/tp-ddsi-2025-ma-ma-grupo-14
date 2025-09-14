@@ -14,4 +14,13 @@ public class ServicioEstadisticas implements IServicioEstadisticas {
     private WebClient webClient;
 
 
+    @Override
+    public Void informarEliminacionDeHecho(String id) {
+        return null;// todo uri
+    }
+
+    @Override
+    public Void informarEliminacionDeColeccion(String id) {
+        return null; //todo uri
+    }
 }

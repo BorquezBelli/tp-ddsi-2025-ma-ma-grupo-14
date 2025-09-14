@@ -18,6 +18,7 @@ import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionServiceF
 import dds.ar.utn.agregador.utils.IDetectorDeSpam;
 import dds.ar.utn.agregador.models.repositories.ISolicitudDeEliminacionRepository;
 import dds.ar.utn.agregador.utils.INormalizador;
+import dds.ar.utn.agregador.utils.IServicioEstadisticas;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -43,6 +44,9 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
     @Autowired
     private INormalizador normalizador;
+
+    @Autowired
+    private IServicioEstadisticas servicioEstadisticas;
 
     private final IDetectorDeSpam detectorDeSpam;
 
@@ -102,13 +106,17 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
             throw new SolicitudInvalidaException(String.format("No existe el solicitud %d", id));
         }
 
+        Hecho hecho=null;
+
         if(solicitud.evaluarSolicitud(evaluacion,nombreEvaluador)){ //aca evaluamos, si fue aceptada, debemos hacer save del estado del hecho en el repo
-            Hecho hecho = hechoRepository.findHechoById(solicitud.getIdDeHecho());
+            hecho = hechoRepository.findHechoById(solicitud.getIdDeHecho());
             if(hecho != null){
                 hecho.setEliminado(Boolean.TRUE);
                 hechoRepository.save(hecho);
                 hecho.getFuente().eliminarHecho(solicitud.getIdDeHecho());
             }else{
+                Fuente fuenteProxy = solicitud.getFuenteProxy();
+                hecho = fuenteProxy.pedirHechoMetamapa(solicitud.getIdDeHecho(),normalizador);
                 solicitud.getFuenteProxy().eliminarHecho(solicitud.getIdDeHecho());
             }
         }

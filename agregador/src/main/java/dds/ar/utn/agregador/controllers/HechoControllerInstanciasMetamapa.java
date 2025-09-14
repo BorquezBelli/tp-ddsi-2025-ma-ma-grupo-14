@@ -1,12 +1,14 @@
 package dds.ar.utn.agregador.controllers;
 
 
+import dds.ar.utn.agregador.models.dto.externals.outputs.HechoEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.services.hechos.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 
+import java.util.List;
 import java.util.Set;
 
 @RestController
@@ -21,5 +23,8 @@ public class HechoControllerInstanciasMetamapa {
         return hechoService.buscarTodosLosHechosActuales();
     }
 
-    //todo endpoint para informar hechos segun una fecha comparable
+    @PostMapping("/hechos")
+    public List<HechoEstadisticasDTO> informarHechos(String fechaLimiteActualizacion){
+        return hechoService.informarHechos(fechaLimiteActualizacion);
+    }
 }
