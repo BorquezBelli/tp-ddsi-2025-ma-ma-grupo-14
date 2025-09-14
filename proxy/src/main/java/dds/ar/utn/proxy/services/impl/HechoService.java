@@ -38,16 +38,22 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List<HechoOutputDTO> buscarTodosLosHechos(){
-        List<HechoServiciosExternosDTO> todosLosHechosServiciosExternosDTO = gestorFuentes.buscarTodosLosHechos();
+    public List<HechoOutputDTO> buscarTodosLosHechos() {
+        List<HechoServiciosExternosDTO> externos = gestorFuentes.buscarTodosLosHechos();
 
-        List<Hecho> hechos = todosLosHechosServiciosExternosDTO.stream()
-                .map(dto -> conversorDTOAHecho.convertirDTOAHecho(dto, categoriaService.normalizarCategoria(dto.getCategoria()))).toList();
+        externos.forEach(dto -> {
+            Hecho nuevo = conversorDTOAHecho.convertirDTOAHecho(dto, categoriaService.normalizarCategoria(dto.getCategoria()));
 
-        List<Hecho> hechosAEnviar = hechos.stream().map(hechoRepository::save).filter(hecho -> !hecho.getEliminado()).toList();
+            hechoRepository.findById(nuevo.getIdSistema()).ifPresent(existente -> {
+                nuevo.setEliminado(Boolean.TRUE.equals(existente.getEliminado()));});
+            hechoRepository.save(nuevo);
+        });
 
-        return hechosAEnviar.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
+        return hechoRepository.findByEliminado(false).stream()
+                .map(conversorHechoADTO::convertirHechoADTO)
+                .toList();
     }
+
 
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechosFiltrando(String nombreFuente, String categoria, String fecha_reporte_desde, String fecha_reporte_hasta, String fecha_acontecimiento_desde, String fecha_acontecimiento_hasta, String ubicacion) {

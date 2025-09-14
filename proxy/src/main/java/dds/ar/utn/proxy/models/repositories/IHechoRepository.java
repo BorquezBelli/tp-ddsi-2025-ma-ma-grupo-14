@@ -5,6 +5,7 @@ import dds.ar.utn.proxy.models.entities.Hecho;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Set;
 
 public interface IHechoRepository extends JpaRepository<Hecho, String> {
     List<Hecho> findAllByTituloAndDescripcionAndCategoriaAndLatitudAndLongitudAndFechaAcontecimiento(
@@ -12,5 +13,7 @@ public interface IHechoRepository extends JpaRepository<Hecho, String> {
     );
 
     List<Hecho> findAllByTitulo(String titulo);
+
+    List<Hecho> findByEliminado(Boolean eliminada);
 
 }

@@ -12,6 +12,7 @@ public class ConversorDTOAColeccion implements IConversorDTOAColeccion {
         return Coleccion.of(
                 dto.getTitulo(),
                 dto.getDescripcion(),
-                dto.getHandle());
+                dto.getHandle()
+                );
     }
 }

@@ -1,5 +1,6 @@
 package dds.ar.utn.proxy.models.fuentes.impl;
 
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.entities.Coleccion;
 import dds.ar.utn.proxy.models.entities.Filtro;
@@ -27,14 +28,11 @@ public class GestorDeFuentes implements IGestorDeFuentes {
 
 
     @Override
-    public List<Coleccion> buscarTodasLasColecciones(String idFuente) {
-        return List.of();
-    } //TODO
-
-    @Override
-    public List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador) {
-        return List.of();
-    } //TODO
+    public List<ColeccionMetamapaDTO> buscarTodasLasColecciones() {
+        return fuentesAvanzadas.stream()
+                .flatMap(fuente -> fuente.buscarTodasLasColecciones().stream())
+                .toList();
+    }
 
     @Override
     public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacionInputDTO) {

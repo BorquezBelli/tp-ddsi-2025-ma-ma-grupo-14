@@ -62,12 +62,11 @@ public class ColeccionController {
             @RequestParam(required = false) String fechaReporteDesde,
             @RequestParam(required = false) String fechaReporteHasta,
             @RequestParam(required = false) String tipoDeOrigen,
-            @RequestParam(required = false) Long idFuenteProxy,
             @RequestParam String modoDeNavegacion
     ){
         //Ya se que esta mal porq es de dominio pero facilita.
         Filtro filtro = Filtro.of(titulo,descripcion,categoria,latitud,longitud,etiquetas,ciudad,municipio,provincia,fechaAcontecimientoDesde,fechaAcontecimientoHasta,fechaReporteDesde,fechaReporteHasta,tipoDeOrigen);
-        return coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion,filtro);
+        return coleccionService.navegarColeccion(id, modoDeNavegacion,filtro);
     }
     //TODO
 }

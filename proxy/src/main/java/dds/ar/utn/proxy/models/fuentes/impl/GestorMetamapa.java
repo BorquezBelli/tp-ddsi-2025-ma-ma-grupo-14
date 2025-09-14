@@ -4,6 +4,7 @@ import dds.ar.utn.proxy.config.FuentesConfig;
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAColeccion;
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.conversores.IConversorSolicitudADTO;
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionResponseMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
@@ -82,24 +83,6 @@ public class GestorMetamapa implements IFuenteAvanzada {
         return instancia.getUrl() + "/hechos";
     }
 
-    @Override
-    public List<Coleccion> buscarTodasLasColecciones(String idFuente){
-        return webClient.get()
-                .uri(this.urlBase(idFuente) + "/colecciones")
-                .retrieve()
-                .bodyToMono(ColeccionResponseMetamapaDTO.class)
-                .map(coleccionResponseMetamapaDTO -> coleccionResponseMetamapaDTO.getColeccionesDTO()
-                        .stream().map(conversorDTOAColeccion::convertirDTOAColeccion).toList())
-                .block();
-    }
-
-    private String urlBase(String idFuente) {
-        return fuentesConfig.getFuentes().stream()
-                .filter(instancia -> instancia.getId().equals(idFuente))
-                .findFirst()
-                .map(FuentesConfig.FuenteConfig::getUrl)
-                .orElse(null);
-    }
 
 
     @Override
@@ -121,6 +104,39 @@ public class GestorMetamapa implements IFuenteAvanzada {
     }
 
      */
+
+    @Override
+    public List<ColeccionMetamapaDTO> buscarTodasLasColecciones() {
+        return fuentesConfig.getFuentes().stream()
+                .filter(fuente -> fuente.getTipo().equals("METAMAPA"))
+                .flatMap(this::procesarInstanciaColecciones)
+                .collect(Collectors.toList());
+    }
+
+
+    private Stream<ColeccionMetamapaDTO> procesarInstanciaColecciones(FuentesConfig.FuenteConfig instancia) {
+        try {
+            return obtenerColeccionesDe(instancia).stream()
+                    .peek(coleccionMetamapaDTO -> coleccionMetamapaDTO.setIdFuente(instancia.getId()));
+        }catch (Exception e) {
+            log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            return Stream.empty();
+        }
+    }
+
+    private List<ColeccionMetamapaDTO> obtenerColeccionesDe(FuentesConfig.FuenteConfig instancia) {
+        return webClient.get()
+                .uri(instancia.getUrl() + "/api/metamapa/colecciones")
+                .retrieve()
+                .bodyToFlux(ColeccionMetamapaDTO.class)
+                .collectList()
+                .block();
+    }
+
+
+
+
+
 
     @Override
     public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacion){return solicitudEliminacion;}
