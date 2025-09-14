@@ -19,38 +19,22 @@ public class HechoController {
     }
 
 
-    @GetMapping
-    public List<HechoOutputDTO> buscarTodos(){return this.hechoService.buscarTodosLosHechos();}
 
-    @DeleteMapping("/delete/{id}")
+    @GetMapping("/{id}")
+    public HechoOutputDTO buscarHecho(@PathVariable String id){return this.hechoService.buscarHecho();}
+    //Devuelve UN hecho especifico
+
+    @GetMapping("activos")
+    public List<HechoOutputDTO> buscarTodosNoEliminados(){return this.hechoService.buscarTodosLosHechos();}
+    //Devuelve la lista de hechos NO eliminados
+
+    @GetMapping("/actualizados")
+    public List<HechoOutputDTO> buscarTodosLosActualizados(@RequestBody String fecha){return this.hechoService.buscarTodosLosActualizadosEn(fecha);}
+
+    @DeleteMapping("/{id}")
     public HechoOutputDTO eliminar(@PathVariable String id){return this.hechoService.eliminar(id);}
 
-    @GetMapping("/filtered/{nombreFuente}")
-    public List<HechoOutputDTO> buscarTodosFiltrando(
-            @PathVariable String nombreFuente,
-            @RequestParam(required = false) String categoria,
-            @RequestParam(required = false) String fecha_reporte_desde,
-            @RequestParam(required = false) String fecha_reporte_hasta,
-            @RequestParam(required = false) String fecha_acontecimiento_desde,
-            @RequestParam(required = false) String fecha_acontecimiento_hasta,
-            @RequestParam(required = false) String ubicacion){
-        return this.hechoService.buscarTodosLosHechosFiltrando(
-                nombreFuente,
-                categoria,
-                fecha_reporte_desde,
-                fecha_reporte_hasta,
-                fecha_acontecimiento_desde,
-                fecha_acontecimiento_hasta,
-                ubicacion);
-    }
 
-    @GetMapping("/{tipoDeFuente}")
-    public List<HechoOutputDTO> buscarTodosLosHechosDe(@PathVariable String tipoDeFuente){return hechoService.buscarTodosLosHechosDe(tipoDeFuente);}
-
-    @GetMapping("/{tipoDeFuente}/{idFuente}")
-    public List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(@PathVariable String tipoDeFuente, @PathVariable String idFuente){
-        return hechoService.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente);
-    }
 
     @GetMapping("/consensuado")//TODO ver como lo tienen en agregador
     public boolean esConsensuado(@RequestBody HechoAChequearConsensoDTO hechoAChequearConsensoDTO){

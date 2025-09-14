@@ -69,6 +69,5 @@ public class ColeccionController {
         Filtro filtro = Filtro.of(titulo,descripcion,categoria,latitud,longitud,etiquetas,ciudad,municipio,provincia,fechaAcontecimientoDesde,fechaAcontecimientoHasta,fechaReporteDesde,fechaReporteHasta,tipoDeOrigen);
         return coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion,filtro);
     }
-    //PEDIRLE A METAMAPA A
-
+    //TODO
 }
