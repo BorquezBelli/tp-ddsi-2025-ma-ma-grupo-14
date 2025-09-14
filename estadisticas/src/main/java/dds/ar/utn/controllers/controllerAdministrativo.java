@@ -4,6 +4,7 @@ import dds.ar.utn.service.IRepositorioService;
 import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,13 +18,13 @@ public class controllerAdministrativo {
         this.repositorioService = repositorioService;
     }
 
-    @GetMapping("/eliminar/hecho/{id}")
+    @DeleteMapping("/hecho/{id}")
     public ResponseEntity.BodyBuilder eliminarHecho(@PathVariable String idHecho){
         repositorioService.eliminarHecho(idHecho);
         return ResponseEntity.ok();
     }
 
-    @GetMapping("eliminar/coleccion/{id}")
+    @DeleteMapping("coleccion/{id}")
     public ResponseEntity.BodyBuilder eliminarColeccion(@PathVariable String idColeccion){
         repositorioService.eliminarColeccion(idColeccion);
         return ResponseEntity.ok();
