@@ -6,10 +6,12 @@ import dds.ar.utn.models.repositories.ICategoriaRepository;
 import dds.ar.utn.models.repositories.IHechoRepository;
 import dds.ar.utn.models.entities.Respuestas.Respuesta;
 import dds.ar.utn.models.entities.Respuestas.TipoPregunta;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class topHoraPorCategoria implements IPregunta{
     private final ICategoriaRepository categoriaRepository;
     private final IHechoRepository hechoRepository;

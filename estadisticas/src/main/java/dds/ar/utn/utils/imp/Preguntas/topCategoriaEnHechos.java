@@ -4,10 +4,12 @@ package dds.ar.utn.utils.imp.Preguntas;
 import dds.ar.utn.models.repositories.IHechoRepository;
 import dds.ar.utn.models.entities.Respuestas.Respuesta;
 import dds.ar.utn.models.entities.Respuestas.TipoPregunta;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class topCategoriaEnHechos implements IPregunta {
     private final IHechoRepository hechoRepository;
 

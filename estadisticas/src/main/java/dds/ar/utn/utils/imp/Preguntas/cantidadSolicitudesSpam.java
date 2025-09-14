@@ -5,10 +5,12 @@ package dds.ar.utn.utils.imp.Preguntas;
 import dds.ar.utn.models.repositories.ISolicitudDeEliminacionRepository;
 import dds.ar.utn.models.entities.Respuestas.Respuesta;
 import dds.ar.utn.models.entities.Respuestas.TipoPregunta;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class cantidadSolicitudesSpam implements IPregunta{
     private final ISolicitudDeEliminacionRepository solicitudRepo;
 
