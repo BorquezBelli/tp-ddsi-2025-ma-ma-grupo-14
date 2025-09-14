@@ -26,7 +26,18 @@ public class Respuesta {
     @Column(name = "Respuesta")
     private String respuestaPregunta;
 
-    public static Respuesta of(TipoPregunta tipoPregunta, String respuestaPregunta) {
-        return Respuesta.builder().tipoPregunta(tipoPregunta).respuestaPregunta(respuestaPregunta).build();
+    @Column(name = "ColeccionId")
+    private String colecionId;
+
+    @Column(name = "CategoriaId")
+    private String categoriaId;
+
+    public static Respuesta of(TipoPregunta tipoPregunta, String respuestaPregunta, String coleccionId, String categoriaId) {
+        return Respuesta.builder()
+                .tipoPregunta(tipoPregunta)
+                .respuestaPregunta(respuestaPregunta)
+                .colecionId(coleccionId)
+                .categoriaId(categoriaId)
+                .build();
     }
 }

@@ -29,7 +29,7 @@ public class topCategoriaEnHechos implements IPregunta {
             String contenido = "Categoría con más hechos: "
                     + categoria + " (" + cantidad.longValue() + " hechos)";
 
-            respuestas.add(Respuesta.of(TipoPregunta.CATEGORIA_MAS_HECHOS, contenido));
+            respuestas.add(Respuesta.of(TipoPregunta.CATEGORIA_MAS_HECHOS, contenido,null,categoria));
         }
 
         return respuestas;

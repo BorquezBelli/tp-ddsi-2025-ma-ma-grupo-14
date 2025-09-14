@@ -39,7 +39,7 @@ public class topProvinciaPorColeccion implements IPregunta {
 
                 String contenido = "Coleccion: " + coleccion.getTitulo() + "- Provincia: " + provincia + "(" + cantidad + "hechos)";
 
-                respuestas.add(Respuesta.of(TipoPregunta.TOP_PROVINCIA_COLECCION, contenido));
+                respuestas.add(Respuesta.of(TipoPregunta.TOP_PROVINCIA_COLECCION, contenido,null,coleccion.getId()));
             }
         }
         return respuestas;

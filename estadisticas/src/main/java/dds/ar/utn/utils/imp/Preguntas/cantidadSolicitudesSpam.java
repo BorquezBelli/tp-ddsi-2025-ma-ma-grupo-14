@@ -23,7 +23,7 @@ public class cantidadSolicitudesSpam implements IPregunta{
         long cantidad = solicitudRepo.contarSpam();
 
         String contenido = "Solicitudes marcadas como spam: " + cantidad;
-        respuestas.add(Respuesta.of(TipoPregunta.CANTIDAD_SOLICITUDES_SPAM, contenido));
+        respuestas.add(Respuesta.of(TipoPregunta.CANTIDAD_SOLICITUDES_SPAM, contenido,null,null));
 
         return respuestas;
     }

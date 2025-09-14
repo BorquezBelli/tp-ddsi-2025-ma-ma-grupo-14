@@ -37,7 +37,7 @@ public class topHoraPorCategoria implements IPregunta{
                         " - Hora del día: " + hora + ":00" +
                         " (" + cantidad.longValue() + " hechos)";
 
-                respuestas.add(Respuesta.of(TipoPregunta.TOP_HORA_DE_CATEGORIA, contenido));
+                respuestas.add(Respuesta.of(TipoPregunta.TOP_HORA_DE_CATEGORIA, contenido,null,null));
             }
         }
 
