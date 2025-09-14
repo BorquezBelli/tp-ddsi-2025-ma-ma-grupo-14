@@ -16,11 +16,21 @@ public class ServicioEstadisticas implements IServicioEstadisticas {
 
     @Override
     public Void informarEliminacionDeHecho(String id) {
-        return null;// todo uri
+        webClient.delete()
+                .uri("hechos/{id}",id)
+                .retrieve()
+                .bodyToMono(Void.class) // Usar Void.class ya que no te interesa el cuerpo de la respuesta
+                .subscribe(); // Suscribirte para disparar la operación sin bloquear
+        return null;
     }
 
     @Override
     public Void informarEliminacionDeColeccion(String id) {
-        return null; //todo uri
+        webClient.delete()
+                .uri("colecciones/{id}",id)
+                .retrieve()
+                .bodyToMono(Void.class) // Usar Void.class ya que no te interesa el cuerpo de la respuesta
+                .subscribe(); // Suscribirte para disparar la operación sin bloquear
+        return null;
     }
 }

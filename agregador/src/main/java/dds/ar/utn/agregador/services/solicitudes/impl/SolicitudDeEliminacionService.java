@@ -115,10 +115,10 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
                 hechoRepository.save(hecho);
                 hecho.getFuente().eliminarHecho(solicitud.getIdDeHecho());
             }else{
-                Fuente fuenteProxy = solicitud.getFuenteProxy();
-                hecho = fuenteProxy.pedirHechoMetamapa(solicitud.getIdDeHecho(),normalizador);
                 solicitud.getFuenteProxy().eliminarHecho(solicitud.getIdDeHecho());
             }
+
+            servicioEstadisticas.informarEliminacionDeHecho(solicitud.getIdDeHecho());
         }
 
         solicitudDeEliminacionRepository.save(solicitud);
@@ -148,4 +148,5 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
         return solicitudes.stream().map(SolicitudEstadisticasDTO::of).collect(Collectors.toList());
     }
+
 }

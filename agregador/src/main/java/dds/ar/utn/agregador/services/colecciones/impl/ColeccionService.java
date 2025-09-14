@@ -36,8 +36,7 @@ import dds.ar.utn.agregador.utils.IServicioEstadisticas;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
+
 
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -129,7 +128,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
                 coleccionRepository.save(coleccion);//marcar como eliminada y guardar
             }
 
-            //todo avisar a servicio estadisticas que se elimina un hecho
+            servicioEstadisticas.informarEliminacionDeColeccion(id);
     }
 
     @Override
