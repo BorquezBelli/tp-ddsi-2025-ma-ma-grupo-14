@@ -85,27 +85,6 @@ public class GestorMetamapa implements IFuenteAvanzada {
     }
 
 
-
-    @Override
-    public List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador){ return List.of();}
-
-    /*
-    @Override
-    public List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador) {
-        return webClient.get()
-                .uri(this.urlBase(idFuente) + "/coleccion/{identificador}/hechos")//En teoria esto los asocia. Hay que probar.
-                .retrieve()
-                .bodyToMono(HechosResponseServiciosExternosDTO.class)
-                .map(hechosResponseServiciosExternosDTO -> hechosResponseServiciosExternosDTO.getHechosDTOS()
-                        .stream().map(hechoDTO -> this.conversorDTOAHecho.convertirDTOAHecho(hechoDTO, idFuente,"METAMAPA"))
-                        .map(hechoRepository::persistirHecho)
-                        .filter(hecho -> !hecho.getEliminado())
-                        .toList())
-                .block();
-    }
-
-     */
-
     @Override
     public List<ColeccionMetamapaDTO> buscarTodasLasColecciones() {
         return fuentesConfig.getFuentes().stream()
@@ -187,72 +166,6 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
      */
 
-    @Override
-    public List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro){return List.of();}
 
-    /*
-    @Override
-    public List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro) {
-        return this.procesarInstanciaFiltrandoHechos(this.buscarFuenteEspecifica(nombreFuente), filtro).toList();
-    }
-
-    private Stream<Hecho> procesarInstanciaFiltrandoHechos(FuentesConfig.FuenteConfig instancia, Filtro filtro){
-        try {
-            List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosfiltradosDesdeInstancia(instancia,filtro);
-            return hechosDTO.stream()
-                    .map(dto -> this.conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId(),"METAMAPA"))
-                    .map(hechoRepository::persistirHecho)
-                    .filter(hecho -> !hecho.getEliminado());
-
-        } catch (Exception e) {
-            log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
-            return Stream.empty();
-        }
-    }
-
-    private List<HechoServiciosExternosDTO> obtenerHechosfiltradosDesdeInstancia(FuentesConfig.FuenteConfig instancia, Filtro filtro) {
-        return webClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path(construirUriParaInstancia(instancia))
-                        .queryParam("categoria", filtro.getCategoria())
-                        .queryParam("fecha_reporte_desde", filtro.getFecha_reporte_desde())
-                        .queryParam("fecha_reporte_hasta", filtro.getFecha_reporte_hasta())
-                        .queryParam("fecha_acontecimiento_desde", filtro.getFecha_acontecimiento_desde())
-                        .queryParam("fecha_acontecimiento_hasta", filtro.getFecha_acontecimiento_hasta())
-                        .queryParam("ubicacion", filtro.getUbicacion()).build())
-                .retrieve()
-                .bodyToMono(HechosResponseServiciosExternosDTO.class)
-                .blockOptional()
-                .map(HechosResponseServiciosExternosDTO::getHechosDTOS)
-                .orElse(Collections.emptyList());
-    }
-     */
-
-
-    //No me convence pero por el momento lo dejo asi. Cuando tenga mas tiempo pienso una idea mejor
-    @Override
-    public List<HechoServiciosExternosDTO> buscarTodosLosHechosDe(String tipoDeFuente) {
-        if (tipoDeFuente.equals("METAMAPA")){
-            return this.buscarTodosLosHechos();
-        }else return List.of();
-    }
-
-    @Override
-    public List<HechoServiciosExternosDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
-        if (tipoDeFuente.equals("METAMAPA")) {
-            FuentesConfig.FuenteConfig instanciaObtenida = this.buscarFuenteEspecifica(idFuente);
-            if (instanciaObtenida != null) { //Este if es simplemente para chequear que encontro la instancia que se busca.
-                return this.procesarInstancia(instanciaObtenida).toList();
-            } else {
-                log.error("No existe esa FUENTE de tipo METAMAPA");
-                return null;
-            }
-        }
-        return List.of();
-    }
-
-    private FuentesConfig.FuenteConfig buscarFuenteEspecifica(String nombreFuente){
-        return fuentesConfig.getFuentes().stream().filter(instancia -> instancia.getId().equals(nombreFuente)).findFirst().orElse(null);
-    }
 
 }

@@ -59,6 +59,8 @@ public class Hecho {
     @Column(name = "path_contenido_multimedia")
     private String path; // Hay que hacerlo lista
 
+    @Column(name = "idProxy")
+    private Long idProxy;
 
 
 
@@ -72,6 +74,7 @@ public class Hecho {
                            String fechaReporte,
                            String tipoContenidoMultimedia,
                            String path,
+                           Long idProxy,
                            Boolean eliminado){
         return builder().
                 idEnFuente(idEnFuente).
@@ -85,6 +88,7 @@ public class Hecho {
                 tipoContenidoMultimedia(tipoContenidoMultimedia).
                 path(path).
                 eliminado(eliminado).
+                idProxy(idProxy).
                 build();
     }
 

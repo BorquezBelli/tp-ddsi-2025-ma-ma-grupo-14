@@ -21,7 +21,7 @@ public class ColeccionController {
     }
 
 
-    @GetMapping
+    @GetMapping("/coleccionesVacias")
     public List<ColeccionOutputDTO> buscarTodasLasColecciones(){return this.coleccionService.buscarTodasLasColecciones();}
 
 
@@ -57,5 +57,6 @@ public class ColeccionController {
         Filtro filtro = Filtro.of(titulo,descripcion,categoria,latitud,longitud,etiquetas,ciudad,municipio,provincia,fechaAcontecimientoDesde,fechaAcontecimientoHasta,fechaReporteDesde,fechaReporteHasta,tipoDeOrigen);
         return coleccionService.navegarColeccion(id, modoDeNavegacion,filtro);
     }
+
     //TODO
 }

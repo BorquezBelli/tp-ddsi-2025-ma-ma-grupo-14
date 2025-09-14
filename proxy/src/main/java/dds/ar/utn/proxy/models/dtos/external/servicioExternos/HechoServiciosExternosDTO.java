@@ -15,6 +15,7 @@ public class HechoServiciosExternosDTO {
     private String tipoContenidoMultimedia;
     private String path;
     private String tipoFuente;
+    private Long id_proxy;
 
 }
 

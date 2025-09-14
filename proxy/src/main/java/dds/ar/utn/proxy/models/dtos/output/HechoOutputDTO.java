@@ -12,8 +12,8 @@ public class HechoOutputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
-    private Double latitud;
-    private Double longitud;
+    private String latitud;
+    private String longitud;
     private String fechaAcontecimiento;
     private String fechaReporte;
     private String id;

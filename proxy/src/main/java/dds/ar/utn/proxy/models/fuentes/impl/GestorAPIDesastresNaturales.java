@@ -113,30 +113,4 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
 
     }
 
-    //No me convence pero por el momento lo dejo asi. Cuando tenga mas tiempo pienso una idea mejor
-    @Override
-    public List<HechoServiciosExternosDTO>  buscarTodosLosHechosDe(String tipoDeFuente) {
-        if (tipoDeFuente.equals("API_EXTERNA")){
-            return this.buscarTodosLosHechos();
-        }else return List.of();
-    }
-
-    @Override
-    public List<HechoServiciosExternosDTO>  buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
-        if (tipoDeFuente.equals("API_EXTERNA")) {
-            FuentesConfig.FuenteConfig instanciaObtenida = this.buscarFuenteEspecifica(idFuente);
-                if (instanciaObtenida != null) { //Este if es simplemente para chequear que encontro la instancia que se busca.
-                    return this.procesarInstancia(instanciaObtenida).toList();
-                } else {
-                    log.error("No existe esa FUENTE de tipo API_EXTERNA");
-                    return null;
-                }
-        }
-        return List.of();
-    }
-
-    private FuentesConfig.FuenteConfig buscarFuenteEspecifica(String nombreFuente){
-        return fuentesConfig.getFuentes().stream().filter(instancia -> instancia.getId().equals(nombreFuente)).findFirst().orElse(null);
-    }
-
 }

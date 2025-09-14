@@ -37,8 +37,8 @@ public class HechoService implements IHechoService {
         this.categoriaService = categoriaService;
     }
 
-    @Override
-    public List<HechoOutputDTO> buscarTodosLosHechos() {
+
+    private void actualizarRepo() {
         List<HechoServiciosExternosDTO> externos = gestorFuentes.buscarTodosLosHechos();
 
         externos.forEach(dto -> {
@@ -48,59 +48,45 @@ public class HechoService implements IHechoService {
                 nuevo.setEliminado(Boolean.TRUE.equals(existente.getEliminado()));});
             hechoRepository.save(nuevo);
         });
-
-        return hechoRepository.findByEliminado(false).stream()
-                .map(conversorHechoADTO::convertirHechoADTO)
-                .toList();
     }
 
 
+
+
     @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosFiltrando(String nombreFuente, String categoria, String fecha_reporte_desde, String fecha_reporte_hasta, String fecha_acontecimiento_desde, String fecha_acontecimiento_hasta, String ubicacion) {
+    public HechoOutputDTO buscarHecho(String id) {
+        this.actualizarRepo();
+        Hecho hecho = hechoRepository.findById(id).orElse(null);
+        if (hecho != null) {
 
-        Filtro filtro = Filtro.of(categoria, fecha_reporte_desde, fecha_reporte_hasta, fecha_acontecimiento_desde, fecha_acontecimiento_hasta, ubicacion);
-        List<Hecho> todosLosHechosFiltrados =  gestorFuentes.buscarTodosLosHechosFiltrando(nombreFuente, filtro);
-        return todosLosHechosFiltrados.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
 
+        }
     }
 
     @Override
-    public HechoOutputDTO eliminar(String id) {
-        Hecho hechoAEliminar = this.hechoRepository.findById(id).orElse(null);
-        hechoAEliminar.setEliminado(true);
-        return conversorHechoADTO.convertirHechoADTO(hechoAEliminar);
-    }
-
-    @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosDe(String tipoDeFuente) {
+    public List<HechoOutputDTO> buscarTodosLosHechosDeMetamapa() {
         return List.of();
     }
 
-    /*
     @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosDe(String tipoDeFuente) {
-        List<Hecho> hechosDeFuente = gestorFuentes.buscarTodosLosHechosDe(tipoDeFuente);
-        return hechosDeFuente.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
-    }
-    */
-
-    @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente){
+    public List<HechoOutputDTO> buscarTodosLosActualizadosEn(String fecha) {
         return List.of();
     }
-    /*
+
     @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
-        List<Hecho> hechosDeFuente = gestorFuentes.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente);
-        this.setearComoNoModificados(hechosDeFuente);
-        return hechosDeFuente.stream().map(this.conversorHechoADTO::convertirHechoADTO).toList();
+    public void eliminar(String id) {
+
     }
-     */
+
+    @Override
+    public List<HechoOutputDTO> buscarTodosLosActualizables() {
+        return List.of();
+    }
 
 
     @Override
     public boolean esConsensuado(HechoAChequearConsensoDTO hechoAChequearConsensoDTO) {
-        this.buscarTodosLosHechos(); //Con eso actualizo el REPO a lo mas nuevo de metamapa y API
+        this.actualizarRepo(); //Con eso actualizo el REPO a lo mas nuevo de metamapa y API
         Hecho hechoAChequearConsenso = Hecho.of(null,hechoAChequearConsensoDTO.getTitulo(),hechoAChequearConsensoDTO.getDescripcion(),categoriaService.normalizarCategoria(hechoAChequearConsensoDTO.getCategoria()),hechoAChequearConsensoDTO.getLatitud(), hechoAChequearConsensoDTO.getLongitud(), hechoAChequearConsensoDTO.getFechaAcontecimiento(),null,null,null,null);
         List<Hecho> hechosIguales = this.hechosIguales(hechoAChequearConsenso);
         if(!hechosIguales.isEmpty()){
