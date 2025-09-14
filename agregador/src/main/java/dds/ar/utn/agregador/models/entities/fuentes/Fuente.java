@@ -3,6 +3,7 @@ package dds.ar.utn.agregador.models.entities.fuentes;
 import dds.ar.utn.agregador.models.dto.externals.inputs.*;
 import dds.ar.utn.agregador.models.dto.externals.outputs.HechoAEvaluarConsenso;
 import dds.ar.utn.agregador.models.entities.colecciones.Coleccion;
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.IModoDeNavegacion;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
@@ -19,7 +20,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -70,17 +70,13 @@ public class Fuente {
     }
 
     public Set<Hecho> pedirHechosActualizables(INormalizador normalizador) {
-        if( tipo.equals(TipoDeFuente.DINAMICA)){
-            return webClient.get()
+        return webClient.get()
                     .uri("hechos/actualizables")
                     .retrieve()
                     .bodyToMono(ListaDeHechosInputDTO.class)
                     .map(ListaDeHechosInputDTO::getHechos)
                     .map(listHDTOExt -> listHDTOExt.stream().map(hInDTOExt-> this.generarHecho(hInDTOExt,normalizador)).collect(Collectors.toSet()))
                     .block();
-        }else{
-            return new HashSet<>();
-        }
     }
 
     public Boolean esConsensuado(Hecho hecho) {
@@ -172,7 +168,7 @@ public class Fuente {
     public List<Coleccion> pedirColeccionesMetamapaVacias(){
         if(tipo == TipoDeFuente.PROXY){
             return webClient.get()
-                    .uri("/colecciones")
+                    .uri("/coleccionesVacias")
                     .retrieve()
                     .bodyToMono(ListaDeColeccionesMetamapaVaciasInputDTOExt.class)
                     .map(
@@ -266,10 +262,10 @@ public class Fuente {
         return null;// ESTA VACIA
     }
 
-    public Set<Hecho> pedirHechosMetamapaNoEliminados(INormalizador normalizador){
+    public Set<Hecho> pedirHechosMetamapa(INormalizador normalizador,Set<Consenso> consensosNecesarios,Set<Criterio> criterios){
         if(tipo == TipoDeFuente.PROXY){
             return webClient.get()
-                    .uri("/hechos/activos")
+                    .uri(this.construirUriHechosMetamapa(consensosNecesarios,criterios))
                     .retrieve()
                     .bodyToMono(ListaDeHechosInputDTO.class)
                     .map(ListaDeHechosInputDTO::getHechos)
@@ -307,6 +303,22 @@ public class Fuente {
         }
 
         return builder.buildAndExpand(id).toUriString();
+
+    }
+
+    private String construirUriHechosMetamapa(Set<Consenso> consensosNecesarios, Set<Criterio>criteriosFiltro) {
+
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("/hechos/metamapa");
+
+        for (Criterio criterio : criteriosFiltro) {
+            builder.queryParam(criterio.getQueryParamName(),criterio.getQueryParamValue());
+        }
+
+        for (Consenso consenso : consensosNecesarios) {
+            builder.queryParam("consenso",consenso.toString());
+        }
+
+        return builder.buildAndExpand().toUriString();
 
     }
 

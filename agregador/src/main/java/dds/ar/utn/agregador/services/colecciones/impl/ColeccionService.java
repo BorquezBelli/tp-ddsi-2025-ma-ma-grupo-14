@@ -155,7 +155,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             if(coleccion == null) {
                 throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",id));
             }
-            List <Hecho> hechos = modoDeNavegacion.obtenerHechosAcordeAModo(coleccion,criteriosFiltro);
+            List <Hecho> hechos = modoDeNavegacion.obtenerHechosAcordeAModo(coleccion,criteriosFiltro,normalizador);
             return hechos.stream().map(HechoOutputDTO::of).toList();
         }
 
@@ -404,7 +404,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         List<ColeccionEstadisticasDTO> coleccionEstadisticasDTOS = new ArrayList<>();
 
-        List<Coleccion> colecciones = this.coleccionRepository.findAll();
+        List<Coleccion> colecciones = this.coleccionRepository.findByUltimaFechaActualizacionAfter(fecha);
         //tenemos de las colecciones persistidas con los hechos persistidos, pero NO los hechos metamapa
 
         List<Fuente> fuentesProxy = this.fuenteRepository.findByTipo(TipoDeFuente.PROXY);
@@ -418,12 +418,15 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             coleccionEstadisticasDTO.setId(coleccion.getId());
             coleccionEstadisticasDTO.setTitulo(coleccion.getTitulo());
             coleccionEstadisticasDTO.setHechos(
-                    coleccion.obtenerHechos(null).stream().map(HechoEstadisticasDTO::of).toList() //TODO EN la clase COLECCION se explica por qué da igual si es una coleccion interna o externa
+                    coleccion.obtenerHechosSinCurar(null,normalizador).stream().map(HechoEstadisticasDTO::of).toList()
+                    //SI ES EXTERNA DEVUELVE LOS HECHOS DE SOLO LA LISTA YA QUE NO TIENE FUENTES PROXY ASOCIADAS
+                    //SI ES INTERNA, CONSULTA A FUENTES PROXY ASOCIADAS.
             );
             coleccionEstadisticasDTO.setEliminada(coleccion.getEliminada());
 
             coleccionEstadisticasDTOS.add(coleccionEstadisticasDTO);
         });
+
 
         return coleccionEstadisticasDTOS;
 

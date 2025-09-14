@@ -20,7 +20,6 @@ import dds.ar.utn.agregador.services.hechos.IHechoServiceForConsensoScheduler;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForEstadisticasController;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForHechoScheduler;
 import dds.ar.utn.agregador.utils.INormalizador;
-import dds.ar.utn.agregador.utils.IServicioEstadisticas;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -141,7 +140,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         Set<Hecho> hechosExternos = fuentesProxy.stream()
                 .filter(Objects::nonNull) // Filtra fuentes nulas
                 .flatMap(fuente -> {
-                    Set<Hecho> hechos = fuente.pedirHechosMetamapaNoEliminados(normalizador); // Llamar una sola vez
+                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(normalizador); // Llamar una sola vez
                     return hechos != null ? hechos.stream() : Stream.empty();
                 })
                 .collect(Collectors.toSet());
