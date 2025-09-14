@@ -18,10 +18,10 @@ public class ColeccionController {
     }
 
 
-    @GetMapping("{ID_Fuente}")
+    @GetMapping("/{ID_Fuente}")
     public List<ColeccionOutputDTO> buscarTodasLasColeccionesDe(@PathVariable String idFuente){return this.coleccionService.buscarTodasLasColeccionesDe(idFuente);}
 
-    @GetMapping("{ID_Fuente}/colecciones/{handle}/hechos")
+    @GetMapping("/{ID_Fuente}/{handle}/hechos")
     public List<HechoOutputDTO> buscarLosHechosDeLaColeccion(@PathVariable String idFuente, @PathVariable String handle){return this.coleccionService.buscarTodosLosHechosDeLaColeccionDe(idFuente, handle);}
 
 

@@ -22,7 +22,7 @@ public class HechoController {
     @GetMapping
     public List<HechoOutputDTO> buscarTodos(){return this.hechoService.buscarTodosLosHechos();}
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/delete/{id}")
     public HechoOutputDTO eliminar(@PathVariable String id){return this.hechoService.eliminar(id);}
 
     @GetMapping("/filtered/{nombreFuente}")
