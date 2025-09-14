@@ -7,6 +7,8 @@ import dds.ar.utn.utils.IAgregadorClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.sql.Time;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Component
@@ -14,12 +16,14 @@ public class AgregadorClient implements IAgregadorClient {
     private final WebClient webClient;
 
     public AgregadorClient() {
-        this.webClient = WebClient.builder().baseUrl("VERLO DESPUES").build();
+        this.webClient = WebClient.builder().baseUrl("/api/estadisticas").build();
     }
+
 
     @Override
     public List<HechoInputDTO> traerHechos() {
-        return webClient.get().uri("FIJARSE EN AGREGADOR")
+        return webClient.post().uri("/hechos")
+                .bodyValue(LocalDateTime.now().minusHours(1).toString())//Esta medio hardcodeado pero bueno, tampoco me quiero hacer mucho lio
                 .retrieve()
                 .bodyToFlux(HechoInputDTO.class)
                 .collectList()
@@ -28,7 +32,8 @@ public class AgregadorClient implements IAgregadorClient {
 
     @Override
     public List<ColeccionInputDTO> traerColecciones() {
-        return webClient.get().uri("FIJARSE EN AGREGADOR")
+        return webClient.post().uri("/colecciones")
+                .bodyValue(LocalDateTime.now().minusHours(1).toString())
                 .retrieve()
                 .bodyToFlux(ColeccionInputDTO.class)
                 .collectList()
@@ -37,7 +42,8 @@ public class AgregadorClient implements IAgregadorClient {
 
     @Override
     public List<SolicitudInputDTO> traerSolicitudes() {
-        return webClient.get().uri("FIJARSE EN AGREGADOR")
+        return webClient.post().uri("solicitudesDeEliminacion")
+                .bodyValue(LocalDateTime.now().minusHours(1).toString())
                 .retrieve()
                 .bodyToFlux(SolicitudInputDTO.class)
                 .collectList()
