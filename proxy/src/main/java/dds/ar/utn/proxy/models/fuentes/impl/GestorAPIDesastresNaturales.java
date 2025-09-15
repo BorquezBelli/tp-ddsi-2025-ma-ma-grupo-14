@@ -53,7 +53,7 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
     private Stream<HechoServiciosExternosDTO> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
         try {
            return obtenerHechosDeAPI(instancia).stream()
-                   .peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setTipoFuente("API_EXTERNA"));
+                   .peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setOrigen("API_EXTERNA"));
         } catch (Exception e) {
             log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();

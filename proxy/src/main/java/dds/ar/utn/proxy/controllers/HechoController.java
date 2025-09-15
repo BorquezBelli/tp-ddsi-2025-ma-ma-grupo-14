@@ -42,7 +42,6 @@ public class HechoController {
             @RequestParam(required = false) String tipoDeOrigen,
             @RequestParam(required = false) Set<String> consensos)
     {return this.hechoService.buscarTodosLosHechosDeMetamapa();}
-    //Devuelve la lista de hechos NO eliminados
 
     @GetMapping("/actualizados")
     public List<HechoOutputDTO> buscarTodosLosActualizados(@RequestBody String fecha){return this.hechoService.buscarTodosLosActualizadosEn(fecha);}

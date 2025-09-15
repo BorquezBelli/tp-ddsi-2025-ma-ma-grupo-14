@@ -5,7 +5,6 @@ import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.input.HechoAChequearConsensoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
-import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.fuentes.IGestorDeFuentes;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
@@ -80,7 +79,9 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<HechoOutputDTO> buscarTodosLosActualizables() {
-        return List.of();
+        this.actualizarRepo();
+        List<Hecho> hechosApiExterna = hechoRepository.findByOrigenAndEliminadoFalse("API_EXTERNA");
+        return hechosApiExterna.stream().map(hecho -> conversorHechoADTO.convertirHechoADTO(hecho)).toList();
     }
 
 
@@ -96,12 +97,12 @@ public class HechoService implements IHechoService {
     }
 
     public List<Hecho> hechosIguales(Hecho hechoAChequearConsenso) {
-        return hechoRepository.findAllByTituloAndDescripcionAndCategoriaAndLatitudAndLongitudAndFechaAcontecimiento(
+        return hechoRepository.findAllByTituloAndDescripcionAndCategoriaAndLatitudAndLongitudAndFechaAcontecimientoAndEliminadoFalse(
                 hechoAChequearConsenso.getTitulo(), hechoAChequearConsenso.getDescripcion(), hechoAChequearConsenso.getCategoria(), hechoAChequearConsenso.getLatitud(), hechoAChequearConsenso.getLongitud(), hechoAChequearConsenso.getFechaAcontecimiento());
     }
 
 
     public List<Hecho> buscarPorTitulo(String titulo) {
-        return hechoRepository.findAllByTitulo(titulo);
+        return hechoRepository.findAllByTituloAndEliminadoFalse(titulo);
     }
 }
