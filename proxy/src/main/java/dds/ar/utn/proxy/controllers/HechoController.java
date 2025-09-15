@@ -23,7 +23,6 @@ public class HechoController {
 
     @GetMapping("/{id}")
     public HechoOutputDTO buscarHecho(@PathVariable String id){return this.hechoService.buscarHecho(id);}
-    //Devuelve UN hecho especifico
 
     @GetMapping("activos")
     public List<HechoOutputDTO> buscarTodosNoEliminados(

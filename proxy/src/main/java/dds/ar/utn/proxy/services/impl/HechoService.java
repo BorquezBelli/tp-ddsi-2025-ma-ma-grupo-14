@@ -59,7 +59,6 @@ public class HechoService implements IHechoService {
         Hecho hecho = hechoRepository.findById(id).orElse(null);
         if (hecho != null) {
 
-
         }
     }
 
