@@ -58,8 +58,9 @@ public class HechoService implements IHechoService {
         this.actualizarRepo();
         Hecho hecho = hechoRepository.findById(id).orElse(null);
         if (hecho != null) {
-
+            return conversorHechoADTO.convertirHechoADTO(hecho); //TODO ACTUALIZAR ESTE CONVERSOR, ESTA DESACTUALIZADO
         }
+        return null;
     }
 
     @Override
