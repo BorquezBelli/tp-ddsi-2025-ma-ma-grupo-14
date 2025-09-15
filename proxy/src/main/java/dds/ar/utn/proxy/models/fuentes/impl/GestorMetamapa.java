@@ -8,6 +8,7 @@ import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionMetamapaD
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionResponseMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
+import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Coleccion;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -22,6 +23,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -121,6 +123,8 @@ public class GestorMetamapa implements IFuenteAvanzada {
                 .collect(Collectors.toList());
     }
 
+
+
     private Stream<ColeccionMetamapaDTO> procesarInstanciaColeccionesActualizadas(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
         try {
             return obtenerColeccionesActualizadas(instancia,fechaActualizacion).stream();
@@ -177,6 +181,44 @@ public class GestorMetamapa implements IFuenteAvanzada {
                 .orElse(Collections.emptyList());
     }
 
+    @Override
+    public List<HechoOutputDTO> navegarColeccion(String idMetamapa, String modoDeNavegacion, Filtro filtro) {
+        FuentesConfig.FuenteConfig metamapaAConsultar = fuentesConfig.getFuentes().stream()
+                .filter(fuente -> fuente.getId().equals(idMetamapa)).findFirst().orElse(null);
+
+        try {
+            return webClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            //Esto es medio negrada pero bueno
+                            .path("/colecciones/{id}/hechos")
+                            .queryParamIfPresent("titulo", Optional.ofNullable(filtro.getTitulo()))
+                            .queryParamIfPresent("descripcion", Optional.ofNullable(filtro.getDescripcion()))
+                            .queryParamIfPresent("categoria", Optional.ofNullable(filtro.getCategoria()))
+                            .queryParamIfPresent("latitud", Optional.ofNullable(filtro.getLatitud()))
+                            .queryParamIfPresent("longitud", Optional.ofNullable(filtro.getLongitud()))
+                            .queryParamIfPresent("etiqueta", Optional.ofNullable(filtro.getEtiquetas()))
+                            .queryParamIfPresent("ciudad", Optional.ofNullable(filtro.getCiudad()))
+                            .queryParamIfPresent("municipio", Optional.ofNullable(filtro.getMunicipio()))
+                            .queryParamIfPresent("provincia", Optional.ofNullable(filtro.getProvincia()))
+                            .queryParamIfPresent("fechaAcontecimientoDesde", Optional.ofNullable(filtro.getFechaAcontecimientoDesde()))
+                            .queryParamIfPresent("fechaAcontecimientoHasta", Optional.ofNullable(filtro.getFechaAcontecimientoHasta()))
+                            .queryParamIfPresent("fechaReporteDesde", Optional.ofNullable(filtro.getFechaReporteDesde()))
+                            .queryParamIfPresent("fechaReporteHasta", Optional.ofNullable(filtro.getFechaReporteHasta()))
+                            .queryParamIfPresent("tipoDeOrigen", Optional.ofNullable(filtro.getTipoDeOrigen()))
+                            .queryParam("modoDeNavegacion", modoDeNavegacion)
+                            .build(idMetamapa))
+                    .retrieve()
+                    .bodyToFlux(HechoOutputDTO.class)
+                    .collectList()
+                    .block();
+        }catch (Exception e){
+            log.error("(navegarColeccion:GestorMetamapa)Error en instancia: {}", e.getMessage());
+            return Collections.emptyList();
+            }
+    }
+
+}
+
     /*
     //Deberia devolver una SolicitudDeEliminacion o el bool que me devuelve? CREO que el BOOL.
     //Atento para proximas entregas, para esta no es necesario detallar esto pero estar atento.
@@ -198,4 +240,4 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
 
 
-}
+

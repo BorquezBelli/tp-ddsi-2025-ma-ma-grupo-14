@@ -39,6 +39,7 @@ public class ColeccionControllerInstanciasMetamapa {
             @RequestParam(required = false) String tipoDeOrigen,
             @RequestParam(required = false) Long idFuenteProxy,
             @RequestParam String modoDeNavegacion
+            
     ) {
         CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO();
         if(titulo!=null)

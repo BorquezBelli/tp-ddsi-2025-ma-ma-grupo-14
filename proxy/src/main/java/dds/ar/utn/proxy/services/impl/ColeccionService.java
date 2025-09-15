@@ -74,6 +74,10 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public List<HechoOutputDTO> navegarColeccion(String id, String modoDeNavegacion, Filtro filtro) {
-        return List.of();
+        Coleccion coleccionANavegar = coleccionRepository.findById(id).orElse(null);
+        if (coleccionANavegar != null) {
+            return gestorFuentes.navegarColeccion(coleccionANavegar.getIdMetamapa(),modoDeNavegacion,filtro);
+        }
+        return null;
     }
 }

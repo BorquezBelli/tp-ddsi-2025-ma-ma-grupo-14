@@ -58,5 +58,4 @@ public class ColeccionController {
         return coleccionService.navegarColeccion(id, modoDeNavegacion,filtro);
     }
 
-    //TODO
 }
