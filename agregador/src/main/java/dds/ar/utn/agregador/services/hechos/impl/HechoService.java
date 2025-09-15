@@ -141,7 +141,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         Set<Hecho> hechosExternos = fuentesProxy.stream()
                 .filter(Objects::nonNull) // Filtra fuentes nulas
                 .flatMap(fuente -> {
-                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(normalizador); // Llamar una sola vez
+                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(normalizador,null,null); // Llamar una sola vez
                     return hechos != null ? hechos.stream() : Stream.empty();
                 })
                 .collect(Collectors.toSet());

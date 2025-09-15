@@ -108,7 +108,6 @@ public class Hecho {
 
     public void agregarEtiqueta(Etiqueta etiqueta) {
         etiquetas.add(etiqueta);
-
     }
 
     public void agregarConsenso(Consenso consenso){
