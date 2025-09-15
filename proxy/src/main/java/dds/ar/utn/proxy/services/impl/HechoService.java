@@ -74,7 +74,12 @@ public class HechoService implements IHechoService {
 
     @Override
     public void eliminar(String id) {
-
+        this.actualizarRepo();
+        Hecho hechoAEliminar =  hechoRepository.findById(id).orElse(null);
+        if (hechoAEliminar != null) {
+            hechoAEliminar.setEliminado(true);
+            hechoRepository.save(hechoAEliminar);
+        }
     }
 
     @Override
