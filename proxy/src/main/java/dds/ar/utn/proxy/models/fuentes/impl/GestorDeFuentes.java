@@ -35,16 +35,15 @@ public class GestorDeFuentes implements IGestorDeFuentes {
     }
 
     @Override
+    public List<ColeccionMetamapaDTO> buscarColeccionesActualizadasEn(String fechaActualizacion) {
+        return List.of();
+    }
+
+    @Override
     public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacionInputDTO) {
         return null;
     } //TODO
 
-    @Override
-    public List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro) {
-        return fuentesAvanzadas.stream()
-                .flatMap(fuente -> fuente.buscarTodosLosHechosFiltrando(nombreFuente, filtro).stream())
-                .toList();
-    }
 
 
     @Override
@@ -54,17 +53,4 @@ public class GestorDeFuentes implements IGestorDeFuentes {
                 .toList();
     }
 
-    @Override
-    public List<HechoServiciosExternosDTO>  buscarTodosLosHechosDe(String tipoDeFuente) {
-        return fuentesBasicas.stream()
-                .flatMap(fuente -> fuente.buscarTodosLosHechosDe(tipoDeFuente).stream())
-                .toList();
-    }
-
-    @Override
-    public List<HechoServiciosExternosDTO>  buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
-        return fuentesBasicas.stream()
-                .flatMap(fuente -> fuente.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente).stream())
-                .toList();
-    }
 }

@@ -9,9 +9,9 @@ import lombok.*;
 @Setter
 public class SolicitudDeEliminacion {
     private String justificacion;
-    private Long idHecho;
+    private String idHecho;
 
-    public static SolicitudDeEliminacion of(String justificacion, Long idHecho){
+    public static SolicitudDeEliminacion of(String justificacion, String idHecho){
         return builder().justificacion(justificacion).idHecho(idHecho).build();
     }
 }

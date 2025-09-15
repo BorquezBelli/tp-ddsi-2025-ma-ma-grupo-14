@@ -22,8 +22,7 @@ public class HechoController {
 
 
     @GetMapping("/{id}")
-    public HechoOutputDTO buscarHecho(@PathVariable String id){return this.hechoService.buscarHecho();}
-    //Devuelve UN hecho especifico
+    public HechoOutputDTO buscarHecho(@PathVariable String id){return this.hechoService.buscarHecho(id);}
 
     @GetMapping("activos")
     public List<HechoOutputDTO> buscarTodosNoEliminados(
@@ -42,18 +41,20 @@ public class HechoController {
             @RequestParam(required = false) String fechaReporteHasta,
             @RequestParam(required = false) String tipoDeOrigen,
             @RequestParam(required = false) Set<String> consensos)
-    {return this.hechoService.buscarTodosLosHechos();}
-    //Devuelve la lista de hechos NO eliminados
+    {return this.hechoService.buscarTodosLosHechosDeMetamapa();}
 
     @GetMapping("/actualizados")
     public List<HechoOutputDTO> buscarTodosLosActualizados(@RequestBody String fecha){return this.hechoService.buscarTodosLosActualizadosEn(fecha);}
 
     @DeleteMapping("/{id}")
-    public HechoOutputDTO eliminar(@PathVariable String id){return this.hechoService.eliminar(id);}
+    public void eliminar(@PathVariable String id){this.hechoService.eliminar(id);}
 
     @GetMapping("/consensuado")//TODO ver como lo tienen en agregador
     public boolean esConsensuado(@RequestBody HechoAChequearConsensoDTO hechoAChequearConsensoDTO){
         return hechoService.esConsensuado(hechoAChequearConsensoDTO);
     }
+
+    @GetMapping("/hechos/actualizables")
+    public List<HechoOutputDTO> buscarTodosLosActualizables(){return this.hechoService.buscarTodosLosActualizables();}
 
 }

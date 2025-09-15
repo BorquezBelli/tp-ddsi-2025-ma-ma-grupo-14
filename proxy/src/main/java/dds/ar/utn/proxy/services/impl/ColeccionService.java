@@ -34,20 +34,23 @@ public class ColeccionService implements IColeccionService {
         this.coleccionRepository = coleccionRepository;
     }
 
+    private List<Coleccion> actualizarColecciones(List<ColeccionMetamapaDTO> coleccionesMetamapaDTO) {
+        return coleccionesMetamapaDTO.stream()
+                .map(dto -> {
+                    Coleccion coleccion = conversorDTOAColeccion.convertirDTOAColeccion(dto);
+                    coleccionRepository.findById(coleccion.getId())
+                            .ifPresent(existente -> coleccion.setEliminada(Boolean.TRUE.equals(existente.getEliminada())));
+                    return coleccion;
+                }).toList();
+    }
 
     @Override
     public List<ColeccionOutputDTO> buscarTodasLasColecciones() {
         List<ColeccionMetamapaDTO> todasLasColeccionesMetamapaDTO = gestorFuentes.buscarTodasLasColecciones();
 
-        todasLasColeccionesMetamapaDTO.forEach(dto ->{
-                Coleccion coleccionNueva = conversorDTOAColeccion.convertirDTOAColeccion(dto);
+        List<Coleccion> colecciones = this.actualizarColecciones(todasLasColeccionesMetamapaDTO);
 
-                coleccionRepository.findById(coleccionNueva.getId()).ifPresent(coleccion -> {
-                    coleccionNueva.setEliminada(Boolean.TRUE.equals(coleccion.getEliminada()));
-                });
-                coleccionRepository.save(coleccionNueva);
-        }
-        );
+        coleccionRepository.saveAll(colecciones);
 
         return coleccionRepository.findByEliminada(false).stream()
                 .map(conversorColeccionADTO::convertirColeccionADTO)
@@ -56,17 +59,25 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public List<ColeccionOutputDTO> buscarTodasLasColeccionesActualizadas(String fechaActualizacion) {
-        return List.of();
+    public List<ColeccionMetamapaDTO> buscarTodasLasColeccionesActualizadas(String fechaActualizacion) {
+        return gestorFuentes.buscarColeccionesActualizadasEn(fechaActualizacion);
     }
 
     @Override
     public void eliminarColeccion(String id) {
-
+        Coleccion coleccionAEliminar = coleccionRepository.findById(id).orElse(null);
+        if (coleccionAEliminar != null) { // No manejo si me mandar a eliminar una coleccion no existene. Lo esquivo
+            coleccionAEliminar.setEliminada(true);
+            coleccionRepository.save(coleccionAEliminar);
+        }
     }
 
     @Override
     public List<HechoOutputDTO> navegarColeccion(String id, String modoDeNavegacion, Filtro filtro) {
-        return List.of();
+        Coleccion coleccionANavegar = coleccionRepository.findById(id).orElse(null);
+        if (coleccionANavegar != null) {
+            return gestorFuentes.navegarColeccion(coleccionANavegar.getIdMetamapa(),modoDeNavegacion,filtro);
+        }
+        return null;
     }
 }

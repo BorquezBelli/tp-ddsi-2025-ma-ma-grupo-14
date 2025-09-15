@@ -8,6 +8,7 @@ import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionMetamapaD
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionResponseMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
+import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Coleccion;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -19,8 +20,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -61,10 +64,10 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
     private Stream<HechoServiciosExternosDTO> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
         try {
-            return obtenerHechosDesdeInstancia(instancia).stream().peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setTipoFuente("METAMAPA"));
+            return obtenerHechosDesdeInstancia(instancia).stream().peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setOrigen("METAMAPA"));
 
         } catch (Exception e) {
-            log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            log.error("(buscarTodosLosHechos:Gestor Metamapa)Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();
         }
     }
@@ -84,27 +87,6 @@ public class GestorMetamapa implements IFuenteAvanzada {
     }
 
 
-
-    @Override
-    public List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador){ return List.of();}
-
-    /*
-    @Override
-    public List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador) {
-        return webClient.get()
-                .uri(this.urlBase(idFuente) + "/coleccion/{identificador}/hechos")//En teoria esto los asocia. Hay que probar.
-                .retrieve()
-                .bodyToMono(HechosResponseServiciosExternosDTO.class)
-                .map(hechosResponseServiciosExternosDTO -> hechosResponseServiciosExternosDTO.getHechosDTOS()
-                        .stream().map(hechoDTO -> this.conversorDTOAHecho.convertirDTOAHecho(hechoDTO, idFuente,"METAMAPA"))
-                        .map(hechoRepository::persistirHecho)
-                        .filter(hecho -> !hecho.getEliminado())
-                        .toList())
-                .block();
-    }
-
-     */
-
     @Override
     public List<ColeccionMetamapaDTO> buscarTodasLasColecciones() {
         return fuentesConfig.getFuentes().stream()
@@ -119,14 +101,45 @@ public class GestorMetamapa implements IFuenteAvanzada {
             return obtenerColeccionesDe(instancia).stream()
                     .peek(coleccionMetamapaDTO -> coleccionMetamapaDTO.setIdFuente(instancia.getId()));
         }catch (Exception e) {
-            log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            log.error("(buscarTodasLasColecciones:GestorMetamapa)Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();
         }
     }
 
     private List<ColeccionMetamapaDTO> obtenerColeccionesDe(FuentesConfig.FuenteConfig instancia) {
         return webClient.get()
-                .uri(instancia.getUrl() + "/api/metamapa/colecciones")
+                .uri(instancia.getUrl() + "/api/administrativa/colecciones")
+                .retrieve()
+                .bodyToFlux(ColeccionMetamapaDTO.class)
+                .collectList()
+                .block();
+    }
+
+    @Override
+    public List<ColeccionMetamapaDTO> buscarColeccionesActualizadasEn(String fechaActualizacion) {
+        return fuentesConfig.getFuentes().stream()
+                .filter(fuente -> fuente.getTipo().equals("METAMAPA"))
+                .flatMap(instancia -> this.procesarInstanciaColeccionesActualizadas(instancia,fechaActualizacion))
+                .collect(Collectors.toList());
+    }
+
+
+
+    private Stream<ColeccionMetamapaDTO> procesarInstanciaColeccionesActualizadas(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
+        try {
+            return obtenerColeccionesActualizadas(instancia,fechaActualizacion).stream();
+        }catch (Exception e){
+            log.error("(buscarTodasLasColeccionesActualizadas:GestorMetamapa)Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            return Stream.empty();
+        }
+    }
+
+    private List<ColeccionMetamapaDTO> obtenerColeccionesActualizadas(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
+        return webClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path(instancia.getUrl() + "/api/metamapa/colecciones")
+                        .queryParam("fechaLimiteCambioDeContenido",fechaActualizacion)
+                        .build())
                 .retrieve()
                 .bodyToFlux(ColeccionMetamapaDTO.class)
                 .collectList()
@@ -135,11 +148,76 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
 
 
-
-
-
     @Override
     public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacion){return solicitudEliminacion;}
+
+    @Override
+    public List<HechoServiciosExternosDTO> buscarTodosLosHechosActualizadosEn(String fechaActualizacion) {
+        return fuentesConfig.getFuentes().stream()
+                .filter(fuenteConfig -> fuenteConfig.getTipo().equals("METAMAPA"))
+                .flatMap(instancia -> this.procesarInstanciaHechosActualizados(instancia,fechaActualizacion))
+                .toList();
+    }
+
+    private Stream<HechoServiciosExternosDTO> procesarInstanciaHechosActualizados(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
+        try {
+            return obtenerHechosActualizadosDesdeInstancia(instancia,fechaActualizacion).stream().peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setOrigen("METAMAPA"));
+        }catch (Exception e){
+            log.error("(buscarTodosLosHechosActualizados:GestorMetamapa)Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            return Stream.empty();
+        }
+    }
+
+    private List<HechoServiciosExternosDTO> obtenerHechosActualizadosDesdeInstancia(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
+        return webClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path(construirUriParaInstancia(instancia))
+                        .queryParam("fechaActualizacion", fechaActualizacion)
+                        .build())
+                .retrieve()
+                .bodyToMono(HechosResponseServiciosExternosDTO.class)
+                .blockOptional()
+                .map(HechosResponseServiciosExternosDTO::getHechosDTOS)
+                .orElse(Collections.emptyList());
+    }
+
+    @Override
+    public List<HechoOutputDTO> navegarColeccion(String idMetamapa, String modoDeNavegacion, Filtro filtro) {
+        FuentesConfig.FuenteConfig metamapaAConsultar = fuentesConfig.getFuentes().stream()
+                .filter(fuente -> fuente.getId().equals(idMetamapa)).findFirst().orElse(null);
+
+        try {
+            return webClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            //Esto es medio negrada pero bueno
+                            .path("/colecciones/{id}/hechos")
+                            .queryParamIfPresent("titulo", Optional.ofNullable(filtro.getTitulo()))
+                            .queryParamIfPresent("descripcion", Optional.ofNullable(filtro.getDescripcion()))
+                            .queryParamIfPresent("categoria", Optional.ofNullable(filtro.getCategoria()))
+                            .queryParamIfPresent("latitud", Optional.ofNullable(filtro.getLatitud()))
+                            .queryParamIfPresent("longitud", Optional.ofNullable(filtro.getLongitud()))
+                            .queryParamIfPresent("etiqueta", Optional.ofNullable(filtro.getEtiquetas()))
+                            .queryParamIfPresent("ciudad", Optional.ofNullable(filtro.getCiudad()))
+                            .queryParamIfPresent("municipio", Optional.ofNullable(filtro.getMunicipio()))
+                            .queryParamIfPresent("provincia", Optional.ofNullable(filtro.getProvincia()))
+                            .queryParamIfPresent("fechaAcontecimientoDesde", Optional.ofNullable(filtro.getFechaAcontecimientoDesde()))
+                            .queryParamIfPresent("fechaAcontecimientoHasta", Optional.ofNullable(filtro.getFechaAcontecimientoHasta()))
+                            .queryParamIfPresent("fechaReporteDesde", Optional.ofNullable(filtro.getFechaReporteDesde()))
+                            .queryParamIfPresent("fechaReporteHasta", Optional.ofNullable(filtro.getFechaReporteHasta()))
+                            .queryParamIfPresent("tipoDeOrigen", Optional.ofNullable(filtro.getTipoDeOrigen()))
+                            .queryParam("modoDeNavegacion", modoDeNavegacion)
+                            .build(idMetamapa))
+                    .retrieve()
+                    .bodyToFlux(HechoOutputDTO.class)
+                    .collectList()
+                    .block();
+        }catch (Exception e){
+            log.error("(navegarColeccion:GestorMetamapa)Error en instancia: {}", e.getMessage());
+            return Collections.emptyList();
+            }
+    }
+
+}
 
     /*
     //Deberia devolver una SolicitudDeEliminacion o el bool que me devuelve? CREO que el BOOL.
@@ -160,72 +238,6 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
      */
 
-    @Override
-    public List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro){return List.of();}
-
-    /*
-    @Override
-    public List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro) {
-        return this.procesarInstanciaFiltrandoHechos(this.buscarFuenteEspecifica(nombreFuente), filtro).toList();
-    }
-
-    private Stream<Hecho> procesarInstanciaFiltrandoHechos(FuentesConfig.FuenteConfig instancia, Filtro filtro){
-        try {
-            List<HechoServiciosExternosDTO> hechosDTO = obtenerHechosfiltradosDesdeInstancia(instancia,filtro);
-            return hechosDTO.stream()
-                    .map(dto -> this.conversorDTOAHecho.convertirDTOAHecho(dto, instancia.getId(),"METAMAPA"))
-                    .map(hechoRepository::persistirHecho)
-                    .filter(hecho -> !hecho.getEliminado());
-
-        } catch (Exception e) {
-            log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
-            return Stream.empty();
-        }
-    }
-
-    private List<HechoServiciosExternosDTO> obtenerHechosfiltradosDesdeInstancia(FuentesConfig.FuenteConfig instancia, Filtro filtro) {
-        return webClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path(construirUriParaInstancia(instancia))
-                        .queryParam("categoria", filtro.getCategoria())
-                        .queryParam("fecha_reporte_desde", filtro.getFecha_reporte_desde())
-                        .queryParam("fecha_reporte_hasta", filtro.getFecha_reporte_hasta())
-                        .queryParam("fecha_acontecimiento_desde", filtro.getFecha_acontecimiento_desde())
-                        .queryParam("fecha_acontecimiento_hasta", filtro.getFecha_acontecimiento_hasta())
-                        .queryParam("ubicacion", filtro.getUbicacion()).build())
-                .retrieve()
-                .bodyToMono(HechosResponseServiciosExternosDTO.class)
-                .blockOptional()
-                .map(HechosResponseServiciosExternosDTO::getHechosDTOS)
-                .orElse(Collections.emptyList());
-    }
-     */
 
 
-    //No me convence pero por el momento lo dejo asi. Cuando tenga mas tiempo pienso una idea mejor
-    @Override
-    public List<HechoServiciosExternosDTO> buscarTodosLosHechosDe(String tipoDeFuente) {
-        if (tipoDeFuente.equals("METAMAPA")){
-            return this.buscarTodosLosHechos();
-        }else return List.of();
-    }
 
-    @Override
-    public List<HechoServiciosExternosDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
-        if (tipoDeFuente.equals("METAMAPA")) {
-            FuentesConfig.FuenteConfig instanciaObtenida = this.buscarFuenteEspecifica(idFuente);
-            if (instanciaObtenida != null) { //Este if es simplemente para chequear que encontro la instancia que se busca.
-                return this.procesarInstancia(instanciaObtenida).toList();
-            } else {
-                log.error("No existe esa FUENTE de tipo METAMAPA");
-                return null;
-            }
-        }
-        return List.of();
-    }
-
-    private FuentesConfig.FuenteConfig buscarFuenteEspecifica(String nombreFuente){
-        return fuentesConfig.getFuentes().stream().filter(instancia -> instancia.getId().equals(nombreFuente)).findFirst().orElse(null);
-    }
-
-}

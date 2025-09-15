@@ -1,15 +1,24 @@
 package dds.ar.utn.proxy.models.conversores.impl;
 
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
+import dds.ar.utn.proxy.models.conversores.IConversorMultimediaDTOaMultimedia;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.MultimediaDTO;
 import dds.ar.utn.proxy.models.entities.Categoria;
+import dds.ar.utn.proxy.models.entities.ContenidoMultimedia;
 import dds.ar.utn.proxy.models.entities.Hecho;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 public class ConversorDTOAHecho implements IConversorDTOAHecho {
+    @Autowired
+    private IConversorMultimediaDTOaMultimedia conversorMultimediaDTOaMultimedia;
+
     @Override
     public Hecho convertirDTOAHecho(HechoServiciosExternosDTO dto, Categoria categoria) {
         return Hecho.of(
@@ -21,9 +30,15 @@ public class ConversorDTOAHecho implements IConversorDTOAHecho {
                 dto.getLongitud(),
                 dto.getFecha_hecho(),
                 dto.getCreated_at(),
-                dto.getTipoContenidoMultimedia(),
-                dto.getPath(),
+                this.convertirMultimedia(dto.getMultimediaDTOs()),
+                dto.getOrigen(),
+                dto.getId_proxy(),
                 false
         );
+    }
+
+    private Set<ContenidoMultimedia> convertirMultimedia(Set<MultimediaDTO> multimediaDTOs) {
+        return multimediaDTOs.stream()
+                .map(contenido -> conversorMultimediaDTOaMultimedia.convertirMultimediaDTOaMultimedia(contenido)).collect(Collectors.toSet());
     }
 }

@@ -11,4 +11,5 @@ public class ColeccionMetamapaDTO {
     private String descripcion;
     private String handle;
     private String idFuente;
+    private List<HechoOutputDTO> hechoOutputDTOs;
 }
