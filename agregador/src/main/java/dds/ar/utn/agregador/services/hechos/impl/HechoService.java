@@ -72,6 +72,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
             throw new HechoInvalidoException(String.format("No se puede etiquetar el hecho %s ", id));
 
         hecho.agregarEtiqueta(Etiqueta.of(etiquetaOutputDTO.getNombre()));
+        hecho.setUltimaFechaActualizacion(LocalDateTime.now()); //se debe poner porque es necesario para saber si se recalcula ent odas las colecciones
         hechoRepository.save(hecho);
     }
 
