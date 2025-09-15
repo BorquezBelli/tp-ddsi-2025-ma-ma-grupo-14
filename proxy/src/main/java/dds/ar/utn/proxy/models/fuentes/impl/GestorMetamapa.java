@@ -65,7 +65,7 @@ public class GestorMetamapa implements IFuenteAvanzada {
             return obtenerHechosDesdeInstancia(instancia).stream().peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setOrigen("METAMAPA"));
 
         } catch (Exception e) {
-            log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            log.error("(buscarTodosLosHechos:Gestor Metamapa)Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();
         }
     }
@@ -99,7 +99,7 @@ public class GestorMetamapa implements IFuenteAvanzada {
             return obtenerColeccionesDe(instancia).stream()
                     .peek(coleccionMetamapaDTO -> coleccionMetamapaDTO.setIdFuente(instancia.getId()));
         }catch (Exception e) {
-            log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            log.error("(buscarTodasLasColecciones:GestorMetamapa)Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();
         }
     }
@@ -125,7 +125,7 @@ public class GestorMetamapa implements IFuenteAvanzada {
         try {
             return obtenerColeccionesActualizadas(instancia,fechaActualizacion).stream();
         }catch (Exception e){
-            log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            log.error("(buscarTodasLasColeccionesActualizadas:GestorMetamapa)Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();
         }
     }
@@ -146,6 +146,36 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
     @Override
     public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacion){return solicitudEliminacion;}
+
+    @Override
+    public List<HechoServiciosExternosDTO> buscarTodosLosHechosActualizadosEn(String fechaActualizacion) {
+        return fuentesConfig.getFuentes().stream()
+                .filter(fuenteConfig -> fuenteConfig.getTipo().equals("METAMAPA"))
+                .flatMap(instancia -> this.procesarInstanciaHechosActualizados(instancia,fechaActualizacion))
+                .toList();
+    }
+
+    private Stream<HechoServiciosExternosDTO> procesarInstanciaHechosActualizados(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
+        try {
+            return obtenerHechosActualizadosDesdeInstancia(instancia,fechaActualizacion).stream().peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setOrigen("METAMAPA"));
+        }catch (Exception e){
+            log.error("(buscarTodosLosHechosActualizados:GestorMetamapa)Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            return Stream.empty();
+        }
+    }
+
+    private List<HechoServiciosExternosDTO> obtenerHechosActualizadosDesdeInstancia(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
+        return webClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path(construirUriParaInstancia(instancia))
+                        .queryParam("fechaActualizacion", fechaActualizacion)
+                        .build())
+                .retrieve()
+                .bodyToMono(HechosResponseServiciosExternosDTO.class)
+                .blockOptional()
+                .map(HechosResponseServiciosExternosDTO::getHechosDTOS)
+                .orElse(Collections.emptyList());
+    }
 
     /*
     //Deberia devolver una SolicitudDeEliminacion o el bool que me devuelve? CREO que el BOOL.

@@ -40,16 +40,21 @@ public class HechoService implements IHechoService {
     private void actualizarRepo() {
         List<HechoServiciosExternosDTO> externos = gestorFuentes.buscarTodosLosHechos();
 
-        externos.forEach(dto -> {
-            Hecho nuevo = conversorDTOAHecho.convertirDTOAHecho(dto, categoriaService.normalizarCategoria(dto.getCategoria()));
+        List<Hecho> hechosActualizados = this.actualizarHechos(externos);
 
-            hechoRepository.findById(nuevo.getIdSistema()).ifPresent(existente -> {
-                nuevo.setEliminado(Boolean.TRUE.equals(existente.getEliminado()));});
-            hechoRepository.save(nuevo);
-        });
+        hechoRepository.saveAll(hechosActualizados);
     }
 
 
+    private List<Hecho> actualizarHechos(List<HechoServiciosExternosDTO> hechoOutputDTOs) {
+        return hechoOutputDTOs.stream()
+                .map(dto -> {Hecho nuevo = conversorDTOAHecho.convertirDTOAHecho(dto, categoriaService.normalizarCategoria(dto.getCategoria()));
+
+                    //Muy probablente esta linea haga que caiga la performance ya que va uno por uno, si es muy costoso intento otra cosa.
+                    hechoRepository.findById(nuevo.getIdSistema()).
+                            ifPresent(existente -> nuevo.setEliminado(Boolean.TRUE.equals(existente.getEliminado())));
+                    return nuevo;}).toList();
+    }
 
 
     @Override
@@ -69,7 +74,13 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<HechoOutputDTO> buscarTodosLosActualizadosEn(String fecha) {
-        return List.of();
+        List<HechoServiciosExternosDTO> hechosaActualizar = gestorFuentes.buscarTodosLosHechosActualizadosEn(fecha);
+
+        List<Hecho> hechosActualizados = this.actualizarHechos(hechosaActualizar);
+
+        hechoRepository.saveAll(hechosActualizados);
+
+        return hechosActualizados.stream().map(hecho -> conversorHechoADTO.convertirHechoADTO(hecho)).toList();
     }
 
     @Override
