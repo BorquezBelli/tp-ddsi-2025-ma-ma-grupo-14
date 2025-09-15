@@ -17,7 +17,7 @@ public class HechoControllerAdministrativo {
 
     @GetMapping
     public Set<HechoOutputDTO> findAll() {
-        return hechoService.buscarTodosLosHechosActuales();
+        return hechoService.buscarTodosLosHechosActuales();//todo agregar query params
     }
 
     @PutMapping("/{id}/etiquetas")

@@ -21,10 +21,15 @@ public class HechoControllerInstanciasMetamapa {
     @GetMapping
     public Set<HechoOutputDTO> findAll() {
         return hechoService.buscarTodosLosHechosActuales();
-    }
+    } //todo agregar query params
 
-    @PostMapping("/hechos")
+    @PostMapping("/informar")
     public List<HechoEstadisticasDTO> informarHechos(String fechaLimiteActualizacion){
         return hechoService.informarHechos(fechaLimiteActualizacion);
+    }
+
+    @GetMapping("/{id}")
+    public HechoOutputDTO findById(@PathVariable String id, @RequestParam(required = false) Long idFuenteProxy) {
+        return hechoService.buscarHechoDTOPorId(id,idFuenteProxy);
     }
 }
