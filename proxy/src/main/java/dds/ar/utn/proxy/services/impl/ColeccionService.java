@@ -34,20 +34,23 @@ public class ColeccionService implements IColeccionService {
         this.coleccionRepository = coleccionRepository;
     }
 
+    private List<Coleccion> actualizarColecciones(List<ColeccionMetamapaDTO> coleccionesMetamapaDTO) {
+        return coleccionesMetamapaDTO.stream()
+                .map(dto -> {
+                    Coleccion coleccion = conversorDTOAColeccion.convertirDTOAColeccion(dto);
+                    coleccionRepository.findById(coleccion.getId())
+                            .ifPresent(existente -> coleccion.setEliminada(Boolean.TRUE.equals(existente.getEliminada())));
+                    return coleccion;
+                }).toList();
+    }
 
     @Override
     public List<ColeccionOutputDTO> buscarTodasLasColecciones() {
         List<ColeccionMetamapaDTO> todasLasColeccionesMetamapaDTO = gestorFuentes.buscarTodasLasColecciones();
 
-        todasLasColeccionesMetamapaDTO.forEach(dto ->{
-                Coleccion coleccionNueva = conversorDTOAColeccion.convertirDTOAColeccion(dto);
+        List<Coleccion> colecciones = this.actualizarColecciones(todasLasColeccionesMetamapaDTO);
 
-                coleccionRepository.findById(coleccionNueva.getId()).ifPresent(coleccion -> {
-                    coleccionNueva.setEliminada(Boolean.TRUE.equals(coleccion.getEliminada()));
-                });
-                coleccionRepository.save(coleccionNueva);
-        }
-        );
+        coleccionRepository.saveAll(colecciones);
 
         return coleccionRepository.findByEliminada(false).stream()
                 .map(conversorColeccionADTO::convertirColeccionADTO)
