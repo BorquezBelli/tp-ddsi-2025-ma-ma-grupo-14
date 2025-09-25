@@ -2,6 +2,7 @@ package ar.utn.ba.vistas.controllers;
 
 import ar.utn.ba.vistas.dto.ColeccionListadaDTO;
 import ar.utn.ba.vistas.dto.HechoListadoDTO;
+import ar.utn.ba.vistas.dto.ListadoDeHechosYFiltrosDTO;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -20,10 +21,19 @@ public class HechoController {
 
     @GetMapping
     public String listarHechos(Model model) {
-        List<HechoListadoDTO> hechos = servicioAgregador.listarHechos();
-        model.addAttribute("hechos", hechos);
+
+        ListadoDeHechosYFiltrosDTO listadoDeHechosYFiltrosDTO = servicioAgregador.pedirHechosYFiltros();
+
+        model.addAttribute("hechos", listadoDeHechosYFiltrosDTO.getHechos());
         model.addAttribute("titulo", "Hechos");
+        model.addAttribute("recurso","hechos");
+        model.addAttribute("categorias",listadoDeHechosYFiltrosDTO.getCategorias());
+        model.addAttribute("provincias",listadoDeHechosYFiltrosDTO.getProvincias());
+        model.addAttribute("municipios",listadoDeHechosYFiltrosDTO.getMunicipios());
+        model.addAttribute("ciudades",listadoDeHechosYFiltrosDTO.getCiudades());
+
         return "coleccion/mostrar_hechos";
+
     }
 
     @GetMapping

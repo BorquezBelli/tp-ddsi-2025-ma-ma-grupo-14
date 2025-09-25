@@ -1,0 +1,176 @@
+<!--  REUTILIZABLE por LISTADO DE HECHOS y NAVEGAR COLECCION -->
+
+<div th:fragment="listado_hechos" class="container">
+    <div class="row">
+
+        <!-- Filtros  -->
+        <div class="col-12 col-lg-3">
+            <div class="row ">
+
+                <div class="col-6 col-lg-12 filtros pt-4">
+                    <button type="button" class="btn btn-outline-danger mb-4">Subir Hecho</button>
+                    <!-- Se debe volver a navegar aplicando filtros  -->
+
+                    <div class="dropdown mb-2">
+                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-tag-fill me-2 text-danger"></i> Categoría
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Opción 1</a></li>
+                            <!-- Uno por cada categoría -->
+                        </ul>
+                    </div>
+
+                    <div class="dropdown mb-2">
+                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Provincia
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Opción 1</a></li>
+                            <!-- Uno por cada provincia -->
+                        </ul>
+                    </div>
+
+                    <div class="dropdown mb-2">
+                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Municipio
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Opción 1</a></li>
+                            <!-- Uno por cada Municipio -->
+                        </ul>
+                    </div>
+
+                    <div class="dropdown mb-2">
+                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Ciudad
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Opción 1</a></li>
+                            <!-- Uno por cada Ciudad -->
+                        </ul>
+                    </div>
+
+                    <div class="dropdown mb-2">
+                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento mínima
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Opción 1</a></li>
+                            <!-- Desplegable de fechas -->
+                        </ul>
+                    </div>
+
+                    <div class="dropdown mb-2">
+                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento máxima
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Opción 1</a></li>
+                            <!-- Desplegable de fechas -->
+                        </ul>
+                    </div>
+
+                    <div class="dropdown mb-2">
+                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha de carga mínima
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Opción 1</a></li>
+                            <!-- Desplegable de fechas -->
+                        </ul>
+                    </div>
+
+                    <div class="dropdown mb-2">
+                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha de carga máxima
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Opción 1</a></li>
+                            <!-- Desplegable de fechas -->
+                        </ul>
+                    </div>
+
+                    <div class="dropdown mb-2">
+                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-database-fill me-2 text-danger"></i> Origen
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Opción 1</a></li>
+                            <!-- Desplegable de tipos de origen -->
+                        </ul>
+                    </div>
+
+                    <button type="button" class="btn btn-danger mt-4">Aplicar filtros</button>
+
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Hechos  -->
+        <div class="col-12 col-lg-9">
+
+            <div class="row row-cols-1 row-cols-lg-2 g-4 pt-3">
+
+                <!-- Cajita de cada hecho  -->
+                <div class="col">
+                    <div class="card mb-3" style="max-width: 560px; max-height: 700px">
+                        <div class="card-title rounded-1">
+                            <h5 class="tituloHecho pt-1 ps-2">Titulo Hecho</h5>
+                        </div>
+                        <div class="contenedor-card">
+                            <div class="row g-0">
+                                <div class="col-md-7">
+                                    <div class="card-body">
+                                        <p class="card-text">This is a wider card with supporting text below as a natural lead-in to additional content.This is a wider card with supporting text below as a natural lead-in to additional content.This is a wider card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-5 ps-2 my-3 columnaCategorias">
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-tag-fill iconos-categorias"></i>Categoria</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i></i>Provincia</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i></i>Municipio</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i></i>Ciudad</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-calendar-fill iconos-categorias"></i>Fecha</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-calendar2-plus-fill iconos-categorias"></i>Carga</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-database-fill iconos-categorias"></i></i>Origen</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+
+        <!-- Paginacion: a lo de tincho le tengo que sumar los query params de los filtros -->
+
+    </div>
+</div>

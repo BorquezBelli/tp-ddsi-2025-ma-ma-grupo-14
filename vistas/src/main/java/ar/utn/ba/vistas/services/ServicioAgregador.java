@@ -2,6 +2,7 @@ package ar.utn.ba.vistas.services;
 
 import ar.utn.ba.vistas.dto.ColeccionListadaDTO;
 import ar.utn.ba.vistas.dto.HechoListadoDTO;
+import ar.utn.ba.vistas.dto.ListadoDeHechosYFiltrosDTO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -17,7 +18,7 @@ public class ServicioAgregador {
         this.agregador = WebClient.create(url_agregador);
     }
 
-    public List<HechoListadoDTO> listarHechos() {
+    public ListadoDeHechosYFiltrosDTO pedirHechosYFiltros(){
         return null;
     }
 
