@@ -26,7 +26,6 @@ public class HechoController {
 
         model.addAttribute("hechos", listadoDeHechosYFiltrosDTO.getHechos());
         model.addAttribute("titulo", "Hechos");
-        model.addAttribute("recurso","hechos");
         model.addAttribute("categorias",listadoDeHechosYFiltrosDTO.getCategorias());
         model.addAttribute("provincias",listadoDeHechosYFiltrosDTO.getProvincias());
         model.addAttribute("municipios",listadoDeHechosYFiltrosDTO.getMunicipios());
