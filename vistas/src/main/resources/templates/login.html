@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Crear Cuenta</title>    
+    <title>Iniciar Sesion</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,10 +21,10 @@
         <div class="collapse navbar-collapse" id="navbarNav">
           <ul class="navbar-nav ms-auto">
               <li class="nav-item">
-                  <a class="nav-link" href="mostrar_hechos.html">Hechos</a>
+                  <a class="nav-link" href="hecho/mostrar_hechos.html">Hechos</a>
               </li>
               <li class="nav-item">
-                  <a class="nav-link" href="mostrar_colecciones.html">Colecciones</a>
+                  <a class="nav-link" href="coleccion/mostrar_colecciones.html">Colecciones</a>
               </li>
               <li class="nav-item">
                   <a class="nav-link" href="informacion_legal_privacidad.html">Información legal</a>
@@ -37,39 +37,27 @@
       </div>
     </nav>
 
-    <div class="container my-5">
-        <h1 class="mb-4 text-center">Crear Cuenta</h1>
+    <div class="container ingreso-datos py-5 my-5">
+        <h1 class="mb-4 text-center" style="color:#0056b3">Log in</h1>
         <div class="row g-4 justify-content-center">
             <div class="col-12 col-md-6 col-lg-4 d-flex align-items-center justify-content-center mb-4 mb-lg-0">
-                <img src="../static/multimedia/sign-up.svg" alt="Persona completando datos para crear cuenta" class="img-fluid">
+                <img src="../static/multimedia/log-in.svg" alt="Persona completando datos para iniciar sesión" class="img-fluid">
             </div>
-            <div class="col-12 col-md-6 col-lg-4">
+            <div class="col-12 col-md-6 col-lg-4 d-flex align-items-center justify-content-center mb-4 mb-lg-0">
                 <form>
                     <div class="mb-3">
-                        <label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="nombre" name="nombre" required>
+                        <label for="nombre-de-usuario" class="form-label">Nombre de usuario<span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="nombre-de-usuario" name="nombre-de-usuario" required>
                     </div>
                     <div class="mb-3">
-                        <label for="apellido" class="form-label">Apellido <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="apellido" name="apellido" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="correo" class="form-label">Correo electrónico <span class="text-danger">*</span></label>
-                        <input type="email" class="form-control" id="correo" name="correo" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="fechaNacimiento" class="form-label">Fecha de nacimiento</label>
-                        <input type="date" class="form-control" id="fechaNacimiento" name="fechaNacimiento">
-                    </div>
-                    <div class="mb-3">
-                        <label for="contrasena" class="form-label">Contraseña <span class="text-danger">*</span></label>
+                        <label for="contrasena" class="form-label">Contraseña<span class="text-danger">*</span></label>
                         <input type="password" class="form-control" id="contrasena" name="contrasena" required>
                     </div>
-                    <div class="mb-3">
-                        <label for="repetirContrasena" class="form-label">Repetir contraseña <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control" id="repetirContrasena" name="repetirContrasena" required>
+                    <button type="submit" class="btn btn-secondary w-100">Iniciar Sesión</button>
+                    <div class="text-center mt-3">
+                        <span>¿No tenes cuenta?</span>
+                        <a href="crear_cuenta.html" class="text-primary text-decoration-none">Crea una</a>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100">Crear</button>
                 </form>
             </div>
         </div>
