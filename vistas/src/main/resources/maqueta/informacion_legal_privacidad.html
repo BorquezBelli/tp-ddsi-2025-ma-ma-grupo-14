@@ -1,37 +1,105 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Información Legal y Privacidad</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informacion legal y privacidad</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../static/css/style.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 </head>
 <body>
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg">
-      <div class="container-fluid">
-        <p class="poppins-regular"><a class="nav-link active" aria-current="page" href="landing.html">MetaMapa</a></p>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ms-auto">
-              <li class="nav-item">
-                  <a class="nav-link" href="mostrar_hechos.html">Hechos</a>
-              </li>
-              <li class="nav-item">
-                  <a class="nav-link" href="mostrar_colecciones.html">Colecciones</a>
-              </li>
-              <li class="nav-item">
-                  <a class="nav-link" href="informacion_legal_privacidad.html">Información legal</a>
-              </li>
-              <li class="nav-item ">
-                  <a class="nav-link" href="login.html">Iniciar Sesion</a>
-              </li>
-          </ul>
+<main class="container my-5"><!--th:fragment="contenido"-->
+    <div class="row">
+        <div class="col-12">
+            <p class="lead text-center mb-5">
+                En <strong>MetaMapa</strong>, nos tomamos en serio tu privacidad y el cumplimiento de las normativas aplicables. A continuación, te explicamos cómo manejamos tus datos y las condiciones de uso de nuestro sitio.
+            </p>
         </div>
-      </div>
-    </nav>
+    </div>
 
-    <!-- Contenido de Información Legal y Privacidad -->
+    <!-- Sección Política de Privacidad -->
+    <section class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="card-title h3 mb-3">Política de Privacidad</h2>
+                    <h3 class="h5 mb-2">Recopilación de datos</h3>
+                    <p>
+                        Recopilamos información personal como tu correo electrónico cuando inicias sesión o te registras en nuestro sitio. También recopilamos datos de navegación a través de cookies para mejorar tu experiencia y analizar el uso del sitio.
+                    </p>
+                    <h3 class="h5 mb-2">Uso de los datos</h3>
+                    <p>
+                        Utilizamos tu correo electrónico para gestionar tu cuenta. Los datos de navegación se usan para personalizar contenido y optimizar el sitio.
+                    </p>
+                    <h3 class="h5 mb-2">Almacenamiento y seguridad</h3>
+                    <p>
+                        Tus datos se almacenan en servidores seguros y se protegen con medidas técnicas adecuadas. Los conservamos solo durante el tiempo necesario para los fines descritos o según lo exijan las leyes aplicables.
+                    </p>
+                    <h3 class="h5 mb-2">Compartición de datos</h3>
+                    <p>
+                        No compartimos tu correo electrónico ni otros datos personales con terceros.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Términos y Condiciones -->
+    <section class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="card-title h3 mb-3">Términos y Condiciones</h2>
+                    <h3 class="h5 mb-2">Uso del sitio</h3>
+                    <p>
+                        Al iniciar sesión y usar nuestro sitio, aceptas utilizarlo únicamente para fines personales y legales. Está prohibido usar el contenido para actividades no autorizadas o comerciales sin nuestro consentimiento.
+                    </p>
+                    <h3 class="h5 mb-2">Propiedad intelectual</h3>
+                    <p>
+                        Todo el contenido del sitio, incluyendo textos, imágenes y diseño, es propiedad de <strong>MetaMapa</strong> y está protegido por derechos de autor.
+                    </p>
+                    <h3 class="h5 mb-2">Limitación de responsabilidad</h3>
+                    <p>
+                        No garantizamos que el sitio esté libre de errores o interrupciones. No nos responsabilizamos por daños derivados del uso del sitio o de la imposibilidad de acceder a él.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Uso de Cookies -->
+    <section class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="card-title h3 mb-3">Uso de Cookies</h2>
+                    <p>
+                        Utilizamos cookies para autenticar tu sesión, mejorar la funcionalidad del sitio y analizar el tráfico. Puedes aceptar o rechazar cookies no esenciales a través de la configuración de tu navegador.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Contacto -->
+    <section class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="card-title h3 mb-3">Contacto</h2>
+                    <p>
+                        Si tienes preguntas sobre esta política o el uso de tus datos, contáctanos en <a href="mailto:privacidad@tu-sitio.com">unMail@gmail.com</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
 </body>
 </html>
