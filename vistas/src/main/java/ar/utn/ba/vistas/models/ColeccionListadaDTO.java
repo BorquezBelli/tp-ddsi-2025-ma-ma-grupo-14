@@ -10,4 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ColeccionListadaDTO {
+    private String id;
+    private String titulo;
+    private String descripcion;
 }
