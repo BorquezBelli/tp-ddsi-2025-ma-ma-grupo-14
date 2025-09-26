@@ -2,6 +2,7 @@ package dds.ar.utn.agregador.services.solicitudes.impl;
 
 import dds.ar.utn.agregador.models.dto.externals.outputs.SolicitudEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.MostrarSolicitudOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
@@ -133,9 +134,9 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     }
 
     @Override
-    public List<SolicitudOutputDTO> findAll() {
+    public List<MostrarSolicitudOutputDTO> findAll() {
         List<SolicitudDeEliminacion> solicitudes = solicitudDeEliminacionRepository.findAll();
-        return solicitudes.stream().map(SolicitudOutputDTO::of).toList();
+        return solicitudes.stream().map(MostrarSolicitudOutputDTO::of).toList();
     }
 
 

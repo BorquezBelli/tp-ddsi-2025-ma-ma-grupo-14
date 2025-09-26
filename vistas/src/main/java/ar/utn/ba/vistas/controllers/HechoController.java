@@ -59,12 +59,4 @@ public class HechoController {
 
         return "hecho/mostrar_hechos";
     }
-
-    @GetMapping
-    public String listarColecciones(Model model) {
-        List<ColeccionListadaDTO> colecciones = servicioAgregador.listarColecciones();
-        model.addAttribute("colecciones", colecciones);
-        model.addAttribute("titulo", "Colecciones");
-        return "coleccion/mostrar_colecciones";
-    }
 }
