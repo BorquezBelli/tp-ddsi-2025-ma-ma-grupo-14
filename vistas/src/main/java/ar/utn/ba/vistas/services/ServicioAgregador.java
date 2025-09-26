@@ -22,7 +22,11 @@ public class ServicioAgregador {
         return null;
     }
 
+    public PaginaColeccionesDTO mostrarColeccionesPaginadas(int pagina){return null;}
+
     public List<ColeccionListadaDTO> listarColecciones() {
         return null;
     }
+
+    public SolicitudDTO buscarSolicitud(Long idSolicitud){return null;}
 }

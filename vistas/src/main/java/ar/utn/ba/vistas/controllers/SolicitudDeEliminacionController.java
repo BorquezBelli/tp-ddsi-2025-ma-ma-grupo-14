@@ -19,4 +19,13 @@ public class SolicitudDeEliminacionController {
         return "solicitudDeEliminacion/mostrar_solicitudes";
     }
 
+    @GetMapping("/{id}")
+    public String abrirSolicitud(@PathVariable Long id, Model model){
+        SolicitudDTO solicitud = servicioAgregador.(id);
+
+        model.addAttribute("titulo", "Solicitudes de Eliminacion");
+        model.addAttribute("solicitud","solicitud");
+
+        return "solicitudDeEliminacion/mostrar_solicitud";
+    }
 }
