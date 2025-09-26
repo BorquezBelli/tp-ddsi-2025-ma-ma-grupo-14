@@ -12,98 +12,100 @@
                     <!-- Botón para ir al formulario de subir un hecho  -->
 
                     <!-- Se debe volver a navegar aplicando filtros  -->
-                    <div class="dropdown mb-2">
-                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-tag-fill me-2 text-danger"></i> Categoría
-                        </a>
-                        <ul class="dropdown-menu">
-                            <!-- Iterar sobre la lista de categorías -->
-                            <li th:each="categoria : ${categorias}">
-                                <a class="dropdown-item" th:text="${categoria}"></a>
-                            </li>
-                            <!-- NO SON QUERY PARAMS, SE GUARDA EN EL MODEL Y CAPAZ EL MODEL PUEDE SER USADO POR EL CONTROLLER-->
-                        </ul>
-                    </div>
+                    <form th:action="@{/hechos}" method="GET">
+                    <!-- TODO: PONER LA RUTA COMO VARIABLE para que sea reutilizable al navegar colecciones  -->>
 
-                    <div class="dropdown mb-2">
-                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Provincia
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li th:each="provincia : ${provincias}">
-                                <a class="dropdown-item" th:text="${provincia}"></a>
-                            </li>
-                            <!-- NO SON QUERY PARAMS, SE GUARDA EN EL MODEL Y CAPAZ EL MODEL PUEDE SER USADO POR EL CONTROLLER-->
-                        </ul>
-                    </div>
+                        <!-- Categoría -->
+                        <div class="mb-2">
+                            <label for="categoria" class="form-label">
+                                <i class="bi bi-tag-fill me-2 text-danger"></i> Categoría
+                            </label>
+                            <select class="form-control" id="categoria" name="categoria">
+                                <option value="">Todas</option>
+                                <option th:each="categoria : ${categorias}" th:value="${categoria}" th:text="${categoria}" th:selected="${filtroCategoria == categoria}"></option>
+                            </select>                                                                                            <!-- th:selected="${filtroCategoria == categoria} ~~~~ Marca la opción como seleccionada si coincide con el valor de filtroCategoria en el modelo, manteniendo la selección del usuario tras enviar el formulario. -->
+                        </div>
 
-                    <div class="dropdown mb-2">
-                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Municipio
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li th:each="municipio : ${municipios}">
-                                <a class="dropdown-item" th:text="${municipio}"></a>
-                            </li>
-                            <!-- NO SON QUERY PARAMS, SE GUARDA EN EL MODEL Y CAPAZ EL MODEL PUEDE SER USADO POR EL CONTROLLER-->
-                        </ul>
-                    </div>
+                        <!-- Provincia -->
+                        <div class="mb-2">
+                            <label for="provincia" class="form-label">
+                                <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Provincia
+                            </label>
+                            <select class="form-control" id="provincia" name="provincia">
+                                <option value="">Todas</option>
+                                <option th:each="provincia : ${provincias}" th:value="${provincia}" th:text="${provincia}" th:selected="${filtroProvincia == provincia}"></option>
+                            </select>
+                        </div>
 
-                    <div class="dropdown mb-2">
-                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Ciudad
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li th:each="ciudad : ${ciudades}">
-                                <a class="dropdown-item" th:text="${ciudad}"></a>
-                            </li>
-                            <!-- NO SON QUERY PARAMS, SE GUARDA EN EL MODEL Y CAPAZ EL MODEL PUEDE SER USADO POR EL CONTROLLER-->
-                        </ul>
-                    </div>
+                        <!-- Municipio -->
+                        <div class="mb-2">
+                            <label for="municipio" class="form-label">
+                                <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Municipio
+                            </label>
+                            <select class="form-control" id="municipio" name="municipio">
+                                <option value="">Todas</option>
+                                <option th:each="municipio : ${municipios}" th:value="${municipio}" th:text="${municipio}" th:selected="${filtroMunicipio == municipio}"></option>
+                            </select>
+                        </div>
 
-                    <div class="mb-2">
-                        <label for="fechaMinima" class="form-label">
-                            <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento mínima
-                        </label>
-                        <input type="date" class="form-control" id="fechaMinima" name="fechaMinima">
-                    </div>
+                        <!-- Ciudad -->
+                        <div class="mb-2">
+                            <label for="ciudad" class="form-label">
+                                <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Ciudad
+                            </label>
+                            <select class="form-control" id="ciudad" name="ciudad">
+                                <option value="">Todas</option>
+                                <option th:each="ciudad : ${ciudades}" th:value="${ciudad}" th:text="${ciudad}" th:selected="${filtroCiudad == ciudad}"></option>
+                            </select>
+                        </div>
 
-                    <div class="mb-2">
-                        <label for="fechaMaxima" class="form-label">
-                            <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento máxima
-                        </label>
-                        <input type="date" class="form-control" id="fechaMaxima" name="fechaMaxima">
-                    </div>
+                        <!-- Fecha mínima -->
+                        <div class="mb-2">
+                            <label for="fechaMinima" class="form-label">
+                                <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento mínima
+                            </label>
+                            <input type="date" class="form-control" id="fechaMinima" name="fechaMinima" th:value="${filtroFechaMinima}">
+                        </div>
 
-                    <div class="mb-2">
-                        <label for="fechaCargaMinima" class="form-label">
-                            <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha carga mínima
-                        </label>
-                        <input type="date" class="form-control" id="fechaCargaMinima" name="fechaCargaMinima">
-                    </div>
+                        <!-- Fecha máxima -->
+                        <div class="mb-2">
+                            <label for="fechaMaxima" class="form-label">
+                                <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento máxima
+                            </label>
+                            <input type="date" class="form-control" id="fechaMaxima" name="fechaMaxima" th:value="${filtroFechaMaxima}">
+                        </div>
 
-                    <div class="mb-2">
-                        <label for="fechaCargaMaxima" class="form-label">
-                            <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha carga máxima
-                        </label>
-                        <input type="date" class="form-control" id="fechaCargaMaxima" name="fechaCargaMaxima">
-                    </div>
+                        <!-- Fecha carga mínima -->
+                        <div class="mb-2">
+                            <label for="fechaCargaMinima" class="form-label">
+                                <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha carga mínima
+                            </label>
+                            <input type="date" class="form-control" id="fechaCargaMinima" name="fechaCargaMinima" th:value="${filtroFechaCargaMinima}">
+                        </div>
 
-                    <div class="dropdown mb-2">
-                        <a class="dropdown-toggle d-flex align-items-center text-dark text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-database-fill me-2 text-danger"></i> Origen
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li th:each="origen : ${origenes}">
-                                <a class="dropdown-item" th:text="${origen}"></a>
-                            </li>
-                        </ul>
-                    </div>
+                        <!-- Fecha carga máxima -->
+                        <div class="mb-2">
+                            <label for="fechaCargaMaxima" class="form-label">
+                                <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha carga máxima
+                            </label>
+                            <input type="date" class="form-control" id="fechaCargaMaxima" name="fechaCargaMaxima" th:value="${filtroFechaCargaMaxima}">
+                        </div>
 
-                    <button type="button" class="btn btn-danger mt-4">Aplicar filtros</button>
+                        <!-- Origen -->
+                        <div class="mb-2">
+                            <label for="origen" class="form-label">
+                                <i class="bi bi-database-fill me-2 text-danger"></i> Origen
+                            </label>
+                            <select class="form-control" id="origen" name="origen">
+                                <option value="">Todas</option>
+                                <option th:each="origen : ${origenes}" th:value="${origen}" th:text="${origen}" th:selected="${filtroOrigen == origen}"></option>
+                            </select>
+                        </div>
 
+                        <!-- Botón para aplicar filtros -->
+                        <button type="submit" class="btn btn-danger mt-4">Aplicar filtros</button>
+                    </form>
                 </div>
-
             </div>
         </div>
 
@@ -168,13 +170,16 @@
             </div>
         </div>
 
+        <html th:replace="~{paginacion :: paginacion}"></html>
+
+
         <!--
-         Paginación: a lo de tincho le tengo que sumar los query params de los filtros
-         En realidad, puede que no sean necesariamente Query Params, simplemente guardar en el model los valores
-         y pasarselos al siguiente controller, alguna manera simple debe haber
-         despues le pedis al agregador como query params si queres
+         Paginación: lógica reutilizable en listado de colecciones y listado de hechos
+         la paginacion debe guardar en el model el numero de pagina
+         el listado de hechos debe guardar los filtros en el model
 
          La lógica de paginacion puede ser reutilizada tanto para colecciones como para hechos
+
          Sumar esa logica a lo de tincho, con el recurso como variable
          logica comun: se envia al controller los filtros con la pagina
          el boton de hechos y colecciones lleva a la pagina 1 por defaul
@@ -188,3 +193,20 @@
 
     </div>
 </div>
+
+
+<!--
+
+En resumen, los valores seleccionados se guardan y llegan como query params de la siguiente manera:Formulario <form>: El formulario en listado_hechos.html usa th:action="@{/hechos}" y method="GET", lo que envía todos los campos del formulario como query params al endpoint /hechos al hacer clic en "Aplicar filtros".
+Elementos <select> e <input>:Cada <select> (para categoria, provincia, etc.) tiene un atributo name (por ejemplo, name="categoria") que define el nombre del query param. El valor seleccionado en el <select> se envía como el valor del query param (por ejemplo, categoria=valorSeleccionado). Si se selecciona "Todas" (value=""), el query param se envía como vacío (categoria=).
+Los <input type="date"> también tienen un atributo name (por ejemplo, name="fechaMinima") y envían el valor ingresado como query param (por ejemplo, fechaMinima=2023-01-01). Si están vacíos, el query param se envía como vacío (fechaMinima=).
+El <input type="hidden" name="page"> envía el número de página como query param (por ejemplo, page=0).
+
+Envío al controlador: Al hacer clic en el botón "Aplicar filtros" (<button type="submit">), el formulario envía una solicitud GET a /hechos con los query params (por ejemplo, /hechos?categoria=valor&provincia=&page=0).
+Persistencia en la vista: Los valores seleccionados se mantienen en la vista usando th:value="${filtroNombre}" (para inputs de fecha) y th:selected="${filtroNombre == valor}" (para <select>), que toman los valores del modelo (filtroCategoria, filtroFechaMinima, etc.) poblados por el controlador.
+Controlador: El controlador recibe los query params con @RequestParam (por ejemplo, @RequestParam(name = "categoria", required = false, defaultValue = "") String categoria), los procesa y los agrega al modelo para que la vista los muestre en la siguiente carga.
+
+
+
+
+-->

@@ -18,9 +18,31 @@ public class ServicioAgregador {
         this.agregador = WebClient.create(url_agregador);
     }
 
-    public ListadoDeHechosYFiltrosDTO pedirHechosYFiltros(){
+    public List<HechoListadoDTO> pedirHechos(){
         return null;
     }
+
+    public List<String> pedirCategorias(){
+        return null;
+    }
+
+    public List<String> pedirProvincias(){
+        return null;
+    }
+
+    public List<String> pedirMunicipios(){
+        return null;
+    }
+
+    public List<String> pedirCiudades(){
+        return null;
+    }
+
+    public List<String> pedirOrigenes(){
+        return null;
+    }
+
+
 
     public List<ColeccionListadaDTO> listarColecciones() {
         return null;
