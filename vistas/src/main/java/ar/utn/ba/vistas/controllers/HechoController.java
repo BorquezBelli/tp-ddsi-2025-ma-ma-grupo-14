@@ -1,8 +1,7 @@
 package ar.utn.ba.vistas.controllers;
 
-import ar.utn.ba.vistas.dto.ColeccionListadaDTO;
-import ar.utn.ba.vistas.dto.HechoListadoDTO;
-import ar.utn.ba.vistas.dto.ListadoDeHechosYFiltrosDTO;
+import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
+import ar.utn.ba.vistas.models.PaginaDeHechos;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -31,19 +30,36 @@ public class HechoController {
             @RequestParam(name = "fechaCargaMinima", required = false) String fechaCargaMinima,
             @RequestParam(name = "fechaCargaMaxima", required = false) String fechaCargaMaxima,
             @RequestParam(name = "origen", required = false, defaultValue = "") String origen,
-            @RequestParam(name = "page", required = false, defaultValue = "0") int page,
+            @RequestParam(name = "page", required = false, defaultValue = "1") int page,
             Model model) {
 
-        //todo falta poner los query params al servicio agregador
+        if (page < 1)
+            page = 1;
+
+        FiltrosHechosAux filtros = new FiltrosHechosAux();
+        filtros.setCategoria(categoria.isEmpty() ? null : categoria);
+        filtros.setProvincia(provincia.isEmpty() ? null : provincia);
+        filtros.setMunicipio(municipio.isEmpty() ? null : municipio);
+        filtros.setCiudad(ciudad.isEmpty() ? null : ciudad);
+        filtros.setFechaMinima(fechaMinima != null && !fechaMinima.isEmpty() ? fechaMinima : null);
+        filtros.setFechaMaxima(fechaMaxima != null && !fechaMaxima.isEmpty() ? fechaMaxima : null);
+        filtros.setFechaCargaMinima(fechaCargaMinima != null && !fechaCargaMinima.isEmpty() ? fechaCargaMinima : null);
+        filtros.setFechaCargaMaxima(fechaCargaMaxima != null && !fechaCargaMaxima.isEmpty() ? fechaCargaMaxima : null);
+        filtros.setOrigen(origen.isEmpty() ? null : origen);
+        filtros.setPage(page); // Restar 1 para el servicio (índice basado en 0)
+
+        PaginaDeHechos pagina = servicioAgregador.pedirPaginaDeHechos(filtros); //todo falta poner los query params al servicio agregador
 
         // Agregar los datos al modelo
-        model.addAttribute("hechos", servicioAgregador.pedirHechos());
+        model.addAttribute("hechos", pagina.getHechos());
+        model.addAttribute("totalDePaginas", pagina.getTotalDePaginas());
+
         model.addAttribute("titulo", "Hechos");
-        model.addAttribute("categorias", servicioAgregador.pedirCategorias());
-        model.addAttribute("provincias",servicioAgregador.pedirProvincias());
-        model.addAttribute("municipios", servicioAgregador.pedirMunicipios());
-        model.addAttribute("ciudades", servicioAgregador.pedirCiudades());
-        model.addAttribute("origenes", servicioAgregador.pedirOrigenes());
+        model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
+        model.addAttribute("provincias",servicioAgregador.pedirProvincias().getProvincias());
+        model.addAttribute("municipios", servicioAgregador.pedirMunicipios().getMunicipios());
+        model.addAttribute("ciudades", servicioAgregador.pedirCiudades().getCiudades());
+        model.addAttribute("origenes", servicioAgregador.pedirOrigenes().getOrigenes());
 
         // Agregar los filtros seleccionados al modelo para mantenerlos en la vista
         model.addAttribute("filtroCategoria", categoria);
@@ -56,6 +72,9 @@ public class HechoController {
         model.addAttribute("filtroFechaCargaMaxima", fechaCargaMaxima);
         model.addAttribute("filtroOrigen", origen);
         model.addAttribute("filtroPage", page);
+
+        //todo falta poner el recurso como VARIABLE, tiene que ser "hechos"
+        //esto es para que sea reutilizable para navegar coleccion
 
         return "hecho/mostrar_hechos";
     }

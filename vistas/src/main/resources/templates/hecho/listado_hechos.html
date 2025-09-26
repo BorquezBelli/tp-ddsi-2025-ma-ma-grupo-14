@@ -102,6 +102,7 @@
                             </select>
                         </div>
 
+                        <input type="hidden" name="page" value="1">
                         <!-- Botón para aplicar filtros -->
                         <button type="submit" class="btn btn-danger mt-4">Aplicar filtros</button>
                     </form>
@@ -170,7 +171,40 @@
             </div>
         </div>
 
-        <html th:replace="~{paginacion :: paginacion}"></html>
+        <!-- Paginación -->
+        <ul th:if="${totalDePaginas > 1}" class="pagination justify-content-center mt-4">
+            <!-- Botón de página inicial -->
+            <li class="page-item" th:classappend="${filtroPage == 1} ? 'disabled'">
+                <a class="page-link" th:href="@{/hechos(page=1,categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen})}" th:attr="aria-current=${filtroPage == 1} ? 'page' : ''">Primera</a>
+            </li>
+            <!-- Falso botón de "..." -->
+            <li class="page-item disabled" th:if="${filtroPage > 3}">
+                <a class="page-link">...</a>
+            </li>
+            <!-- Botón de página anterior -->
+            <li class="page-item" th:if="${filtroPage > 1}">
+                <a class="page-link" th:href="@{/hechos(page=${filtroPage - 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen})}" th:text="${filtroPage - 1}">i-1</a>
+            </li>
+            <!-- Botón de página actual -->
+            <li class="page-item active" th:if="${filtroPage > 1 and filtroPage < totalDePaginas}">
+                <a class="page-link" th:href="@{/hechos(page=${filtroPage},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen})}" th:text="${filtroPage}">i</a>
+            </li>
+            <!-- Botón de página siguiente -->
+            <li class="page-item" th:if="${filtroPage < totalDePaginas}">
+                <a class="page-link" th:href="@{/hechos(page=${filtroPage + 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen})}" th:text="${filtroPage + 1}">i+1</a>
+            </li>
+            <!-- Falso botón de "..." -->
+            <li class="page-item disabled" th:if="${filtroPage < totalDePaginas - 2}">
+                <a class="page-link">...</a>
+            </li>
+            <!-- Botón de última página -->
+            <li class="page-item" th:if="${totalDePaginas > 1}" th:classappend="${filtroPage == totalDePaginas} ? 'active'">
+                <a class="page-link" th:href="@{/hechos(page=${totalDePaginas},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen})}" th:text="${totalDePaginas}">Última</a>
+            </li>
+        </ul>
+
+
+
 
 
         <!--

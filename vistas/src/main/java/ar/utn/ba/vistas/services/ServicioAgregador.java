@@ -1,13 +1,13 @@
 package ar.utn.ba.vistas.services;
 
-import ar.utn.ba.vistas.dto.ColeccionListadaDTO;
-import ar.utn.ba.vistas.dto.HechoListadoDTO;
-import ar.utn.ba.vistas.dto.ListadoDeHechosYFiltrosDTO;
+import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
+import ar.utn.ba.vistas.models.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ServicioAgregador {
@@ -18,30 +18,65 @@ public class ServicioAgregador {
         this.agregador = WebClient.create(url_agregador);
     }
 
-    public List<HechoListadoDTO> pedirHechos(){
-        return null;
+    public PaginaDeHechos pedirPaginaDeHechos(FiltrosHechosAux filtros) {
+        return agregador.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/hechos")
+                        .queryParamIfPresent("categoria", Optional.ofNullable(filtros.getCategoria()))
+                        .queryParamIfPresent("provincia", Optional.ofNullable(filtros.getProvincia()))
+                        .queryParamIfPresent("municipio", Optional.ofNullable(filtros.getMunicipio()))
+                        .queryParamIfPresent("ciudad", Optional.ofNullable(filtros.getCiudad()))
+                        .queryParamIfPresent("fechaMinima", Optional.ofNullable(filtros.getFechaMinima()))
+                        .queryParamIfPresent("fechaMaxima", Optional.ofNullable(filtros.getFechaMaxima()))
+                        .queryParamIfPresent("fechaCargaMinima", Optional.ofNullable(filtros.getFechaCargaMinima()))
+                        .queryParamIfPresent("fechaCargaMaxima", Optional.ofNullable(filtros.getFechaCargaMaxima()))
+                        .queryParamIfPresent("origen", Optional.ofNullable(filtros.getOrigen()))
+                        .queryParam("page", filtros.getPage()) // page es un int, no necesita Optional
+                        .build())
+                .retrieve()
+                .bodyToMono(PaginaDeHechos.class)
+                .block(); // Bloqueante para simplicidad, considera usar reactivo si es necesario
     }
 
-    public List<String> pedirCategorias(){
-        return null;
+    public CategoriasDTO pedirCategorias() {
+        return agregador.get()
+                .uri("/categorias")
+                .retrieve()
+                .bodyToMono(CategoriasDTO.class)
+                .block();
     }
 
-    public List<String> pedirProvincias(){
-        return null;
+    public ProvinciasDTO pedirProvincias() {
+        return agregador.get()
+                .uri("/provincias")
+                .retrieve()
+                .bodyToMono(ProvinciasDTO.class)
+                .block();
     }
 
-    public List<String> pedirMunicipios(){
-        return null;
+    public MunicipiosDTO pedirMunicipios() {
+        return agregador.get()
+                .uri("/municipios")
+                .retrieve()
+                .bodyToMono(MunicipiosDTO.class)
+                .block();
     }
 
-    public List<String> pedirCiudades(){
-        return null;
+    public CiudadesDTO pedirCiudades() {
+        return agregador.get()
+                .uri("/ciudades")
+                .retrieve()
+                .bodyToMono(CiudadesDTO.class)
+                .block();
     }
 
-    public List<String> pedirOrigenes(){
-        return null;
+    public OrigenesDTO pedirOrigenes() {
+        return agregador.get()
+                .uri("/origenes")
+                .retrieve()
+                .bodyToMono(OrigenesDTO.class)
+                .block();
     }
-
 
 
     public List<ColeccionListadaDTO> listarColecciones() {
