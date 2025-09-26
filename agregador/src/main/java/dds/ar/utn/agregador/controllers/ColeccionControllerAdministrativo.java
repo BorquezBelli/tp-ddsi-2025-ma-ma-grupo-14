@@ -3,16 +3,15 @@ package dds.ar.utn.agregador.controllers;
 import dds.ar.utn.agregador.models.dto.inputs.CrearColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.PaginaColeccionesDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
-import dds.ar.utn.agregador.models.exceptions.NoSePasaronCriteriosException;
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.web.bind.annotation.*;
 
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -24,9 +23,23 @@ public class ColeccionControllerAdministrativo {
     private IColeccionService coleccionService;
 
     @GetMapping
-    public List<MostrarColeccionOutputDTO> mostrarColecciones() {
-        return coleccionService.findAll();
+    public PaginaColeccionesDTO mostrarColeccionesPaginadas(@RequestParam(defaultValue="1") int pagina) {
+        List<MostrarColeccionOutputDTO> todas = coleccionService.findAll();
+        int tamanioPagina = 6;//cantidad de colecciones por pagina, no se si iria aca pero fue
+        int totalColecciones = todas.size();
+        int totalPaginas = (int) Math.ceil((double) totalColecciones / pagina);
+        if(pagina<1){//si envian un nro negativo, devolvemos 1era pagina
+            pagina = 1;
+        }
+        if(pagina>totalPaginas){//si envian un nro enorme, devolvemos ultima pagina
+            pagina = totalPaginas;
+        }
+        int desde = (pagina-1)*tamanioPagina;
+        int hasta = Math.min(desde+tamanioPagina, totalColecciones);
+        List <MostrarColeccionOutputDTO> coleccionesAEnviar= todas.subList(desde, hasta);
+        return PaginaColeccionesDTO.of(coleccionesAEnviar, pagina, totalPaginas);
     }
+
 
     @GetMapping("/{id}")
     public ColeccionOutputDTO findById(@PathVariable String id, @RequestParam(required = false) Long idFuenteProxy) {
