@@ -1,10 +1,14 @@
 package dds.ar.utn.agregador.controllers;
 
 import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.MostrarSolicitudOutputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.PaginaSolicitudesDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
 import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/administrativa/solicitudesDeEliminacion")
@@ -17,6 +21,22 @@ public class SolicitudDeEliminacionControllerAdministrativo {
     @PutMapping
     public SolicitudOutputDTO crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
         return solicitudDeEliminacionService.crear(solicitudInputDTO);
+    }
+
+    @GetMapping
+    public PaginaSolicitudesDTO mostrarSolicitudesPaginadas(@RequestParam(defaultValue="1") int pagina){
+        List<MostrarSolicitudOutputDTO> todas = solicitudDeEliminacionService.findAll();
+        int tamanioPagina = 6;
+        int totalSolicitudes = todas.size();
+        int totalPaginas = (int) Math.ceil((double) totalSolicitudes / tamanioPagina);
+        if(pagina<1)
+            pagina = 1;
+        if(pagina>totalPaginas)
+            pagina = totalPaginas;
+        int desde = (pagina-1)*tamanioPagina;
+        int hasta = Math.min(desde+tamanioPagina, totalSolicitudes);
+        List<MostrarSolicitudOutputDTO> solicitudesAEnviar= todas.subList(desde, hasta);
+        return PaginaSolicitudesDTO.of(solicitudesAEnviar, pagina, totalPaginas);
     }
 
     @PutMapping("/{id}")

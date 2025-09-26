@@ -27,7 +27,7 @@ public class ColeccionControllerAdministrativo {
         List<MostrarColeccionOutputDTO> todas = coleccionService.findAll();
         int tamanioPagina = 6;//cantidad de colecciones por pagina, no se si iria aca pero fue
         int totalColecciones = todas.size();
-        int totalPaginas = (int) Math.ceil((double) totalColecciones / pagina);
+        int totalPaginas = (int) Math.ceil((double) totalColecciones / tamanioPagina);
         if(pagina<1){//si envian un nro negativo, devolvemos 1era pagina
             pagina = 1;
         }
