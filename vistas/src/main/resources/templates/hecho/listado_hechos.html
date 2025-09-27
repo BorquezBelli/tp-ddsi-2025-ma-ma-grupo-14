@@ -6,106 +6,123 @@
         <!-- Filtros  -->
         <div class="col-12 col-lg-3">
             <div class="row ">
-
                 <div class="col-6 col-lg-12 filtros pt-4">
                     <button type="button" th:href="@{/hechos/nuevo}" class="btn btn-outline-danger mb-4">Subir hecho</button>
                     <!-- Botón para ir al formulario de subir un hecho  -->
+                    <!-- Definimos la URL del formulario con th:with -->
+                    <div th:with="formAction=${coleccionId == null} ? '/hechos' : '/navegar/${coleccionId}'">
+                        <form th:action="@{${formAction}}" method="GET">
+                            <!-- Categoría -->
+                            <div class="mb-2">
+                                <label for="categoria" class="form-label">
+                                    <i class="bi bi-tag-fill me-2 text-danger"></i> Categoría
+                                </label>
+                                <select class="form-control" id="categoria" name="categoria">
+                                    <option value="">Todas</option>
+                                    <option th:each="categoria : ${categorias}" th:value="${categoria}" th:text="${categoria}" th:selected="${filtroCategoria == categoria}"></option>
+                                </select>                                                                                            <!-- th:selected="${filtroCategoria == categoria} ~~~~ Marca la opción como seleccionada si coincide con el valor de filtroCategoria en el modelo, manteniendo la selección del usuario tras enviar el formulario. -->
+                            </div>
 
-                    <!-- Se debe volver a navegar aplicando filtros  -->
-                    <form th:action="@{/hechos}" method="GET">
-                    <!-- TODO: PONER LA RUTA COMO VARIABLE para que sea reutilizable al navegar colecciones  -->>
+                            <!-- Provincia -->
+                            <div class="mb-2">
+                                <label for="provincia" class="form-label">
+                                    <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Provincia
+                                </label>
+                                <select class="form-control" id="provincia" name="provincia">
+                                    <option value="">Todas</option>
+                                    <option th:each="provincia : ${provincias}" th:value="${provincia}" th:text="${provincia}" th:selected="${filtroProvincia == provincia}"></option>
+                                </select>
+                            </div>
 
-                        <!-- Categoría -->
-                        <div class="mb-2">
-                            <label for="categoria" class="form-label">
-                                <i class="bi bi-tag-fill me-2 text-danger"></i> Categoría
-                            </label>
-                            <select class="form-control" id="categoria" name="categoria">
-                                <option value="">Todas</option>
-                                <option th:each="categoria : ${categorias}" th:value="${categoria}" th:text="${categoria}" th:selected="${filtroCategoria == categoria}"></option>
-                            </select>                                                                                            <!-- th:selected="${filtroCategoria == categoria} ~~~~ Marca la opción como seleccionada si coincide con el valor de filtroCategoria en el modelo, manteniendo la selección del usuario tras enviar el formulario. -->
-                        </div>
+                            <!-- Municipio -->
+                            <div class="mb-2">
+                                <label for="municipio" class="form-label">
+                                    <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Municipio
+                                </label>
+                                <select class="form-control" id="municipio" name="municipio">
+                                    <option value="">Todas</option>
+                                    <option th:each="municipio : ${municipios}" th:value="${municipio}" th:text="${municipio}" th:selected="${filtroMunicipio == municipio}"></option>
+                                </select>
+                            </div>
 
-                        <!-- Provincia -->
-                        <div class="mb-2">
-                            <label for="provincia" class="form-label">
-                                <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Provincia
-                            </label>
-                            <select class="form-control" id="provincia" name="provincia">
-                                <option value="">Todas</option>
-                                <option th:each="provincia : ${provincias}" th:value="${provincia}" th:text="${provincia}" th:selected="${filtroProvincia == provincia}"></option>
-                            </select>
-                        </div>
+                            <!-- Ciudad -->
+                            <div class="mb-2">
+                                <label for="ciudad" class="form-label">
+                                    <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Ciudad
+                                </label>
+                                <select class="form-control" id="ciudad" name="ciudad">
+                                    <option value="">Todas</option>
+                                    <option th:each="ciudad : ${ciudades}" th:value="${ciudad}" th:text="${ciudad}" th:selected="${filtroCiudad == ciudad}"></option>
+                                </select>
+                            </div>
 
-                        <!-- Municipio -->
-                        <div class="mb-2">
-                            <label for="municipio" class="form-label">
-                                <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Municipio
-                            </label>
-                            <select class="form-control" id="municipio" name="municipio">
-                                <option value="">Todas</option>
-                                <option th:each="municipio : ${municipios}" th:value="${municipio}" th:text="${municipio}" th:selected="${filtroMunicipio == municipio}"></option>
-                            </select>
-                        </div>
+                            <!-- Fecha mínima -->
+                            <div class="mb-2">
+                                <label for="fechaMinima" class="form-label">
+                                    <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento mínima
+                                </label>
+                                <input type="date" class="form-control" id="fechaMinima" name="fechaMinima" th:value="${filtroFechaMinima}">
+                            </div>
 
-                        <!-- Ciudad -->
-                        <div class="mb-2">
-                            <label for="ciudad" class="form-label">
-                                <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Ciudad
-                            </label>
-                            <select class="form-control" id="ciudad" name="ciudad">
-                                <option value="">Todas</option>
-                                <option th:each="ciudad : ${ciudades}" th:value="${ciudad}" th:text="${ciudad}" th:selected="${filtroCiudad == ciudad}"></option>
-                            </select>
-                        </div>
+                            <!-- Fecha máxima -->
+                            <div class="mb-2">
+                                <label for="fechaMaxima" class="form-label">
+                                    <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento máxima
+                                </label>
+                                <input type="date" class="form-control" id="fechaMaxima" name="fechaMaxima" th:value="${filtroFechaMaxima}">
+                            </div>
 
-                        <!-- Fecha mínima -->
-                        <div class="mb-2">
-                            <label for="fechaMinima" class="form-label">
-                                <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento mínima
-                            </label>
-                            <input type="date" class="form-control" id="fechaMinima" name="fechaMinima" th:value="${filtroFechaMinima}">
-                        </div>
+                            <!-- Fecha carga mínima -->
+                            <div class="mb-2">
+                                <label for="fechaCargaMinima" class="form-label">
+                                    <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha carga mínima
+                                </label>
+                                <input type="date" class="form-control" id="fechaCargaMinima" name="fechaCargaMinima" th:value="${filtroFechaCargaMinima}">
+                            </div>
 
-                        <!-- Fecha máxima -->
-                        <div class="mb-2">
-                            <label for="fechaMaxima" class="form-label">
-                                <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento máxima
-                            </label>
-                            <input type="date" class="form-control" id="fechaMaxima" name="fechaMaxima" th:value="${filtroFechaMaxima}">
-                        </div>
+                            <!-- Fecha carga máxima -->
+                            <div class="mb-2">
+                                <label for="fechaCargaMaxima" class="form-label">
+                                    <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha carga máxima
+                                </label>
+                                <input type="date" class="form-control" id="fechaCargaMaxima" name="fechaCargaMaxima" th:value="${filtroFechaCargaMaxima}">
+                            </div>
 
-                        <!-- Fecha carga mínima -->
-                        <div class="mb-2">
-                            <label for="fechaCargaMinima" class="form-label">
-                                <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha carga mínima
-                            </label>
-                            <input type="date" class="form-control" id="fechaCargaMinima" name="fechaCargaMinima" th:value="${filtroFechaCargaMinima}">
-                        </div>
+                            <!-- Origen -->
+                            <div class="mb-2">
+                                <label for="origen" class="form-label">
+                                    <i class="bi bi-database-fill me-2 text-danger"></i> Origen
+                                </label>
+                                <select class="form-control" id="origen" name="origen">
+                                    <option value="">Todas</option>
+                                    <option th:each="origen : ${origenes}" th:value="${origen}" th:text="${origen}" th:selected="${filtroOrigen == origen}"></option>
+                                </select>
+                            </div>
 
-                        <!-- Fecha carga máxima -->
-                        <div class="mb-2">
-                            <label for="fechaCargaMaxima" class="form-label">
-                                <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha carga máxima
-                            </label>
-                            <input type="date" class="form-control" id="fechaCargaMaxima" name="fechaCargaMaxima" th:value="${filtroFechaCargaMaxima}">
-                        </div>
+                            <!-- Modo de navegación (solo para colecciones) -->
+                            <div class="mb-2" th:if="${coleccionId != null}">
+                                <label class="form-label">Modo de navegación</label>
+                                <!-- Opción 1: Irrestricta -->
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <label class="form-check-label d-flex align-items-center mb-0" for="irrestricta">
+                                        <i class="bi bi-slash-circle me-2 text-danger"></i> Irrestricta
+                                    </label>
+                                    <input class="form-check-input ms-2" type="radio" name="modoDeNavegacion" id="irrestricta" value="IRRESTRICTO" th:checked="${modoDeNavegacion == 'IRRESTRICTO'}">
+                                </div>
+                                <!-- Opción 2: Curada -->
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <label class="form-check-label d-flex align-items-center mb-0" for="curada">
+                                        <i class="bi bi-shield me-2 text-danger"></i> Curada
+                                    </label>
+                                    <input class="form-check-input ms-2" type="radio" name="modoDeNavegacion" id="curada" value="CURADO" th:checked="${modoDeNavegacion == 'CURADO'}">
+                                </div>
+                            </div>
 
-                        <!-- Origen -->
-                        <div class="mb-2">
-                            <label for="origen" class="form-label">
-                                <i class="bi bi-database-fill me-2 text-danger"></i> Origen
-                            </label>
-                            <select class="form-control" id="origen" name="origen">
-                                <option value="">Todas</option>
-                                <option th:each="origen : ${origenes}" th:value="${origen}" th:text="${origen}" th:selected="${filtroOrigen == origen}"></option>
-                            </select>
-                        </div>
-
-                        <input type="hidden" name="page" value="1">
-                        <!-- Botón para aplicar filtros -->
-                        <button type="submit" class="btn btn-danger mt-4">Aplicar filtros</button>
-                    </form>
+                            <input type="hidden" name="page" value="1">
+                            <!-- Botón para aplicar filtros -->
+                            <button type="submit" class="btn btn-danger mt-4">Aplicar filtros</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -172,58 +189,39 @@
         </div>
 
         <!-- Paginación -->
-        <ul th:if="${totalDePaginas > 1}" class="pagination justify-content-center mt-4">
-            <!-- Botón de página inicial -->
-            <li class="page-item" th:classappend="${filtroPage == 1} ? 'disabled'">
-                <a class="page-link" th:href="@{/hechos(page=1,categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen})}" th:attr="aria-current=${filtroPage == 1} ? 'page' : ''">Primera</a>
-            </li>
-            <!-- Falso botón de "..." -->
-            <li class="page-item disabled" th:if="${filtroPage > 3}">
-                <a class="page-link">...</a>
-            </li>
-            <!-- Botón de página anterior -->
-            <li class="page-item" th:if="${filtroPage > 1}">
-                <a class="page-link" th:href="@{/hechos(page=${filtroPage - 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen})}" th:text="${filtroPage - 1}">i-1</a>
-            </li>
-            <!-- Botón de página actual -->
-            <li class="page-item active" th:if="${filtroPage > 1 and filtroPage < totalDePaginas}">
-                <a class="page-link" th:href="@{/hechos(page=${filtroPage},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen})}" th:text="${filtroPage}">i</a>
-            </li>
-            <!-- Botón de página siguiente -->
-            <li class="page-item" th:if="${filtroPage < totalDePaginas}">
-                <a class="page-link" th:href="@{/hechos(page=${filtroPage + 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen})}" th:text="${filtroPage + 1}">i+1</a>
-            </li>
-            <!-- Falso botón de "..." -->
-            <li class="page-item disabled" th:if="${filtroPage < totalDePaginas - 2}">
-                <a class="page-link">...</a>
-            </li>
-            <!-- Botón de última página -->
-            <li class="page-item" th:if="${totalDePaginas > 1}" th:classappend="${filtroPage == totalDePaginas} ? 'active'">
-                <a class="page-link" th:href="@{/hechos(page=${totalDePaginas},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen})}" th:text="${totalDePaginas}">Última</a>
-            </li>
-        </ul>
+        <div th:with="baseUrl=${coleccionId == null} ? '/hechos' : '/navegar/${coleccionId}'">
+            <ul th:if="${totalDePaginas > 1}" class="pagination justify-content-center mt-4">
+                <!-- Botón de página inicial -->
+                <li class="page-item" th:classappend="${filtroPage == 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{${baseUrl}(page=1,categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}">Primera</a>
+                </li>
+                <!-- Falso botón de "..." -->
+                <li class="page-item disabled" th:if="${filtroPage > 3}">
+                    <a class="page-link">...</a>
+                </li>
+                <!-- Botón de página anterior -->
+                <li class="page-item" th:if="${filtroPage > 1}">
+                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage - 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage - 1}">i-1</a>
+                </li>
+                <!-- Botón de página actual -->
+                <li class="page-item active" th:if="${filtroPage > 1 and filtroPage < totalDePaginas}">
+                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage}">i</a>
+                </li>
+                <!-- Botón de página siguiente -->
+                <li class="page-item" th:if="${filtroPage < totalDePaginas}">
+                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage + 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage + 1}">i+1</a>
+                </li>
+                <!-- Falso botón de "..." -->
+                <li class="page-item disabled" th:if="${filtroPage < totalDePaginas - 2}">
+                    <a class="page-link">...</a>
+                </li>
+                <!-- Botón de última página -->
+                <li class="page-item" th:if="${totalDePaginas > 1}" th:classappend="${filtroPage == totalDePaginas} ? 'active'">
+                    <a class="page-link" th:href="@{${baseUrl}(page=${totalDePaginas},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${totalDePaginas}">Última</a>
+                </li>
+            </ul>
+        </div>
 
-
-
-
-
-        <!--
-         Paginación: lógica reutilizable en listado de colecciones y listado de hechos
-         la paginacion debe guardar en el model el numero de pagina
-         el listado de hechos debe guardar los filtros en el model
-
-         La lógica de paginacion puede ser reutilizada tanto para colecciones como para hechos
-
-         Sumar esa logica a lo de tincho, con el recurso como variable
-         logica comun: se envia al controller los filtros con la pagina
-         el boton de hechos y colecciones lleva a la pagina 1 por defaul
-         la pagina se le pasa al agregador
-
-         con esto puedo hacer navegar coleccion y mostrar hechos, que son las que usan listado de hechos
-
-         quedarían las peticiones al servicio agregador
-
-         -->
 
     </div>
 </div>
@@ -240,7 +238,7 @@ Envío al controlador: Al hacer clic en el botón "Aplicar filtros" (<button typ
 Persistencia en la vista: Los valores seleccionados se mantienen en la vista usando th:value="${filtroNombre}" (para inputs de fecha) y th:selected="${filtroNombre == valor}" (para <select>), que toman los valores del modelo (filtroCategoria, filtroFechaMinima, etc.) poblados por el controlador.
 Controlador: El controlador recibe los query params con @RequestParam (por ejemplo, @RequestParam(name = "categoria", required = false, defaultValue = "") String categoria), los procesa y los agrega al modelo para que la vista los muestre en la siguiente carga.
 
-
+Esta logica es reutilizable tanto para navegar una coleccion como para tener un listado de hechos
 
 
 -->

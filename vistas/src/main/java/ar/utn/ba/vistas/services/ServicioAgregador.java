@@ -18,7 +18,7 @@ public class ServicioAgregador {
         this.agregador = WebClient.create(url_agregador);
     }
 
-    public PaginaDeHechos pedirPaginaDeHechos(FiltrosHechosAux filtros) {
+    public PaginaDeHechos pedirHechos(FiltrosHechosAux filtros) {
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/hechos")
@@ -35,6 +35,28 @@ public class ServicioAgregador {
                         .build())
                 .retrieve()
                 .bodyToMono(PaginaDeHechos.class)
+                .block(); // Bloqueante para simplicidad, considera usar reactivo si es necesario
+    }
+
+    public ColeccionNavegadaDTO navegarColeccion(String id,Long idFuenteProxy,FiltrosHechosAux filtros) {
+        return agregador.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/colecciones/{id}")
+                        .queryParamIfPresent("idFuenteProxy", Optional.ofNullable(idFuenteProxy))
+                        .queryParamIfPresent("categoria", Optional.ofNullable(filtros.getCategoria()))
+                        .queryParamIfPresent("provincia", Optional.ofNullable(filtros.getProvincia()))
+                        .queryParamIfPresent("municipio", Optional.ofNullable(filtros.getMunicipio()))
+                        .queryParamIfPresent("ciudad", Optional.ofNullable(filtros.getCiudad()))
+                        .queryParamIfPresent("fechaMinima", Optional.ofNullable(filtros.getFechaMinima()))
+                        .queryParamIfPresent("fechaMaxima", Optional.ofNullable(filtros.getFechaMaxima()))
+                        .queryParamIfPresent("fechaCargaMinima", Optional.ofNullable(filtros.getFechaCargaMinima()))
+                        .queryParamIfPresent("fechaCargaMaxima", Optional.ofNullable(filtros.getFechaCargaMaxima()))
+                        .queryParamIfPresent("origen", Optional.ofNullable(filtros.getOrigen()))
+                        .queryParam("page", filtros.getPage()) // page es un int, no necesita Optional
+                        .build(id)
+                )
+                .retrieve()
+                .bodyToMono(ColeccionNavegadaDTO.class)
                 .block(); // Bloqueante para simplicidad, considera usar reactivo si es necesario
     }
 
@@ -75,6 +97,14 @@ public class ServicioAgregador {
                 .uri("/origenes")
                 .retrieve()
                 .bodyToMono(OrigenesDTO.class)
+                .block();
+    }
+
+    public ModosDeNavegacionDTO pedirModosDeNavegacion() {
+        return agregador.get()
+                .uri("/modosDeNavegacion")
+                .retrieve()
+                .bodyToMono(ModosDeNavegacionDTO.class)
                 .block();
     }
 

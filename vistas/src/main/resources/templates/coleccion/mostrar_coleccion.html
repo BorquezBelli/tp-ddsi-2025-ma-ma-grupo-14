@@ -131,6 +131,8 @@
                             Modo de navegacion
                         </button>
 
+                        <div class="mb-2">Modo de navegación</div>
+
                         <!-- Opción 1 -->
                         <div class="d-flex align-items-center justify-content-between mb-2">
                             <label class="form-check-label d-flex align-items-center mb-0" for="irrestricta">
@@ -369,4 +371,12 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
 </body>
+</html>
+
+
+<html th:replace="~{layout/base :: html}">
+<div th:fragment="contenido" class="row">
+    <html th:replace="~{listado_hechos :: listado_hechos}">
+    </html>
+</div>
 </html>

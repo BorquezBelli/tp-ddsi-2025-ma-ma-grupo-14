@@ -10,8 +10,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.List;
-
 @Controller
 @RequestMapping("/hechos")
 @RequiredArgsConstructor
@@ -33,8 +31,7 @@ public class HechoController {
             @RequestParam(name = "page", required = false, defaultValue = "1") int page,
             Model model) {
 
-        if (page < 1)
-            page = 1;
+        if (page < 1) page = 1;
 
         FiltrosHechosAux filtros = new FiltrosHechosAux();
         filtros.setCategoria(categoria.isEmpty() ? null : categoria);
@@ -48,8 +45,10 @@ public class HechoController {
         filtros.setOrigen(origen.isEmpty() ? null : origen);
         filtros.setPage(page); // Restar 1 para el servicio (índice basado en 0)
 
-        PaginaDeHechos pagina = servicioAgregador.pedirPaginaDeHechos(filtros); //todo falta poner los query params al servicio agregador
+        PaginaDeHechos pagina = servicioAgregador.pedirHechos(filtros);
 
+        model.addAttribute("coleccionId", null); // Indicamos que no es una colección
+        model.addAttribute("idFuenteProxy", null); // Indicamos que no es una colección
         // Agregar los datos al modelo
         model.addAttribute("hechos", pagina.getHechos());
         model.addAttribute("totalDePaginas", pagina.getTotalDePaginas());
@@ -72,9 +71,6 @@ public class HechoController {
         model.addAttribute("filtroFechaCargaMaxima", fechaCargaMaxima);
         model.addAttribute("filtroOrigen", origen);
         model.addAttribute("filtroPage", page);
-
-        //todo falta poner el recurso como VARIABLE, tiene que ser "hechos"
-        //esto es para que sea reutilizable para navegar coleccion
 
         return "hecho/mostrar_hechos";
     }
