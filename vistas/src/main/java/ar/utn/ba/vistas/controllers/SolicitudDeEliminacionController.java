@@ -12,7 +12,6 @@ public class SolicitudDeEliminacionController {
 
         model.addAttribute("solicitudes", paginaConSolicitudes.getSolicitudes());
         model.addAttribute("titulo", "Solicitudes de Eliminacion");
-        model.addAttribute("recurso", "solicitudes");
         model.addAttribute("currentPage", paginaConColecciones.getPaginaActual());
         model.addAttribute("totalPages", paginaConColecciones.getTotalPaginas());
 
@@ -21,11 +20,17 @@ public class SolicitudDeEliminacionController {
 
     @GetMapping("/{id}")
     public String abrirSolicitud(@PathVariable Long id, Model model){
-        SolicitudDTO solicitud = servicioAgregador.(id);
+        SolicitudDTO solicitud = servicioAgregador.buscarSolicitud(id);
 
         model.addAttribute("titulo", "Solicitudes de Eliminacion");
         model.addAttribute("solicitud","solicitud");
 
         return "solicitudDeEliminacion/mostrar_solicitud";
+    }
+
+    @PutMapping("/{id}/evaluar")
+    public String evaluarSolicitud(@PathVariable Long id, @RequestParam Boolean evaluacion, Model model) {
+        servicioAgregador.evaluarSolicitud(id, evaluacion);
+        return "redirect:/solicitudDeEliminacion/mostrar_solicitudes";
     }
 }

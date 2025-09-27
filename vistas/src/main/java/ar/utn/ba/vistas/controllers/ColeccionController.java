@@ -23,7 +23,6 @@ public class ColeccionController {
 
         model.addAttribute("colecciones", paginaConColecciones.getColecciones());
         model.addAttribute("titulo", "Colecciones");
-        model.addAttribute("recurso", "colecciones");
         model.addAttribute("currentPage", paginaConColecciones.getPaginaActual());
         model.addAttribute("totalPages", paginaConColecciones.getTotalPaginas());
 
