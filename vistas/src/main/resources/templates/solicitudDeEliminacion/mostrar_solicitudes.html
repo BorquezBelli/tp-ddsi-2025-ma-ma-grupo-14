@@ -37,9 +37,45 @@
             </div>
         </div>
 
-        <!--TODO que puedas filtrar por estado de solicitud-->
 
-        <div th:replace="~{fragments/pagiacion :: paginacion(recurso=${recurso}, currentPage=${currentPage}, totalPages=${totalPages})}"></div>
+        <ul th:if="${totalPages > 1}" class="pagination justify-content-center mt-4">
+
+            <!--Boton de página inicial-->
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'active'">
+                <a class="page-link" th:href="/solicitudes" th:attr="aria-current=${currentPage == 0} ? 'page' : ''">Primera</a>
+            </li>
+
+            <!--Falso boton de "..."-->
+            <li class="page-item disabled" th:if="${currentPage > 2}">
+                <a class="page-link">...</a>
+            </li>
+
+            <!--Boton de página anterior-->
+            <li class="page-item" th:if="${currentPage > 0}" th:classappend="${currentPage - 1 == currentPage} ? 'active'">
+                <a class="page-link" th:href="/solicitudes/(page=${currentPage - 1})}" th:text="${currentPage}" th:attr="aria-current=${currentPage - 1 == currentPage} ? 'page' : ''">i-1</a>
+            </li>
+
+            <!--Boton de página actual-->
+            <li class="page-item" th:if="${currentPage > 0 and currentPage < totalPages - 1}" th:classappend="${currentPage == currentPage} ? 'active'">
+                <a class="page-link" th:href="/solicitudes/(page=${currentPage})}" th:text="${currentPage + 1}" th:attr="aria-current=${currentPage == currentPage} ? 'page' : ''">i</a>
+            </li>
+
+            <!--Boton de página siguiente-->
+            <li class="page-item" th:if="${currentPage < totalPages - 1}" th:classappend="${currentPage + 1 == currentPage} ? 'active'">
+                <a class="page-link" th:href="/solicitudes/(page=${currentPage + 1})}" th:text="${currentPage + 2}" th:attr="aria-current=${currentPage + 1 == currentPage} ? 'page' : ''">i+1</a>
+            </li>
+
+            <!--Falso boton de "..."-->
+            <li class="page-item disabled" th:if="${currentPage < totalPages - 3}">
+                <a class="page-link">...</a>
+            </li>
+
+            <!--Boton de última página-->
+            <li class="page-item" th:if="${totalPages > 1}" th:classappend="${currentPage == totalPages - 1} ? 'active'">
+                <a class="page-link" th:href="/solicitudes/(page=${totalPages - 1})}" th:text="${totalPages}" th:attr="aria-current=${currentPage == totalPages - 1} ? 'page' : ''">Ultima</a>
+            </li>
+
+        </ul>
 
     </div>
 </main>
