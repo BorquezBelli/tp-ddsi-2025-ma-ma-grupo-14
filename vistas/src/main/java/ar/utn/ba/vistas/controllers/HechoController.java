@@ -1,12 +1,14 @@
 package ar.utn.ba.vistas.controllers;
 
 import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
+import ar.utn.ba.vistas.models.HechoDetalladoDTO;
 import ar.utn.ba.vistas.models.PaginaDeHechos;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -73,5 +75,18 @@ public class HechoController {
         model.addAttribute("filtroPage", page);
 
         return "hecho/mostrar_hechos";
+    }
+
+    @GetMapping("/{id}")
+    public String mostrarHecho(@PathVariable String id, Model model) {
+        HechoDetalladoDTO hecho = servicioAgregador.obtenerHechoPorId(id);
+        if(hecho == null){
+            model.addAttribute("titulo", "Hecho no encontrado");
+            return "base"; //TODO hacer una pagina de 404
+        }
+        model.addAttribute("hecho", hecho);
+        model.addAttribute("titulo", hecho.getTitulo());
+        return "hecho/mostrar_hecho";
+
     }
 }

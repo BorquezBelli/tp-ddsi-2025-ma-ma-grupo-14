@@ -127,4 +127,12 @@ public class ServicioAgregador {
                 .onErrorResume(e -> Mono.just(List.of()))
                 .block();
     }
+
+    public HechoDetalladoDTO obtenerHechoPorId(String id){
+        return agregador.get()
+                .uri(uriBuilder -> uriBuilder.path("/api/administrativa/hechos/{id}").build(id))
+                .retrieve()
+                .bodyToMono(HechoDetalladoDTO.class)
+                .block();
+    }
 }
