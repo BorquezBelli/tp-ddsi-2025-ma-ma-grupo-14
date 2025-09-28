@@ -23,6 +23,7 @@ public class MapaController {
     @GetMapping
     public String mostrarMapa(Model model){
         List<HechoReducidoMapaDTO> hechos = servicioAgregador.obtenerHechosReducidos();
+        model.addAttribute("titulo","Mapa de Hechos");
         model.addAttribute("hechos", hechos);
         return "mapa";
     }

@@ -19,7 +19,9 @@
         const group = L.featureGroup().addTo(map);
     </script>
 
-    <!-- Todas las cosas en rojo en teoria se solucionan cuando se ejecuta. Este es el que agrega todos los puntos en el mapa-->
+    <!-- Todas las cosas en rojo en teoria se solucionan cuando se ejecuta. Este es el que agrega todos los puntos en el mapa
+    todo revisar si el href lleva bien a la pagina que muestra los hechos
+    -->
     <script th:inline="javascript">
         /*[# th:each="h : ${hechos}"]*/
         L.marker([[[${h.latitud}]], [[${h.longitud}]]])
