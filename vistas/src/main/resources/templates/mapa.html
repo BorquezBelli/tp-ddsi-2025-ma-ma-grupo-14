@@ -1,0 +1,34 @@
+<!doctype html>
+<html th:replace="~{layout/base ::html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Document</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <style>
+        #mi_mapa{
+            height: 100vh;
+        }
+
+    </style>
+</head>
+<body>
+    <div id="mi_mapa">
+
+    </div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    // Aca creo el mapa y lo seteo en BUENOS AIRES. el 12 es el zoom
+    let map = L.map('mi_mapa').setView([-34.599722222222,-58.381944444444],12)
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    L.marker([])
+</script>
+</body>
+</html>
