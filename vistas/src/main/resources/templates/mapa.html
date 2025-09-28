@@ -1,34 +1,42 @@
-<!doctype html>
-<html th:replace="~{layout/base ::html}">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Document</title>
-
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-
-    <style>
-        #mi_mapa{
-            height: 100vh;
-        }
-
-    </style>
-</head>
-<body>
-    <div id="mi_mapa">
-
+<html th:replace="~{layout/base :: html}">
+<div th:fragment="contenido" class="row">
+    <div class="col-12">
+        <div id="mi_mapa" style="height:100vh;"></div>
     </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script>
-    // Aca creo el mapa y lo seteo en BUENOS AIRES. el 12 es el zoom
-    let map = L.map('mi_mapa').setView([-34.599722222222,-58.381944444444],12)
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          crossorigin="anonymous"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            crossorigin="anonymous"></script>
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+    <script>
+        const map = L.map('mi_mapa').setView([-34.60, -58.38], 12);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 18,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+        const group = L.featureGroup().addTo(map);
+    </script>
 
-    L.marker([])
-</script>
-</body>
+    <!-- Todas las cosas en rojo en teoria se solucionan cuando se ejecuta. Este es el que agrega todos los puntos en el mapa-->
+    <script th:inline="javascript">
+        /*[# th:each="h : ${hechos}"]*/
+        L.marker([[[${h.latitud}]], [[${h.longitud}]]])
+            .bindPopup(
+                `<strong>[[${h.titulo}]]</strong><br>` +
+                `[[${h.descripcion}]]<br>` +
+                `<a href="[[ @{/hechos/{id}(id=${h.id})} ]]">Ver más</a>`
+            )
+            .addTo(group);
+        /*[/]*/
+
+        <!-- Centra el mapa de una forma que se vean todos los puntos del mapa, si no hay hechos centra directo en capital-->
+        if (group.getLayers().length > 0) {
+            map.fitBounds(group.getBounds().pad(0.2));
+        } else {
+            map.setView([-34.60, -58.38], 12); // CABA
+        }
+    </script>
+</div>
 </html>
