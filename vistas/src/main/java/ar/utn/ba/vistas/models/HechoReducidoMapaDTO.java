@@ -11,9 +11,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class HechoReducidoMapaDTO {
 
-    String idl;
-    String titulo;
-    String descripcion;
-    double latitud;
-    double longitud;
+    private String id;
+    private String titulo;
+    private String descripcion;
+    private double latitud;
+    private double longitud;
 }
