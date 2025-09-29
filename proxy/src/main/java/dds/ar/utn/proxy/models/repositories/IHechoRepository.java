@@ -5,6 +5,7 @@ import dds.ar.utn.proxy.models.entities.Hecho;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface IHechoRepository extends JpaRepository<Hecho, String> {
     List<Hecho> findAllByTituloAndDescripcionAndCategoriaAndLatitudAndLongitudAndFechaAcontecimientoAndEliminadoFalse(
@@ -16,4 +17,6 @@ public interface IHechoRepository extends JpaRepository<Hecho, String> {
     List<Hecho> findByEliminado(Boolean eliminada);
 
     List<Hecho> findByOrigenAndEliminadoFalse(String apiExterna);
+
+    Optional<Hecho> findByidEnFuente(Long idEnOrigen); // para batch
 }
