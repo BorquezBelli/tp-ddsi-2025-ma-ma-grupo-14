@@ -221,7 +221,7 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
     private Stream<HechoOutputDTO> procesarInstanciaHechosFiltrados(FuentesConfig.FuenteConfig fuenteConfig, Filtro filtro) {
         try {
-            return obtenerHechosFiltradosDesdeInstancia(fuenteConfig, filtro).stream().peek(hechoOutputDTO -> hechoOutputDTO.setTipoDeFuente("METAMAPA"));
+            return obtenerHechosFiltradosDesdeInstancia(fuenteConfig, filtro).stream().peek(hechoOutputDTO -> hechoOutputDTO.setTipoDeOrigen("METAMAPA"));
         }catch (Exception e){
             log.error("(buscarTodosLosHechosFiltrando:Gestor Metamapa)Error en instancia {}: {}", fuenteConfig.getId(), e.getMessage());
             return Stream.empty();
