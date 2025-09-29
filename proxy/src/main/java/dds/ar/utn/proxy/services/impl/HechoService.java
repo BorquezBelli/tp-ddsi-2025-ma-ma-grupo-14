@@ -5,6 +5,7 @@ import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.input.HechoAChequearConsensoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
+import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.fuentes.IGestorDeFuentes;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
@@ -68,8 +69,8 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosDeMetamapa() {
-        return List.of();
+    public List<HechoOutputDTO> buscarTodosLosHechosDeMetamapa(Filtro filtro) {
+        return gestorFuentes.buscarTodosLosHechosFiltrando(filtro);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package dds.ar.utn.proxy.models.dtos.output;
 
 
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.MultimediaDTO;
 import lombok.Data;
 
 import java.util.List;
@@ -12,13 +13,12 @@ public class HechoOutputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
-    private String latitud;
-    private String longitud;
+    private Double latitud;
+    private Double longitud;
     private String fechaAcontecimiento;
     private String fechaReporte;
     private String id;
-    private String tipoContenidoMultimedia;
-    private String path;
-    private String nombreDeFuente;
-    private String tipoDeFuente;
+    private String tipoDeOrigen;
+    private Long idProxy;
+    private List<MultimediaDTO> multimedia;
 }

@@ -2,6 +2,7 @@ package dds.ar.utn.proxy.controllers;
 
 import dds.ar.utn.proxy.models.dtos.input.HechoAChequearConsensoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
+import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.services.IHechoService;
 import org.springframework.web.bind.annotation.*;
@@ -36,7 +37,10 @@ public class HechoController {
             @RequestParam(required = false) String fechaReporteHasta,
             @RequestParam(required = false) String tipoDeOrigen,
             @RequestParam(required = false) Set<String> consensos) //Los consensos los recibimos para que el agregador no tenga que calcular los consensos de OTROS metamapa
-    {return this.hechoService.buscarTodosLosHechosDeMetamapa();}
+    {
+        //Ya se que esta mal porq es de dominio pero facilita.
+        Filtro filtro = Filtro.of(categoria,ciudad,municipio,provincia,fechaAcontecimientoDesde,fechaAcontecimientoHasta,fechaReporteDesde,fechaReporteHasta,tipoDeOrigen);
+        return this.hechoService.buscarTodosLosHechosDeMetamapa(filtro);}
 
     @GetMapping("/actualizados")
     public List<HechoOutputDTO> buscarTodosLosActualizados(@RequestBody String fecha){return this.hechoService.buscarTodosLosActualizadosEn(fecha);}

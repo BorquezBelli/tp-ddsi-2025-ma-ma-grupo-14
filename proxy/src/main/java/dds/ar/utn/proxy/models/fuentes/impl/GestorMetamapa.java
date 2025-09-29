@@ -155,10 +155,9 @@ public class GestorMetamapa implements IFuenteAvanzada {
     public List<HechoServiciosExternosDTO> buscarTodosLosHechosActualizadosEn(String fechaActualizacion) {
         return fuentesConfig.getFuentes().stream()
                 .filter(fuenteConfig -> fuenteConfig.getTipo().equals("METAMAPA"))
-                .flatMap(instancia -> this.procesarInstanciaHechosActualizados(instancia,fechaActualizacion))
+                .flatMap(instancia -> this.procesarInstanciaHechosActualizados(instancia, fechaActualizacion))
                 .toList();
     }
-
     private Stream<HechoServiciosExternosDTO> procesarInstanciaHechosActualizados(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
         try {
             return obtenerHechosActualizadosDesdeInstancia(instancia,fechaActualizacion).stream().peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setOrigen("METAMAPA"));
@@ -190,13 +189,8 @@ public class GestorMetamapa implements IFuenteAvanzada {
             return webClient.get()
                     .uri(uriBuilder -> uriBuilder
                             //Esto es medio negrada pero bueno
-                            .path("/colecciones/{id}/hechos")
-                            .queryParamIfPresent("titulo", Optional.ofNullable(filtro.getTitulo()))
-                            .queryParamIfPresent("descripcion", Optional.ofNullable(filtro.getDescripcion()))
+                            .path(metamapaAConsultar.getUrl() + "/colecciones/{id}/hechos")
                             .queryParamIfPresent("categoria", Optional.ofNullable(filtro.getCategoria()))
-                            .queryParamIfPresent("latitud", Optional.ofNullable(filtro.getLatitud()))
-                            .queryParamIfPresent("longitud", Optional.ofNullable(filtro.getLongitud()))
-                            .queryParamIfPresent("etiqueta", Optional.ofNullable(filtro.getEtiquetas()))
                             .queryParamIfPresent("ciudad", Optional.ofNullable(filtro.getCiudad()))
                             .queryParamIfPresent("municipio", Optional.ofNullable(filtro.getMunicipio()))
                             .queryParamIfPresent("provincia", Optional.ofNullable(filtro.getProvincia()))
@@ -216,6 +210,44 @@ public class GestorMetamapa implements IFuenteAvanzada {
             return Collections.emptyList();
             }
     }
+
+    @Override
+    public List<HechoOutputDTO> buscarTodosLosHechosFiltrando(Filtro filtro) {
+        return fuentesConfig.getFuentes().stream()
+                .filter(fuenteConfig -> fuenteConfig.getTipo().equals("METAMAPA"))
+                .flatMap(fuenteConfig -> this.procesarInstanciaHechosFiltrados(fuenteConfig, filtro))
+                .collect(Collectors.toList());
+    }
+
+    private Stream<HechoOutputDTO> procesarInstanciaHechosFiltrados(FuentesConfig.FuenteConfig fuenteConfig, Filtro filtro) {
+        try {
+            return obtenerHechosFiltradosDesdeInstancia(fuenteConfig, filtro).stream().peek(hechoOutputDTO -> hechoOutputDTO.setTipoDeFuente("METAMAPA"));
+        }catch (Exception e){
+            log.error("(buscarTodosLosHechosFiltrando:Gestor Metamapa)Error en instancia {}: {}", fuenteConfig.getId(), e.getMessage());
+            return Stream.empty();
+        }
+    }
+
+    private List<HechoOutputDTO> obtenerHechosFiltradosDesdeInstancia(FuentesConfig.FuenteConfig instancia, Filtro filtro) {
+        return webClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path(instancia.getUrl() + "/api/metamapa/hechos")
+                        .queryParamIfPresent("categoria", Optional.ofNullable(filtro.getCategoria()))
+                        .queryParamIfPresent("ciudad", Optional.ofNullable(filtro.getCiudad()))
+                        .queryParamIfPresent("municipio", Optional.ofNullable(filtro.getMunicipio()))
+                        .queryParamIfPresent("provincia", Optional.ofNullable(filtro.getProvincia()))
+                        .queryParamIfPresent("fechaAcontecimientoDesde", Optional.ofNullable(filtro.getFechaAcontecimientoDesde()))
+                        .queryParamIfPresent("fechaAcontecimientoHasta", Optional.ofNullable(filtro.getFechaAcontecimientoHasta()))
+                        .queryParamIfPresent("fechaReporteDesde", Optional.ofNullable(filtro.getFechaReporteDesde()))
+                        .queryParamIfPresent("fechaReporteHasta", Optional.ofNullable(filtro.getFechaReporteHasta()))
+                        .queryParamIfPresent("tipoDeOrigen", Optional.ofNullable(filtro.getTipoDeOrigen()))
+                        .build())
+                .retrieve()
+                .bodyToFlux(HechoOutputDTO.class)
+                .collectList()
+                .block();
+    }
+
 
 }
 

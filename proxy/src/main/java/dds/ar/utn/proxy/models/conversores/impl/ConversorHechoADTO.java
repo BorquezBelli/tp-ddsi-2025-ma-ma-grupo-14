@@ -1,9 +1,15 @@
 package dds.ar.utn.proxy.models.conversores.impl;
 
 import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.MultimediaDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
+import dds.ar.utn.proxy.models.entities.ContenidoMultimedia;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 @Component
 public class ConversorHechoADTO implements IConversorHechoADTO {
@@ -18,10 +24,22 @@ public class ConversorHechoADTO implements IConversorHechoADTO {
         hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
         hechoOutputDTO.setFechaReporte(hecho.getFechaReporte());
         hechoOutputDTO.setId(hecho.getIdSistema());
-        hechoOutputDTO.setTipoContenidoMultimedia(hecho.getTipoContenidoMultimedia());
-        hechoOutputDTO.setPath(hecho.getPath());
-        hechoOutputDTO.setNombreDeFuente(hecho.getIdDeLaFuente());
-        hechoOutputDTO.setTipoDeFuente(hecho.getTipoDeFuente());
+        hechoOutputDTO.setIdProxy(hecho.getIdProxy());
+        hechoOutputDTO.setTipoDeOrigen(hecho.getOrigen());
+        hechoOutputDTO.setMultimedia(this.convertirMultimedia(hecho.getMultimedia()));
         return hechoOutputDTO;
+    }
+
+    private List<MultimediaDTO> convertirMultimedia(Set<ContenidoMultimedia> multimedias){
+        List<MultimediaDTO> multimediaDTOs = new ArrayList<>();
+
+        multimedias.forEach(multimedia -> {
+            MultimediaDTO multimediaDTO = new MultimediaDTO();
+            multimediaDTO.setTipo(multimedia.getTipo());
+            multimediaDTO.setPath(multimedia.getPath());
+            multimediaDTOs.add(multimediaDTO);
+        });
+
+        return multimediaDTOs;
     }
 }
