@@ -26,12 +26,7 @@ public class HechoController {
 
     @GetMapping("activos")
     public List<HechoOutputDTO> buscarTodosNoEliminados(
-            @RequestParam(required = false) String titulo,
-            @RequestParam(required = false) String descripcion,
             @RequestParam(required = false) String categoria,
-            @RequestParam(required = false) String latitud,
-            @RequestParam(required = false) String longitud,
-            @RequestParam(value = "etiqueta", required = false) Set<String> etiquetas,
             @RequestParam(required = false) String ciudad,
             @RequestParam(required = false) String municipio,
             @RequestParam(required = false) String provincia,
@@ -40,7 +35,7 @@ public class HechoController {
             @RequestParam(required = false) String fechaReporteDesde,
             @RequestParam(required = false) String fechaReporteHasta,
             @RequestParam(required = false) String tipoDeOrigen,
-            @RequestParam(required = false) Set<String> consensos)
+            @RequestParam(required = false) Set<String> consensos) //Los consensos los recibimos para que el agregador no tenga que calcular los consensos de OTROS metamapa
     {return this.hechoService.buscarTodosLosHechosDeMetamapa();}
 
     @GetMapping("/actualizados")
