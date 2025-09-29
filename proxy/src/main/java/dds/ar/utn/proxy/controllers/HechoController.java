@@ -5,13 +5,14 @@ import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.services.IHechoService;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Set;
 
 @RestController
-@RequestMapping("proxy/hechos")
+@RequestMapping(value = "/proxy/hechos", produces = MediaType.APPLICATION_JSON_VALUE)
 public class HechoController {
 
     private final IHechoService hechoService;
@@ -53,7 +54,7 @@ public class HechoController {
         return hechoService.esConsensuado(hechoAChequearConsensoDTO);
     }
 
-    @GetMapping("/hechos/actualizables")
+    @GetMapping("/actualizables")
     public List<HechoOutputDTO> buscarTodosLosActualizables(){return this.hechoService.buscarTodosLosActualizables();}
 
 }

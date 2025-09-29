@@ -40,12 +40,9 @@ public class HechoService implements IHechoService {
 
     private void actualizarRepo() {
         List<HechoServiciosExternosDTO> externos = gestorFuentes.buscarTodosLosHechos();
-
         List<Hecho> hechosActualizados = this.actualizarHechos(externos);
-
         hechoRepository.saveAll(hechosActualizados);
     }
-
 
     private List<Hecho> actualizarHechos(List<HechoServiciosExternosDTO> externos) {
         return externos.stream()
@@ -56,8 +53,10 @@ public class HechoService implements IHechoService {
                     Long idEnOrigen = nuevo.getIdEnFuente();
                     if (idEnOrigen != null) {
                         hechoRepository.findByidEnFuente(idEnOrigen)
-                                .ifPresent(existente ->
-                                        nuevo.setEliminado(Boolean.TRUE.equals(existente.getEliminado())));
+                                .ifPresent(existente -> {
+                                    nuevo.setIdSistema(existente.getIdSistema());
+                                    nuevo.setEliminado(Boolean.TRUE.equals(existente.getEliminado()));
+                                });
                     } else {
                         nuevo.setEliminado(false);
                     }
