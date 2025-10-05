@@ -1,0 +1,26 @@
+package ar.utn.ba.vistas.models;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class HechoDetalladoDTO {
+    private String id;
+    private String titulo;
+    private String descripcion;
+    private String categoria;
+    private Double latitud;
+    private Double longitud;
+    private String fechaAcontecimiento;
+    private String fechaReporte;
+    private String fuente;
+    private String autorVisible;  // “Anónimo” o nombre
+    private List<HechoMultimediaDTO> multimedia;
+}

@@ -21,20 +21,21 @@ public class Hecho {
     @GeneratedValue(strategy = GenerationType.UUID)
     private String idSistema; //ID que le asigno cuando entra a PROXY
 
-    @Column(name = "Origen")
+    @Column(name = "origen")
     private String origen;
 
     @Column(name = "eliminado", nullable = false)
     private Boolean eliminado;
 
     //Datos que me llegan de las fuentes
-    @Column(name = "id_en_origen")
+    @Column(name = "id_en_fuente", nullable = false, unique = true)
     private Long idEnFuente;
 
     @Column(name = "titulo")
     private String titulo;
 
-    @Column(name = "descripcion")
+    @Lob
+    @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
     @ManyToOne(cascade = CascadeType.PERSIST)

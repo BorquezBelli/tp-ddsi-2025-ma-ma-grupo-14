@@ -5,6 +5,7 @@ import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.input.HechoAChequearConsensoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
+import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.fuentes.IGestorDeFuentes;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
@@ -39,22 +40,31 @@ public class HechoService implements IHechoService {
 
     private void actualizarRepo() {
         List<HechoServiciosExternosDTO> externos = gestorFuentes.buscarTodosLosHechos();
-
         List<Hecho> hechosActualizados = this.actualizarHechos(externos);
-
         hechoRepository.saveAll(hechosActualizados);
     }
 
+    private List<Hecho> actualizarHechos(List<HechoServiciosExternosDTO> externos) {
+        return externos.stream()
+                .map(dto -> {
+                    Hecho nuevo = conversorDTOAHecho.convertirDTOAHecho(
+                            dto, categoriaService.normalizarCategoria(dto.getCategoria()));
 
-    private List<Hecho> actualizarHechos(List<HechoServiciosExternosDTO> hechoOutputDTOs) {
-        return hechoOutputDTOs.stream()
-                .map(dto -> {Hecho nuevo = conversorDTOAHecho.convertirDTOAHecho(dto, categoriaService.normalizarCategoria(dto.getCategoria()));
-
-                    //Muy probablente esta linea haga que caiga la performance ya que va uno por uno, si es muy costoso intento otra cosa.
-                    hechoRepository.findById(nuevo.getIdSistema()).
-                            ifPresent(existente -> nuevo.setEliminado(Boolean.TRUE.equals(existente.getEliminado())));
-                    return nuevo;}).toList();
+                    Long idEnOrigen = nuevo.getIdEnFuente();
+                    if (idEnOrigen != null) {
+                        hechoRepository.findByidEnFuente(idEnOrigen)
+                                .ifPresent(existente -> {
+                                    nuevo.setIdSistema(existente.getIdSistema());
+                                    nuevo.setEliminado(Boolean.TRUE.equals(existente.getEliminado()));
+                                });
+                    } else {
+                        nuevo.setEliminado(false);
+                    }
+                    return nuevo;
+                })
+                .toList();
     }
+
 
 
     @Override
@@ -68,8 +78,8 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosDeMetamapa() {
-        return List.of();
+    public List<HechoOutputDTO> buscarTodosLosHechosDeMetamapa(Filtro filtro) {
+        return gestorFuentes.buscarTodosLosHechosFiltrando(filtro);
     }
 
     @Override

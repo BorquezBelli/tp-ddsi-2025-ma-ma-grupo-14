@@ -10,6 +10,7 @@ import dds.ar.utn.proxy.models.entities.Hecho;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -38,7 +39,13 @@ public class ConversorDTOAHecho implements IConversorDTOAHecho {
     }
 
     private Set<ContenidoMultimedia> convertirMultimedia(Set<MultimediaDTO> multimediaDTOs) {
-        return multimediaDTOs.stream()
-                .map(contenido -> conversorMultimediaDTOaMultimedia.convertirMultimediaDTOaMultimedia(contenido)).collect(Collectors.toSet());
+
+        if (multimediaDTOs == null || multimediaDTOs.isEmpty()){
+            return Collections.emptySet(); //Esto es para los hechos que NO tienen multimedia, osea, los de la API.
+        }else {
+            return multimediaDTOs.stream()
+                    .map(contenido -> conversorMultimediaDTOaMultimedia.convertirMultimediaDTOaMultimedia(contenido)).collect(Collectors.toSet());
+        }
+
     }
 }

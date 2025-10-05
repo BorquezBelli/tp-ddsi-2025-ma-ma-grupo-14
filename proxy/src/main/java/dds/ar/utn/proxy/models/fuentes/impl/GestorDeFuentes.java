@@ -2,6 +2,7 @@ package dds.ar.utn.proxy.models.fuentes.impl;
 
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
+import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Coleccion;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -40,10 +41,30 @@ public class GestorDeFuentes implements IGestorDeFuentes {
     }
 
     @Override
+    public List<HechoOutputDTO> navegarColeccion(String idMetamapa, String modoDeNavegacion, Filtro filtro) {
+        return fuentesAvanzadas.stream()
+                .flatMap(fuente -> fuente.navegarColeccion(idMetamapa,modoDeNavegacion, filtro).stream())
+                .toList();
+    }
+
+    @Override
     public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacionInputDTO) {
         return null;
     } //TODO
 
+    @Override
+    public List<HechoServiciosExternosDTO> buscarTodosLosHechosActualizadosEn(String fechaActualizacion) {
+        return fuentesAvanzadas.stream()
+                .flatMap(fuente -> fuente.buscarTodosLosHechosActualizadosEn(fechaActualizacion).stream())
+                .toList();
+    }
+
+    @Override
+    public List<HechoOutputDTO> buscarTodosLosHechosFiltrando(Filtro filtro) {
+        return fuentesAvanzadas.stream()
+                .flatMap(fuente -> fuente.buscarTodosLosHechosFiltrando(filtro).stream())
+                .toList();
+    }
 
 
     @Override

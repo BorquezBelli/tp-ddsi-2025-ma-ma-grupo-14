@@ -5,6 +5,7 @@ import ar.utn.ba.vistas.models.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 import java.util.Optional;
@@ -116,4 +117,22 @@ public class ServicioAgregador {
     }
 
     public SolicitudDTO buscarSolicitud(Long idSolicitud){return null;}
+
+    public List<HechoReducidoMapaDTO> obtenerHechosReducidos(){
+        return agregador.get()
+                .uri("/hechosReducidos")//TODO fijarse en agregador
+                .retrieve()
+                .bodyToFlux(HechoReducidoMapaDTO.class)
+                .collectList()
+                .onErrorResume(e -> Mono.just(List.of()))
+                .block();
+    }
+
+    public HechoDetalladoDTO obtenerHechoPorId(String id){
+        return agregador.get()
+                .uri(uriBuilder -> uriBuilder.path("/api/administrativa/hechos/{id}").build(id))
+                .retrieve()
+                .bodyToMono(HechoDetalladoDTO.class)
+                .block();
+    }
 }

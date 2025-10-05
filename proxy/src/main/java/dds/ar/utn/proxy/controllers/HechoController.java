@@ -2,15 +2,17 @@ package dds.ar.utn.proxy.controllers;
 
 import dds.ar.utn.proxy.models.dtos.input.HechoAChequearConsensoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
+import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.services.IHechoService;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Set;
 
 @RestController
-@RequestMapping("proxy/hechos")
+@RequestMapping(value = "/proxy/hechos", produces = MediaType.APPLICATION_JSON_VALUE)
 public class HechoController {
 
     private final IHechoService hechoService;
@@ -26,12 +28,7 @@ public class HechoController {
 
     @GetMapping("activos")
     public List<HechoOutputDTO> buscarTodosNoEliminados(
-            @RequestParam(required = false) String titulo,
-            @RequestParam(required = false) String descripcion,
             @RequestParam(required = false) String categoria,
-            @RequestParam(required = false) String latitud,
-            @RequestParam(required = false) String longitud,
-            @RequestParam(value = "etiqueta", required = false) Set<String> etiquetas,
             @RequestParam(required = false) String ciudad,
             @RequestParam(required = false) String municipio,
             @RequestParam(required = false) String provincia,
@@ -40,8 +37,11 @@ public class HechoController {
             @RequestParam(required = false) String fechaReporteDesde,
             @RequestParam(required = false) String fechaReporteHasta,
             @RequestParam(required = false) String tipoDeOrigen,
-            @RequestParam(required = false) Set<String> consensos)
-    {return this.hechoService.buscarTodosLosHechosDeMetamapa();}
+            @RequestParam(required = false) Set<String> consensos) //Los consensos los recibimos para que el agregador no tenga que calcular los consensos de OTROS metamapa
+    {
+        //Ya se que esta mal porq es de dominio pero facilita.
+        Filtro filtro = Filtro.of(categoria,ciudad,municipio,provincia,fechaAcontecimientoDesde,fechaAcontecimientoHasta,fechaReporteDesde,fechaReporteHasta,tipoDeOrigen);
+        return this.hechoService.buscarTodosLosHechosDeMetamapa(filtro);}
 
     @GetMapping("/actualizados")
     public List<HechoOutputDTO> buscarTodosLosActualizados(@RequestBody String fecha){return this.hechoService.buscarTodosLosActualizadosEn(fecha);}
@@ -54,7 +54,7 @@ public class HechoController {
         return hechoService.esConsensuado(hechoAChequearConsensoDTO);
     }
 
-    @GetMapping("/hechos/actualizables")
+    @GetMapping("/actualizables")
     public List<HechoOutputDTO> buscarTodosLosActualizables(){return this.hechoService.buscarTodosLosActualizables();}
 
 }

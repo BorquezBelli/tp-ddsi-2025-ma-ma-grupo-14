@@ -16,4 +16,5 @@ public interface IFuenteAvanzada extends IFuenteBase{
     List<HechoOutputDTO> navegarColeccion(String idMetamapa, String modoDeNavegacion, Filtro filtro);
     SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacionInputDTO);
     List<HechoServiciosExternosDTO> buscarTodosLosHechosActualizadosEn(String fechaActualizacion);
+    List<HechoOutputDTO> buscarTodosLosHechosFiltrando(Filtro filtro);
 }

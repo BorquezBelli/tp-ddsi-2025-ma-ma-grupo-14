@@ -7,7 +7,6 @@ import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.dinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Mono;
 
 import java.util.List;
 
@@ -24,13 +23,19 @@ public class HechoController {
     }
 
     @GetMapping("/agregador/modificados")
-    public List<HechoOutputExternalDTO> findAllAgregadorModificados() {return hechoService.findAllAgregadorModificados();}
+    public List<HechoOutputExternalDTO> findAllAgregadorModificados() {
+        return hechoService.findAllAgregadorModificados();
+    }
 
     @PatchMapping("/agregador/eliminar/{id}")
-    public void softDelete(@PathVariable Long id) { hechoService.softDelete(id); }
+    public void softDelete(@PathVariable Long id) {
+        hechoService.softDelete(id);
+    }
 
     @PostMapping("/agregador/consensuado")
-    public boolean estaConsensuado(@RequestBody HechoInputDTO hechoInputDTO) { return false; } //TODO: Implementar la logica de comparacion de hechos
+    public boolean estaConsensuado(@RequestBody HechoInputDTO hechoInputDTO) {
+        return false;
+    } //TODO: Implementar la logica de comparacion de hechos
 
     @GetMapping("/agregador/{id}")
     public HechoOutputExternalDTO findByIdAgregador(@PathVariable Long id) {
@@ -47,4 +52,8 @@ public class HechoController {
         return hechoService.findByIdAdmin(id);
     }
 
+    @PostMapping("/crear")
+    public HechoOutputDTO create(@RequestBody HechoInputDTO hechoInputDTO) {
+        return hechoService.create(hechoInputDTO);
+    }
 }

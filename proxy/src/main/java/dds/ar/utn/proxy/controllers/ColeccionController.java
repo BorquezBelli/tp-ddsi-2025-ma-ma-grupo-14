@@ -37,12 +37,7 @@ public class ColeccionController {
     @GetMapping("/{id}")
     public List<HechoOutputDTO> navegarColeccion(
             @PathVariable String id,
-            @RequestParam(required = false) String titulo,
-            @RequestParam(required = false) String descripcion,
             @RequestParam(required = false) String categoria,
-            @RequestParam(required = false) String latitud,
-            @RequestParam(required = false) String longitud,
-            @RequestParam(value = "etiqueta", required = false) Set<String> etiquetas,
             @RequestParam(required = false) String ciudad,
             @RequestParam(required = false) String municipio,
             @RequestParam(required = false) String provincia,
@@ -54,7 +49,7 @@ public class ColeccionController {
             @RequestParam String modoDeNavegacion
     ){
         //Ya se que esta mal porq es de dominio pero facilita.
-        Filtro filtro = Filtro.of(titulo,descripcion,categoria,latitud,longitud,etiquetas,ciudad,municipio,provincia,fechaAcontecimientoDesde,fechaAcontecimientoHasta,fechaReporteDesde,fechaReporteHasta,tipoDeOrigen);
+        Filtro filtro = Filtro.of(categoria,ciudad,municipio,provincia,fechaAcontecimientoDesde,fechaAcontecimientoHasta,fechaReporteDesde,fechaReporteHasta,tipoDeOrigen);
         return coleccionService.navegarColeccion(id, modoDeNavegacion,filtro);
     }
 
