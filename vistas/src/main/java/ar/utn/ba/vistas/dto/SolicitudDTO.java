@@ -1,4 +1,4 @@
-package ar.utn.ba.vistas.models;
+package ar.utn.ba.vistas.dto;
 
 public class SolicitudDTO {
     private String justificacion;

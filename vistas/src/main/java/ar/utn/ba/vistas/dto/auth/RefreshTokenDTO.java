@@ -1,16 +1,15 @@
-package ar.utn.ba.vistas.models;
+package ar.utn.ba.vistas.dto.auth;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
-
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ModosDeNavegacionDTO {
-    private List<String> modosDeNavegacion;
+public class RefreshTokenDTO {
+    private String refreshToken;
 }
+

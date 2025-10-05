@@ -1,4 +1,4 @@
-package ar.utn.ba.vistas.models;
+package ar.utn.ba.vistas.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

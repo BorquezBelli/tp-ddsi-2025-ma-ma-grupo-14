@@ -1,8 +1,8 @@
 package ar.utn.ba.vistas.controllers;
 
 import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
-import ar.utn.ba.vistas.models.HechoDetalladoDTO;
-import ar.utn.ba.vistas.models.PaginaDeHechos;
+import ar.utn.ba.vistas.dto.HechoDetalladoDTO;
+import ar.utn.ba.vistas.dto.PaginaDeHechos;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -19,7 +19,7 @@ public class HechoController {
 
     private final ServicioAgregador servicioAgregador;
 
-    @GetMapping("/hechos")
+    @GetMapping
     public String listarHechos(
             @RequestParam(name = "categoria", required = false, defaultValue = "") String categoria,
             @RequestParam(name = "provincia", required = false, defaultValue = "") String provincia,

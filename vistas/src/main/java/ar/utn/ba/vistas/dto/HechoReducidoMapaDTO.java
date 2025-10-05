@@ -1,4 +1,4 @@
-package ar.utn.ba.vistas.models;
+package ar.utn.ba.vistas.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,9 +9,11 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class HechoMultimediaDTO {
-    public enum Tipo { IMAGEN, VIDEO, AUDIO }
-    private Tipo tipo;
-    private String url;
+public class HechoReducidoMapaDTO {
+
+    private String id;
+    private String titulo;
     private String descripcion;
+    private double latitud;
+    private double longitud;
 }

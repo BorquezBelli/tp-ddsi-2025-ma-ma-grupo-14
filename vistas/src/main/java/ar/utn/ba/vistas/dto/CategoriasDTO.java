@@ -1,4 +1,4 @@
-package ar.utn.ba.vistas.models;
+package ar.utn.ba.vistas.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,6 +11,6 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CiudadesDTO {
-    private List<String> ciudades;
+public class CategoriasDTO {
+    private List<String> categorias;
 }

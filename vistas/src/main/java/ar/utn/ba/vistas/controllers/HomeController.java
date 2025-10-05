@@ -7,9 +7,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomeController {
 
-    @GetMapping("/")
+
+    @GetMapping("/home")
     public String home() {
         return "landing";
+    }
+
+    @GetMapping("/")
+    public String landing() {
+        return "redirect:/home";
     }
 
     @GetMapping("/informacion-legal")
@@ -18,12 +24,12 @@ public class HomeController {
     }
 
     @GetMapping("/crear-cuenta")
-    public String home() {
+    public String crearCuenta() {
         return "crear_cuenta";
     }
 
     @GetMapping("/iniciar-sesion")
-    public String home() {
+    public String login() {
         return "login";
     }
 
@@ -32,4 +38,13 @@ public class HomeController {
         model.addAttribute("titulo", "No encontrado");
         return "404";
     }
+
+    @GetMapping("/403")
+    public String accessDenied(Model model) {
+        model.addAttribute("titulo", "Acceso denegado");
+        model.addAttribute("mensaje", "No tiene permiso para acceder a este recurso.");
+        return "403";
+    }
+
+
 }

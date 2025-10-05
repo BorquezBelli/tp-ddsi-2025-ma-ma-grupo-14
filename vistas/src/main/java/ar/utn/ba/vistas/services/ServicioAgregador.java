@@ -1,7 +1,7 @@
 package ar.utn.ba.vistas.services;
 
 import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
-import ar.utn.ba.vistas.models.*;
+import ar.utn.ba.vistas.dto.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;

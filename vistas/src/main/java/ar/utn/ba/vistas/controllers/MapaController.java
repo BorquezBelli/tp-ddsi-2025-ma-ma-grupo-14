@@ -1,8 +1,7 @@
 package ar.utn.ba.vistas.controllers;
 
-import ar.utn.ba.vistas.models.HechoReducidoMapaDTO;
+import ar.utn.ba.vistas.dto.HechoReducidoMapaDTO;
 import ar.utn.ba.vistas.services.ServicioAgregador;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;

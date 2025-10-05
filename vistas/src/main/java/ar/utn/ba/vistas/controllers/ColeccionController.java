@@ -1,9 +1,8 @@
 package ar.utn.ba.vistas.controllers;
 
 import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
-import ar.utn.ba.vistas.models.ColeccionNavegadaDTO;
-import ar.utn.ba.vistas.models.PaginaColeccionesDTO;
-import ar.utn.ba.vistas.models.PaginaDeHechos;
+import ar.utn.ba.vistas.dto.ColeccionNavegadaDTO;
+import ar.utn.ba.vistas.dto.PaginaColeccionesDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

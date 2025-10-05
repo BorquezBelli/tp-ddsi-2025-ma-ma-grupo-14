@@ -1,6 +1,4 @@
-package ar.utn.ba.vistas.models;
-
-import ar.utn.ba.vistas.dto.SolicitudListadaDTO;
+package ar.utn.ba.vistas.dto;
 
 import java.util.List;
 
