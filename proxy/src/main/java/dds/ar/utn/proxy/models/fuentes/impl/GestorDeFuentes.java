@@ -37,7 +37,9 @@ public class GestorDeFuentes implements IGestorDeFuentes {
 
     @Override
     public List<ColeccionMetamapaDTO> buscarColeccionesActualizadasEn(String fechaActualizacion) {
-        return List.of();
+        return fuentesAvanzadas.stream()
+                .flatMap(fuente -> fuente.buscarColeccionesActualizadasEn(fechaActualizacion).stream())
+                .toList();
     }
 
     @Override

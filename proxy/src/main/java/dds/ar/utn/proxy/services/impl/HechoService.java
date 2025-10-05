@@ -71,7 +71,7 @@ public class HechoService implements IHechoService {
     public HechoOutputDTO buscarHecho(String id) {
         this.actualizarRepo();
         Hecho hecho = hechoRepository.findById(id).orElse(null);
-        if (hecho != null) {
+        if (hecho != null && hecho.getEliminado().equals(Boolean.FALSE)) {
             return conversorHechoADTO.convertirHechoADTO(hecho); //TODO ACTUALIZAR ESTE CONVERSOR, ESTA DESACTUALIZADO
         }
         return null;
