@@ -132,7 +132,7 @@ public class ServicioAgregador {
 
     public List<HechoReducidoMapaDTO> obtenerHechosReducidos(){
         return agregador.get()
-                .uri(this.url+"/api/hechos")//TODO fijarse en agregador
+                .uri(this.url+"/api/hechos")
                 .retrieve()
                 .bodyToFlux(HechoReducidoMapaDTO.class)
                 .collectList()
@@ -143,8 +143,13 @@ public class ServicioAgregador {
     public HechoDetalladoDTO obtenerHechoPorId(String id, int idFuenteProxy){
 
         return agregador.get()
-                .uri(uriBuilder -> uriBuilder.path(this.url+"/api/hechos/{id}").build(id))
-                .retrieve()//todo queda poner el query param de id fuente proxy
+                .uri(uriBuilder ->
+                        uriBuilder
+                                .path(this.url+"/api/hechos/{id}")
+                                .queryParamIfPresent("idFuenteProxy", Optional.of(idFuenteProxy)) 
+                                .build(id)
+                )
+                .retrieve()
                 .bodyToMono(HechoDetalladoDTO.class)
                 .block();
     }
