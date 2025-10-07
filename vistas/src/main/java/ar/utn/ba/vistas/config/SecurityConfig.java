@@ -31,6 +31,8 @@ public class SecurityConfig {
                                 "informacion-legal",
                                 "crear-cuenta",
                                 "iniciar-sesion",
+                                "hechos/**",
+                                "colecciones/**",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**"
