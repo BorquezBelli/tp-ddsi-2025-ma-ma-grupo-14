@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 @RestController
-@RequestMapping("/api/administrativa/colecciones")
+@RequestMapping("/api/colecciones")
 public class ColeccionControllerAdministrativo {
 
     @Autowired

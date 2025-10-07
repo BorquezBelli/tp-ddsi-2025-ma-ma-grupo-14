@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Set;
 
 @RestController
-@RequestMapping("/api/administrativa/hechos")
+@RequestMapping("/api/hechos")
 public class HechoControllerAdministrativo {
 
     @Autowired

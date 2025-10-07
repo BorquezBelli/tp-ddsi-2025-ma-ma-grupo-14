@@ -2,7 +2,7 @@ package ar.utn.ba.vistas.controllers;
 
 import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
 import ar.utn.ba.vistas.dto.ColeccionNavegadaDTO;
-import ar.utn.ba.vistas.dto.PaginaColeccionesDTO;
+import ar.utn.ba.vistas.dto.PaginaDeColeccionesDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,12 +22,12 @@ public class ColeccionController {
 
     @GetMapping
     public String listarColecciones(@RequestParam(defaultValue = "1") int pagina, Model model) {
-        PaginaColeccionesDTO paginaConColecciones = servicioAgregador.mostrarColeccionesPaginadas(pagina);
+        PaginaDeColeccionesDTO paginaDeColecciones = servicioAgregador.mostrarColeccionesPaginadas(pagina);
 
-        model.addAttribute("colecciones", paginaConColecciones.getColecciones());
+        model.addAttribute("colecciones", paginaDeColecciones.getColecciones());
         model.addAttribute("titulo", "Colecciones");
-        model.addAttribute("currentPage", paginaConColecciones.getPaginaActual());
-        model.addAttribute("totalPages", paginaConColecciones.getTotalPaginas());
+        model.addAttribute("currentPage", paginaDeColecciones.getPagina());
+        model.addAttribute("totalPages", paginaDeColecciones.getTotalPaginas());
 
         return "coleccion/mostrar_colecciones";
     }
