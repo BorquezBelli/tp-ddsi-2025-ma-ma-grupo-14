@@ -2,6 +2,9 @@ package ar.utn.ba.vistas.services;
 
 import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
 import ar.utn.ba.vistas.dto.*;
+import ar.utn.ba.vistas.services.internal.WebApiCallerService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -13,10 +16,17 @@ import java.util.Optional;
 @Service
 public class ServicioAgregador {
 
+    private static final Logger log = LoggerFactory.getLogger(ServicioAgregador.class);
     private final WebClient agregador;
+    private final String url;
+    private final WebApiCallerService webApiCallerService;
 
-    public ServicioAgregador( @Value("${agregador_port}") String url_agregador) {
-        this.agregador = WebClient.create(url_agregador);
+    public ServicioAgregador(
+            WebApiCallerService webApiCallerService,
+            @Value("${agregadorServiceUrl}") String url) {
+        this.url = url;
+        this.agregador = WebClient.builder().build();
+        this.webApiCallerService = webApiCallerService;
     }
 
     public PaginaDeHechos pedirHechos(FiltrosHechosAux filtros) {

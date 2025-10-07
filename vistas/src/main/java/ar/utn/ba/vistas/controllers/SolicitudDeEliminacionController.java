@@ -1,9 +1,20 @@
 package ar.utn.ba.vistas.controllers;
 
+import ar.utn.ba.vistas.dto.PaginaSolicitudesDTO;
+import ar.utn.ba.vistas.dto.SolicitudDTO;
+import ar.utn.ba.vistas.services.ServicioAgregador;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
 @Controller
 @RequestMapping("/solicitudes")
 @RequiredArgsConstructor
 public class SolicitudDeEliminacionController {
+
+    @Autowired
     private final ServicioAgregador servicioAgregador;
 
     @GetMapping
