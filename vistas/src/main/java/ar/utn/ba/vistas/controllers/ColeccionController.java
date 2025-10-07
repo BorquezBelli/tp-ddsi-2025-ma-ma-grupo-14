@@ -35,7 +35,7 @@ public class ColeccionController {
     @GetMapping("/navegar/{id}")
     public String navegarColeccion(
             @PathVariable String id,
-            @RequestParam(required = false) Long idFuenteProxy,
+            @RequestParam(required = false) Long idFuenteProxy, //todo tener en cuenta en la maqueta
             @RequestParam(required = false, defaultValue = "IRRESTRICTO") String modoDeNavegacion,
             @RequestParam(name = "categoria", required = false, defaultValue = "") String categoria,
             @RequestParam(name = "provincia", required = false, defaultValue = "") String provincia,

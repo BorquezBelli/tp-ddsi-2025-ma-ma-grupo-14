@@ -118,14 +118,17 @@ public class ServicioAgregador {
 
 
     public PaginaDeColeccionesDTO mostrarColeccionesPaginadas(int pagina){
-        return null;
+        return agregador.get()
+                .uri(this.url+"/api/colecciones")
+                .retrieve()
+                .bodyToMono(PaginaDeColeccionesDTO.class)
+                .block();
     }
 
-    public List<ColeccionListadaDTO> listarColecciones() {
+
+    public SolicitudDTO buscarSolicitud(Long idSolicitud){
         return null;
     }
-
-    public SolicitudDTO buscarSolicitud(Long idSolicitud){return null;}
 
     public List<HechoReducidoMapaDTO> obtenerHechosReducidos(){
         return agregador.get()
