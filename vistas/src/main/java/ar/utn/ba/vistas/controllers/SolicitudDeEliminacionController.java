@@ -5,6 +5,7 @@ import ar.utn.ba.vistas.dto.SolicitudDTO;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -35,14 +36,19 @@ public class SolicitudDeEliminacionController {
         SolicitudDTO solicitud = servicioAgregador.pedirSolicitud(id);
 
         model.addAttribute("titulo", "Solicitudes de Eliminacion");
-        model.addAttribute("solicitud","solicitud");
+        model.addAttribute("solicitud",solicitud);
 
         return "solicitudDeEliminacion/mostrar_solicitud";
     }
 
     @PutMapping("/{id}/evaluar")
-    public String evaluarSolicitud(@PathVariable Long id, @RequestParam Boolean evaluacion, Model model) {
-        servicioAgregador.evaluarSolicitud(id, evaluacion);
+    public String evaluarSolicitud(@PathVariable Long id, @RequestParam Boolean evaluacion, Authentication authentication , Model model) {
+
+
+        SolicitudDTO solicitud= servicioAgregador.evaluarSolicitud(id, evaluacion, authentication.getName());
+
+        model.addAttribute("titulo", "Solicitudes de Eliminacion");
+        model.addAttribute("solicitud",solicitud);
         return "redirect:/solicitudDeEliminacion/mostrar_solicitudes";
     }
 }

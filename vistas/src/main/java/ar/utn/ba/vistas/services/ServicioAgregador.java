@@ -164,26 +164,34 @@ public class ServicioAgregador {
         return webApiCallerService.get(uri, PaginaDeSolicitudesDTO.class); //peticion autenticada
     }
 
-    public void evaluarSolicitud(Long id, Boolean evaluacion){
+    public SolicitudDTO evaluarSolicitud(Long id, Boolean evaluacion, String nombreEvaluador){
 
-        SolicitudDT
+        EvaluacionDeHechoDTO evaluacionDeHechoDTO = new EvaluacionDeHechoDTO();
+        evaluacionDeHechoDTO.setEvaluacion(evaluacion);
+        evaluacionDeHechoDTO.setNombreEvaluador(nombreEvaluador);
 
         String uri = UriComponentsBuilder.fromUriString(url)
-                .path(this.url+"/api/solicitudesDeEliminacion/")
-                .queryParamIfPresent("idFuenteProxy", Optional.of(idFuenteProxy))
+                .path("/api/solicitudesDeEliminacion/"+id)
                 .build()
                 .toUriString(); // Convertir a String
-        return; ////peticion autenticada
 
-        SolicitudDTO response = webApiCallerService.put(, alumnoDTO, AlumnoDTO.class);
+        SolicitudDTO response = webApiCallerService.put(uri, evaluacionDeHechoDTO, SolicitudDTO.class);
+
         if (response == null) {
-            throw new RuntimeException("Error al actualizar alumno en el servicio externo");
+            throw new RuntimeException("Error al evaluar solicitud de eliminación");
         }
+
         return response;
-        return webApiCallerService.get(uri, PaginaDeSolicitudesDTO.class);
+
     }
 
-    public SolicitudDTO pedirSolicitud(Long idSolicitud){
-        return null;
+    public SolicitudDTO pedirSolicitud(Long id){
+
+        String uri = UriComponentsBuilder.fromUriString(url)
+                .path("/api/solicitudesDeEliminacion/"+id)
+                .build()
+                .toUriString(); // Convertir a String
+
+        return webApiCallerService.get(uri, SolicitudDTO.class);
     }
 }
