@@ -155,7 +155,7 @@ public class ServicioAgregador {
     public PaginaDeSolicitudesDTO mostrarSolicitudesPaginadas(int pagina){
 
         String uri = UriComponentsBuilder.fromUriString(url)
-                .path(this.url+"/api/solicitudesDeEliminacion/")
+                .path(this.url+"/api/solicitudesDeEliminacion")
                 .queryParam("page", pagina) // page es un int, no necesita Optional
                 .build()
                 .toUriString(); // Convertir a String
@@ -166,12 +166,21 @@ public class ServicioAgregador {
 
     public void evaluarSolicitud(Long id, Boolean evaluacion){
 
+        SolicitudDT
+
         String uri = UriComponentsBuilder.fromUriString(url)
                 .path(this.url+"/api/solicitudesDeEliminacion/")
                 .queryParamIfPresent("idFuenteProxy", Optional.of(idFuenteProxy))
                 .build()
                 .toUriString(); // Convertir a String
         return; ////peticion autenticada
+
+        SolicitudDTO response = webApiCallerService.put(, alumnoDTO, AlumnoDTO.class);
+        if (response == null) {
+            throw new RuntimeException("Error al actualizar alumno en el servicio externo");
+        }
+        return response;
+        return webApiCallerService.get(uri, PaginaDeSolicitudesDTO.class);
     }
 
     public SolicitudDTO pedirSolicitud(Long idSolicitud){

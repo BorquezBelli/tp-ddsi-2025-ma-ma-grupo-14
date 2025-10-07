@@ -1,5 +1,6 @@
 package dds.ar.utn.agregador.controllers;
 
+import dds.ar.utn.agregador.models.dto.inputs.EvaluacionDeHechoDTO;
 import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.MostrarSolicitudOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.PaginaSolicitudesDTO;
@@ -40,8 +41,8 @@ public class SolicitudDeEliminacionControllerAdministrativo {
     }
 
     @PutMapping("/{id}")
-    public void evaluar(@PathVariable Long id, @RequestBody Boolean evaluacion,@RequestBody String nombreEvaluador) {
-        solicitudDeEliminacionService.evaluar(id, evaluacion,nombreEvaluador);
+    public void evaluar(@PathVariable Long id, @RequestBody EvaluacionDeHechoDTO evaluacionDeHechoDTO) {
+        solicitudDeEliminacionService.evaluar(id,evaluacionDeHechoDTO.getEvaluacion(),evaluacionDeHechoDTO.getNombreEvaluador());
     }
 
     @GetMapping("/{id}")
