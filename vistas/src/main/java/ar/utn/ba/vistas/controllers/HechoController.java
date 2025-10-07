@@ -83,7 +83,7 @@ public class HechoController {
     public String mostrarHecho(@PathVariable String id,
                                @RequestParam(name = "idFuenteProxy", required = false) int idFuenteProxy, //todo tener en cuenta en la maqueta
                                Model model) {
-        HechoDetalladoDTO hecho = servicioAgregador.obtenerHechoPorId(id,idFuenteProxy);
+        HechoDetalladoDTO hecho = servicioAgregador.pedirHechoPorId(id,idFuenteProxy);
         if(hecho == null){
             model.addAttribute("titulo", "Hecho no encontrado");
             return "base"; //TODO hacer una pagina de 404

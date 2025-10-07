@@ -1,6 +1,6 @@
 package ar.utn.ba.vistas.controllers;
 
-import ar.utn.ba.vistas.dto.PaginaSolicitudesDTO;
+import ar.utn.ba.vistas.dto.PaginaDeSolicitudesDTO;
 import ar.utn.ba.vistas.dto.SolicitudDTO;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import lombok.RequiredArgsConstructor;
@@ -19,19 +19,20 @@ public class SolicitudDeEliminacionController {
 
     @GetMapping
     public String listarSolicitudes(@RequestParam(defaultValue = "1") int pagina, Model model){
-        PaginaSolicitudesDTO paginaConSolicitudes = servicioAgregador.mostrarSolicitudesPaginadas(pagina);
 
-        model.addAttribute("solicitudes", paginaConSolicitudes.getSolicitudes());
+        PaginaDeSolicitudesDTO paginaDeSolicitudes = servicioAgregador.mostrarSolicitudesPaginadas(pagina);
+
+        model.addAttribute("solicitudes", paginaDeSolicitudes.getSolicitudes());
         model.addAttribute("titulo", "Solicitudes de Eliminacion");
-        model.addAttribute("currentPage", paginaConColecciones.getPaginaActual());
-        model.addAttribute("totalPages", paginaConColecciones.getTotalPaginas());
+        model.addAttribute("currentPage", paginaDeSolicitudes.getPagina());
+        model.addAttribute("totalPages", paginaDeSolicitudes.getTotalPaginas());
 
         return "solicitudDeEliminacion/mostrar_solicitudes";
     }
 
     @GetMapping("/{id}")
     public String abrirSolicitud(@PathVariable Long id, Model model){
-        SolicitudDTO solicitud = servicioAgregador.buscarSolicitud(id);
+        SolicitudDTO solicitud = servicioAgregador.pedirSolicitud(id);
 
         model.addAttribute("titulo", "Solicitudes de Eliminacion");
         model.addAttribute("solicitud","solicitud");

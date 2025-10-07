@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -126,10 +127,6 @@ public class ServicioAgregador {
     }
 
 
-    public SolicitudDTO buscarSolicitud(Long idSolicitud){
-        return null;
-    }
-
     public List<HechoReducidoMapaDTO> obtenerHechosReducidos(){
         return agregador.get()
                 .uri(this.url+"/api/hechos")
@@ -140,17 +137,44 @@ public class ServicioAgregador {
                 .block();
     }
 
-    public HechoDetalladoDTO obtenerHechoPorId(String id, int idFuenteProxy){
+    public HechoDetalladoDTO pedirHechoPorId(String id, int idFuenteProxy){
 
         return agregador.get()
                 .uri(uriBuilder ->
                         uriBuilder
                                 .path(this.url+"/api/hechos/{id}")
-                                .queryParamIfPresent("idFuenteProxy", Optional.of(idFuenteProxy)) 
+                                .queryParamIfPresent("idFuenteProxy", Optional.of(idFuenteProxy))
                                 .build(id)
                 )
                 .retrieve()
                 .bodyToMono(HechoDetalladoDTO.class)
                 .block();
+    }
+
+
+    public PaginaDeSolicitudesDTO mostrarSolicitudesPaginadas(int pagina){
+
+        String uri = UriComponentsBuilder.fromUriString(url)
+                .path(this.url+"/api/solicitudesDeEliminacion/")
+                .queryParam("page", pagina) // page es un int, no necesita Optional
+                .build()
+                .toUriString(); // Convertir a String
+
+
+        return webApiCallerService.get(uri, PaginaDeSolicitudesDTO.class); //peticion autenticada
+    }
+
+    public void evaluarSolicitud(Long id, Boolean evaluacion){
+
+        String uri = UriComponentsBuilder.fromUriString(url)
+                .path(this.url+"/api/solicitudesDeEliminacion/")
+                .queryParamIfPresent("idFuenteProxy", Optional.of(idFuenteProxy))
+                .build()
+                .toUriString(); // Convertir a String
+        return; ////peticion autenticada
+    }
+
+    public SolicitudDTO pedirSolicitud(Long idSolicitud){
+        return null;
     }
 }
