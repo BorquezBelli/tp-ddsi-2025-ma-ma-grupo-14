@@ -11,18 +11,16 @@
                 <div class="card-body">
                   <p th:text="${coleccion.descripcion}">Descripcion</p>
                 </div>
-
-                  <div sec:authorize="hasAuthority('ADMIN')" class="d-flex justify-content-center gap-2 mt-3">
-                      <a th:href="link a editar coleccion" class="btn btn-warning btn-sm">
+                  <div sec:authorize="hasAuthority('ADMIN')" th:if="${coleccion.idDeProxy} == null" class="d-flex justify-content-center gap-2 mt-3">
+                      <a th:href="/colecciones/editar/{id}(id=${coleccion.id})}" class="btn btn-warning btn-sm">
                           <i class="fas fa-edit me-1"></i>️🖉
                       </a>
-                      <form th:action="endpoint de eliminar coleccion de tal id" method="post" onsubmit="return confirm('¿Seguro que quieres eliminar esta colección?');">
+                      <form th:action="/colecciones/eliminar/{id}(id=${coleccion.id})}" method="post" onsubmit="return confirm('¿Seguro que quieres eliminar esta colección?');">
                           <button type="submit" class="btn btn-danger btn-sm">
                               <i class="fas fa-times me-1"></i>❌
                           </button>
                       </form>
                   </div>
-
               </div>
             </a>
         </div>
