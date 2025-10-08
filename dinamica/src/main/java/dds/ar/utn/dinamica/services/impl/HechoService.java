@@ -105,7 +105,6 @@ public class HechoService implements IHechoService {
         Hecho hecho = buscarPorIdInterno(id);
         hecho.setActivo(false); //marcar como eliminado no se considera una modificación de informacion
         this.hechoRepository.save(hecho);
-
     }
 
     @Override
@@ -123,7 +122,7 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO update(Long id, HechoInputDTO dto) {
-        Hecho hecho = buscarPorIdInterno(id/*hechoInputDTO.getId()*/);
+        Hecho hecho = buscarPorIdInterno(id);
 
         if (dto.getIdContribuyente() == null) {
             throw new IllegalArgumentException("Contribuyente ANONIMO no puede editar un hecho");
