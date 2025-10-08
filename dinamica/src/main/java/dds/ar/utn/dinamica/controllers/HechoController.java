@@ -60,4 +60,5 @@ public class HechoController {
     @PatchMapping("/modificar/{id}")
     public HechoOutputDTO update(@PathVariable Long id, @RequestBody HechoInputDTO hechoInputDTO) {
         return hechoService.update(id, hechoInputDTO);
+    }
 }

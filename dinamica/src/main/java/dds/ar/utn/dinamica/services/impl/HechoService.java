@@ -6,9 +6,7 @@ import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
 import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.dinamica.models.dtos.MultimediaDTO;
-import dds.ar.utn.dinamica.models.entities.ContenidoMultimedia;
-import dds.ar.utn.dinamica.models.entities.EstadoHecho;
-import dds.ar.utn.dinamica.models.entities.Hecho;
+import dds.ar.utn.dinamica.models.entities.*;
 import dds.ar.utn.dinamica.models.repositories.ICategoriaRepository;
 import dds.ar.utn.dinamica.models.repositories.IContribuyenteRepository;
 import dds.ar.utn.dinamica.models.repositories.IHechoRepository;
@@ -54,7 +52,7 @@ public class HechoService implements IHechoService {
     public List<HechoOutputExternalDTO> findAllAgregador() {
         return this.hechoRepository.findAll()
                 .stream()
-                .filter(hecho -> !hecho.getActivo())
+                .filter(hecho -> Boolean.FALSE.equals(hecho.getActivo()))
                 .map(this::hechoOutputExternalDTO)
                 .toList();
     }
@@ -63,8 +61,8 @@ public class HechoService implements IHechoService {
     public List<HechoOutputExternalDTO> findAllAgregadorModificados() {
         List<Hecho> hechosModificados = this.hechoRepository.findAll()
                 .stream()
-                .filter(hecho -> !hecho.getActivo())
-                .filter(Hecho::getModificado)
+                .filter(h -> Boolean.FALSE.equals(h.getActivo()))
+                .filter(h -> Boolean.TRUE.equals(h.getModificado()))
                 .toList();
 
         hechosModificados.forEach(hecho -> {
@@ -77,13 +75,27 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public HechoOutputDTO create(HechoInputDTO hechoInputDTO) {
-        Hecho hecho = this.hechoFromInputDTO(hechoInputDTO);
+    public HechoOutputDTO create(HechoInputDTO dto) {
+        Hecho hecho = new Hecho();
+        this.hechoFromInputDTO(hecho, dto);
+
         hecho.setFechaCreacion(LocalDate.now());
         hecho.setFechaModificacion(LocalDateTime.now());
         //Si la persona es anonima lleva estado EN_REVISION y si esta registrada se aprueba directamente?
         hecho.setEstado(EstadoHecho.EN_REVISION);
-        hecho.setIdContribuyente(hechoInputDTO.getIdContribuyente());
+
+        if (dto.getIdContribuyente() != null) {
+            Contribuyente c = contribuyenteRepository.findById(dto.getIdContribuyente())
+                    .orElseThrow(() -> new IllegalArgumentException("Contribuyente con ID: " + dto.getIdContribuyente() + " no encontrado"));
+            hecho.setContribuyente(c);
+        } else {
+            hecho.setContribuyente(null); //es anonimo
+        }
+
+        //Seteo de atributos persistentes
+        hecho.setActivo(true);
+        hecho.setModificado(false);
+
         this.hechoRepository.save(hecho);
         return this.hechoOutputDTO(hecho);
     }
@@ -110,18 +122,31 @@ public class HechoService implements IHechoService {
     private Integer diasEdicionHechos;
 
     @Override
-    public HechoOutputDTO update(Long id, HechoInputDTO hechoInputDTO) {
+    public HechoOutputDTO update(Long id, HechoInputDTO dto) {
         Hecho hecho = buscarPorIdInterno(id/*hechoInputDTO.getId()*/);
-        if (hechoInputDTO.getIdContribuyente() == null) {
+
+        if (dto.getIdContribuyente() == null) {
             throw new IllegalArgumentException("Contribuyente ANONIMO no puede editar un hecho");
         }
-        if (!hecho.getContribuyente().getId().equals(hechoInputDTO.getIdContribuyente())) {
+
+        if (hecho.getContribuyente() == null) {
+            throw new IllegalArgumentException("Un hecho anónimo no puede ser editado");
+        }
+
+        if (!hecho.getContribuyente().getId().equals(dto.getIdContribuyente())) {
             throw new IllegalArgumentException("Son distintos contribuyentes");
         }
+
         if (hecho.getFechaCreacion().plusDays(diasEdicionHechos).isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("No se puede modificar un hecho creado hace mas de una semana");
         }
+
+        hechoFromInputDTO(hecho, dto);
+        hecho.setFechaModificacion(LocalDateTime.now());
+        hecho.setModificado(true);
+
         this.hechoRepository.save(hecho);
+
         return this.hechoOutputDTO(hecho);
     }
     /* AUXILIAR METHODS */
@@ -146,7 +171,7 @@ public class HechoService implements IHechoService {
                         contenidoDTO.setTipo(contenido.getTipo());
                         contenidoDTO.setPath(contenido.getPath());
                         contenidoDTO.setNombre(contenido.getNombre());
-                        contenidoDTO.setIdHecho(contenido.getId());
+                        contenidoDTO.setIdHecho(hecho.getId());
                         return contenidoDTO;
                     }).toList()
             );
@@ -156,6 +181,7 @@ public class HechoService implements IHechoService {
 
     private HechoOutputExternalDTO hechoOutputExternalDTO(Hecho hecho){
         HechoOutputExternalDTO dto = new HechoOutputExternalDTO();
+
         dto.setId(hecho.getId().toString());
         dto.setTitulo(hecho.getTitulo());
         dto.setDescripcion(hecho.getDescripcion());
@@ -164,8 +190,16 @@ public class HechoService implements IHechoService {
         dto.setLongitud(hecho.getUbicacion().getLongitud());
         dto.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
         dto.setFechaReporte(hecho.getFechaCreacion().toString());
-        dto.setTipoContenidoMultimedia(hecho.getContenidoMultimedia().get(0).getTipo()); //TODO: le paso el 1ro, pero hay q cambiarlo
-        dto.setPath(hecho.getContenidoMultimedia().get(0).getPath());
+
+        //TODO: le paso el 1ro, pero hay q cambiarlo
+        if (hecho.getContenidoMultimedia() != null && !hecho.getContenidoMultimedia().isEmpty()) {
+            dto.setTipoContenidoMultimedia(hecho.getContenidoMultimedia().get(0).getTipo());
+            dto.setPath(hecho.getContenidoMultimedia().get(0).getPath());
+        } else {
+            dto.setTipoContenidoMultimedia(null);
+            dto.setPath(null);
+        }
+
         dto.setTipoDeOrigen("CONTRIBUYENTE");
         dto.setContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getNombre() : "ANONIMO");
         /*
@@ -178,27 +212,37 @@ public class HechoService implements IHechoService {
         return dto;
     }
 
-    private Hecho hechoFromInputDTO(HechoInputDTO hechoInputDTO) {
-        Hecho hecho = new Hecho();
+    private Hecho hechoFromInputDTO(Hecho hecho, HechoInputDTO hechoInputDTO) {
+
         hecho.setTitulo(hechoInputDTO.getTitulo());
         hecho.setDescripcion(hechoInputDTO.getDescripcion());
-        hecho.setCategoria(this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria()));
-        hecho.getUbicacion().setLatitud(hechoInputDTO.getLatitud());
-        hecho.getUbicacion().setLongitud(hechoInputDTO.getLongitud());
-        if(hechoInputDTO.getContenidoMultimedia() != null) {
-            hecho.setContenidoMultimedia(
-                    hechoInputDTO.getContenidoMultimedia().stream()
-                            .map(contenidoDTO -> {
-                                ContenidoMultimedia contenido = new ContenidoMultimedia();
-                                contenido.setId(contenidoDTO.getId());
-                                contenido.setTipo(contenidoDTO.getTipo());
-                                contenido.setPath(contenidoDTO.getPath());
-                                contenido.setNombre(contenidoDTO.getNombre());
-                                return contenido;
-                            }).toList()
-            );
+
+        Categoria categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria());
+        if (categoria == null) {
+            throw new IllegalArgumentException("Categoría inexistente: " + hechoInputDTO.getCategoria());
         }
-        hecho.setEstado(EstadoHecho.EN_REVISION);
+        hecho.setCategoria(categoria);
+
+        Ubicacion ubicacion = new Ubicacion();
+        ubicacion.setLatitud(hechoInputDTO.getLatitud());
+        ubicacion.setLongitud(hechoInputDTO.getLongitud());
+        hecho.setUbicacion(ubicacion);
+
+        hecho.getContenidoMultimedia().clear();
+        if (hechoInputDTO.getContenidoMultimedia() != null) {
+            hechoInputDTO.getContenidoMultimedia().forEach(md -> {
+                ContenidoMultimedia cm = new ContenidoMultimedia();
+                cm.setId(md.getId());
+                cm.setTipo(md.getTipo());
+                cm.setPath(md.getPath());
+                cm.setNombre(md.getNombre());
+                cm.setHecho(hecho); // back-reference: lado dueño
+                hecho.getContenidoMultimedia().add(cm);
+            });
+        }
+
+        hecho.setFechaAcontecimiento(hechoInputDTO.getFechaAcontecimiento());
+
         return hecho;
     }
 
@@ -215,8 +259,12 @@ public class HechoService implements IHechoService {
         hecho.setTitulo(comparacionHechoDTO.getTitulo());
         hecho.setDescripcion(comparacionHechoDTO.getDescripcion());
         hecho.setCategoria(this.categoriaRepository.findByNombre(comparacionHechoDTO.getCategoria()));
-        hecho.getUbicacion().setLatitud(comparacionHechoDTO.getLatitud());
-        hecho.getUbicacion().setLongitud(comparacionHechoDTO.getLongitud());
+
+        Ubicacion ubicacion = new Ubicacion();
+        ubicacion.setLatitud(comparacionHechoDTO.getLatitud());
+        ubicacion.setLongitud(comparacionHechoDTO.getLongitud());
+        hecho.setUbicacion(ubicacion);
+
         hecho.setFechaAcontecimiento(LocalDateTime.parse(comparacionHechoDTO.getFechaDeAcontecimiento())); //TODO: ponerse de acuerdo con el formato de fecha
         return hecho;
     }

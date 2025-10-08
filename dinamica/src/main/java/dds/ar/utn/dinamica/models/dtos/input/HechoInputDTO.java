@@ -3,6 +3,9 @@ package dds.ar.utn.dinamica.models.dtos.input;
 import dds.ar.utn.dinamica.models.dtos.MultimediaDTO;
 import lombok.Data;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -16,4 +19,5 @@ public class HechoInputDTO {
     private List<MultimediaDTO> contenidoMultimedia;
     private Long idContribuyente; //si es null, es anonimo
     private Boolean eliminado;
+    private LocalDateTime fechaAcontecimiento;
 }
