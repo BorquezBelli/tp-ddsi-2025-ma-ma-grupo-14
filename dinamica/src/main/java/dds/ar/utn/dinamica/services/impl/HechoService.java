@@ -110,8 +110,8 @@ public class HechoService implements IHechoService {
     private Integer diasEdicionHechos;
 
     @Override
-    public HechoOutputDTO update(HechoInputDTO hechoInputDTO) {
-        Hecho hecho = buscarPorIdInterno(hechoInputDTO.getId());
+    public HechoOutputDTO update(Long id, HechoInputDTO hechoInputDTO) {
+        Hecho hecho = buscarPorIdInterno(id/*hechoInputDTO.getId()*/);
         if (hechoInputDTO.getIdContribuyente() == null) {
             throw new IllegalArgumentException("Contribuyente ANONIMO no puede editar un hecho");
         }
