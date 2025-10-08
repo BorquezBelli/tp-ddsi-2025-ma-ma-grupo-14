@@ -1,20 +1,33 @@
 <html th:replace="~{layout/base ::html}">
 <body>
 <main th:fragment="contenido" >
-  <divclass="container">
+  <div class="container">
 
     <div class="row justify-content-center">
-      <div class="col-12 col-md-6 col-lg-4 mb-4"  th:each="coleccion : ${colecciones}">
-        <a class="link" th:href="@{/colecciones/{id}/hechos(id=${coleccion.id})}" style="text-decoration:none;">
-          <div class="card h-100 text-center shadow-sm" style="background-color:#a1bdfc">
-            <h2 class="card-title py-3 rounded text-white bg-primary m-0" th:text="${coleccion.titulo}">Titulo</h2>
-            <div class="card-body">
-              <p th:text="${coleccion.descripcion}">Descripcion</p>
-            </div>
-          </div>
-        </a>
-      </div>
+<div class="col-12 col-md-6 col-lg-4 mb-4"  th:each="coleccion : ${colecciones}">
+<a class="link" th:href="@{/colecciones/{id}/hechos(id=${coleccion.id})}" style="text-decoration:none;">
+  <div class="card h-100 text-center shadow-sm" style="background-color:#a1bdfc">
+    <h2 class="card-title py-3 rounded text-white bg-primary m-0" th:text="${coleccion.titulo}">Titulo</h2>
+    <div class="card-body">
+      <p th:text="${coleccion.descripcion}">Descripcion</p>
     </div>
+
+      <div sec:authorize="hasAuthority('ADMIN')" class="d-flex justify-content-center gap-2 mt-3">
+          <a th:href="link a editar coleccion" class="btn btn-warning btn-sm">
+              <i class="fas fa-edit me-1"></i>️🖉
+          </a>
+          <form th:action="endpoint de eliminar coleccion de tal id" method="post" onsubmit="return confirm('¿Seguro que quieres eliminar esta colección?');">
+              <button type="submit" class="btn btn-danger btn-sm">
+                  <i class="fas fa-times me-1"></i>❌
+              </button>
+          </form>
+      </div>
+
+  </div>
+</a>
+</div>
+    </div>
+
 
     <ul th:if="${totalPages > 1}" class="pagination justify-content-center mt-4">
 
