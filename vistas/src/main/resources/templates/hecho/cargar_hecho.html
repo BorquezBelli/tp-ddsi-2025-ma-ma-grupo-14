@@ -1,54 +1,74 @@
 <html th:replace="~{layout/base ::html}">
-<div class="container">
-    <div class="row">
-        <div class="col">
-            <h1 class="titulo-principal poppins-regular pt-3 ">Cargar Hecho</h1>
-        </div>
-    </div>
-    <div class="row align-items-center">
-        <div class="col">
-            <img src="../../static/multimedia/subir-archivo.svg" alt="Persona subiendo archivo para otra" class="img-fluid">
-        </div>
-        <div class="col-6 contenedor-card">
-            <div class="row">
-                <!-- Cambiar por form -->
-            <div class="col-5">
-                <div class="row">
-                    <p class="campos"><i class="bi bi-fonts"></i> Titulo<input class="form-control" type="text" placeholder="Ingrese..."></p>
-                </div>
-                <div class="row">
-                    <p class="campos"><i class="bi bi-geo-alt-fill"></i> Ubicacion<input class="form-control" type="text" placeholder="Ingrese..."></p>
-                </div>
-                <div class="row">
-                    <p class="campos"><i class="bi bi-calendar3"></i> Fecha del acontecimiento<input class="form-control" type="text" placeholder="Ingrese..."></p>
-                </div>
-                <div class="row">
-                    <p class="campos"><i class="bi bi-tag-fill"></i> Categoria<input class="form-control" type="text" placeholder="Ingrese...">
-                    </p>
-                </div>
-            </div>
-            <div class="col-2"><p></p>
-            </div>
-            <div class="col-5">
-                <div class="form-group">
-                    <label for="exampleFormControlTextarea1" class="campos"><i class="bi bi-info-circle-fill"></i> Descripcion</label>
-                    <textarea class="form-control" id="exampleFormControlTextarea1" rows="10"></textarea>
-                </div>
-            </div>
+<div class="container my-5">
+    <h1 class="mb-0 text-center"> Cargar Hecho</h1>
 
-            </div>
+    <div class="row g-4 justify-content-center align-items-center" style="min-height: 500px">
 
+        <div class="col-12 col-md-6 col-lg-4 d-flex align-items-center justify-content-center">
+            <img src="imagenes/subir-archivo.svg" alt="Persona subiendo archivo para otra" class="img-fluid">
         </div>
 
+        <div class="col-12 col-md-6 col-lg-6 d-flex align-items-center justify-content-center">
+            <div class="w-100">
+                <form action="">
+                    <div class="row justify-content-center align-items-center" style="min-height: 400px;">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="titulo" class="form-label">
+                                    <i class="bi bi-fonts"></i>
+                                    Titulo <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="titulo" name="titulo" required>
+                            </div>
 
-        <div class="col">
-            <div class="row">
-            </div>
-            <div class="row">
-                <button type="button" class="btn btn-primary btn-lg"><p class="textoBoton"><i class="bi bi-file-earmark-image me-2 text-light"></i> Cargar Archivos</p></button><p class="text-center">7 archivos cargados</p>
-                <button type="button" class="btn btn-primary btn-lg"><p class="textoBoton">Subir</p></button>
+                            <div class="mb-3">
+                                <label for="ubicacion" class="form-label">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                    Ubicacion <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="ubicacion" name="ubicacion" placeholder="Calle falsa 123" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="fecha" class="form-label">
+                                    <i class="bi bi-calendar3"></i>
+                                    Fecha de acontecimiento <span class="text-danger">*</span>
+                                </label>
+                                <input type="date" class="form-control" id="fecha" name="fecha" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="categoria" class="form-label">
+                                    <i class="bi bi-tag-fill"></i>
+                                    Categoria <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="categoria" name="categoria" placeholder="Incendio forestal" required>
+                            </div>
+
+
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="descripcion" class="form-label">
+                                    <i class="bi bi-info-circle-fill"></i>
+                                    Descripcion <span class="text-danger">*</span>
+                                </label>
+                                <textarea class="form-control" id="descripcion" name="descripcion" placeholder="Ingrese la descripción" rows="12" ></textarea>
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
             </div>
         </div>
+
+        <div class="d-grid gap-2 col-12 col-lg-2 mx-auto">
+            <button type="button" class="btn btn-primary"><i class="bi bi-file-earmark-image me-2 text-light"></i>Cargar Archivos</button>
+            <p class="text-center">2 archivos cargados</p>
+            <button type="submit" class="btn btn-primary">Subir</button>
+        </div>
+
 
     </div>
     <p class="text-center">Estas cargando un hecho como anonimo. Inicia sesion para que puedas modificarlo.</p>
