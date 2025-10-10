@@ -120,12 +120,14 @@ public class ServicioAgregador {
 
     public PaginaDeColeccionesDTO mostrarColeccionesPaginadas(int pagina){
         return agregador.get()
-                .uri(this.url+"/api/colecciones")
+                .uri(uriBuilder -> uriBuilder
+                        .path(this.url+"/api/colecciones")
+                        .queryParam("pagina", pagina)
+                        .build())
                 .retrieve()
                 .bodyToMono(PaginaDeColeccionesDTO.class)
                 .block();
     }
-
 
     public List<HechoReducidoMapaDTO> obtenerHechosReducidos(){
         return agregador.get()

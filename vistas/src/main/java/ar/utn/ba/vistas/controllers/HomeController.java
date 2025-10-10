@@ -7,9 +7,22 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomeController {
 
+    private final ServicioAgregador servicioAgregador;
 
     @GetMapping("/home")
     public String home() {
+        FiltrosHechosAux filtros = new FiltrosHechosAux();
+        filtros.setPage(0);
+        PaginaDeHechos paginaHechos = servicioAgregador.pedirHechos(filtros);
+        PaginaDeColeccionesDTO paginaColecciones = servicioAgregador.mostrarColeccionesPaginadas(0);
+        //primera pagina en ambos era 0... no?
+
+        List<HechoListadoDTO> hechosDestacados = paginaHechos.getHechos();
+        List<ColeccionListadaDTO> coleccionesDestacadas = paginaColecciones.getColecciones();
+
+        model.addAttribute("hechosDestacados", hechosDestacados);
+        model.addAttribute("coleccionesDestacadas", coleccionesDestacadas);
+
         return "landing";
     }
 
