@@ -53,18 +53,22 @@ public class CustomAuthProvider implements AuthenticationProvider {
             request.getSession().setAttribute("refreshToken", authResponse.getRefreshToken());
             request.getSession().setAttribute("username", username);
 
-            log.info("Buscando roles del usuario");
-            RolesDTO roles = externalAuthService.getRoles(authResponse.getAccessToken());
+
+            //log.info("Buscando roles del usuario");
+            //RolesDTO roles = externalAuthService.getRoles(authResponse.getAccessToken());
+            // todo obtener roles de los claims
 
             log.info("Cargando roles del usuario en sesión");
 
-            request.getSession().setAttribute("roles", roles.getRoles());
+           // request.getSession().setAttribute("roles", roles.getRoles());
+            //todo descomentar cuando este el todo de la linea 59
 
             List<GrantedAuthority> authorities = new ArrayList<>();
 
-            roles.getRoles().forEach(rol -> {
-                authorities.add(new SimpleGrantedAuthority("ROLE_" +rol.name()));
-            });
+            //roles.getRoles().forEach(rol -> {
+            //    authorities.add(new SimpleGrantedAuthority("ROLE_" +rol.name()));
+            //});
+            //todo descomentar cuando este el todo de la linea 59
 
             return new UsernamePasswordAuthenticationToken(username, password, authorities);
 

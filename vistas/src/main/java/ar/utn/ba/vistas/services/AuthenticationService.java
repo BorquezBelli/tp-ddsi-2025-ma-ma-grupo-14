@@ -62,18 +62,5 @@ public class AuthenticationService {
         }
     }
 
-    public RolesDTO getRoles(String accessToken) {
-        try {
-            RolesDTO response = webApiCallerService.getWithAuth(
-                    authServiceUrl + "/auth/user/roles",
-                    accessToken,
-                    RolesDTO.class
-            );
-            return response;
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            throw new RuntimeException("Error al obtener roles y permisos: " + e.getMessage(), e);
-        }
-    }
 
 }
