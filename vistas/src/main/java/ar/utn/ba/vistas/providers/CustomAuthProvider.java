@@ -62,6 +62,8 @@ public class CustomAuthProvider implements AuthenticationProvider {
 
            // request.getSession().setAttribute("roles", roles.getRoles());
             //todo descomentar cuando este el todo de la linea 59
+            // podría no meter los roles tambien en la sesion, pero para para no modificar tanto codigo
+            // de ezequiel los dejo ahi y listo, sabemos que también los tenemos en el token
 
             List<GrantedAuthority> authorities = new ArrayList<>();
 
@@ -69,6 +71,8 @@ public class CustomAuthProvider implements AuthenticationProvider {
             //    authorities.add(new SimpleGrantedAuthority("ROLE_" +rol.name()));
             //});
             //todo descomentar cuando este el todo de la linea 59
+            // podría no meter los roles tambien en la sesion, pero para para no modificar tanto codigo
+            // de ezequiel los dejo ahi y listo, sabemos que también los tenemos en el token
 
             return new UsernamePasswordAuthenticationToken(username, password, authorities);
 
