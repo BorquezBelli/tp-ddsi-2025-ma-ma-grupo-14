@@ -18,7 +18,7 @@
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-12 col-lg-4 mb-4" th:each="solicitud : ${solicitudes}">
-                <a class="link" th:href="@{/solicitudesDeEliminacion/{id}(id=${solicitud.idDeSolicitud})}" style="text-decoration:none;">
+                <a class="link" th:href="@{/solicitudes/{id}(id=${solicitud.idDeSolicitud})}" style="text-decoration:none;">
                     <div class="card h-100 text-center shadow-sm" style="background-color:#a1bdfc">
                         <h2 class="card-title py-3 rounded text-white bg-primary m-0" th:text="'Solicitud: ' + ${solicitud.idDeSolicitud}">Solicitud: ID</h2>
                         <div class="card-body">
