@@ -1,7 +1,6 @@
 package ar.utn.ba.vistas.services;
 
 import ar.utn.ba.vistas.dto.auth.AuthResponseDTO;
-import ar.utn.ba.vistas.dto.auth.RolesDTO;
 import ar.utn.ba.vistas.services.internal.WebApiCallerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

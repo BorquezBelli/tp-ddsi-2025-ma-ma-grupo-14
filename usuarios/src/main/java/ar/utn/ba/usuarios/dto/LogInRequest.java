@@ -1,18 +1,16 @@
-package ar.utn.ba.vistas.dto.auth;
-
+package ar.utn.ba.usuarios.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import java.util.List;
-import ar.utn.ba.vistas.dto.auth.Rol;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class RolesDTO {
+public class LogInRequest {
     private String username;
-    private List<Rol> roles;
+    private String password;
 }
+

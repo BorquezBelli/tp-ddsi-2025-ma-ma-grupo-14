@@ -1,7 +1,6 @@
 package ar.utn.ba.vistas.providers;
 
 import ar.utn.ba.vistas.dto.auth.AuthResponseDTO;
-import ar.utn.ba.vistas.dto.auth.RolesDTO;
 import ar.utn.ba.vistas.services.AuthenticationService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -12,7 +11,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
 import java.util.ArrayList;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;

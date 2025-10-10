@@ -1,13 +1,18 @@
 package ar.utn.ba.usuarios.utils;
 
+import ar.utn.ba.usuarios.models.entities.Rol;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import lombok.Getter;
-import lombok.Value;
 
 import java.security.Key;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+
 
 public class JwtUtil {
 
@@ -17,26 +22,38 @@ public class JwtUtil {
     private static final long ACCESS_TOKEN_VALIDITY = 15 * 60 * 1000; // 15 min
     private static final long REFRESH_TOKEN_VALIDITY = 7 * 24 * 60 * 60 * 1000; // 7 días
 
-    public static String generarAccessToken(String username) {
+    public static String generarAccessToken(String username, List<Rol> roles) {
+
+        List<String> nombresDeRoles = roles.stream()
+                .map(Rol::toString)
+                .toList();
+
         return Jwts.builder()
                 .setSubject(username)
                 .setIssuer("usuarios")
                 .setExpiration(new Date(System.currentTimeMillis() + ACCESS_TOKEN_VALIDITY))
+                .claim("roles", nombresDeRoles)
                 .signWith(key)
                 .compact();
     }
 
-    public static String generarRefreshToken(String username) {
+    public static String generarRefreshToken(String username, List<Rol> roles) {
+
+        List<String> nombresDeRoles = roles.stream()
+                .map(Rol::toString)
+                .toList();
+
         return Jwts.builder()
                 .setSubject(username)
                 .setIssuer("usuarios")
                 .setExpiration(new Date(System.currentTimeMillis() + REFRESH_TOKEN_VALIDITY))
                 .claim("type", "refresh") // diferenciamos refresh del access
+                .claim("roles", nombresDeRoles)
                 .signWith(key)
                 .compact();
     }
 
-    public static String validarToken(String token) {
+    public static String validarToken(String token) {// al validar obtenemos el SUBJECT y los CLAIMS, no hace falta una funcion que obtenga los claims a parte
         return Jwts.parserBuilder()
                 .setSigningKey(key)
                 .build()
@@ -44,4 +61,24 @@ public class JwtUtil {
                 .getBody()
                 .getSubject();
     }
+
+    public static Claims obtenerClaims(String token) {// obtenemos claims del token
+        return Jwts.parserBuilder()
+                .setSigningKey(JwtUtil.getKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+    }
+
+    public static List<Rol> obtenerRoles(Claims claims) {// obtenemos claims del token
+        List<String> roleNames = (List<String>) claims.get("roles");
+        return roleNames != null ? roleNames.stream().map(Rol::valueOf).collect(Collectors.toList()) : new ArrayList<>();
+    }
+
+    public static Boolean validarTipo(Claims claims,String tipo) {// obtenemos claims del token
+        return tipo.equals(claims.get("type").toString());
+    }
+
+
+
 }

@@ -9,7 +9,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class TokenResponse {
-    private String accessToken;
-    private String refreshToken;
+public class SignUpResponse {
+    private String nombreDeUsuario;
+    private String nombre;
+    private String contrasenia;
 }

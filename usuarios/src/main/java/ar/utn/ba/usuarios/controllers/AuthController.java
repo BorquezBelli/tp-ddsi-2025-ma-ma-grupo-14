@@ -1,13 +1,12 @@
 package ar.utn.ba.usuarios.controllers;
 
-import ar.utn.ba.usuarios.dto.AuthResponseDTO;
-import ar.utn.ba.usuarios.dto.RefreshRequest;
-import ar.utn.ba.usuarios.dto.TokenResponse;
+import ar.utn.ba.usuarios.dto.*;
+import ar.utn.ba.usuarios.exceptions.DuplicateUsernameException;
+import ar.utn.ba.usuarios.exceptions.InvalidTokenTypeException;
 import ar.utn.ba.usuarios.exceptions.NotFoundException;
-import ar.utn.ba.usuarios.services.LogInService;
-import ar.utn.ba.usuarios.utils.JwtUtil;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
+
+import ar.utn.ba.usuarios.services.UsuariosService;
+
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,74 +17,70 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
-
-
 @RestController
 @RequestMapping("api/auth")
 @RequiredArgsConstructor
 public class AuthController {
 
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
-    private final LogInService logInService;
+    private final UsuariosService usuariosService;
 
     @PostMapping
-    public ResponseEntity<AuthResponseDTO> loginApi(@RequestBody Map<String, String> credentials) {
+    public ResponseEntity<LogInResponseDTO> logIn(@RequestBody LogInRequest loginRequest) {
         try {
-            String username = credentials.get("username");
-            String password = credentials.get("password");
-
-            // Validación básica de credenciales
-            if (username == null || username.trim().isEmpty() ||
-                    password == null || password.trim().isEmpty()) {
-                return ResponseEntity.badRequest().build();
-            }
 
             // Autenticar usuario usando el LoginService
-            logInService.autenticarUsuario(username, password);
+            LogInResponseDTO response = usuariosService.autenticarUsuario(loginRequest);
 
-            // Generar tokens
-            String accessToken = logInService.generarAccessToken(username);
-            String refreshToken = logInService.generarRefreshToken(username);
-
-            AuthResponseDTO response = AuthResponseDTO.builder()
-                    .accessToken(accessToken)
-                    .refreshToken(refreshToken)
-                    .build();
-
-            log.info("El usuario {} está logueado. El token generado es {}", username, accessToken);
+            log.info("El usuario {} está logueado. El token generado es {}", loginRequest.getUsername(), response.getAccessToken());
 
             return ResponseEntity.ok(response);
         } catch (NotFoundException e) {
+            log.info("El usuario {} no fue encontrado", loginRequest.getUsername());
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
         }
     }
 
-    @PostMapping("/refresh")
-    public ResponseEntity<TokenResponse> refresh(@RequestBody RefreshRequest request) {
+    @PostMapping("/sign-up")
+    public ResponseEntity<SignUpResponse> signUp(@RequestBody SignUpRequest signUpRequest) {
         try {
-            String username = JwtUtil.validarToken(request.getRefreshToken());
 
-            // Validar que el token sea de tipo refresh
-            Claims claims = Jwts.parserBuilder()
-                    .setSigningKey(JwtUtil.getKey())
-                    .build()
-                    .parseClaimsJws(request.getRefreshToken())
-                    .getBody();
+            SignUpResponse response = usuariosService.registrarUsuario(signUpRequest);
 
-            if (!"refresh".equals(claims.get("type"))) {
-                return ResponseEntity.badRequest().build();
-            }
-
-            String newAccessToken = JwtUtil.generarAccessToken(username);
-            TokenResponse response = new TokenResponse(newAccessToken, request.getRefreshToken());
+            log.info("El usuario {} se registró como {}", signUpRequest.getUsername(), signUpRequest.getName());
 
             return ResponseEntity.ok(response);
+
+        } catch (DuplicateUsernameException e) {
+            log.info("El usuario {} ya existe", signUpRequest.getUsername());
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
         }
     }
 
+
+    @PostMapping("/refresh")
+    public ResponseEntity<RefreshResponse> refreshToken(@RequestBody RefreshRequest refreshRequest) {
+        try {
+
+            RefreshResponse response = usuariosService.refresh(refreshRequest);
+
+            log.info("Nuevo access token generado: {}", response.getAccessToken());
+
+            return ResponseEntity.ok(response);
+        }  catch (InvalidTokenTypeException e) {
+            log.info("El Refresh Token enviado no es de tipo refresh");
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+
+
+
+    //NO HACE FALTA ENDPOINT para que nos pidan los roles y permisos, porque ya los metemos en el token
 }
