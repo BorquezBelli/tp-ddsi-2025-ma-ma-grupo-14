@@ -27,12 +27,12 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Recursos estáticos y login público
                         .requestMatchers(
-                                "home",
-                                "informacion-legal",
-                                "crear-cuenta",
-                                "iniciar-sesion",
-                                "hechos/**",
-                                "colecciones/**",
+                                "/home",
+                                "/informacion-legal",
+                                "/crear-cuenta",
+                                "/iniciar-sesion",
+                                "/hechos/**",
+                                "/colecciones/**",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**"
@@ -43,9 +43,9 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
-                        .loginPage("iniciar-sesion")    // tu template de login
+                        .loginPage("/iniciar-sesion")    // tu template de login
                         .permitAll()
-                        .defaultSuccessUrl("home", true) // redirigir tras login exitoso
+                        .defaultSuccessUrl("/home", true) // redirigir tras login exitoso
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
