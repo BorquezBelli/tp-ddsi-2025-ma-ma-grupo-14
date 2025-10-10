@@ -1,6 +1,9 @@
 package ar.utn.ba.usuarios.controllers;
 
+import ar.utn.ba.usuarios.dto.AuthResponseDTO;
+import ar.utn.ba.usuarios.exceptions.NotFoundException;
 import ar.utn.ba.usuarios.services.LogInService;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -15,10 +18,11 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("api/auth")
+@RequiredArgsConstructor
 public class AuthController {
 
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
-    private final LogInService loginService;
+    private final LogInService logInService;
 
     @PostMapping
     public ResponseEntity<AuthResponseDTO> loginApi(@RequestBody Map<String, String> credentials) {
@@ -33,11 +37,11 @@ public class AuthController {
             }
 
             // Autenticar usuario usando el LoginService
-            loginService.autenticarUsuario(username, password);
+            logInService.autenticarUsuario(username, password);
 
             // Generar tokens
-            String accessToken = loginService.generarAccessToken(username);
-            String refreshToken = loginService.generarRefreshToken(username);
+            String accessToken = logInService.generarAccessToken(username);
+            String refreshToken = logInService.generarRefreshToken(username);
 
             AuthResponseDTO response = AuthResponseDTO.builder()
                     .accessToken(accessToken)
