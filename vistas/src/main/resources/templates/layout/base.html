@@ -24,16 +24,21 @@
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav ms-auto">
         <li class="nav-item">
-          <a class="nav-link" href="mostrar_hechos.html">Hechos</a>
+          <a class="nav-link" href="/hechos">Hechos</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="mostrar_colecciones.html">Colecciones</a>
+          <a class="nav-link" href="/colecciones">Colecciones</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="../informacion_legal_privacidad.html">Información legal</a>
+          <a class="nav-link" href="/informacion-legal">Información legal</a>
         </li>
-        <li class="nav-item ">
-          <a class="nav-link" href="../login.html">Iniciar Sesion</a>
+
+        <!--todo: para ver solicitudes de eliminacion de hechos, deberia haber por lo menos iniciado sesion, no?-->
+        <li sec:authorize="isAuthenticated()" class="nav-item ">
+            <a class="nav-link" href="/solicitudes">Solicitudes</a>
+        </li>
+        <li sec:authorize="isAnonymous()" class="nav-item ">
+          <a class="nav-link" href="/iniciar-sesion">Iniciar Sesion</a>
         </li>
       </ul>
     </div>
