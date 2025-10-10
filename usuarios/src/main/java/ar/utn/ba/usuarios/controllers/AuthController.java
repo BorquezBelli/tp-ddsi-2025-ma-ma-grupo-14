@@ -1,8 +1,13 @@
 package ar.utn.ba.usuarios.controllers;
 
 import ar.utn.ba.usuarios.dto.AuthResponseDTO;
+import ar.utn.ba.usuarios.dto.RefreshRequest;
+import ar.utn.ba.usuarios.dto.TokenResponse;
 import ar.utn.ba.usuarios.exceptions.NotFoundException;
 import ar.utn.ba.usuarios.services.LogInService;
+import ar.utn.ba.usuarios.utils.JwtUtil;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,4 +62,30 @@ public class AuthController {
             return ResponseEntity.badRequest().build();
         }
     }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<TokenResponse> refresh(@RequestBody RefreshRequest request) {
+        try {
+            String username = JwtUtil.validarToken(request.getRefreshToken());
+
+            // Validar que el token sea de tipo refresh
+            Claims claims = Jwts.parserBuilder()
+                    .setSigningKey(JwtUtil.getKey())
+                    .build()
+                    .parseClaimsJws(request.getRefreshToken())
+                    .getBody();
+
+            if (!"refresh".equals(claims.get("type"))) {
+                return ResponseEntity.badRequest().build();
+            }
+
+            String newAccessToken = JwtUtil.generarAccessToken(username);
+            TokenResponse response = new TokenResponse(newAccessToken, request.getRefreshToken());
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
 }
