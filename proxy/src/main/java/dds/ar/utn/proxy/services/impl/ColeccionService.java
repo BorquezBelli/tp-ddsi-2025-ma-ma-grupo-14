@@ -38,8 +38,15 @@ public class ColeccionService implements IColeccionService {
         return coleccionesMetamapaDTO.stream()
                 .map(dto -> {
                     Coleccion coleccion = conversorDTOAColeccion.convertirDTOAColeccion(dto);
-                    coleccionRepository.findById(coleccion.getId())
-                            .ifPresent(existente -> coleccion.setEliminada(Boolean.TRUE.equals(existente.getEliminada())));
+
+                    String id = dto.getHandle();
+                    if (id != null) {
+                        coleccionRepository.findById(id)
+                                .ifPresent(existente ->
+                                        coleccion.setEliminada(Boolean.TRUE.equals(existente.getEliminada())));
+                    }else {
+                        coleccion.setEliminada(false);
+                    }
                     return coleccion;
                 }).toList();
     }
