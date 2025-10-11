@@ -1,16 +1,26 @@
 package ar.utn.ba.vistas.controllers;
 
+import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
+import ar.utn.ba.vistas.dto.ColeccionListadaDTO;
+import ar.utn.ba.vistas.dto.HechoListadoDTO;
+import ar.utn.ba.vistas.dto.PaginaDeColeccionesDTO;
+import ar.utn.ba.vistas.dto.PaginaDeHechos;
+import ar.utn.ba.vistas.services.ServicioAgregador;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.util.List;
+
 @Controller
 public class HomeController {
 
-    private final ServicioAgregador servicioAgregador;
+    @Autowired
+    private ServicioAgregador servicioAgregador;
 
     @GetMapping("/home")
-    public String home() {
+    public String home(Model model) {
         FiltrosHechosAux filtros = new FiltrosHechosAux();
         filtros.setPage(0);
         PaginaDeHechos paginaHechos = servicioAgregador.pedirHechos(filtros);
