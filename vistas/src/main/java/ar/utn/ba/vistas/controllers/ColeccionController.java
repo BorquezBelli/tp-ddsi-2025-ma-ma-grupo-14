@@ -95,4 +95,60 @@ public class ColeccionController {
         return "coleccion/navegar_coleccion";
     }
 
+    @GetMapping("/crear")
+    public String mostrarFormularioCreacion(Model model) {
+        FormularioColeccionDTO formularioColeccion = new FormularioColeccionDTO();
+        this.prepararFormulario(model, formularioColeccion);
+        return "coleccion/formularioColeccion";
+    }
+
+    @GetMapping("/editar/{id}")
+    public String mostrarFormularioEdicion(@PathVariable Long id, Model model) {
+        //todo parte del servicioAgregador
+        FormularioColeccionDTO formularioColeccion = servicioAgregador.obtenerColeccion(id);
+        if (coleccion == null) {
+            throw new ColeccionNoEncontradaException();
+        }
+        prepararFormulario(model, coleccion);
+        return "coleccion/formularioColeccion";
+    }
+
+    @PostMapping("/editar")
+    public String procesarFormulario(@ModelAttribute FormularioColeccionDTO coleccionDTO) {
+        if (coleccionDTO.getIdDeColeccion() == null) {
+            //todo parte del servicioAgregador
+            servicioAgregador.crearColeccion(coleccionDTO);
+        } else {
+            //todo parte del servicioAgregador
+            servicioAgregador.actualizarColeccion(coleccionDTO);
+        }
+        return "redirect:/colecciones";
+    }
+
+    @PostMapping("/eliminar/{id}")
+    public String eliminarColeccion(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        try {
+            //todo: eliminar coleccion del lado del servicioAgregador
+            servicioAgregador.eliminarColeccion(id);
+            //esto de redirectAttibutes es re piola para mensajes de confirmacion de operacion gracias gpt
+            redirectAttributes.addFlashAttribute("mensajeDeExtio", "Se eliminó la colección correctamente.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("mensajeDeError", "Hubo un error, no se pudo eliminar la colección.");
+        }
+        return "redirect:/colecciones";
+    }
+
+    private void prepararFormulario(Model model, ColeccionDTO coleccion) {
+        model.addAttribute("coleccion", coleccion);
+        model.addAttribute("categorias", servicioAgregador.pedirCategorias());
+        model.addAttribute("provincias", servicioAgregador.pedirProvincias());
+        model.addAttribute("municipios", servicioAgregador.pedirMunicipios());
+        //todo pedir ciudades???
+        model.addAttribute("ciudades", servicioAgregador.pedirCiudades());
+        model.addAttribute("origenes", servicioAgregador.pedirOrigenes());
+        //todo pedir fuentes
+        model.addAttribute("fuentes", servicioAgregador.obtenerFuentes());
+        model.addAttribute("consensosPosibles", List.of("MULTIPLESMENCIONES", "MAYORIASIMPLE", "ABSOLUTA"));
+    }
+
 }
