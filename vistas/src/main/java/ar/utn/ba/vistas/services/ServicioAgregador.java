@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 
@@ -77,6 +78,18 @@ public class ServicioAgregador {
         //esta bien que no se pida con autenticacion, ya que no se necesita autenticacion para navegar coleccion
     }
 
+    public FormularioColeccionDTO obtenerColeccion(Long id) {
+        return agregador
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                        .path(this.url+"/api/colecciones/{id}")
+                        .build(id)
+                )
+                .retrieve()
+                .bodyToMono(FormularioColeccionDTO.class)
+                .block();
+    }
+
     public CategoriasDTO pedirCategorias() {
         return agregador.get()
                 .uri(this.url+"/api/categorias")
@@ -117,6 +130,74 @@ public class ServicioAgregador {
                 .block();
     }
 
+    public ListaFuentesDTO pedirFuentes() {
+        return agregador.get()
+                .uri(this.url+"/api/fuentes")
+                .retrieve()
+                .bodyToMono(ListaFuentesDTO.class)
+                .block();
+    }
+
+    public void crearColeccion(FormularioColeccionDTO formularioColeccionDTO) {
+        try {
+            agregador
+                    .post()
+                    .uri("/api/colecciones")
+                    .bodyValue(formularioColeccionDTO)
+                    .retrieve()
+                    .toBodilessEntity()
+                    .block();
+        } catch (WebClientResponseException e) {
+            throw new RuntimeException("Hubo un rror al crear la colección (en Agregador)", e);
+        } catch (Exception e) {
+            throw new RuntimeException("Hubo un error inesperado al crear la colección.", e);
+        }
+    }
+
+    public void actualizarColeccion(FormularioColeccionDTO formularioColeccionDTO) {
+        Long id = formularioColeccionDTO.getIdDeColeccion();
+        if (id == null) {
+            throw new IllegalArgumentException("El id de la coleccion a actualizar es nulo.");
+        }
+        try {
+            agregador
+                    .put()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/api/colecciones/{id}")
+                            .build(id)
+                    )
+                    .bodyValue(formularioColeccionDTO)
+                    .retrieve()
+                    .toBodilessEntity()
+                    .block();
+        } catch (WebClientResponseException e) {
+            throw new RuntimeException("Hubo al actualizar la colección (en Agregador).", e);
+        } catch (Exception e) {
+            throw new RuntimeException("Hubo inesperado al actualizar la colección", e);
+        }
+    }
+
+    public void eliminarColeccion(Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("El id de la coleccion a eliminar es nulo.");
+        }
+        try {
+            agregador
+                    .delete()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/api/colecciones/{id}")
+                            .build(id)
+                    )
+                    .retrieve()
+                    .toBodilessEntity()
+                    .block();
+
+        } catch (WebClientResponseException e) {
+            throw new RuntimeException("Hubo un error al eliminar la colección (en Agregador).", e);
+        } catch (Exception e) {
+            throw new RuntimeException("Hubo un error inesperado al eliminar la colección", e);
+        }
+    }
 
     public PaginaDeColeccionesDTO mostrarColeccionesPaginadas(int pagina){
         return agregador.get()

@@ -2,15 +2,16 @@ package ar.utn.ba.vistas.controllers;
 
 import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
 import ar.utn.ba.vistas.dto.ColeccionNavegadaDTO;
+import ar.utn.ba.vistas.dto.FormularioColeccionDTO;
 import ar.utn.ba.vistas.dto.PaginaDeColeccionesDTO;
-import lombok.RequiredArgsConstructor;
+import ar.utn.ba.vistas.exceptions.ColeccionNoEncontradaException;
+import lombok.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import ar.utn.ba.vistas.services.ServicioAgregador;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.List;
 
 
 @Controller
@@ -104,23 +105,20 @@ public class ColeccionController {
 
     @GetMapping("/editar/{id}")
     public String mostrarFormularioEdicion(@PathVariable Long id, Model model) {
-        //todo parte del servicioAgregador
         FormularioColeccionDTO formularioColeccion = servicioAgregador.obtenerColeccion(id);
-        if (coleccion == null) {
+        if (formularioColeccion == null) {
             throw new ColeccionNoEncontradaException();
         }
-        prepararFormulario(model, coleccion);
+        prepararFormulario(model, formularioColeccion);
         return "coleccion/formularioColeccion";
     }
 
     @PostMapping("/editar")
-    public String procesarFormulario(@ModelAttribute FormularioColeccionDTO coleccionDTO) {
-        if (coleccionDTO.getIdDeColeccion() == null) {
-            //todo parte del servicioAgregador
-            servicioAgregador.crearColeccion(coleccionDTO);
+    public String procesarFormulario(@ModelAttribute FormularioColeccionDTO formularioColeccionDTO) {
+        if (formularioColeccionDTO.getIdDeColeccion() == null) {
+            servicioAgregador.crearColeccion(formularioColeccionDTO);
         } else {
-            //todo parte del servicioAgregador
-            servicioAgregador.actualizarColeccion(coleccionDTO);
+            servicioAgregador.actualizarColeccion(formularioColeccionDTO);
         }
         return "redirect:/colecciones";
     }
@@ -128,7 +126,6 @@ public class ColeccionController {
     @PostMapping("/eliminar/{id}")
     public String eliminarColeccion(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         try {
-            //todo: eliminar coleccion del lado del servicioAgregador
             servicioAgregador.eliminarColeccion(id);
             //esto de redirectAttibutes es re piola para mensajes de confirmacion de operacion gracias gpt
             redirectAttributes.addFlashAttribute("mensajeDeExtio", "Se eliminó la colección correctamente.");
@@ -138,17 +135,14 @@ public class ColeccionController {
         return "redirect:/colecciones";
     }
 
-    private void prepararFormulario(Model model, ColeccionDTO coleccion) {
+    private void prepararFormulario(Model model, FormularioColeccionDTO coleccion) {
         model.addAttribute("coleccion", coleccion);
         model.addAttribute("categorias", servicioAgregador.pedirCategorias());
         model.addAttribute("provincias", servicioAgregador.pedirProvincias());
         model.addAttribute("municipios", servicioAgregador.pedirMunicipios());
-        //todo pedir ciudades???
         model.addAttribute("ciudades", servicioAgregador.pedirCiudades());
         model.addAttribute("origenes", servicioAgregador.pedirOrigenes());
-        //todo pedir fuentes
-        model.addAttribute("fuentes", servicioAgregador.obtenerFuentes());
+        model.addAttribute("fuentes", servicioAgregador.pedirFuentes());
         model.addAttribute("consensosPosibles", List.of("MULTIPLESMENCIONES", "MAYORIASIMPLE", "ABSOLUTA"));
     }
-
 }
