@@ -29,15 +29,18 @@ public class ServicioAgregador {
             WebApiCallerService webApiCallerService,
             @Value("${agregadorServiceUrl}") String url) {
         this.url = url;
-        this.agregador = WebClient.builder().build();
+        this.agregador = WebClient.builder()
+                .baseUrl(this.url)
+                .build();
         this.webApiCallerService = webApiCallerService;
     }
+
 
     public PaginaDeHechos pedirHechos(FiltrosHechosAux filtros) {
 
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path(this.url+"/api/hechos")
+                        .path("/api/hechos")
                         .queryParamIfPresent("categoria", Optional.ofNullable(filtros.getCategoria()))
                         .queryParamIfPresent("provincia", Optional.ofNullable(filtros.getProvincia()))
                         .queryParamIfPresent("municipio", Optional.ofNullable(filtros.getMunicipio()))
@@ -59,7 +62,7 @@ public class ServicioAgregador {
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
 
-                        .path(this.url+"/api/colecciones/{id}")
+                        .path("/api/colecciones/{id}")
                         .queryParamIfPresent("idFuenteProxy", Optional.ofNullable(idFuenteProxy))
                         .queryParamIfPresent("categoria", Optional.ofNullable(filtros.getCategoria()))
                         .queryParamIfPresent("provincia", Optional.ofNullable(filtros.getProvincia()))
@@ -84,7 +87,7 @@ public class ServicioAgregador {
         return agregador
                 .get()
                 .uri(uriBuilder -> uriBuilder
-                        .path(this.url+"/api/colecciones/{id}")
+                        .path("/api/colecciones/{id}")
                         .build(id)
                 )
                 .retrieve()
@@ -94,7 +97,7 @@ public class ServicioAgregador {
 
     public CategoriasDTO pedirCategorias() {
         return agregador.get()
-                .uri(this.url+"/api/categorias")
+                .uri("/api/categorias")
                 .retrieve()
                 .bodyToMono(CategoriasDTO.class)
                 .block();
@@ -102,7 +105,7 @@ public class ServicioAgregador {
 
     public ProvinciasDTO pedirProvincias() {
         return agregador.get()
-                .uri(this.url+"/api/provincias")
+                .uri("/api/provincias")
                 .retrieve()
                 .bodyToMono(ProvinciasDTO.class)
                 .block();
@@ -110,7 +113,7 @@ public class ServicioAgregador {
 
     public MunicipiosDTO pedirMunicipios() {
         return agregador.get()
-                .uri(this.url+"/api/municipios")
+                .uri("/api/municipios")
                 .retrieve()
                 .bodyToMono(MunicipiosDTO.class)
                 .block();
@@ -118,7 +121,7 @@ public class ServicioAgregador {
 
     public CiudadesDTO pedirCiudades() {
         return agregador.get()
-                .uri(this.url+"/api/ciudades")
+                .uri("/api/ciudades")
                 .retrieve()
                 .bodyToMono(CiudadesDTO.class)
                 .block();
@@ -126,7 +129,7 @@ public class ServicioAgregador {
 
     public OrigenesDTO pedirOrigenes() {
         return agregador.get()
-                .uri(this.url+"/api/origenes")
+                .uri("/api/origenes")
                 .retrieve()
                 .bodyToMono(OrigenesDTO.class)
                 .block();
@@ -134,7 +137,7 @@ public class ServicioAgregador {
 
     public ListaFuentesDTO pedirFuentes() {
         return agregador.get()
-                .uri(this.url+"/api/fuentes")
+                .uri("/api/fuentes")
                 .retrieve()
                 .bodyToMono(ListaFuentesDTO.class)
                 .block();
@@ -204,7 +207,7 @@ public class ServicioAgregador {
     public PaginaDeColeccionesDTO mostrarColeccionesPaginadas(int pagina){
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path(this.url+"/api/colecciones")
+                        .path("/api/colecciones")
                         .queryParam("pagina", pagina)
                         .build())
                 .retrieve()
@@ -214,7 +217,7 @@ public class ServicioAgregador {
 
     public List<HechoReducidoMapaDTO> obtenerHechosReducidos(){
         return agregador.get()
-                .uri(this.url+"/api/hechosReducidos") //TODO esta URL es la usada para el MOCK, despues hay q verlo bien en agregador
+                .uri("/api/hechosReducidos") //TODO esta URL es la usada para el MOCK, despues hay q verlo bien en agregador
                 .retrieve()
                 .bodyToFlux(HechoReducidoMapaDTO.class)
                 .collectList()
@@ -244,7 +247,7 @@ public class ServicioAgregador {
     public PaginaDeSolicitudesDTO mostrarSolicitudesPaginadas(int pagina){
 
         String uri = UriComponentsBuilder.fromUriString(url)
-                .path(this.url+"/api/solicitudesDeEliminacion")
+                .path("/api/solicitudesDeEliminacion")
                 .queryParam("page", pagina) // page es un int, no necesita Optional
                 .build()
                 .toUriString(); // Convertir a String
