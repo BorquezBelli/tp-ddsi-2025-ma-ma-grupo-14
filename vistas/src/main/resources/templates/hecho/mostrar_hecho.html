@@ -1,8 +1,6 @@
-<!-- src/main/resources/templates/hecho/mostrar_hecho.html -->
 <html th:replace="~{layout/base :: html}" xmlns:th="http://www.thymeleaf.org">
 <div th:fragment="contenido" class="row">
     <div class="col-12">
-
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="h3 mb-0">
                 <i class="fas fa-map-marker-alt me-2"></i>
@@ -10,8 +8,7 @@
             </h1>
             <div>
                 <a th:href="@{/hechos}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left me-1"></i>
-                    Volver al Listado
+                    <i class="fas fa-arrow-left me-1"></i> Volver al Listado
                 </a>
             </div>
         </div>
@@ -24,13 +21,11 @@
                 <div class="card mb-4">
                     <div class="card-header">
                         <h5 class="card-title mb-0">
-                            <i class="fas fa-info-circle me-2"></i>
-                            Información del Hecho
+                            <i class="fas fa-info-circle me-2"></i> Información del Hecho
                         </h5>
                     </div>
                     <div class="card-body">
                         <div class="row">
-
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Título:</label>
@@ -46,19 +41,19 @@
                                     </p>
                                 </div>
                             </div>
-
                         </div>
 
                         <div class="row">
-
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label fw-bold">Ubicación (lat, lon):</label>
-                                    <p class="form-control-plaintext"
-                                       th:if="${hecho.latitud != null and hecho.longitud != null}"
-                                       th:text="${#numbers.formatDecimal(hecho.latitud, 1, 6) + ', ' + #numbers.formatDecimal(hecho.longitud, 1, 6)}">
-                                        -34.603700, -58.381600
-                                    </p>
+                                    <label class="form-label fw-bold">Ubicación:</label>
+
+                                    <!-- Contenedor del mapa si hay coordenadas -->
+                                    <div th:if="${hecho.latitud != null and hecho.longitud != null}">
+                                        <div id="map" style="height:300px; border-radius:.5rem;"></div>
+                                    </div>
+
+                                    <!-- Fallback si no hay coordenadas -->
                                     <p class="form-control-plaintext text-muted"
                                        th:if="${hecho.latitud == null or hecho.longitud == null}">
                                         Sin coordenadas
@@ -72,36 +67,26 @@
                                     <p class="form-control-plaintext" th:text="${hecho.autorVisible}">Agencia Nacional</p>
                                 </div>
                             </div>
-
                         </div>
 
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Fecha del Acontecimiento:</label>
-                                    <p class="form-control-plaintext"
-                                       th:text="${hecho.fechaAcontecimiento} ?: '—'">
-                                        —
-                                    </p>
+                                    <p class="form-control-plaintext" th:text="${hecho.fechaAcontecimiento} ?: '—'">—</p>
                                 </div>
                             </div>
-
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Fecha de Reporte:</label>
-                                    <p class="form-control-plaintext"
-                                       th:text="${hecho.fechaReporte} ?: '—'">
-                                        —
-                                    </p>
+                                    <p class="form-control-plaintext" th:text="${hecho.fechaReporte} ?: '—'">—</p>
                                 </div>
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label fw-bold">Descripción:</label>
-                            <p class="form-control-plaintext" th:text="${hecho.descripcion}">
-                                Descripción del hecho…
-                            </p>
+                            <p class="form-control-plaintext" th:text="${hecho.descripcion}">Descripción del hecho…</p>
                         </div>
                     </div>
                 </div>
@@ -109,13 +94,9 @@
                 <!-- Multimedia -->
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="card-title mb-0">
-                            <i class="fas fa-photo-video me-2"></i>
-                            Contenido Multimedia
-                        </h5>
+                        <h5 class="card-title mb-0"><i class="fas fa-photo-video me-2"></i> Contenido Multimedia</h5>
                     </div>
                     <div class="card-body">
-
                         <div th:if="${hecho.multimedia == null or #lists.isEmpty(hecho.multimedia)}" class="text-center py-4">
                             <i class="fas fa-image fa-2x text-muted mb-3"></i>
                             <h6 class="text-muted">Sin contenido multimedia</h6>
@@ -124,7 +105,6 @@
 
                         <div th:if="${hecho.multimedia != null and !#lists.isEmpty(hecho.multimedia)}">
                             <div class="row g-3">
-
                                 <!-- Imágenes -->
                                 <div class="col-md-4"
                                      th:each="m : ${hecho.multimedia}"
@@ -157,30 +137,23 @@
 
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>
 
             <!-- Columna lateral -->
             <div class="col-md-4">
-
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="card-title mb-0">
-                            <i class="fas fa-tools me-2"></i>
-                            Acciones
-                        </h5>
+                        <h5 class="card-title mb-0"><i class="fas fa-tools me-2"></i> Acciones</h5>
                     </div>
                     <div class="card-body">
                         <div class="d-grid gap-2">
                             <a th:href="@{/solicitudes/nueva(hechoId=${hecho.id})}" class="btn btn-outline-danger">
-                                <i class="fas fa-ban me-1"></i>
-                                Solicitar eliminación
+                                <i class="fas fa-ban me-1"></i> Solicitar eliminación
                             </a>
                             <a th:href="@{/hechos}" class="btn btn-outline-secondary">
-                                <i class="fas fa-list me-1"></i>
-                                Ver todos los Hechos
+                                <i class="fas fa-list me-1"></i> Ver todos los Hechos
                             </a>
                         </div>
                     </div>
@@ -188,10 +161,7 @@
 
                 <div class="card mt-3">
                     <div class="card-header">
-                        <h5 class="card-title mb-0">
-                            <i class="fas fa-user me-2"></i>
-                            Autor / Reportante
-                        </h5>
+                        <h5 class="card-title mb-0"><i class="fas fa-user me-2"></i> Autor / Reportante</h5>
                     </div>
                     <div class="card-body">
                         <p class="mb-0">
@@ -200,9 +170,27 @@
                         </p>
                     </div>
                 </div>
-
             </div>
         </div>
+
+        <!-- Leaflet (CSS + JS) -->
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+        <!-- Inicialización del mapa (solo si hay coordenadas) -->
+        <script th:if="${hecho.latitud != null and hecho.longitud != null}" th:inline="javascript">
+            /*<![CDATA[*/
+            const lat = [[${hecho.latitud}]];
+            const lon = [[${hecho.longitud}]];
+
+            const map = L.map('map').setView([lat, lon], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+            L.marker([lat, lon]).addTo(map);
+            /*]]>*/
+        </script>
 
     </div>
 </div>
