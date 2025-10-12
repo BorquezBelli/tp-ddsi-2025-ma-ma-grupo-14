@@ -84,7 +84,7 @@ public class UsuariosService {
 
         usuariosRepository.save(usuario);
 
-        return new SignUpResponse(username,name,password);
+        return new SignUpResponse(username,name,surname,password);
     };
 
     public RefreshResponse refresh(RefreshRequest refreshRequest) {
