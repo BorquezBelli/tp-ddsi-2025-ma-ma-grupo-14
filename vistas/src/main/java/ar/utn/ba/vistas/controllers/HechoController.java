@@ -81,7 +81,7 @@ public class HechoController {
 
     @GetMapping("/{id}")
     public String mostrarHecho(@PathVariable String id,
-                               @RequestParam(name = "idFuenteProxy", required = false) int idFuenteProxy, //todo tener en cuenta en la maqueta
+                               @RequestParam(name = "idFuenteProxy", required = false) Integer idFuenteProxy, //todo tener en cuenta en la maqueta
                                Model model) {
         HechoDetalladoDTO hecho = servicioAgregador.pedirHechoPorId(id,idFuenteProxy);
         if(hecho == null){

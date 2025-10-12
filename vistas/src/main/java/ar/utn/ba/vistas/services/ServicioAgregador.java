@@ -9,9 +9,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 
+import java.net.URL;
 import java.util.List;
 import java.util.Optional;
 
@@ -220,19 +222,23 @@ public class ServicioAgregador {
                 .block();
     }
 
-    public HechoDetalladoDTO pedirHechoPorId(String id, int idFuenteProxy){
+    public HechoDetalladoDTO pedirHechoPorId(String id, Integer idFuenteProxy) {
+        String uri = UriComponentsBuilder
+                .fromHttpUrl(url)
+                .path("/api/hechos/{id}")
+                .queryParamIfPresent("idFuenteProxy", Optional.ofNullable(idFuenteProxy))
+                .build(id)
+                .toString();
+
+        log.info(">>> Llamando agregador: {}", uri);
 
         return agregador.get()
-                .uri(uriBuilder ->
-                        uriBuilder
-                                .path(this.url+"/api/hechos/{id}")
-                                .queryParamIfPresent("idFuenteProxy", Optional.of(idFuenteProxy))
-                                .build(id)
-                )
+                .uri(uri)                      // <-- ABSOLUTA, no relativa
                 .retrieve()
                 .bodyToMono(HechoDetalladoDTO.class)
                 .block();
     }
+
 
 
     public PaginaDeSolicitudesDTO mostrarSolicitudesPaginadas(int pagina){
