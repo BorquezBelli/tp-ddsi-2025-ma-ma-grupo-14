@@ -291,7 +291,7 @@ public class ServicioAgregador {
         CrearSolicitudDTO solicitudDTO = new CrearSolicitudDTO(idHecho, justificacion);
         agregador
                 .post()
-                .uri(this.url+"/api/solicitudesDeEliminacion")
+                .uri("/api/solicitudesDeEliminacion")
                 .bodyValue(solicitudDTO)
                 .retrieve()
                 .toBodilessEntity()
@@ -302,7 +302,7 @@ public class ServicioAgregador {
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
                         //todo parte del Agregador
-                        .path(this.url + "/api/hechos/destacados")
+                        .path("/api/hechos/destacados")
                         .build())
                 .retrieve()
                 .bodyToFlux(HechoListadoDTO.class) // Asumo que devuelve una lista directa
@@ -314,7 +314,7 @@ public class ServicioAgregador {
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
                         //todo parte del Agregador
-                        .path(this.url + "/api/colecciones/destacadas")
+                        .path("/api/colecciones/destacadas")
                         .build())
                 .retrieve()
                 .bodyToFlux(ColeccionListadaDTO.class)
