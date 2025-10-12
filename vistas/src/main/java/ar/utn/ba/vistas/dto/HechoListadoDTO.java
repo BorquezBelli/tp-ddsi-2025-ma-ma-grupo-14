@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class HechoListadoDTO {
+    private String id;
     private String titulo;
     private String descripcion;
     private String provincia;
