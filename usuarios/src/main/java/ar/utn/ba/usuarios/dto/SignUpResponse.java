@@ -10,7 +10,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SignUpResponse {
-    private String nombreDeUsuario;
-    private String nombre;
-    private String contrasenia;
+    private String username;
+    private String name;
+    private String surname;
+    private String password;
 }

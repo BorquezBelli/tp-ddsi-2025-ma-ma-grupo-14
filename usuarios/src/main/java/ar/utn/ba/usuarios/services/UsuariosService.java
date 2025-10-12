@@ -26,7 +26,7 @@ public class UsuariosService {
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
-    public LogInResponseDTO autenticarUsuario(LogInRequest logInRequest) {
+    public LogInResponse autenticarUsuario(LogInRequest logInRequest) {
 
         String username = logInRequest.getUsername();
         String password = logInRequest.getPassword();
@@ -52,7 +52,7 @@ public class UsuariosService {
         String accessToken = JwtUtil.generarAccessToken(username,roles); //los roles deberian estar en el token
         String refreshToken = JwtUtil.generarRefreshToken(username,roles); //los roles deberian estar en el token
 
-        return LogInResponseDTO.builder()
+        return LogInResponse.builder()
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
                 .build();
@@ -63,6 +63,7 @@ public class UsuariosService {
         String username = signUpRequest.getUsername();
         String password = signUpRequest.getPassword();
         String name = signUpRequest.getName();
+        String surname = signUpRequest.getSurname();
 
         // Validación básica de credenciales
         if (this.validarCredenciales(username,password))
@@ -77,6 +78,7 @@ public class UsuariosService {
         usuario.setNombreDeUsuario(username);
         usuario.setContrasenia(passwordEncoder.encode(password));
         usuario.setNombre(name);
+        usuario.setApellido(surname);
 
         usuario.agregarRol(Rol.CONTRIBUYENTE); // por defecto
 

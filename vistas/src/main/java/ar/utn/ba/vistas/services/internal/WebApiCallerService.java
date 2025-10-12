@@ -1,6 +1,6 @@
 package ar.utn.ba.vistas.services.internal;
 
-import ar.utn.ba.vistas.dto.auth.AuthResponseDTO;
+import ar.utn.ba.vistas.dto.auth.LogInResponse;
 import ar.utn.ba.vistas.dto.auth.RefreshTokenDTO;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -45,7 +45,7 @@ public class WebApiCallerService {
             if ((e.getStatusCode() == HttpStatus.UNAUTHORIZED || e.getStatusCode() == HttpStatus.FORBIDDEN) && refreshToken != null) {
                 try {
                     // Token expirado, intentar refresh
-                    AuthResponseDTO newTokens = refreshToken(refreshToken);
+                    LogInResponse newTokens = refreshToken(refreshToken);
 
                     // Segundo intento con el nuevo token
                     return apiCall.execute(newTokens.getAccessToken());
@@ -161,18 +161,18 @@ public class WebApiCallerService {
     /**
      * Refresca el access token usando el refresh token
      */
-    private AuthResponseDTO refreshToken(String refreshToken) {
+    private LogInResponse refreshToken(String refreshToken) {
         try {
             RefreshTokenDTO refreshRequest = RefreshTokenDTO.builder()
                     .refreshToken(refreshToken)
                     .build();
 
-            AuthResponseDTO response = webClient
+            LogInResponse response = webClient
                     .post()
                     .uri(authServiceUrl + "/auth/refresh") //hardcodeado para que no pueda llamarse a otro servicio
                     .bodyValue(refreshRequest)
                     .retrieve()
-                    .bodyToMono(AuthResponseDTO.class)
+                    .bodyToMono(LogInResponse.class)
                     .block();
 
             // Actualizar tokens en sesión

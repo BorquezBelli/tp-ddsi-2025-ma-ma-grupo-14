@@ -26,11 +26,11 @@ public class AuthController {
     private final UsuariosService usuariosService;
 
     @PostMapping
-    public ResponseEntity<LogInResponseDTO> logIn(@RequestBody LogInRequest loginRequest) {
+    public ResponseEntity<LogInResponse> logIn(@RequestBody LogInRequest loginRequest) {
         try {
 
             // Autenticar usuario usando el LoginService
-            LogInResponseDTO response = usuariosService.autenticarUsuario(loginRequest);
+            LogInResponse response = usuariosService.autenticarUsuario(loginRequest);
 
             log.info("El usuario {} está logueado. El token generado es {}", loginRequest.getUsername(), response.getAccessToken());
 

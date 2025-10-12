@@ -22,6 +22,9 @@ public class Usuario {
     @Column(name="nombre")
     private String nombre;
 
+    @Column(name="apellido")
+    private String apellido;
+
     @Column(name="nombreDeUsuario")
     private String nombreDeUsuario;
 

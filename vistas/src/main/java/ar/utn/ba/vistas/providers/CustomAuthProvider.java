@@ -1,7 +1,9 @@
 package ar.utn.ba.vistas.providers;
 
-import ar.utn.ba.vistas.dto.auth.AuthResponseDTO;
+import ar.utn.ba.vistas.dto.auth.LogInResponse;
+import ar.utn.ba.vistas.dto.auth.Rol;
 import ar.utn.ba.vistas.services.AuthenticationService;
+import ar.utn.ba.vistas.utils.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,6 +15,8 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
 
 import java.util.ArrayList;
+
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -32,46 +36,49 @@ public class CustomAuthProvider implements AuthenticationProvider {
     @Override
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
 
-        String username = authentication.getName();
-        String password = authentication.getCredentials().toString();
+        String username = authentication.getName(); // DATOS DEL FORMULARIO, no me importa como llegaron
+        String password = authentication.getCredentials().toString(); //DATOS DEL FORMULARIO, no me importa como llegaron
 
         try {
             // Llamada a servicio externo para obtener tokens
-            AuthResponseDTO authResponse = externalAuthService.login(username, password);
+            LogInResponse authResponse = externalAuthService.login(username, password);
 
-            if (authResponse == null) {
+            if (authResponse == null)
                 throw new BadCredentialsException("Usuario o contraseña inválidos");
-            }
+
 
             log.info("Usuario logeado! Configurando variables de sesión");
 
             ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
             HttpServletRequest request = attributes.getRequest();
 
-            request.getSession().setAttribute("accessToken", authResponse.getAccessToken());
-            request.getSession().setAttribute("refreshToken", authResponse.getRefreshToken());
+            String accessToken = authResponse.getAccessToken();
+            String refreshToken = authResponse.getRefreshToken();
+
+            request.getSession().setAttribute("accessToken", accessToken);
+            request.getSession().setAttribute("refreshToken", refreshToken);
             request.getSession().setAttribute("username", username);
 
+            /*
+            Acá tengo dos alternativas para obtener los roles y guardarlos en la sesión para sesgar botones
 
-            //log.info("Buscando roles del usuario");
-            //RolesDTO roles = externalAuthService.getRoles(authResponse.getAccessToken());
-            // todo obtener roles de los claims
+            1) Como ya tengo los roles en los claims del token, puedo leer los claims del token, pero para eso
+            el FRONT tiene que tener la misma key y lógica para leer claims y tokens. Leve acoplamiento entre módulos de FRONT y AUTH.
+            Igualmente el resto de los módulos iban a estar acoplados a este modulo.
+
+            2) Puedo pedirle los roles en otra request al servicio de autenticación, así el FRONT no tiene ni idea de la clave
+            */
+
+            List<Rol> roles = JwtUtil.obtenerRoles(JwtUtil.obtenerClaims(accessToken));
 
             log.info("Cargando roles del usuario en sesión");
-
-           // request.getSession().setAttribute("roles", roles.getRoles());
-            //todo descomentar cuando este el todo de la linea 59
-            // podría no meter los roles tambien en la sesion, pero para para no modificar tanto codigo
-            // de ezequiel los dejo ahi y listo, sabemos que también los tenemos en el token
+            request.getSession().setAttribute("roles", roles);
 
             List<GrantedAuthority> authorities = new ArrayList<>();
 
-            //roles.getRoles().forEach(rol -> {
-            //    authorities.add(new SimpleGrantedAuthority("ROLE_" +rol.name()));
-            //});
-            //todo descomentar cuando este el todo de la linea 59
-            // podría no meter los roles tambien en la sesion, pero para para no modificar tanto codigo
-            // de ezequiel los dejo ahi y listo, sabemos que también los tenemos en el token
+            roles.forEach(rol -> {
+               authorities.add(new SimpleGrantedAuthority("ROLE_" +rol.name()));
+            });
 
             return new UsernamePasswordAuthenticationToken(username, password, authorities);
 

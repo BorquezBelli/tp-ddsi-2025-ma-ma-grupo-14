@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class LogInResponseDTO {
+public class LogInResponse {
     private String accessToken;
     private String refreshToken;
 }
