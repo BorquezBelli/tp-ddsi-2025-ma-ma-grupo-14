@@ -11,6 +11,7 @@ import ar.utn.ba.vistas.services.ServicioAgregador;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -33,18 +34,13 @@ public class HomeController {
     private AuthenticationService externalAuthService;
 
     @GetMapping("/home")
-    public String home(Model model) {
-        FiltrosHechosAux filtros = new FiltrosHechosAux();
-        filtros.setPage(0);
-        PaginaDeHechos paginaHechos = servicioAgregador.pedirHechos(filtros);
-        PaginaDeColeccionesDTO paginaColecciones = servicioAgregador.mostrarColeccionesPaginadas(0);
-        //primera pagina en ambos era 0... no?
-
-        List<HechoListadoDTO> hechosDestacados = paginaHechos.getHechos();
-        List<ColeccionListadaDTO> coleccionesDestacadas = paginaColecciones.getColecciones();
+    public String home(Model model, Authentication authentication) {
+        List<HechoListadoDTO> hechosDestacados = servicioAgregador.obtenerHechosDestacados();
+        List<ColeccionListadaDTO> coleccionesDestacadas = servicioAgregador.obtenerColeccionesDestacadas();
 
         model.addAttribute("hechosDestacados", hechosDestacados);
         model.addAttribute("coleccionesDestacadas", coleccionesDestacadas);
+        model.addAttribute("usuario", authentication.getName());
 
         return "landing";
     }

@@ -286,4 +286,41 @@ public class ServicioAgregador {
 
         return webApiCallerService.get(uri, SolicitudDTO.class);
     }
+
+    public void crearSolicitudDeEliminacion(String idHecho, String justificacion) {
+        CrearSolicitudDTO solicitudDTO = new CrearSolicitudDTO(idHecho, justificacion);
+        agregador
+                .post()
+                .uri(this.url+"/api/solicitudesDeEliminacion")
+                .bodyValue(solicitudDTO)
+                .retrieve()
+                .toBodilessEntity()
+                .block();
+    }
+
+    public List<HechoListadoDTO> obtenerHechosDestacados() {
+        return agregador.get()
+                .uri(uriBuilder -> uriBuilder
+                        //todo parte del Agregador
+                        .path(this.url + "/api/hechos/destacados")
+                        .build())
+                .retrieve()
+                .bodyToFlux(HechoListadoDTO.class) // Asumo que devuelve una lista directa
+                .collectList()
+                .block();
+    }
+
+    public List<ColeccionListadaDTO> obtenerColeccionesDestacadas() {
+        return agregador.get()
+                .uri(uriBuilder -> uriBuilder
+                        //todo parte del Agregador
+                        .path(this.url + "/api/colecciones/destacadas")
+                        .build())
+                .retrieve()
+                .bodyToFlux(ColeccionListadaDTO.class)
+                .collectList()
+                .block();
+    }
+
+
 }

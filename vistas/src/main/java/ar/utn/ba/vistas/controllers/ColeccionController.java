@@ -6,6 +6,8 @@ import ar.utn.ba.vistas.dto.FormularioColeccionDTO;
 import ar.utn.ba.vistas.dto.PaginaDeColeccionesDTO;
 import ar.utn.ba.vistas.exceptions.ColeccionNoEncontradaException;
 import lombok.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -22,13 +24,14 @@ public class ColeccionController {
     private final ServicioAgregador servicioAgregador;
 
     @GetMapping
-    public String listarColecciones(@RequestParam(defaultValue = "1") int pagina, Model model) {
+    public String listarColecciones(@RequestParam(defaultValue = "1") int pagina, Model model, Authentication authentication) {
         PaginaDeColeccionesDTO paginaDeColecciones = servicioAgregador.mostrarColeccionesPaginadas(pagina);
 
         model.addAttribute("colecciones", paginaDeColecciones.getColecciones());
         model.addAttribute("titulo", "Colecciones");
         model.addAttribute("currentPage", paginaDeColecciones.getPagina());
         model.addAttribute("totalPages", paginaDeColecciones.getTotalPaginas());
+        model.addAttribute("usuario", authentication.getName());
 
         return "coleccion/mostrar_colecciones";
     }
@@ -96,6 +99,7 @@ public class ColeccionController {
         return "coleccion/navegar_coleccion";
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/crear")
     public String mostrarFormularioCreacion(Model model) {
         FormularioColeccionDTO formularioColeccion = new FormularioColeccionDTO();
@@ -103,6 +107,7 @@ public class ColeccionController {
         return "coleccion/formularioColeccion";
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/editar/{id}")
     public String mostrarFormularioEdicion(@PathVariable Long id, Model model) {
         FormularioColeccionDTO formularioColeccion = servicioAgregador.obtenerColeccion(id);
@@ -113,6 +118,7 @@ public class ColeccionController {
         return "coleccion/formularioColeccion";
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/editar")
     public String procesarFormulario(@ModelAttribute FormularioColeccionDTO formularioColeccionDTO) {
         if (formularioColeccionDTO.getIdDeColeccion() == null) {
@@ -123,6 +129,7 @@ public class ColeccionController {
         return "redirect:/colecciones";
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/eliminar/{id}")
     public String eliminarColeccion(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         try {
