@@ -127,66 +127,67 @@
             </div>
         </div>
 
-        <!-- Hechos  -->
+        <!-- Hechos -->
         <div class="col-12 col-lg-9">
-
             <div class="row row-cols-1 row-cols-lg-2 g-4 pt-3">
 
-                <!-- Cajita de cada hecho  -->
-                <div class="col"  th:each="hecho : ${hechos}">
-                    <div class="card mb-3" style="max-width: 560px; max-height: 700px">
-                        <div class="card-title rounded-1">
-                            <h5 class="tituloHecho pt-1 ps-2" th:text="${hecho.titulo}"></h5>
-                        </div>
-                        <div class="contenedor-card">
-                            <div class="row g-0">
-                                <div class="col-md-7">
-                                    <div class="card-body">
-                                        <p class="card-text" th:text="${hecho.descripcion}">This is a wider card with supporting text below as a natural lead-in to additional content.This is a wider card with supporting text below as a natural lead-in to additional content.This is a wider card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
+                <!-- Cajita de cada hecho -->
+                <div class="col" th:each="hecho : ${hechos}">
+                    <!-- Enlace envolviendo la card -->
+                    <a th:href="@{'/hechos/' + ${hecho.id}}" class="text-decoration-none text-dark">
+                        <div class="card mb-3 hover-shadow" style="max-width: 560px; max-height: 700px; cursor: pointer;">
+                            <div class="card-title rounded-1">
+                                <h5 class="tituloHecho pt-1 ps-2" th:text="${hecho.titulo}"></h5>
+                            </div>
+
+                            <div class="contenedor-card">
+                                <div class="row g-0">
+                                    <div class="col-md-7">
+                                        <div class="card-body">
+                                            <p class="card-text" th:text="${hecho.descripcion}">
+                                                Texto de ejemplo...
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-5 ps-2 my-3 columnaCategorias">
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-tag-fill iconos-categorias"></i> Categoría</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.categoria}"></p>
+                                        </div>
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i> Provincia</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.provincia}"></p>
+                                        </div>
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i> Municipio</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.municipio}"></p>
+                                        </div>
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i> Ciudad</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.ciudad}"></p>
+                                        </div>
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-calendar-fill iconos-categorias"></i> Fecha carga</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.fecha_carga}"></p>
+                                        </div>
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-calendar2-plus-fill iconos-categorias"></i> Fecha acontecimiento</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.fecha_acontecimiento}"></p>
+                                        </div>
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-database-fill iconos-categorias"></i> Origen</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.origen}"></p>
+                                        </div>
                                     </div>
                                 </div>
-
-                                <div class="col-md-5 ps-2 my-3 columnaCategorias">
-                                    <div>
-                                        <p class="subCategorias"><i class="bi bi-tag-fill iconos-categorias"></i>Categoria</p>
-                                        <p class="valorSubCategorias" th:text="${hecho.categoria}"></p>
-                                    </div>
-                                    <div>
-                                        <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i></i>Provincia</p>
-                                        <p class="valorSubCategorias" th:text="${hecho.provincia}" ></p>
-                                    </div>
-                                    <div>
-                                        <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i> Municipio</p>
-                                        <p class="valorSubCategorias" th:text="${hecho.municipio}"></p>
-                                    </div>
-                                    <div>
-                                        <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i> Ciudad</p>
-                                        <p class="valorSubCategorias" th:text="${hecho.ciudad}"></p>
-                                    </div>
-                                    <div>
-                                        <p class="subCategorias"><i class="bi bi-calendar-fill iconos-categorias"></i> Fecha</p>
-                                        <p class="valorSubCategorias" th:text="${hecho.fecha}"></p>
-                                    </div>
-                                    <div>
-                                        <p class="subCategorias"><i class="bi bi-calendar2-plus-fill iconos-categorias"></i> Carga</p>
-                                        <p class="valorSubCategorias" th:text="${hecho.carga}"></p>
-                                    </div>
-                                    <div>
-                                        <p class="subCategorias"><i class="bi bi-database-fill iconos-categorias"></i> Origen</p>
-                                        <p class="valorSubCategorias" th:text="${hecho.origen}"></p>
-                                    </div>
-
-                                </div>
-
                             </div>
                         </div>
-                    </div>
-
+                    </a>
                 </div>
-
-
             </div>
         </div>
+
 
         <!-- Paginación -->
         <div th:with="baseUrl=${coleccionId == null} ? '/hechos' : '/navegar/${coleccionId}'">
