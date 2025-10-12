@@ -4,14 +4,14 @@ import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
 import ar.utn.ba.vistas.dto.HechoDetalladoDTO;
 import ar.utn.ba.vistas.dto.PaginaDeHechos;
 import ar.utn.ba.vistas.services.ServicioAgregador;
+import ar.utn.ba.vistas.services.ServicioDinamica;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/hechos")
@@ -20,6 +20,9 @@ public class HechoController {
 
     @Autowired
     private final ServicioAgregador servicioAgregador;
+
+    @Autowired
+    private final ServicioDinamica servicioDinamica;
 
     @GetMapping
     public String listarHechos(
@@ -92,5 +95,34 @@ public class HechoController {
         model.addAttribute("titulo", hecho.getTitulo());
         return "hecho/mostrar_hecho";
 
+    }
+
+    @GetMapping("/cargar")
+        public String cargarHecho(Model model){
+            model.addAttribute("hecho", new HechoDetalladoDTO());
+            model.addAttribute("titulo", "Cargar Hecho");
+//            model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias()); TODO
+//            model.addAttribute("provincias", servicioAgregador.pedirProvincias().getProvincias());
+            return "hecho/cargar_hecho";
+    }
+
+    @PostMapping("/crear")
+    public String crearHecho(@ModelAttribute("hecho")HechoDetalladoDTO dto,
+                             BindingResult bindingResult,
+                             Model model,
+                             RedirectAttributes redirectAttributes){
+        try {
+            HechoDetalladoDTO hechoCreado = servicioDinamica.crearHecho(dto);
+            return "redirect:/hechos/" + dto.getId();
+        }/*catch(ProvinciaInvalida e){
+            bindingResult.rejectValue("provincia", "error.provincia", "Provincia inválida");
+            model.addAttribute("titulo", "Cargar Hecho");
+            return "hecho/cargar_hecho";
+        }*/
+        catch (Exception e) {
+            model.addAttribute("error", "Error al crear el hecho: " + e.getMessage());
+            model.addAttribute("titulo", "Cargar Hecho");
+            return "hecho/cargar_hecho"; //TODO manejar el error
+        }
     }
 }
