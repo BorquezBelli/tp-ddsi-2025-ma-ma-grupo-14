@@ -32,6 +32,7 @@ public class SecurityConfig {
                                 "/informacion-legal",
                                 "/crear-cuenta",
                                 "/iniciar-sesion",
+                                "/mapa",
                                 "/hechos/**",
                                 "/colecciones/**",
                                 "/css/**",

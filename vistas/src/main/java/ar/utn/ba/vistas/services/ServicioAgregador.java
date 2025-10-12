@@ -212,7 +212,7 @@ public class ServicioAgregador {
 
     public List<HechoReducidoMapaDTO> obtenerHechosReducidos(){
         return agregador.get()
-                .uri(this.url+"/api/hechos")
+                .uri(this.url+"/api/hechosReducidos") //TODO esta URL es la usada para el MOCK, despues hay q verlo bien en agregador
                 .retrieve()
                 .bodyToFlux(HechoReducidoMapaDTO.class)
                 .collectList()

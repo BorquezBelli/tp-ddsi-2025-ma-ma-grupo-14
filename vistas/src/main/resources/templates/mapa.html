@@ -1,44 +1,70 @@
 <html th:replace="~{layout/base :: html}">
 <div th:fragment="contenido" class="row">
     <div class="col-12">
-        <div id="mi_mapa" style="height:100vh;"></div>
+        <div id="mi_mapa" style="height: 70vh;"></div>
     </div>
 
+    <!-- Leaflet CSS/JS -->
     <link rel="stylesheet"
           href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-          crossorigin="anonymous"/>
+          crossorigin="anonymous" />
+    <style>
+        /* Evita que CSS global arruine los tiles */
+        .leaflet-container img { max-width: none !important; }
+        /* Opcional: que el mapa no tape el footer/header del layout */
+        #mi_mapa { min-height: 520px; }
+    </style>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             crossorigin="anonymous"></script>
 
+    <!-- Inicialización del mapa -->
     <script>
-        const map = L.map('mi_mapa').setView([-34.60, -58.38], 12);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 18,
-            attribution: '&copy; OpenStreetMap contributors'
+        const map = L.map("mi_mapa").setView([-34.6, -58.38], 12);
+
+        // Usamos subdominios para evitar bloqueos.
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            subdomains: ["a", "b", "c"],
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
+
         const group = L.featureGroup().addTo(map);
     </script>
 
-    <!-- Todas las cosas en rojo en teoria se solucionan cuando se ejecuta. Este es el que agrega todos los puntos en el mapa
-    todo revisar si el href lleva bien a la pagina que muestra los hechos
-    -->
+    <!-- Marcadores + centrado (sin HTML crudo en strings) -->
     <script th:inline="javascript">
         /*[# th:each="h : ${hechos}"]*/
-        L.marker([[[${h.latitud}]], [[${h.longitud}]]])
-            .bindPopup(
-                `<strong>[[${h.titulo}]]</strong><br>` +
-                `[[${h.descripcion}]]<br>` +
-                `<a href="[[ @{/hechos/{id}(id=${h.id})} ]]">Ver más</a>`
-            )
-            .addTo(group);
+        (function () {
+            const lat = /*[[${h.latitud}?:null]]*/ null;
+            const lng = /*[[${h.longitud}?:null]]*/ null;
+            if (lat === null || lng === null) return;
+
+            const url = /*[[@{/hechos/{id}(id=${h.id})}]]*/ "";
+            const t = /*[[${h.titulo}]]*/ "";
+            const d = /*[[${h.descripcion}]]*/ "";
+
+            const container = document.createElement("div");
+            const strong = document.createElement("strong");
+            strong.textContent = t;
+            container.appendChild(strong);
+            container.appendChild(document.createElement("br"));
+            container.appendChild(document.createTextNode(d));
+            container.appendChild(document.createElement("br"));
+            const a = document.createElement("a");
+            a.href = url;
+            a.textContent = "Ver más";
+            container.appendChild(a);
+
+            L.marker([lat, lng]).addTo(group).bindPopup(container);
+        })();
         /*[/]*/
 
-        <!-- Centra el mapa de una forma que se vean todos los puntos del mapa, si no hay hechos centra directo en capital-->
         if (group.getLayers().length > 0) {
             map.fitBounds(group.getBounds().pad(0.2));
         } else {
-            map.setView([-34.60, -58.38], 12); // CABA
+            map.setView([-34.6, -58.38], 12);
         }
     </script>
 </div>
 </html>
+
