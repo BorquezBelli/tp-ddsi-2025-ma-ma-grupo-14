@@ -55,8 +55,8 @@ public class SolicitudDeEliminacionController {
         return "redirect:/solicitudes";
     }
 
-    @GetMapping("/crear")
-    public String mostrarFormularioCreacion(@RequestParam("hechoId") Long hechoId, Model model) {
+    @GetMapping("/crear/{hechoId}")
+    public String mostrarFormularioCreacion(@PathVariable("hechoId") Long hechoId, Model model) {
         model.addAttribute("hechoId", hechoId);
         return "solicitudDeEliminacion/crear_solicitud";
     }
