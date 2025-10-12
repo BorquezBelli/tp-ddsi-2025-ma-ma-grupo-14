@@ -35,70 +35,97 @@
 
     <div class="container">
         <h2>Hechos destacados</h2>
+
         <div id="hechosCarousel" class="carousel slide" data-bs-ride="carousel">
             <div class="carousel-inner">
-                <div th:each="hecho, iterStat : ${hechosDestacados}" th:class="'carousel-item ' + (${iterStat.index} == 0 ? 'active' : '')">
+                <div th:each="hecho, iterStat : ${hechosDestacados}"
+                     th:class="'carousel-item ' + (${iterStat.index} == 0 ? 'active' : '')">
+
                     <div class="contenedor-card container my-4">
                         <div class="row g-0">
-                            <div class="col-md-7">
+                            <div class="card h-100 text-center shadow-sm p-0">
+                                <!-- Header negro con TÍTULO -->
+                                <h2 class="card-title py-3 rounded text-white bg-black m-0"
+                                    th:text="${hecho.titulo}">Título del hecho</h2>
+
+                                <!-- Cuerpo con descripción y metadatos a la derecha -->
                                 <div class="card-body">
-                                    <p class="card-text" th:text="${hecho.descripcion}">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec nec eros a mi porttitor tempus ac ut lacus. Donec vel purus pulvinar, fringilla velit nec, auctor nulla. Nam arcu ex, mollis nec pretium vitae, ullamcorper non dui. Ut egestas semper enim non mollis. Nulla fermentum fermentum erat a auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Etiam et erat ut est finibus blandit in pulvinar ante. Suspendisse malesuada sit amet massa mollis facilisis. Curabitur lacinia tellus tincidunt suscipit vehicula. Donec porta ipsum vel purus egestas lacinia. Donec mollis facilisis efficitur. Maecenas ullamcorper tellus eros, at consequat lacus consequat at. Donec finibus suscipit dui, et posuere ligula porta eu. Mauris congue tortor non libero scelerisque commodo. Donec eget dictum nisi. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Aliquam eleifend risus vitae neque bibendum consequat. Ut at hendrerit enim, nec suscipit mauris. Nam fermentum ornare tempor. Morbi quis tortor velit. Sed dignissim dui et quam vestibulum mattis. Sed euismod dapibus odio. Praesent accumsan a libero quis bibendum. Sed eleifend feugiat erat, in lobortis est pulvinar sed. Suspendisse blandit eros felis, nec mollis mauris varius vel. Maecenas rhoncus venenatis pretium. Etiam a sapien id nunc suscipit tristique ac nec orci. Sed pulvinar gravida vestibulum. Morbi mollis a mauris vitae semper. Donec mattis porttitor dictum. Vestibulum porta tortor elit, at efficitur nibh ornare quis. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse in dictum turpis. Etiam nec velit id ligula posuere commodo. Etiam vel purus ipsum. Etiam a lacus at lacus finibus vulputate. Cras vel rhoncus dui. Ut vitae gravida augue, eu blandit risus. Nulla risus metus, dapibus in mi a, imperdiet lacinia turpis. Proin ac elementum leo. Aliquam tincidunt sed neque in aliquet.</p>
+                                    <div class="row g-4 align-items-start">
+                                        <div class="col-md-7 text-start">
+                                            <p class="card-text mb-0" th:text="${hecho.descripcion}">
+                                                Descripción del hecho…
+                                            </p>
+                                        </div>
+                                        <div class="col-md-5 text-start border-start ps-4">
+                                            <div><strong>Provincia</strong><div th:text="${hecho.provincia}">Provincia</div></div>
+                                            <div class="mt-2"><strong>Municipio</strong><div th:text="${hecho.municipio}">Municipio</div></div>
+                                            <div class="mt-2"><strong>Ciudad</strong><div th:text="${hecho.ciudad}">Ciudad</div></div>
+                                            <div class="mt-2"><strong>Fecha</strong><div th:text="${hecho.fecha_acontecimiento}">2025-01-01</div></div>
+                                            <div class="mt-2"><strong>Carga</strong><div th:text="${hecho.fecha_carga}">2025-01-02</div></div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-5 ps-2 my-3 columnaCategorias">
-                                <div><p class="subCategorias"><i class="bi bi-tag-fill iconos-categorias"></i> Categoría</p><p class="valorSubCategorias" th:text="${hecho.categoria}">Categoría</p></div>
-                                <div><p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i> Provincia</p><p class="valorSubCategorias" th:text="${hecho.provincia}">Provincia</p></div>
-                                <div><p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i> Municipio</p><p class="valorSubCategorias" th:text="${hecho.municipio}">Municipio</p></div>
-                                <div><p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i> Ciudad</p><p class="valorSubCategorias" th:text="${hecho.ciudad}">Ciudad</p></div>
-                                <div><p class="subCategorias"><i class="bi bi-calendar-fill iconos-categorias"></i> Fecha</p><p class="valorSubCategorias" th:text="${hecho.fecha_acontecimiento}">Fecha</p></div>
-                                <div><p class="subCategorias"><i class="bi bi-calendar2-plus-fill iconos-categorias"></i> Carga</p><p class="valorSubCategorias" th:text="${hecho.fecha_carga}">Carga</p></div>
-                                <div><p class="subCategorias"><i class="bi bi-database-fill iconos-categorias"></i> Origen</p><p class="valorSubCategorias" th:text="${hecho.origen}">Origen</p></div>
-                            </div>
+                            </div> <!-- card -->
                         </div>
                     </div>
-                </div>
-                <button class="carousel-control-prev" type="button" data-bs-target="#hechosCarousel" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Anterior</span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#hechosCarousel" data-bs-slide="next">
-                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Siguiente</span>
-                </button>
-            </div>
+
+                </div> <!-- carousel-item -->
+            </div> <!-- carousel-inner -->
+
+            <!-- Botones: hermanos de .carousel-inner -->
+            <button class="carousel-control-prev" type="button" data-bs-target="#hechosCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Anterior</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#hechosCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Siguiente</span>
+            </button>
         </div>
     </div>
 
 
+
     <div class="container">
         <h2>Colecciones destacadas</h2>
+
         <div id="ColeccionesCarousel" class="carousel slide" data-bs-ride="carousel">
             <div class="carousel-inner">
-                <div th:each="coleccion, iterStat : ${coleccionesDestacadas}" th:class="'carousel-item ' + (${iterStat.index} == 0 ? 'active' : '')">
+                <div th:each="coleccion, iterStat : ${coleccionesDestacadas}"
+                     th:class="'carousel-item ' + (${iterStat.index} == 0 ? 'active' : '')">
+
                     <div class="contenedor-card container my-4">
                         <div class="row g-0">
                             <a class="link" th:href="@{/colecciones/{id}/hechos(id=${coleccion.id})}" style="text-decoration:none;">
-                                <div class="card h-100 text-center shadow-sm">
-                                    <h2 class="card-title py-3 rounded text-white bg-black m-0" th:text="${coleccion.titulo}">Titulo</h2>
+                                <div class="card h-100 text-center shadow-sm p-0">
+                                    <!-- Header negro con TÍTULO (misma tarjeta que Hechos) -->
+                                    <h2 class="card-title py-3 rounded text-white bg-black m-0"
+                                        th:text="${coleccion.titulo}">Título de colección</h2>
                                     <div class="card-body">
-                                        <p class="text-black" th:text="${coleccion.descripcion}">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec nec eros a mi porttitor tempus ac ut lacus. Donec vel purus pulvinar, fringilla velit nec, auctor nulla. Nam arcu ex, mollis nec pretium vitae, ullamcorper non dui. Ut egestas semper enim non mollis. Nulla fermentum fermentum erat a auctor. Interdum et malesuada fames ac ante ipsum primis in faucibus. Etiam et erat ut est finibus blandit in pulvinar ante. Suspendisse malesuada sit amet massa mollis facilisis. Curabitur lacinia tellus tincidunt suscipit vehicula. Donec porta ipsum vel purus egestas lacinia. Donec mollis facilisis efficitur. Maecenas ullamcorper tellus eros, at consequat lacus consequat at. Donec finibus suscipit dui, et posuere ligula porta eu. Mauris congue tortor non libero scelerisque commodo. Donec eget dictum nisi. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Aliquam eleifend risus vitae neque bibendum consequat. Ut at hendrerit enim, nec suscipit mauris. Nam fermentum ornare tempor. Morbi quis tortor velit. Sed dignissim dui et quam vestibulum mattis. Sed euismod dapibus odio. Praesent accumsan a libero quis bibendum. Sed eleifend feugiat erat, in lobortis est pulvinar sed. Suspendisse blandit eros felis, nec mollis mauris varius vel. Maecenas rhoncus venenatis pretium. Etiam a sapien id nunc suscipit tristique ac nec orci. Sed pulvinar gravida vestibulum. Morbi mollis a mauris vitae semper. Donec mattis porttitor dictum. Vestibulum porta tortor elit, at efficitur nibh ornare quis. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse in dictum turpis. Etiam nec velit id ligula posuere commodo. Etiam vel purus ipsum. Etiam a lacus at lacus finibus vulputate. Cras vel rhoncus dui. Ut vitae gravida augue, eu blandit risus. Nulla risus metus, dapibus in mi a, imperdiet lacinia turpis. Proin ac elementum leo. Aliquam tincidunt sed neque in aliquet.</p>
+                                        <p class="text-black mb-0" th:text="${coleccion.descripcion}">
+                                            Descripción de la colección…
+                                        </p>
                                     </div>
                                 </div>
                             </a>
                         </div>
                     </div>
-                </div>
-                <button class="carousel-control-prev" type="button" data-bs-target="#hechosCarousel" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Anterior</span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#hechosCarousel" data-bs-slide="next">
-                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Siguiente</span>
-                </button>
-            </div>
+
+                </div> <!-- carousel-item -->
+            </div> <!-- carousel-inner -->
+
+            <!-- Botones apuntando al carrusel correcto -->
+            <button class="carousel-control-prev" type="button" data-bs-target="#ColeccionesCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Anterior</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#ColeccionesCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Siguiente</span>
+            </button>
         </div>
     </div>
+
 
     <div class="container-fluid mx-auto p-2">
         <div class="row row-cols-1 row-cols-lg-3">
