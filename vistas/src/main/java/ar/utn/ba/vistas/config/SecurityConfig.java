@@ -34,6 +34,7 @@ public class SecurityConfig {
                                 "/iniciar-sesion",
                                 "/mapa",
                                 "/hechos/**",
+                                "/georef/**",
                                 "/colecciones/**",
                                 "/css/**",
                                 "/js/**",
