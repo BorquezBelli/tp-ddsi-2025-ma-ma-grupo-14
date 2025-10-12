@@ -93,6 +93,8 @@ public class ServicioAgregador {
                 .retrieve()
                 .bodyToMono(FormularioColeccionDTO.class)
                 .block();
+
+        //todo throw NotFoundException si no encontro la coleccion
     }
 
     public CategoriasDTO pedirCategorias() {
@@ -153,10 +155,12 @@ public class ServicioAgregador {
                     .toBodilessEntity()
                     .block();
         } catch (WebClientResponseException e) {
-            throw new RuntimeException("Hubo un rror al crear la colección (en Agregador)", e);
+            throw new RuntimeException("Hubo un error al crear la colección (en Agregador)", e);
         } catch (Exception e) {
             throw new RuntimeException("Hubo un error inesperado al crear la colección.", e);
         }
+        // todo que la excepcion sea personalizada por si se hubo error de conexion, analiza posibles errores al crear coleccion
+
     }
 
     public void actualizarColeccion(FormularioColeccionDTO formularioColeccionDTO) {
@@ -180,6 +184,8 @@ public class ServicioAgregador {
         } catch (Exception e) {
             throw new RuntimeException("Hubo inesperado al actualizar la colección", e);
         }
+
+        //todo manejar excepciones personalizadas
     }
 
     public void eliminarColeccion(Long id) {
@@ -240,6 +246,8 @@ public class ServicioAgregador {
                 .retrieve()
                 .bodyToMono(HechoDetalladoDTO.class)
                 .block();
+
+        // todo throw exception si no el agregador no devuelve el hecho
     }
 
 

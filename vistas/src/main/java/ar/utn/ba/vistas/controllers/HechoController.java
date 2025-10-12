@@ -3,6 +3,7 @@ package ar.utn.ba.vistas.controllers;
 import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
 import ar.utn.ba.vistas.dto.HechoDetalladoDTO;
 import ar.utn.ba.vistas.dto.PaginaDeHechos;
+import ar.utn.ba.vistas.exceptions.NotFoundException;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/hechos")
@@ -82,15 +84,20 @@ public class HechoController {
     @GetMapping("/{id}")
     public String mostrarHecho(@PathVariable String id,
                                @RequestParam(name = "idFuenteProxy", required = false) Integer idFuenteProxy, //todo tener en cuenta en la maqueta
-                               Model model) {
-        HechoDetalladoDTO hecho = servicioAgregador.pedirHechoPorId(id,idFuenteProxy);
-        if(hecho == null){
-            model.addAttribute("titulo", "Hecho no encontrado");
-            return "base"; //TODO hacer una pagina de 404
+                               Model model,
+                               RedirectAttributes redirectAttributes){
+        try {
+            HechoDetalladoDTO hecho = servicioAgregador.pedirHechoPorId(id,idFuenteProxy);
+            model.addAttribute("hecho", hecho);
+            model.addAttribute("titulo", hecho.getTitulo());
+            return "hecho/mostrar_hecho";
         }
-        model.addAttribute("hecho", hecho);
-        model.addAttribute("titulo", hecho.getTitulo());
-        return "hecho/mostrar_hecho";
-
+        catch (NotFoundException ex) {
+            redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
+            return "redirect:/404";
+        }
     }
+
+
+
 }

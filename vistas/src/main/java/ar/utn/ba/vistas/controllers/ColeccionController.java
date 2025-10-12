@@ -5,6 +5,7 @@ import ar.utn.ba.vistas.dto.ColeccionNavegadaDTO;
 import ar.utn.ba.vistas.dto.FormularioColeccionDTO;
 import ar.utn.ba.vistas.dto.PaginaDeColeccionesDTO;
 import ar.utn.ba.vistas.exceptions.ColeccionNoEncontradaException;
+import ar.utn.ba.vistas.exceptions.NotFoundException;
 import lombok.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -104,29 +105,46 @@ public class ColeccionController {
     public String mostrarFormularioCreacion(Model model) {
         FormularioColeccionDTO formularioColeccion = new FormularioColeccionDTO();
         this.prepararFormulario(model, formularioColeccion);
+        model.addAttribute("titulo", "Crear Nueva Coleccion");
         return "coleccion/formularioColeccion";
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/editar/{id}")
-    public String mostrarFormularioEdicion(@PathVariable Long id, Model model) {
-        FormularioColeccionDTO formularioColeccion = servicioAgregador.obtenerColeccion(id);
-        if (formularioColeccion == null) {
-            throw new ColeccionNoEncontradaException();
+    public String mostrarFormularioEdicion(@PathVariable Long id, Model model,RedirectAttributes redirectAttributes) {
+        try{
+            FormularioColeccionDTO formularioColeccion = servicioAgregador.obtenerColeccion(id);
+            prepararFormulario(model, formularioColeccion);
+            return "coleccion/formularioColeccion";
+        } catch (NotFoundException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            return "redirect:/404";
         }
-        prepararFormulario(model, formularioColeccion);
-        return "coleccion/formularioColeccion";
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/editar")
-    public String procesarFormulario(@ModelAttribute FormularioColeccionDTO formularioColeccionDTO) {
+    public String procesarFormulario(@ModelAttribute FormularioColeccionDTO formularioColeccionDTO, RedirectAttributes redirectAttributes) {
         if (formularioColeccionDTO.getIdDeColeccion() == null) {
-            servicioAgregador.crearColeccion(formularioColeccionDTO);
+
+            try {
+                servicioAgregador.crearColeccion(formularioColeccionDTO);
+                return "redirect:/colecciones/" + formularioColeccionDTO.getIdDeColeccion();
+            } catch (Exception ex) {
+                redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
+                return "redirect:/503";
+            }
+
         } else {
-            servicioAgregador.actualizarColeccion(formularioColeccionDTO);
+
+            try {
+                servicioAgregador.actualizarColeccion(formularioColeccionDTO);
+                return "redirect:/colecciones/" + formularioColeccionDTO.getIdDeColeccion();
+            } catch (NotFoundException e) {
+                redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+                return "redirect:/404";
+            }
         }
-        return "redirect:/colecciones";
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -135,11 +153,13 @@ public class ColeccionController {
         try {
             servicioAgregador.eliminarColeccion(id);
             //esto de redirectAttibutes es re piola para mensajes de confirmacion de operacion gracias gpt
-            redirectAttributes.addFlashAttribute("mensajeDeExtio", "Se eliminó la colección correctamente.");
+            redirectAttributes.addFlashAttribute("mensaje", "Se eliminó la colección correctamente.");
+            return "redirect:/colecciones";
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("mensajeDeError", "Hubo un error, no se pudo eliminar la colección.");
+            redirectAttributes.addFlashAttribute("mensaje", "No existe la colección que se desea eliminar");
+            return "redirect:/404";
         }
-        return "redirect:/colecciones";
+
     }
 
     private void prepararFormulario(Model model, FormularioColeccionDTO coleccion) {

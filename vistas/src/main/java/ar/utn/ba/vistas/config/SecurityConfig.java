@@ -56,9 +56,9 @@ public class SecurityConfig {
                 )
                 .exceptionHandling(ex -> ex
                         // Usuario no autenticado → redirigir a login
-                        /*.authenticationEntryPoint((request, response, authException) ->
+                        .authenticationEntryPoint((request, response, authException) ->
                                 response.sendRedirect("/iniciar-sesion?unauthorized")
-                        ) Descomentar cuando empiece a andar bien lo demas je */
+                        )
                         // Usuario autenticado pero sin permisos → redirigir a página de error
                         .accessDeniedHandler((request, response, accessDeniedException) ->
                                 response.sendRedirect("/403")

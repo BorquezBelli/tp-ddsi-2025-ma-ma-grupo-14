@@ -1,0 +1,64 @@
+<html th:replace="~{layout/base ::html}" xmlns:sec="http://www.w3.org/1999/xhtml">
+<div th:fragment="contenido" class="row">
+    <div class="col-12">
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <img src="../../static/multimedia/503.svg" alt="error 503" class="img-fluid">
+            </div>
+
+            <h1 class="display-4 mb-4">
+                <span th:text="${titulo}">Servicio no disponible</span>
+            </h1>
+
+            <div class="alert alert-warning mx-auto" style="max-width: 600px;" th:if="${mensaje}">
+                <i class="fas fa-info-circle me-2"></i>
+                <span th:text="${mensaje}">Error de conexión con servidor</span>
+            </div>
+
+            <p class="lead text-muted mb-4">
+                Lo sentimos, el no es posible conectarse con el servidor actualmente
+            </p>
+
+            <div class="mt-5">
+                <h5 class="text-muted mb-3">Acciones recomendadas</h5>
+                <div class="row justify-content-center">
+                    <div class="col-md-8">
+                        <div class="row">
+                            <a href="/mapa" class="col-md-4 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-map fa-2x text-primary mb-2"></i>
+                                        <h6>Ir al mapa</h6>
+                                        <small class="text-muted">Explora un mapa dinámico interactivo de hechos</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="/colecciones" class="col-md-4 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-folder fa-2x text-success mb-2"></i>
+                                        <h6>Ver colecciones</h6>
+                                        <small class="text-muted">Descubre las distintas colecciones de hechos agrupados por distintos parámetros</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="/home" class="col-md-4 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-home fa-2x text-info mb-2"></i>
+                                        <h6>Ir al Inicio</h6>
+                                        <small class="text-muted">Regresa a la página principal</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script específico para la página 404 -->
+<script src="/js/404.js"></script>
+</html>
