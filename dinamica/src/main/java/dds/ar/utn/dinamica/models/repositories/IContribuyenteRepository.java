@@ -6,5 +6,4 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface IContribuyenteRepository extends JpaRepository<Contribuyente, Long> {
-    Contribuyente findByNombre(String nombre);
 }
