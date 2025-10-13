@@ -4,7 +4,6 @@ import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
 import ar.utn.ba.vistas.dto.ColeccionNavegadaDTO;
 import ar.utn.ba.vistas.dto.FormularioColeccionDTO;
 import ar.utn.ba.vistas.dto.PaginaDeColeccionesDTO;
-import ar.utn.ba.vistas.exceptions.ColeccionNoEncontradaException;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
 import lombok.*;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -151,11 +150,10 @@ public class ColeccionController {
     public String eliminarColeccion(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         try {
             servicioAgregador.eliminarColeccion(id);
-            //esto de redirectAttibutes es re piola para mensajes de confirmacion de operacion gracias gpt
             redirectAttributes.addFlashAttribute("mensaje", "Se eliminó la colección correctamente.");
             return "redirect:/colecciones";
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("mensaje", "No existe la colección que se desea eliminar");
+        } catch (NotFoundException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
             return "redirect:/404";
         }
 

@@ -189,9 +189,6 @@ public class ServicioAgregador {
     }
 
     public void eliminarColeccion(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("El id de la coleccion a eliminar es nulo.");
-        }
         try {
             agregador
                     .delete()
@@ -204,7 +201,7 @@ public class ServicioAgregador {
                     .block();
 
         } catch (WebClientResponseException e) {
-            throw new RuntimeException("Hubo un error al eliminar la colección (en Agregador).", e);
+            throw new RuntimeException("Hubo un error al eliminar la colección (en Agregador).", e); //
         } catch (Exception e) {
             throw new RuntimeException("Hubo un error inesperado al eliminar la colección", e);
         }
