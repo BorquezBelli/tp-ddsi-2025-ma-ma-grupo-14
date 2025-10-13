@@ -4,6 +4,7 @@ import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
 import ar.utn.ba.vistas.dto.HechoDetalladoDTO;
 import ar.utn.ba.vistas.dto.PaginaDeHechos;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
+import ar.utn.ba.vistas.services.GeoRefService;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/hechos")
 @RequiredArgsConstructor
@@ -22,6 +25,8 @@ public class HechoController {
 
     @Autowired
     private final ServicioAgregador servicioAgregador;
+    @Autowired
+    private final GeoRefService geoRefService;
 
     @GetMapping
     public String listarHechos(
@@ -39,34 +44,55 @@ public class HechoController {
 
         if (page < 1) page = 1;
 
+        // ---------- Filtros para el Agregador ----------
         FiltrosHechosAux filtros = new FiltrosHechosAux();
         filtros.setCategoria(categoria.isEmpty() ? null : categoria);
         filtros.setProvincia(provincia.isEmpty() ? null : provincia);
         filtros.setMunicipio(municipio.isEmpty() ? null : municipio);
         filtros.setCiudad(ciudad.isEmpty() ? null : ciudad);
-        filtros.setFechaMinima(fechaMinima != null && !fechaMinima.isEmpty() ? fechaMinima : null);
-        filtros.setFechaMaxima(fechaMaxima != null && !fechaMaxima.isEmpty() ? fechaMaxima : null);
-        filtros.setFechaCargaMinima(fechaCargaMinima != null && !fechaCargaMinima.isEmpty() ? fechaCargaMinima : null);
-        filtros.setFechaCargaMaxima(fechaCargaMaxima != null && !fechaCargaMaxima.isEmpty() ? fechaCargaMaxima : null);
+        filtros.setFechaMinima((fechaMinima != null && !fechaMinima.isEmpty()) ? fechaMinima : null);
+        filtros.setFechaMaxima((fechaMaxima != null && !fechaMaxima.isEmpty()) ? fechaMaxima : null);
+        filtros.setFechaCargaMinima((fechaCargaMinima != null && !fechaCargaMinima.isEmpty()) ? fechaCargaMinima : null);
+        filtros.setFechaCargaMaxima((fechaCargaMaxima != null && !fechaCargaMaxima.isEmpty()) ? fechaCargaMaxima : null);
         filtros.setOrigen(origen.isEmpty() ? null : origen);
-        filtros.setPage(page); // Restar 1 para el servicio (índice basado en 0)
+        filtros.setPage(page - 1); // backend 0-based
 
         PaginaDeHechos pagina = servicioAgregador.pedirHechos(filtros);
 
-        model.addAttribute("coleccionId", null); // Indicamos que no es una colección
-        model.addAttribute("idFuenteProxy", null); // Indicamos que no es una colección
-        // Agregar los datos al modelo
+        // ---------- Combos desde GEOREF (cascada obligatoria) ----------
+        // Provincias: siempre
+        List<String> provincias = geoRefService.nombresProvincias();
+
+        // Municipios: solo si hay provincia seleccionada
+        List<String> municipios = (provincia != null && !provincia.isEmpty())
+                ? geoRefService.nombresMunicipios(provincia)
+                : List.of();
+
+        // Ciudades/Localidades: solo si hay provincia + municipio
+        List<String> ciudades = (provincia != null && !provincia.isEmpty()
+                && municipio != null && !municipio.isEmpty())
+                ? geoRefService.nombresLocalidades(provincia, municipio) // o listarCiudades(...)
+                : List.of();
+
+        model.addAttribute("coleccionId", null);     // no es una colección
+        model.addAttribute("idFuenteProxy", null);   // no es una navegación por proxy
+
+        // Resultados y paginación
         model.addAttribute("hechos", pagina.getHechos());
         model.addAttribute("totalDePaginas", pagina.getTotalDePaginas());
 
+        // Catálogo (seguimos usando Agregador para estos)
         model.addAttribute("titulo", "Hechos");
         model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
-        model.addAttribute("provincias",servicioAgregador.pedirProvincias().getProvincias());
-        model.addAttribute("municipios", servicioAgregador.pedirMunicipios().getMunicipios());
-        model.addAttribute("ciudades", servicioAgregador.pedirCiudades().getCiudades());
         model.addAttribute("origenes", servicioAgregador.pedirOrigenes().getOrigenes());
 
-        // Agregar los filtros seleccionados al modelo para mantenerlos en la vista
+        // GEOREF en cascada (reemplaza los pedir* del Agregador)
+        model.addAttribute("provincias", geoRefService.nombresProvincias());
+        model.addAttribute("municipios", geoRefService.nombresMunicipios(provincia));
+        model.addAttribute("ciudades",   geoRefService.nombresLocalidades(provincia, municipio));
+
+
+        // Mantener selección en la vista
         model.addAttribute("filtroCategoria", categoria);
         model.addAttribute("filtroProvincia", provincia);
         model.addAttribute("filtroMunicipio", municipio);
@@ -80,6 +106,7 @@ public class HechoController {
 
         return "hecho/mostrar_hechos";
     }
+
 
     @GetMapping("/{id}")
     public String mostrarHecho(@PathVariable String id,

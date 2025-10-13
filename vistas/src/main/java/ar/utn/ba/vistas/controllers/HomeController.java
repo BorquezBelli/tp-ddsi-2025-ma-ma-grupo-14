@@ -40,7 +40,6 @@ public class HomeController {
 
         model.addAttribute("hechosDestacados", hechosDestacados);
         model.addAttribute("coleccionesDestacadas", coleccionesDestacadas);
-        model.addAttribute("usuario", authentication.getName());
 
         return "landing";
     }

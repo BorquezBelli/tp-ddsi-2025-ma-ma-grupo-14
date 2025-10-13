@@ -32,7 +32,6 @@ public class ColeccionController {
         model.addAttribute("titulo", "Colecciones");
         model.addAttribute("currentPage", paginaDeColecciones.getPagina());
         model.addAttribute("totalPages", paginaDeColecciones.getTotalPaginas());
-        model.addAttribute("usuario", authentication.getName());
 
         return "coleccion/mostrar_colecciones";
     }

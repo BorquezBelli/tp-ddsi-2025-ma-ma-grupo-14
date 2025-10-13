@@ -5,6 +5,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +23,9 @@ public class GeoRefService {
     public record Provincia(String id, String nombre, Punto centroide) {}
     public record Municipio(String id, String nombre, Punto centroide) {}
     public record Localidad(String id, String nombre, Punto centroide) {}
+
+    // Opcional para selects con value/label distintos
+    public record Option(String value, String label) {}
 
     // ===== 1) Todas las provincias (con centroide) =====
     public List<Provincia> provincias() {
@@ -104,6 +108,54 @@ public class GeoRefService {
 
         Map<String, Object> centroide = (Map<String, Object>) arr.get(0).get("centroide");
         return Optional.of(toPunto(centroide));
+    }
+
+    // ===== NUEVO: helpers para el UI (nombres) =====
+    public List<String> nombresProvincias() {
+        return provincias().stream()
+                .map(Provincia::nombre)
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+    }
+
+    public List<String> nombresMunicipios(String provincia) {
+        if (provincia == null || provincia.isBlank()) return List.of();
+        return municipiosDeProvincia(provincia).stream()
+                .map(Municipio::nombre)
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+    }
+
+    public List<String> nombresLocalidades(String provincia, String municipio) {
+        if (provincia == null || provincia.isBlank() || municipio == null || municipio.isBlank()) return List.of();
+        return localidadesDeMunicipio(provincia, municipio).stream()
+                .map(Localidad::nombre)
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+    }
+
+    // ===== OPCIONAL: helpers para el UI (value=id, label=nombre) =====
+    public List<Option> opcionesProvincias() {
+        return provincias().stream()
+                .sorted(Comparator.comparing(Provincia::nombre, String.CASE_INSENSITIVE_ORDER))
+                .map(p -> new Option(p.id(), p.nombre()))
+                .toList();
+    }
+
+    public List<Option> opcionesMunicipios(String provincia) {
+        if (provincia == null || provincia.isBlank()) return List.of();
+        return municipiosDeProvincia(provincia).stream()
+                .sorted(Comparator.comparing(Municipio::nombre, String.CASE_INSENSITIVE_ORDER))
+                .map(m -> new Option(m.id(), m.nombre()))
+                .toList();
+    }
+
+    public List<Option> opcionesLocalidades(String provincia, String municipio) {
+        if (provincia == null || provincia.isBlank() || municipio == null || municipio.isBlank()) return List.of();
+        return localidadesDeMunicipio(provincia, municipio).stream()
+                .sorted(Comparator.comparing(Localidad::nombre, String.CASE_INSENSITIVE_ORDER))
+                .map(l -> new Option(l.id(), l.nombre()))
+                .toList();
     }
 
     // ===== Helper =====
