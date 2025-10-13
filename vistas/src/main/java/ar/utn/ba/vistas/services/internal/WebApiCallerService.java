@@ -127,6 +127,28 @@ public class WebApiCallerService {
     }
 
     /**
+     * Ejecuta una llamada HTTP POST sin Authorization (endpoints públicos)
+     */
+    public <T> T postNoAuth(String url, Object body, Class<T> responseType) {
+        try {
+            return webClient
+                    .post()
+                    .uri(url)
+                    .bodyValue(body)
+                    .retrieve()
+                    .bodyToMono(responseType)
+                    .block();
+        } catch (WebClientResponseException e) {
+            if (e.getStatusCode() == HttpStatus.NOT_FOUND) {
+                throw new NotFoundException(e.getMessage());
+            }
+            throw new RuntimeException("Error en llamada al API: " + e.getMessage(), e);
+        } catch (Exception e) {
+            throw new RuntimeException("Error de conexión con el servicio: " + e.getMessage(), e);
+        }
+    }
+
+    /**
      * Ejecuta una llamada HTTP PUT
      */
     public <T> T put(String url, Object body, Class<T> responseType) {
