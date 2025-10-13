@@ -16,7 +16,7 @@ public class HechoInputDTO {
     private String categoria;
     private Double latitud;
     private Double longitud;
-    private List<MultimediaDTO> contenidoMultimedia;
+    private List<MultimediaDTO> multimedia;
     private Long idContribuyente; //si es null, es anonimo
     private Boolean eliminado;
     private LocalDateTime fechaAcontecimiento;

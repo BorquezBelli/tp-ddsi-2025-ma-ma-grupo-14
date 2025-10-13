@@ -6,17 +6,20 @@ import ar.utn.ba.vistas.dto.PaginaDeHechos;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
 import ar.utn.ba.vistas.services.GeoRefService;
 import ar.utn.ba.vistas.services.ServicioAgregador;
+import ar.utn.ba.vistas.services.ServicioDinamica;
+import ar.utn.ba.vistas.services.GeoRefService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/hechos")
@@ -25,6 +28,10 @@ public class HechoController {
 
     @Autowired
     private final ServicioAgregador servicioAgregador;
+
+    @Autowired
+    private final ServicioDinamica servicioDinamica;
+
     @Autowired
     private final GeoRefService geoRefService;
 
@@ -125,6 +132,95 @@ public class HechoController {
         }
     }
 
+
+    @GetMapping("/cargar")
+    public String cargarHecho(Model model){
+        model.addAttribute("hecho", new HechoDetalladoDTO());
+        model.addAttribute("titulo", "Cargar Hecho");
+//            model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias()); TODO
+//            model.addAttribute("provincias", servicioAgregador.pedirProvincias().getProvincias());
+        return "hecho/cargar_hecho";
+    }
+
+    @PostMapping("/crear")
+    public String crearHecho(@ModelAttribute("hecho")HechoDetalladoDTO dto,
+                             BindingResult bindingResult,
+                             Model model,
+                             RedirectAttributes redirectAttributes){
+        try {
+            HechoDetalladoDTO hechoCreado = servicioDinamica.crearHecho(dto);
+            return "redirect:/hechos/"/* + (hechoCreado != null ? hechoCreado.getId() : dto.getId())*/;
+        }/*catch(ProvinciaInvalida e){
+            bindingResult.rejectValue("provincia", "error.provincia", "Provincia inválida");
+            model.addAttribute("titulo", "Cargar Hecho");
+            return "hecho/cargar_hecho";
+        }*/
+        catch (Exception e) {
+            model.addAttribute("error", "Error al crear el hecho: " + e.getMessage());
+            model.addAttribute("titulo", "Cargar Hecho");
+            return "hecho/cargar_hecho"; //TODO manejar el error
+        }
+    }
+
+    @GetMapping("/geocodificar")
+    @ResponseBody
+    public Map<String, Object> geocodificar(@RequestParam String provincia,
+                                            @RequestParam String municipio,
+                                            @RequestParam(name = "ciudad") String localidad,
+                                            @RequestParam(name = "direccion", required = false) String direccion){
+        var puntoOpt = geoRefService.punto(provincia, municipio, localidad);
+        Map<String, Object> resp = new HashMap<>();
+        if(puntoOpt.isPresent()){
+            var p = puntoOpt.get();
+            resp.put("latitud", p.lat());
+            resp.put("longitud", p.lon());
+        } else {
+            resp.put("latitud", null);
+            resp.put("longitud", null);
+        }
+        return resp;
+    }
+
+    // ===== Endpoints GeoRef para selects dependientes (solo UI) =====
+    @GetMapping("/georef/provincias")
+    @ResponseBody
+    public List<Map<String, String>> provinciasGeoref(){
+        return geoRefService.provincias().stream()
+                .map(p -> {
+                    Map<String, String> m = new HashMap<>();
+                    m.put("id", p.id());
+                    m.put("nombre", p.nombre());
+                    return m;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @GetMapping("/georef/municipios")
+    @ResponseBody
+    public List<Map<String, String>> municipiosGeoref(@RequestParam String provincia){
+        return geoRefService.municipiosDeProvincia(provincia).stream()
+                .map(mu -> {
+                    Map<String, String> m = new HashMap<>();
+                    m.put("id", mu.id());
+                    m.put("nombre", mu.nombre());
+                    return m;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @GetMapping("/georef/localidades")
+    @ResponseBody
+    public List<Map<String, String>> localidadesGeoref(@RequestParam String provincia,
+                                                       @RequestParam String municipio){
+        return geoRefService.localidadesDeMunicipio(provincia, municipio).stream()
+                .map(lo -> {
+                    Map<String, String> m = new HashMap<>();
+                    m.put("id", lo.id());
+                    m.put("nombre", lo.nombre());
+                    return m;
+                })
+                .collect(Collectors.toList());
+    }
 
 
 }

@@ -22,5 +22,6 @@ public class HechoDetalladoDTO {
     private String fechaReporte;
     private String fuente;
     private String autorVisible;  // “Anónimo” o nombre
+    private Long idContribuyente; // puede ser null
     private List<HechoMultimediaDTO> multimedia;
 }
