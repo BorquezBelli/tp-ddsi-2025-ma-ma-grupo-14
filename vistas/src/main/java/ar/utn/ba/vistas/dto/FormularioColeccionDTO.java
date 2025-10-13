@@ -14,7 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class FormularioColeccionDTO {
-    private Long idDeColeccion;
+    private String idDeColeccion;
     private String titulo;
     private String descripcion;
     private String categoria;

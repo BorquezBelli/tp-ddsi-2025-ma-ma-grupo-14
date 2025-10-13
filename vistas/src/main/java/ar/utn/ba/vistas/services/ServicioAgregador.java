@@ -2,10 +2,12 @@ package ar.utn.ba.vistas.services;
 
 import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
 import ar.utn.ba.vistas.dto.*;
+import ar.utn.ba.vistas.exceptions.NotFoundException;
 import ar.utn.ba.vistas.services.internal.WebApiCallerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -83,18 +85,17 @@ public class ServicioAgregador {
         //esta bien que no se pida con autenticacion, ya que no se necesita autenticacion para navegar coleccion
     }
 
-    public FormularioColeccionDTO obtenerColeccion(Long id) {
-        return agregador
-                .get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/api/colecciones/{id}")
-                        .build(id)
-                )
-                .retrieve()
-                .bodyToMono(FormularioColeccionDTO.class)
-                .block();
-
-        //todo throw NotFoundException si no encontro la coleccion
+    public FormularioColeccionDTO obtenerColeccion(String id) {
+        FormularioColeccionDTO respuesta = agregador.get()
+                                                    .uri(uriBuilder -> uriBuilder
+                                                            .path("/api/colecciones/{id}")
+                                                            .build(id))
+                                                    .retrieve()
+                                                    .bodyToMono(FormularioColeccionDTO.class)
+                                                    .block();
+        if(respuesta==null)
+            throw new NotFoundException("Coleccion", id);
+        return respuesta;
     }
 
     public CategoriasDTO pedirCategorias() {
@@ -154,20 +155,13 @@ public class ServicioAgregador {
                     .retrieve()
                     .toBodilessEntity()
                     .block();
-        } catch (WebClientResponseException e) {
-            throw new RuntimeException("Hubo un error al crear la colección (en Agregador)", e);
         } catch (Exception e) {
             throw new RuntimeException("Hubo un error inesperado al crear la colección.", e);
         }
-        // todo que la excepcion sea personalizada por si se hubo error de conexion, analiza posibles errores al crear coleccion
-
     }
 
     public void actualizarColeccion(FormularioColeccionDTO formularioColeccionDTO) {
-        Long id = formularioColeccionDTO.getIdDeColeccion();
-        if (id == null) {
-            throw new IllegalArgumentException("El id de la coleccion a actualizar es nulo.");
-        }
+        String id = formularioColeccionDTO.getIdDeColeccion();
         try {
             agregador
                     .put()
@@ -179,13 +173,11 @@ public class ServicioAgregador {
                     .retrieve()
                     .toBodilessEntity()
                     .block();
-        } catch (WebClientResponseException e) {
-            throw new RuntimeException("Hubo al actualizar la colección (en Agregador).", e);
+        } catch (NotFoundException e) {
+            throw new NotFoundException("No se pudo encontrar la coleccion en el sistema.");
         } catch (Exception e) {
             throw new RuntimeException("Hubo inesperado al actualizar la colección", e);
         }
-
-        //todo manejar excepciones personalizadas
     }
 
     public void eliminarColeccion(Long id) {
@@ -200,8 +192,8 @@ public class ServicioAgregador {
                     .toBodilessEntity()
                     .block();
 
-        } catch (WebClientResponseException e) {
-            throw new RuntimeException("Hubo un error al eliminar la colección (en Agregador).", e); //
+        } catch (NotFoundException e) {
+            throw new NotFoundException("No se pudo encontrar la coleccion en el sistema.");
         } catch (Exception e) {
             throw new RuntimeException("Hubo un error inesperado al eliminar la colección", e);
         }
@@ -209,13 +201,13 @@ public class ServicioAgregador {
 
     public PaginaDeColeccionesDTO mostrarColeccionesPaginadas(int pagina){
         return agregador.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/api/colecciones")
-                        .queryParam("pagina", pagina)
-                        .build())
-                .retrieve()
-                .bodyToMono(PaginaDeColeccionesDTO.class)
-                .block();
+            .uri(uriBuilder -> uriBuilder
+                    .path("/api/colecciones")
+                    .queryParam("pagina", pagina)
+                    .build())
+            .retrieve()
+            .bodyToMono(PaginaDeColeccionesDTO.class)
+            .block();
     }
 
     public List<HechoReducidoMapaDTO> obtenerHechosReducidos(){
@@ -246,8 +238,6 @@ public class ServicioAgregador {
 
         // todo throw exception si no el agregador no devuelve el hecho
     }
-
-
 
     public PaginaDeSolicitudesDTO mostrarSolicitudesPaginadas(int pagina){
 
@@ -283,24 +273,49 @@ public class ServicioAgregador {
     }
 
     public SolicitudDTO pedirSolicitud(Long id){
+        try{
+            String uri = UriComponentsBuilder.fromUriString(url)
+                    .path("/api/solicitudesDeEliminacion/"+id)
+                    .build()
+                    .toUriString(); // Convertir a String
+            return webApiCallerService.get(uri, SolicitudDTO.class);
+        } catch (NotFoundException e) {
+            throw new NotFoundException("No se pudo encontrar la solicitud en el sistema.");
+        } catch (Exception e) {
+            throw new RuntimeException("Hubo un error inesperado al buscar la solicitud.",e);
+        }
+    }
 
-        String uri = UriComponentsBuilder.fromUriString(url)
-                .path("/api/solicitudesDeEliminacion/"+id)
-                .build()
-                .toUriString(); // Convertir a String
-
-        return webApiCallerService.get(uri, SolicitudDTO.class);
+    public boolean existeHecho(String id) {
+        try {
+            agregador.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/api/hechos/{id}")
+                            .build(id))
+                    .retrieve()
+                    .toBodilessEntity()
+                    .block();
+            return true;
+        } catch (NotFoundException e) {
+            return false;//no existe el hecho o ya fue eliminado
+        } catch (Exception e) {
+            throw new RuntimeException("Hubo un error inesperado al verificar la existencia del hecho.", e);
+        }
     }
 
     public void crearSolicitudDeEliminacion(String idHecho, String justificacion) {
         CrearSolicitudDTO solicitudDTO = new CrearSolicitudDTO(idHecho, justificacion);
-        agregador
-                .post()
-                .uri("/api/solicitudesDeEliminacion")
-                .bodyValue(solicitudDTO)
-                .retrieve()
-                .toBodilessEntity()
-                .block();
+        try {
+            agregador
+                    .post()
+                    .uri("/api/solicitudesDeEliminacion")
+                    .bodyValue(solicitudDTO)
+                    .retrieve()
+                    .toBodilessEntity()
+                    .block();
+        }catch (Exception e) {
+            throw new RuntimeException("Hubo un error inesperado al crear la solicitud.", e);
+        }
     }
 
     public List<HechoListadoDTO> obtenerHechosDestacados() {
@@ -326,6 +341,5 @@ public class ServicioAgregador {
                 .collectList()
                 .block();
     }
-
 
 }

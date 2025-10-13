@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -109,7 +110,7 @@ public class ColeccionController {
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/editar/{id}")
-    public String mostrarFormularioEdicion(@PathVariable Long id, Model model,RedirectAttributes redirectAttributes) {
+    public String mostrarFormularioEdicion(@PathVariable String id, Model model,RedirectAttributes redirectAttributes) {
         try{
             FormularioColeccionDTO formularioColeccion = servicioAgregador.obtenerColeccion(id);
             prepararFormulario(model, formularioColeccion);
@@ -124,7 +125,6 @@ public class ColeccionController {
     @PostMapping("/editar")
     public String procesarFormulario(@ModelAttribute FormularioColeccionDTO formularioColeccionDTO, RedirectAttributes redirectAttributes) {
         if (formularioColeccionDTO.getIdDeColeccion() == null) {
-
             try {
                 servicioAgregador.crearColeccion(formularioColeccionDTO);
                 return "redirect:/colecciones/" + formularioColeccionDTO.getIdDeColeccion();
@@ -132,15 +132,16 @@ public class ColeccionController {
                 redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
                 return "redirect:/503";
             }
-
         } else {
-
             try {
                 servicioAgregador.actualizarColeccion(formularioColeccionDTO);
                 return "redirect:/colecciones/" + formularioColeccionDTO.getIdDeColeccion();
             } catch (NotFoundException e) {
                 redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
                 return "redirect:/404";
+            } catch (Exception ex) {
+                redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
+                return "redirect:/503";
             }
         }
     }
@@ -155,8 +156,10 @@ public class ColeccionController {
         } catch (NotFoundException e) {
             redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
             return "redirect:/404";
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
+            return "redirect:/503";
         }
-
     }
 
     private void prepararFormulario(Model model, FormularioColeccionDTO coleccion) {

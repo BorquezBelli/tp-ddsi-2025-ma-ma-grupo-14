@@ -2,6 +2,7 @@ package ar.utn.ba.vistas.controllers;
 
 import ar.utn.ba.vistas.dto.PaginaDeSolicitudesDTO;
 import ar.utn.ba.vistas.dto.SolicitudDTO;
+import ar.utn.ba.vistas.exceptions.NotFoundException;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/solicitudes")
@@ -35,13 +37,21 @@ public class SolicitudDeEliminacionController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','CONTRIBUYENTE')")
-    public String abrirSolicitud(@PathVariable Long id, Model model){
-        SolicitudDTO solicitud = servicioAgregador.pedirSolicitud(id);
+    public String abrirSolicitud(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes){
+        try{
+            SolicitudDTO solicitud = servicioAgregador.pedirSolicitud(id);
 
-        model.addAttribute("titulo", "Solicitudes de Eliminacion");
-        model.addAttribute("solicitud",solicitud);
+            model.addAttribute("titulo", "Solicitudes de Eliminacion");
+            model.addAttribute("solicitud",solicitud);
 
-        return "solicitudDeEliminacion/mostrar_solicitud";
+            return "solicitudDeEliminacion/mostrar_solicitud";
+        } catch (NotFoundException e) {
+            redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            return "redirect:/404";
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
+            return "redirect:/503";
+        }
     }
 
     @PutMapping("/{id}/evaluar")
@@ -56,18 +66,30 @@ public class SolicitudDeEliminacionController {
     }
 
     @GetMapping("/crear/{hechoId}")
-    public String mostrarFormularioCreacion(@PathVariable("hechoId") Long hechoId, Model model) {
+    public String mostrarFormularioCreacion(@PathVariable("hechoId") String hechoId, Model model, RedirectAttributes redirectAttributes) {
         model.addAttribute("hechoId", hechoId);
-        return "solicitudDeEliminacion/crear_solicitud";
+        try{
+            if(servicioAgregador.existeHecho(hechoId))
+                return "solicitudDeEliminacion/crear_solicitud";
+            else
+                return "redirect:/404";
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
+            return "redirect:/503";
+        }
     }
 
     @PostMapping
     public String crearSolicitud(@RequestParam("hechoId") String hechoId,
-                                 @RequestParam("justificacion") String justificacion) {
-
-        servicioAgregador.crearSolicitudDeEliminacion(hechoId, justificacion);
-
-        return "redirect:/solicitudes";
+                                 @RequestParam("justificacion") String justificacion,
+                                 RedirectAttributes redirectAttributes) {
+        try{
+            servicioAgregador.crearSolicitudDeEliminacion(hechoId, justificacion);
+            return "redirect:/solicitudes";
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
+            return "redirect:/503";
+        }
     }
 
 }
