@@ -14,6 +14,8 @@ import dds.ar.utn.dinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -75,6 +77,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
+    @Transactional
     public HechoOutputDTO create(HechoInputDTO dto) {
         Hecho hecho = new Hecho();
         this.hechoFromInputDTO(hecho, dto);
@@ -122,6 +125,7 @@ public class HechoService implements IHechoService {
     private Integer diasEdicionHechos;
 
     @Override
+    @Transactional
     public HechoOutputDTO update(Long id, HechoInputDTO dto) {
         Hecho hecho = buscarPorIdInterno(id);
 
@@ -219,7 +223,14 @@ public class HechoService implements IHechoService {
 
         Categoria categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria());
         if (categoria == null) {
-            throw new IllegalArgumentException("Categoría inexistente: " + hechoInputDTO.getCategoria());
+            Categoria nuevaCategoria = new Categoria();
+            nuevaCategoria.setNombre(hechoInputDTO.getCategoria());
+            try {
+                categoria = categoriaRepository.save(nuevaCategoria);
+            } catch (DataIntegrityViolationException ex) {
+                // Carrera: otra transacción insertó la categoría; reintentar fetch
+                categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria());
+            }
         }
         hecho.setCategoria(categoria);
 

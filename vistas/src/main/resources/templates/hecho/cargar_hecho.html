@@ -1,6 +1,7 @@
 <html th:replace="~{layout/base ::html}">
 <div th:fragment="contenido">
 <div class="container my-5">
+    <h1 class="mb-4 text-center" th:text="${titulo}">Cargar Hecho</h1>
     <div class="row g-4 justify-content-center align-items-center" style="min-height: 500px">
 
         <div class="col-12 col-md-6 col-lg-4 d-flex align-items-center justify-content-center">
@@ -23,14 +24,14 @@
                                        th:field="*{titulo}" required>
                             </div>
 
-                            <!-- Campos de ubicación (no vinculados al DTO) -->
+                            <!-- Campos de ubicación por JS para NO RECARGAR -->
                             <div class="mb-3">
                               <label for="provincia" class="form-label">
                                 <i class="bi bi-geo-alt-fill"></i>
                                 Provincia <span class="text-danger">*</span>
                               </label>
-                              <select class="form-select" id="provincia" required>
-                                <option value="" selected disabled>Seleccione una provincia</option>
+                              <select class="form-select" id="provincia" name="provincia" required disabled>
+                                <option value="" selected disabled>Cargando provincias...</option>
                               </select>
                             </div>
 
@@ -39,8 +40,8 @@
                                 <i class="bi bi-building"></i>
                                 Municipio <span class="text-danger">*</span>
                               </label>
-                              <select class="form-select" id="municipio" required disabled>
-                                <option value="" selected disabled>Seleccione un municipio</option>
+                              <select class="form-select" id="municipio" name="municipio" required disabled>
+                                <option value="" selected disabled>Seleccione una provincia primero</option>
                               </select>
                             </div>
 
@@ -49,24 +50,23 @@
                                 <i class="bi bi-geo-fill"></i>
                                 Ciudad/Localidad <span class="text-danger">*</span>
                               </label>
-                              <select class="form-select" id="ciudad" required disabled>
-                                <option value="" selected disabled>Seleccione una ciudad/localidad</option>
+                              <select class="form-select" id="ciudad" name="ciudad" required disabled>
+                                <option value="" selected disabled>Seleccione un municipio primero</option>
                               </select>
                             </div>
 
                             <div class="mb-3">
                                 <label for="direccionExacta" class="form-label">
                                     <i class="bi bi-signpost-2-fill"></i>
-                                    Dirección exacta <span class="text-muted">(opcional, ayuda a precisar)</span>
+                                    Dirección <span class="text-muted">(Para mayor precisión)</span>
                                 </label>
                                 <input type="text" class="form-control" id="direccionExacta"
                                        name="direccionExacta" placeholder="Ej.: Calle 12 N° 345, Piso 2, Dpto B">
                             </div>
 
-                                                        <!-- Campos ocultos del DTO -->
+                            <!-- Campos ocultos del DTO -->
                             <input type="hidden" th:field="*{latitud}" id="latitud" />
                             <input type="hidden" th:field="*{longitud}" id="longitud" />
-                            <!-- Eliminado por defecto en false -->
                             <input type="hidden" name="eliminado" value="false" />
                             <!-- idContribuyente y contenidoMultimedia se dejan null por ahora -->
 
@@ -88,7 +88,17 @@
                                     <i class="bi bi-tag-fill"></i>
                                     Categoría <span class="text-danger">*</span>
                                 </label>
-                                <input type="text" class="form-control" id="categoria" name="categoria" placeholder="Incendio forestal" th:field="*{categoria}" required>
+                                <select class="form-select" id="categoria" name="categoria" th:field="*{categoria}" required>
+                                    <option value="" selected disabled>Seleccione una categoría</option>
+                                    <option value="SIN_CATEGORIA"
+                                            th:selected="${categorias == null or #lists.isEmpty(categorias)}">
+                                        Sin categoría
+                                    </option>
+                                    <option th:each="c : ${categorias}"
+                                            th:value="${c.id} ?: ${c.nombre} ?: ${c}"
+                                            th:text="${c.nombre} ?: ${c}">
+                                    </option>
+                                </select>
                             </div>
 
                             <div class="mb-3">
@@ -105,41 +115,39 @@
             </div>
         </div>
 
-        <div class="d-grid gap-2 col-12 col-lg-2 mx-auto">
-            <button type="button" class="btn btn-primary"><i class="bi bi-file-earmark-image me-2 text-light"></i>Cargar Archivos</button>
-            <p class="text-center">(pendiente) archivos cargados</p>
-            <button type="submit" class="btn btn-primary" form="formHecho" id="btnEnviar">Subir</button>
+        <div class="col-12 col-md-6 col-lg-2">
+            <div class="d-grid gap-2">
+                <button type="button" class="btn btn-primary">
+                    <i class="bi bi-file-earmark-image me-2 text-light"></i>Cargar Archivos
+                </button>
+                <p class="text-center small">(pendiente) archivos cargados</p>
+                <button type="submit" class="btn btn-primary" form="formHecho" id="btnEnviar">Subir</button>
+            </div>
         </div>
-
 
     </div>
     <p class="text-center">Estás cargando un hecho como anónimo. <a th:href="@{/iniciar-sesion}">Inicia sesión</a> para que puedas modificarlo.</p>
-
-
 </div>
 
+<!-- JS: Carga GeoRef y geocodificación sin recargar la página -->
 <script>
-// Carga de selects dependientes desde endpoints GeoRef y geocodificación automática
 (function(){
   const selProv = document.getElementById('provincia');
-  const selMun = document.getElementById('municipio');
-  const selCiu = document.getElementById('ciudad');
+  const selMun  = document.getElementById('municipio');
+  const selCiu  = document.getElementById('ciudad');
   const lat = document.getElementById('latitud');
   const lon = document.getElementById('longitud');
+  const dir = document.getElementById('direccionExacta');
+  const form = document.getElementById('formHecho');
 
-  function resetSelect(select, placeholder){
+  function resetSelect(select, placeholder, disabled=true){
     select.innerHTML = '';
     const opt = document.createElement('option');
-    opt.value = '';
+    opt.value = ''; opt.disabled = true; opt.selected = true;
     opt.textContent = placeholder;
-    opt.disabled = true; opt.selected = true;
     select.appendChild(opt);
+    select.disabled = !!disabled;
   }
-  function setErrorOption(select, message){
-    resetSelect(select, message);
-    select.disabled = true;
-  }
-
   async function fetchJson(url){
     const r = await fetch(url, { headers: { 'Accept': 'application/json' }});
     if(!r.ok) throw new Error('HTTP '+r.status);
@@ -148,105 +156,91 @@
 
   async function cargarProvincias(){
     resetSelect(selProv, 'Cargando provincias...');
-    resetSelect(selMun, 'Seleccione un municipio'); selMun.disabled = true;
-    resetSelect(selCiu, 'Seleccione una ciudad/localidad'); selCiu.disabled = true;
+    resetSelect(selMun, 'Seleccione una provincia primero');
+    resetSelect(selCiu, 'Seleccione un municipio primero');
     try{
-      const provs = await fetchJson('/hechos/georef/provincias');
-      resetSelect(selProv, 'Seleccione una provincia');
-      provs.forEach(p => {
+      const provs = await fetchJson('/georef/provincias');
+      resetSelect(selProv, 'Seleccione una provincia', false);
+      provs.forEach(nombre => {
         const o = document.createElement('option');
-        o.value = p.id; // usamos ID para precisión
-        o.textContent = p.nombre;
-        o.dataset.nombre = p.nombre;
+        o.value = nombre; o.textContent = nombre;
         selProv.appendChild(o);
       });
-      selProv.disabled = false;
     }catch(e){
-      console.error('Error cargando provincias', e);
-      setErrorOption(selProv, 'Error cargando provincias');
+      console.error(e);
+      resetSelect(selProv, 'Error cargando provincias', true);
     }
   }
 
   async function cargarMunicipios(){
-    resetSelect(selMun, 'Cargando municipios...'); selMun.disabled = true;
-    resetSelect(selCiu, 'Seleccione una ciudad/localidad'); selCiu.disabled = true;
     lat.value = ''; lon.value = '';
+    resetSelect(selMun, 'Cargando municipios...');
+    resetSelect(selCiu, 'Seleccione un municipio primero');
     const prov = selProv.value;
     if(!prov) return;
     try{
-      const muns = await fetchJson(`/hechos/georef/municipios?provincia=${encodeURIComponent(prov)}`);
-      resetSelect(selMun, 'Seleccione un municipio');
-      muns.forEach(m => {
+      const muns = await fetchJson(`/georef/municipios?provincia=${encodeURIComponent(prov)}`);
+      resetSelect(selMun, 'Seleccione un municipio', false);
+      muns.forEach(nombre => {
         const o = document.createElement('option');
-        o.value = m.id; // usamos ID
-        o.textContent = m.nombre;
-        o.dataset.nombre = m.nombre;
+        o.value = nombre; o.textContent = nombre;
         selMun.appendChild(o);
       });
-      selMun.disabled = false;
     }catch(e){
-      console.error('Error cargando municipios', e);
-      setErrorOption(selMun, 'Error cargando municipios');
+      console.error(e);
+      resetSelect(selMun, 'Error cargando municipios', true);
     }
   }
 
-  async function cargarLocalidades(){
-    resetSelect(selCiu, 'Cargando localidades...'); selCiu.disabled = true;
+  async function cargarCiudades(){
     lat.value = ''; lon.value = '';
-    const prov = selProv.value; const mun = selMun.value;
+    resetSelect(selCiu, 'Cargando ciudades/localidades...');
+    const prov = selProv.value, mun = selMun.value;
     if(!prov || !mun) return;
     try{
-      const locs = await fetchJson(`/hechos/georef/localidades?provincia=${encodeURIComponent(prov)}&municipio=${encodeURIComponent(mun)}`);
-      resetSelect(selCiu, 'Seleccione una ciudad/localidad');
-      locs.forEach(l => {
+      const locs = await fetchJson(`/georef/ciudades?provincia=${encodeURIComponent(prov)}&municipio=${encodeURIComponent(mun)}`);
+      resetSelect(selCiu, 'Seleccione una ciudad/localidad', false);
+      locs.forEach(nombre => {
         const o = document.createElement('option');
-        o.value = l.id; // mostramos con ID, pero para geocodificar usaremos el nombre
-        o.textContent = l.nombre;
-        o.dataset.nombre = l.nombre;
+        o.value = nombre; o.textContent = nombre;
         selCiu.appendChild(o);
       });
-      selCiu.disabled = false;
     }catch(e){
-      console.error('Error cargando localidades', e);
-      setErrorOption(selCiu, 'Error cargando localidades');
+      console.error(e);
+      resetSelect(selCiu, 'Error cargando ciudades', true);
     }
   }
 
-  async function geocodificarSeleccion(){
+  async function geocodificar(){
     lat.value = ''; lon.value = '';
-    const prov = selProv.value;
-    const mun = selMun.value;
-    const ciudadNombre = selCiu.options[selCiu.selectedIndex]?.dataset?.nombre;
-    const direccion = document.getElementById('direccionExacta').value?.trim() || '';
-    if(!prov || !mun || !ciudadNombre) return;
+    const prov = selProv.value, mun = selMun.value, ciudad = selCiu.value;
+    const direccion = (dir?.value || '').trim();
+    if(!prov || !mun || !ciudad) return;
     try{
-      const params = new URLSearchParams({ provincia: prov, municipio: mun, ciudad: ciudadNombre, direccion });
-      const resp = await fetch(`/hechos/geocodificar?${params.toString()}`, { headers: { 'Accept': 'application/json' }});
-      if(!resp.ok) throw new Error('Fallo geocodificación');
-      const data = await resp.json();
+      const qs = new URLSearchParams({ provincia: prov, municipio: mun, ciudad, direccion });
+      const r = await fetch(`/hechos/geocodificar?${qs.toString()}`, { headers: { 'Accept':'application/json' }});
+      if(!r.ok) throw new Error('Geocodificación falló');
+      const data = await r.json();
       if(typeof data.latitud === 'number' && typeof data.longitud === 'number'){
-        lat.value = data.latitud;
-        lon.value = data.longitud;
+        lat.value = data.latitud; lon.value = data.longitud;
       }
-    }catch(e){ console.error('Error geocodificando', e); }
+    }catch(e){ console.error(e); }
   }
 
-  selProv?.addEventListener('change', cargarMunicipios);
-  selMun?.addEventListener('change', cargarLocalidades);
-  selCiu?.addEventListener('change', geocodificarSeleccion);
+  selProv.addEventListener('change', cargarMunicipios);
+  selMun.addEventListener('change', cargarCiudades);
+  selCiu.addEventListener('change', geocodificar);
 
-  // Inicializar
-  cargarProvincias();
-
-  // Al enviar, si aún no hay lat/lon, intentar geocodificar
-  const form = document.getElementById('formHecho');
-  form?.addEventListener('submit', async function(ev){
+  form.addEventListener('submit', async function(ev){
     if(lat.value && lon.value) return;
+    // Intento final de geocodificación antes de enviar
     ev.preventDefault();
-    await geocodificarSeleccion();
-    if(lat.value && lon.value) form.submit();
-    else alert('No se pudo determinar la ubicación. Complete provincia, municipio y ciudad.');
+    await geocodificar();
+    form.submit();
   });
+
+  // Init
+  cargarProvincias();
 })();
 </script>
 </div>
