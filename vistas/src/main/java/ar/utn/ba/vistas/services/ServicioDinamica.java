@@ -32,8 +32,8 @@ public class ServicioDinamica {
     public HechoDetalladoDTO crearHecho(HechoDetalladoDTO dto) {
         // Validaciones mínimas
         if (dto == null) throw new IllegalArgumentException("DTO nulo");
-        if (dto.getTitulo() == null || dto.getTitulo().isBlank()) throw new IllegalArgumentException("Título requerido");
-        if (dto.getCategoria() == null || dto.getCategoria().isBlank()) throw new IllegalArgumentException("Categoría requerida");
+        if (dto.getTitulo() == null || dto.getTitulo().trim().isEmpty()) throw new IllegalArgumentException("Título requerido");
+        if (dto.getCategoria() == null || dto.getCategoria().trim().isEmpty()) throw new IllegalArgumentException("Categoría requerida");
         if (dto.getFechaAcontecimiento() == null) throw new IllegalArgumentException("Fecha de acontecimiento requerida");
 
         // DEBUG:
@@ -44,8 +44,8 @@ public class ServicioDinamica {
             log.warn("No se pudo serializar el DTO a JSON", e);
         }
 
-        //HechoDetalladoDTO response = webApiCallerService.postNoAuth(url+"/crear", dto, HechoDetalladoDTO.class);
-        HechoDetalladoDTO response = webApiCallerService.post(url+"/crear", dto, HechoDetalladoDTO.class);
+        HechoDetalladoDTO response = webApiCallerService.postNoAuth(url+"/crear", dto, HechoDetalladoDTO.class);
+        //HechoDetalladoDTO response = webApiCallerService.post(url+"/crear", dto, HechoDetalladoDTO.class);
         if (response == null) {
             throw new RuntimeException("Error al crear Hecho en el servicio de Dinámicas");
         }

@@ -75,7 +75,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        // No aplicar el filtro JWT solo a los endpoints públicos de autenticación
-        return path.equals("/api/auth") || path.equals("/api/auth/refresh") || path.equals("/api/auth/sign-up");
+        String ctx = request.getContextPath();
+        String relative = (ctx != null && !ctx.isEmpty() && path.startsWith(ctx)) ? path.substring(ctx.length()) : path;
+        // No aplicar el filtro JWT a los endpoints públicos
+        return "/api/hechos/crear".equals(relative) || "/api/hechos/crear/".equals(relative);
     }
 }
