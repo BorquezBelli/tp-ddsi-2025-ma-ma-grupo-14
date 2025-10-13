@@ -1,8 +1,6 @@
 <html th:replace="~{layout/base ::html}">
 <div th:fragment="contenido">
 <div class="container my-5">
-    <h1 class="mb-0 text-center"> Cargar Hecho</h1>
-
     <div class="row g-4 justify-content-center align-items-center" style="min-height: 500px">
 
         <div class="col-12 col-md-6 col-lg-4 d-flex align-items-center justify-content-center">
@@ -65,6 +63,17 @@
                                        name="direccionExacta" placeholder="Ej.: Calle 12 N° 345, Piso 2, Dpto B">
                             </div>
 
+                                                        <!-- Campos ocultos del DTO -->
+                            <input type="hidden" th:field="*{latitud}" id="latitud" />
+                            <input type="hidden" th:field="*{longitud}" id="longitud" />
+                            <!-- Eliminado por defecto en false -->
+                            <input type="hidden" name="eliminado" value="false" />
+                            <!-- idContribuyente y contenidoMultimedia se dejan null por ahora -->
+
+                        </div>
+
+                        <div class="col-md-6">
+
                             <!-- Fecha del hecho -->
                             <div class="mb-3">
                                 <label for="fechaAcontecimiento" class="form-label">
@@ -82,22 +91,12 @@
                                 <input type="text" class="form-control" id="categoria" name="categoria" placeholder="Incendio forestal" th:field="*{categoria}" required>
                             </div>
 
-                            <!-- Campos ocultos del DTO -->
-                            <input type="hidden" th:field="*{latitud}" id="latitud" />
-                            <input type="hidden" th:field="*{longitud}" id="longitud" />
-                            <!-- Eliminado por defecto en false -->
-                            <input type="hidden" name="eliminado" value="false" />
-                            <!-- idContribuyente y contenidoMultimedia se dejan null por ahora -->
-
-                        </div>
-
-                        <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="descripcion" class="form-label">
                                     <i class="bi bi-info-circle-fill"></i>
                                     Descripción <span class="text-danger">*</span>
                                 </label>
-                                <textarea class="form-control" id="descripcion" name="descripcion" placeholder="Ingrese la descripción" rows="12" th:field="*{descripcion}" required></textarea>
+                                <textarea class="form-control" id="descripcion" name="descripcion" placeholder="Ingrese la descripción" rows="6" th:field="*{descripcion}" required></textarea>
                             </div>
                         </div>
 
