@@ -89,7 +89,8 @@ public class HechoService implements IHechoService {
                     .orElseThrow(() -> new IllegalArgumentException("Contribuyente con ID: " + dto.getIdContribuyente() + " no encontrado"));
             hecho.setContribuyente(c);
         } else {
-            hecho.setContribuyente(null); //es anonimo
+            // anónimo: no hay contribuyente asociado
+            hecho.setContribuyente(null);
         }
 
         //Seteo de atributos persistentes
@@ -200,7 +201,7 @@ public class HechoService implements IHechoService {
         }
 
         dto.setTipoDeOrigen("CONTRIBUYENTE");
-        dto.setContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getNombre() : "ANONIMO");
+        dto.setContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getNombre() : null);
         /*
         Por ahora se los seteo en null, pero creo que con la longitud y latitud
         se pueden obtener estos datos con GEOREF
