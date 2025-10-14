@@ -3,12 +3,12 @@ package ar.utn.ba.usuarios.utils;
 import ar.utn.ba.usuarios.models.entities.Rol;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import lombok.Getter;
 
-import java.security.Key;
+import javax.crypto.SecretKey;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -16,8 +16,9 @@ import java.util.stream.Collectors;
 
 public class JwtUtil {
 
+    private static final String SECRET_KEY = "bocajuniors"; // Cambia esto por una clave segura
     @Getter
-    private static final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256); // FUNDAMENTAL QUE ESTE REPETIDO EN TODOS LOS SERVICIOS
+    private static final SecretKey key = Keys.hmacShaKeyFor(Base64.getDecoder().decode(SECRET_KEY));
 
     private static final long ACCESS_TOKEN_VALIDITY = 15 * 60 * 1000; // 15 min
     private static final long REFRESH_TOKEN_VALIDITY = 7 * 24 * 60 * 60 * 1000; // 7 días
