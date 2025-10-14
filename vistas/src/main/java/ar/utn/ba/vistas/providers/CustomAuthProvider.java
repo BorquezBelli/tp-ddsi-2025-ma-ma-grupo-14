@@ -4,6 +4,7 @@ import ar.utn.ba.vistas.dto.auth.LogInResponse;
 import ar.utn.ba.vistas.dto.auth.Rol;
 import ar.utn.ba.vistas.services.AuthenticationService;
 import ar.utn.ba.vistas.utils.JwtUtil;
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -69,7 +70,11 @@ public class CustomAuthProvider implements AuthenticationProvider {
             2) Puedo pedirle los roles en otra request al servicio de autenticación, así el FRONT no tiene ni idea de la clave
             */
 
-            List<Rol> roles = JwtUtil.obtenerRoles(JwtUtil.obtenerClaims(accessToken));
+            List<Rol> roles = new ArrayList<>();
+
+            Claims claims = JwtUtil.obtenerClaims(refreshToken);
+
+            roles = JwtUtil.obtenerRoles(claims);
 
             log.info("Cargando roles del usuario en sesión");
             request.getSession().setAttribute("roles", roles);

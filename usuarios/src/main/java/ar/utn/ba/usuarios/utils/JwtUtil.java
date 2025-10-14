@@ -25,7 +25,7 @@ public class JwtUtil {
     public static String generarAccessToken(String username, List<Rol> roles) {
 
         List<String> nombresDeRoles = roles.stream()
-                .map(Rol::toString)
+                .map(Rol::name)
                 .toList();
 
         return Jwts.builder()
@@ -40,7 +40,7 @@ public class JwtUtil {
     public static String generarRefreshToken(String username, List<Rol> roles) {
 
         List<String> nombresDeRoles = roles.stream()
-                .map(Rol::toString)
+                .map(Rol::name)
                 .toList();
 
         return Jwts.builder()

@@ -12,6 +12,7 @@ import io.jsonwebtoken.Claims;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,7 +47,7 @@ public class UsuariosService {
         if (!passwordEncoder.matches(password, usuario.getContrasenia()))
             throw new NotFoundException("Usuario", username);
 
-        List<Rol> roles =  usuario.getRoles();
+        List<Rol> roles = new ArrayList<>(usuario.getRoles());
 
         // Generar tokens
         String accessToken = JwtUtil.generarAccessToken(username,roles); //los roles deberian estar en el token
