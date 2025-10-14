@@ -2,6 +2,7 @@ package dds.ar.utn.estatica.models.entities.lector;
 
 import dds.ar.utn.estatica.models.entities.Hecho;
 
+import java.io.File;
 import java.util.List;
 
 public interface ILector {
