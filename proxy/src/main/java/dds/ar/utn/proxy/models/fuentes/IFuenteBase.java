@@ -7,6 +7,4 @@ import java.util.List;
 
 public interface IFuenteBase {
     List<HechoServiciosExternosDTO> buscarTodosLosHechos();
-    List<HechoServiciosExternosDTO>  buscarTodosLosHechosDe(String tipoDeFuente);
-    List<HechoServiciosExternosDTO> buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente);
 }

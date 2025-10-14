@@ -5,5 +5,5 @@ import lombok.Data;
 @Data
 public class SolicitudDeEliminacionInputDTO {
     private String justificacion;
-    private Long idHecho;
+    private String idHecho;
 }

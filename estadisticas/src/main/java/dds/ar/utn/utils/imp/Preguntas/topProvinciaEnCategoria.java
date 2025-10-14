@@ -7,10 +7,12 @@ import dds.ar.utn.models.repositories.ICategoriaRepository;
 import dds.ar.utn.models.repositories.IHechoRepository;
 import dds.ar.utn.models.entities.Respuestas.Respuesta;
 import dds.ar.utn.models.entities.Respuestas.TipoPregunta;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class topProvinciaEnCategoria implements IPregunta{
 
     private final IHechoRepository hechoRepository;
@@ -36,7 +38,7 @@ public class topProvinciaEnCategoria implements IPregunta{
 
                 String contenido = "Categoría: " + categoria.getNombre() + " - Provincia: " + provincia + " (" + cantidad.longValue() + " hechos)";
 
-                respuestas.add(Respuesta.of(TipoPregunta.TOP_PROVINCIA_DE_CATEGORIA, contenido));
+                respuestas.add(Respuesta.of(TipoPregunta.TOP_PROVINCIA_DE_CATEGORIA, contenido,categoria.getClave(),null));
             }
         }
 

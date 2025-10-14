@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -18,7 +20,7 @@ public class HechoOutputDTO {
     private String categoria; //es el string normalizado
     private String ubicacion;
     private String fecha;
-    private String contenidoMultimedia;
+    private List<String> contenidoMultimedia;
     private String provincia;
     private String municipio;
     private String ciudad;
@@ -33,7 +35,7 @@ public class HechoOutputDTO {
                 .categoria(hecho.getCategoria().getNombre())
                 .ubicacion(String.format("(%s;%s)",hecho.getCoordenada().getLatitud().toString(),hecho.getCoordenada().getLongitud().toString()))
                 .fecha(hecho.getFechaAcontecimiento().toString())
-                .contenidoMultimedia(hecho.getContenidoMultimedia().getPath())
+                .contenidoMultimedia(null) //todo agregar el contenido multimedia
                 .id(hecho.getId())
                 .contribuyente(hecho.getContribuyente())
                 .provincia(hecho.getProvincia().getNombre())

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel de control</title>    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../static/css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+      <div class="container-fluid">
+        <p class="poppins-regular"><a class="nav-link active" aria-current="page" href="../landing.html">MetaMapa</a></p>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+              <li class="nav-item">
+                  <a class="nav-link" href="../hecho/mostrar_hechos.html">Hechos</a>
+              </li>
+              <li class="nav-item">
+                  <a class="nav-link" href="../coleccion/mostrar_colecciones.html">Colecciones</a>
+              </li>
+              <li class="nav-item">
+                  <a class="nav-link" href="../informacion_legal_privacidad.html">Información legal</a>
+              </li>
+              <li class="nav-item ">
+                  <a class="nav-link" href="../login.html">Iniciar Sesion</a>
+              </li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Administrador
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="adminDropdown">
+                  <li><a class="dropdown-item" href="../hecho/importar_hechos.html">Importar hechos</a></li>
+                  <li><a class="dropdown-item" href="../solicitudDeEliminacion/mostrar_solicitudes.html">Mostrar solicitudes de eliminación</a></li>
+                  <li><a class="dropdown-item" href="panel_de_control.html">Panel de control</a></li>
+                </ul>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <div class="container">
+        <h1 class="mb-4 text-center">Panel de control</h1>
+        <div class="row g-4 justify-content-center">
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 class="text-center">Hechos</h2>
+                        <div class="ratio ratio-4x3">
+                            <canvas id="chartHechos"></canvas>                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 class="text-center">Fuentes</h2>
+                        <div class="ratio ratio-4x3">
+                            <canvas id="chartFuentes"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-12 col-lg-8 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 class="text-center">Solicitudes de eliminación</h2>
+                            <div class="table-responsive">
+                                <table class="table table-striped align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Fecha</th>
+                                            <th scope="col">Hecho</th>
+                                            <th scope="col">Estado</th>
+                                            <th scope="col">Ver más</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>2026-07-19</td>
+                                            <td>Final campeon del mundo</td>
+                                            <td>EN REVISIÓN</td>
+                                            <td>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#modalSolicitud1">
+                                                    <i class="bi bi-three-dots-vertical"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>2026-03-7</td>
+                                            <td>Cierre de materias</td>
+                                            <td>ACEPTADO C/ SUGERENCIA</td>
+                                            <td>
+                                                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalSolicitud2">
+                                                    <i class="bi bi-three-dots-vertical"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>1810-05-25</td>
+                                            <td>Primera junta</td>
+                                            <td>ACEPTADO</td>
+                                            <td>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#modalSolicitud3">
+                                                    <i class="bi bi-three-dots-vertical"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                    </div>
+                </div>
+            </div>
+                </div>
+                <!-- Modal Solicitud 1 -->
+                <div class="modal fade" id="modalSolicitud1" tabindex="-1" aria-labelledby="modalSolicitud1Label" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="modalSolicitud1Label">Detalle de Solicitud</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                                <p><strong>Fecha y hora de creación:</strong> 2026-07-19 18:30</p>
+                                                <p><strong>Hecho:</strong> Final campeon del mundo</p>
+                                                <p><strong>Justificación:</strong> Elijan creer.</p>
+                                                <p><strong>Estado:</strong> Pendiente</p>
+                                                <div class="mb-3">
+                                                    <label for="estadoSolicitud1" class="form-label">Cambiar estado</label>
+                                                    <select class="form-select" id="estadoSolicitud1">
+                                                        <option>Aceptado</option>
+                                                        <option>Aceptado con sugerencia</option>
+                                                        <option>En revisión</option>
+                                                        <option>Rechazado</option>
+                                                    </select>
+                                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                <button type="button" class="btn btn-primary">Guardar cambios</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Modal Solicitud 3 -->
+                <div class="modal fade" id="modalSolicitud3" tabindex="-1" aria-labelledby="modalSolicitud3Label" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="modalSolicitud3Label">Detalle de Solicitud</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                                <p><strong>Fecha y hora de creación:</strong> 1810-05-25 18:30</p>
+                                                <p><strong>Hecho:</strong> Primera junta</p>
+                                                <p><strong>Justificación:</strong> </p>
+                                                <p><strong>Estado:</strong> Aceptado</p>
+                                                <p><strong>Nombre de evaluador:</strong> Jose de San Martin</p>
+                                                <p><strong>Fecha y hora de evaluación:</strong> 1816-07-09 22:00</p>
+                                                <div class="mb-3">
+                                                    <label for="estadoSolicitud1" class="form-label">Cambiar estado</label>
+                                                    <select class="form-select" id="estadoSolicitud1">
+                                                        <option>Aceptado</option>
+                                                        <option>Aceptado con sugerencia</option>
+                                                        <option>En revisión</option>
+                                                        <option>Rechazado</option>
+                                                    </select>
+                                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                <button type="button" class="btn btn-primary">Guardar cambios</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../../static/js/panel_de_control.js"></script>
+</body>
+</html>

@@ -53,9 +53,9 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
     private Stream<HechoServiciosExternosDTO> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
         try {
            return obtenerHechosDeAPI(instancia).stream()
-                   .peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setTipoFuente("API_EXTERNA"));
+                   .peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setOrigen("API_EXTERNA"));
         } catch (Exception e) {
-            log.error("Error en instancia {}: {}", instancia.getId(), e.getMessage());
+            log.error("(buscarTodosLosHechos:Gestor Api)Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();
         }
     }
@@ -111,32 +111,6 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
         public int getLastPage() { return last_page; }
         public void setLastPage(int last_page) { this.last_page = last_page; }
 
-    }
-
-    //No me convence pero por el momento lo dejo asi. Cuando tenga mas tiempo pienso una idea mejor
-    @Override
-    public List<HechoServiciosExternosDTO>  buscarTodosLosHechosDe(String tipoDeFuente) {
-        if (tipoDeFuente.equals("API_EXTERNA")){
-            return this.buscarTodosLosHechos();
-        }else return List.of();
-    }
-
-    @Override
-    public List<HechoServiciosExternosDTO>  buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
-        if (tipoDeFuente.equals("API_EXTERNA")) {
-            FuentesConfig.FuenteConfig instanciaObtenida = this.buscarFuenteEspecifica(idFuente);
-                if (instanciaObtenida != null) { //Este if es simplemente para chequear que encontro la instancia que se busca.
-                    return this.procesarInstancia(instanciaObtenida).toList();
-                } else {
-                    log.error("No existe esa FUENTE de tipo API_EXTERNA");
-                    return null;
-                }
-        }
-        return List.of();
-    }
-
-    private FuentesConfig.FuenteConfig buscarFuenteEspecifica(String nombreFuente){
-        return fuentesConfig.getFuentes().stream().filter(instancia -> instancia.getId().equals(nombreFuente)).findFirst().orElse(null);
     }
 
 }

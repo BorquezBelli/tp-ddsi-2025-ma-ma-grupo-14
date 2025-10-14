@@ -10,6 +10,7 @@ import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 
+import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
@@ -24,6 +25,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.beans.factory.annotation.Value;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -51,6 +55,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     @Autowired
     private INormalizador normalizador;
 
+
     private final ProcesoDeConsenso procesoDeConsenso;
 
     public HechoService(WebClient.Builder clientBuilder,
@@ -67,6 +72,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
             throw new HechoInvalidoException(String.format("No se puede etiquetar el hecho %s ", id));
 
         hecho.agregarEtiqueta(Etiqueta.of(etiquetaOutputDTO.getNombre()));
+        hecho.setUltimaFechaActualizacion(LocalDateTime.now()); //se debe poner porque es necesario para saber si se recalcula ent odas las colecciones
         hechoRepository.save(hecho);
     }
 
@@ -87,14 +93,12 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
                     hecho.setEliminado(hechoOriginal.getEliminado());
                     hecho.setEtiquetas(hechoOriginal.getEtiquetas());
                     hecho.setConsensos(hechoOriginal.getConsensos());
-                    hecho.setDebeRecalcularseEnTodasLasColecciones(Boolean.TRUE);
-                    hecho.setDebeRecalcularseConsensos(Boolean.TRUE);
+                    hecho.setUltimaFechaActualizacion(LocalDateTime.now());
                 }else{
                     hecho.setEliminado(Boolean.FALSE);
                     hecho.setEtiquetas(new HashSet<>());
                     hecho.setConsensos(new HashSet<>());
-                    hecho.setDebeRecalcularseEnTodasLasColecciones(Boolean.TRUE);
-                    hecho.setDebeRecalcularseConsensos(Boolean.TRUE);
+                    hecho.setUltimaFechaActualizacion(LocalDateTime.now());
                 }
             });
             hechoRepository.saveAll(hechos);
@@ -106,28 +110,22 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
     @Override
     public HechoOutputDTO buscarHechoDTOPorId(String id,Long idFuenteProxy) {
+
         Hecho hecho = null;
-
-        /*
-        En cambio, si usamos SOLO EL ID, podemos buscarlo en repo, y luego preguntarle a las fuentes proxy si alguien lo tiene
-	    internamente cada una recibe el id, y sabe si lo tiene ya que persisten QUÉ hechos de otros metamapa tienen, y con eso ya pueden saber a que instancia de metamapa pedirla
-        internamente cada una lo busca, la que lo tenga, lo devuelve (obtenemos una colecciones de respuestas, elegimos la primera)
-        */
-
-        hecho = hechoRepository.findHechoById(id);
-
-        if(hecho==null){
-            List<Fuente> fuentesProxy = fuenteRepository.findByTipo(TipoDeFuente.PROXY);
-            for (Fuente fuente : fuentesProxy) {
-               hecho = fuente.pedirHechoMetamapa(id, normalizador);
-                if (hecho != null) {
-                    return HechoOutputDTO.of(hecho); // Devuelve el primer Hecho no nulo encontrado
-                }
-            }
+        if(idFuenteProxy != null){
+            Fuente fuente = fuenteRepository.findFuenteById(idFuenteProxy);
+            if(fuente == null)
+                throw new FuenteNoExisteException(String.format("No existe la fuente de id %d ", idFuenteProxy));
+            hecho = fuente.pedirHechoMetamapa(id,normalizador);
+            if(hecho == null)
+                throw new HechoInvalidoException(String.format("No existe el hecho de id %s en la fuente %d ",id,idFuenteProxy));
         }else{
-            return HechoOutputDTO.of(hecho);
+            hecho = hechoRepository.findHechoById(id);
+            if(hecho == null)
+                throw new HechoInvalidoException(String.format("No existe el hecho de id %s",id));
         }
-        throw new HechoInvalidoException(String.format("No existe el hecho de id %s en la fuente %d ",id,idFuenteProxy));
+        return HechoOutputDTO.of(hecho);
+
 
     }
 
@@ -143,7 +141,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         Set<Hecho> hechosExternos = fuentesProxy.stream()
                 .filter(Objects::nonNull) // Filtra fuentes nulas
                 .flatMap(fuente -> {
-                    Set<Hecho> hechos = fuente.pedirHechosMetamapaNoEliminados(normalizador); // Llamar una sola vez
+                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(normalizador,null,null); // Llamar una sola vez
                     return hechos != null ? hechos.stream() : Stream.empty();
                 })
                 .collect(Collectors.toSet());
@@ -163,11 +161,11 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         Set<Hecho> hechos = hechoRepository.findByEliminado(Boolean.FALSE);
 
-        hechos = hechos.stream().filter(Hecho::getDebeRecalcularseConsensos).collect(Collectors.toSet());
+        hechos = hechos.stream().filter(hecho -> Duration.between(hecho.getUltimaFechaActualizacion(),LocalDateTime.now()).toHours()<1).collect(Collectors.toSet());
+        //chequea si para cada hecho se debe aplicar el algoritmo de consenso
 
         hechos.forEach(hecho -> {
             procesoDeConsenso.aplicarAlgoritmos(hecho, fuentes);
-            hecho.setDebeRecalcularseConsensos(Boolean.FALSE);
         });
 
         hechoRepository.saveAll(hechos);
@@ -177,16 +175,18 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
 
     @Override
-    public List<HechoEstadisticasDTO> informarHechos() {
+    public List<HechoEstadisticasDTO> informarHechos(String fechaLimiteActualizacion) {
 
-        List<Hecho> hechosInternos = hechoRepository.findAll();
+        LocalDateTime fecha = LocalDateTime.parse(fechaLimiteActualizacion, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"));
+
+        Set<Hecho> hechosInternos = hechoRepository.findByUltimaFechaActualizacionAfter(fecha);
 
         List<Fuente> fuentesProxy = fuenteRepository.findByTipo(TipoDeFuente.PROXY);
 
         Set<Hecho> hechosExternos = fuentesProxy.stream()
                 .filter(Objects::nonNull) // Filtra fuentes nulas
                 .flatMap(fuente -> {
-                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(normalizador); // Llamar una sola vez
+                    Set<Hecho> hechos = fuente.pedirHechosMetamapaActualizados(fechaLimiteActualizacion,normalizador); // Llamar una sola vez
                     return hechos != null ? hechos.stream() : Stream.empty();
                 })
                 .collect(Collectors.toSet());

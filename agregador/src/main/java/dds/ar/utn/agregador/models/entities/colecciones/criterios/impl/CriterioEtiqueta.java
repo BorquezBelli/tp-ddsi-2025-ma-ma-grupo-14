@@ -27,7 +27,7 @@ public class CriterioEtiqueta extends Criterio {
 
     @Override
     public String getQueryParamValue() {
-        return etiqueta.getNombre();
+        return this.etiqueta.getNombre();
     }
 
     @Override

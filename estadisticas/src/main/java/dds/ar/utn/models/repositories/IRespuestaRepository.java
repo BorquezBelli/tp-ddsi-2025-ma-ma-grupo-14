@@ -10,11 +10,11 @@ import java.util.Optional;
 
 public interface IRespuestaRepository extends JpaRepository<Respuesta, Long> {
 
-    Optional<Respuesta> findTopByTipoAndColeccionIdOrderByGeneradoEnDesc(TipoPregunta tipo, String coleccionId);
+    Optional<Respuesta> findTopByTipoPreguntaAndColeccionId(TipoPregunta tipo, String coleccionId);
 
-    Optional<Respuesta> findTopByTipoOrderByGeneradoEnDesc(TipoPregunta tipo);
+    Optional<Respuesta> findTopByTipoPregunta(TipoPregunta tipo);
 
-    Optional<Respuesta> findTopByTipoAndCategoriaIdOrderByGeneradoEnDesc(TipoPregunta tipo, String categoriaId);
+    Optional<Respuesta> findTopByTipoPreguntaAndCategoriaId(TipoPregunta tipo, String categoriaId);
 
     List<Respuesta> findAllByOrderByTipoPreguntaAsc();
 }

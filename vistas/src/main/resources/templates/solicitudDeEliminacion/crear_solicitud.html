@@ -1,0 +1,45 @@
+<html th:replace="~{layout/base :: html}">
+
+<script>
+    function confirmarAccion(mensaje) {
+        return confirm(mensaje);
+    }
+</script>
+<body>
+
+<main th:fragment="contenido">
+    <div class="container mt-5">
+        <div class="container mt-5">
+            <h1 class="display-4 fw-bold text-center mb-5" style="text-decoration: none;">
+                Crear Solicitud de Eliminacion</h1>
+        </div>
+
+        <form th:action="@{/solicitudes}" method="post">
+            <div class="mb-3">
+                <label for="hechoId" class="form-label">ID del Hecho</label>
+                <input type="text" id="hechoId" name="hechoId" class="form-control" th:value="${hechoId}" readonly />
+            </div>
+
+            <div class="mb-3">
+                <label for="justificacion" class="form-label">Justificación</label>
+                <textarea id="justificacion" name="justificacion" class="form-control" rows="5" required></textarea>
+            </div>
+
+            <div class="d-flex justify-content-end">
+
+                <button type="submit" class="btn btn-success me-2"
+                        onclick="return confirmarAccion('¿Estás seguro que quiere solicitar la eliminacion del hecho?');">
+                    Enviar Solicitud
+                </button>
+
+                <a th:href="@{/hechos/{id}(id=${hechoId})}" class="btn btn-danger"
+                   onclick="return confirmarAccion('¿Seguro que querés cancelar la solicitud?');">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>

@@ -27,7 +27,7 @@ public class CriterioFechaReporteDesde extends Criterio {
 
     @Override
     public String getQueryParamValue() {
-        return "";
+        return fechaReporte.toString();
     }
 
     @Override

@@ -2,27 +2,45 @@ package dds.ar.utn.proxy.models.entities;
 
 import lombok.*;
 
+import java.util.Set;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
 @Getter
 @Setter
 public class Filtro {
-    String categoria;
-    String fecha_reporte_desde;
-    String fecha_reporte_hasta;
-    String fecha_acontecimiento_desde;
-    String fecha_acontecimiento_hasta;
-    String ubicacion;
+    private String categoria;
+    private String ciudad;
+    private String municipio;
+    private String provincia;
+    private String fechaAcontecimientoDesde;
+    private String fechaAcontecimientoHasta;
+    private String fechaReporteDesde;
+    private String fechaReporteHasta;
+    private String tipoDeOrigen;
 
-    public static Filtro of(String categoria, String fecha_reporte_desde, String fecha_reporte_hasta, String fecha_acontecimiento_desde, String fecha_acontecimiento_hasta, String ubicacion){
+    public static Filtro of(
+            String categoria,
+            String ciudad,
+            String municipio,
+            String provincia,
+            String fechaAcontecimientoDesde,
+            String fechaAcontecimientoHasta,
+            String fechaReporteDesde,
+            String fechaReporteHasta,
+            String tipoDeOrigen
+    ){
         return builder()
                 .categoria(categoria)
-                .fecha_reporte_desde(fecha_reporte_desde)
-                .fecha_reporte_hasta(fecha_reporte_hasta)
-                .fecha_acontecimiento_desde(fecha_acontecimiento_desde)
-                .fecha_acontecimiento_hasta(fecha_acontecimiento_hasta)
-                .ubicacion(ubicacion)
+                .ciudad(ciudad)
+                .municipio(municipio)
+                .provincia(provincia)
+                .fechaAcontecimientoDesde(fechaAcontecimientoDesde)
+                .fechaAcontecimientoHasta(fechaAcontecimientoHasta)
+                .fechaReporteDesde(fechaReporteDesde)
+                .fechaReporteHasta(fechaReporteHasta)
+                .tipoDeOrigen(tipoDeOrigen)
                 .build();
     }
 }

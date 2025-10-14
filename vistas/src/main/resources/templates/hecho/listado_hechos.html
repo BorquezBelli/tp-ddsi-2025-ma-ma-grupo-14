@@ -1,0 +1,302 @@
+<!--  REUTILIZABLE por LISTADO DE HECHOS y NAVEGAR COLECCION -->
+
+<div th:fragment="listado_hechos" class="container">
+    <div class="row">
+
+        <!-- Filtros  -->
+        <div class="col-12 col-lg-3">
+            <div class="row ">
+                <div class="col-6 col-lg-12 filtros pt-4">
+                    <button type="button" th:href="@{/hechos/nuevo}" class="btn btn-outline-danger mb-4">Subir hecho</button>
+                    <!-- Botón para ir al formulario de subir un hecho  -->
+                    <!-- Definimos la URL del formulario con th:with -->
+                    <div th:with="formAction=${coleccionId == null} ? '/hechos' : '/navegar/${coleccionId}'">
+                        <form th:action="@{${formAction}}" method="GET">
+                            <!-- Categoría -->
+                            <div class="mb-2">
+                                <label for="categoria" class="form-label">
+                                    <i class="bi bi-tag-fill me-2 text-danger"></i> Categoría
+                                </label>
+                                <select class="form-control" id="categoria" name="categoria">
+                                    <option value="">Todas</option>
+                                    <option th:each="categoria : ${categorias}" th:value="${categoria}" th:text="${categoria}" th:selected="${filtroCategoria == categoria}"></option>
+                                </select>
+                            </div>
+
+                            <!-- Provincia (siempre habilitada) -->
+                            <div class="mb-2">
+                                <label for="provincia" class="form-label">
+                                    <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Provincia
+                                </label>
+                                <select class="form-control" id="provincia" name="provincia">
+                                    <option value="">Todas</option>
+                                    <option th:each="provincia : ${provincias}" th:value="${provincia}" th:text="${provincia}" th:selected="${filtroProvincia == provincia}"></option>
+                                </select>
+                            </div>
+
+                            <!-- Municipio (deshabilitado hasta elegir provincia) -->
+                            <div class="mb-2">
+                                <label for="municipio" class="form-label">
+                                    <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Municipio
+                                </label>
+                                <select class="form-control" id="municipio" name="municipio" th:disabled="${#strings.isEmpty(filtroProvincia)}">
+                                    <option value="">Todas</option>
+                                    <option th:each="municipio : ${municipios}" th:value="${municipio}" th:text="${municipio}" th:selected="${filtroMunicipio == municipio}"></option>
+                                </select>
+                            </div>
+
+                            <!-- Ciudad (deshabilitado hasta elegir municipio) -->
+                            <div class="mb-2">
+                                <label for="ciudad" class="form-label">
+                                    <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Ciudad
+                                </label>
+                                <select class="form-control" id="ciudad" name="ciudad" th:disabled="${#strings.isEmpty(filtroMunicipio)}">
+                                    <option value="">Todas</option>
+                                    <option th:each="ciudad : ${ciudades}" th:value="${ciudad}" th:text="${ciudad}" th:selected="${filtroCiudad == ciudad}"></option>
+                                </select>
+                            </div>
+
+                            <!-- Fecha mínima -->
+                            <div class="mb-2">
+                                <label for="fechaMinima" class="form-label">
+                                    <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento mínima
+                                </label>
+                                <input type="date" class="form-control" id="fechaMinima" name="fechaMinima" th:value="${filtroFechaMinima}">
+                            </div>
+
+                            <!-- Fecha máxima -->
+                            <div class="mb-2">
+                                <label for="fechaMaxima" class="form-label">
+                                    <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento máxima
+                                </label>
+                                <input type="date" class="form-control" id="fechaMaxima" name="fechaMaxima" th:value="${filtroFechaMaxima}">
+                            </div>
+
+                            <!-- Fecha carga mínima -->
+                            <div class="mb-2">
+                                <label for="fechaCargaMinima" class="form-label">
+                                    <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha carga mínima
+                                </label>
+                                <input type="date" class="form-control" id="fechaCargaMinima" name="fechaCargaMinima" th:value="${filtroFechaCargaMinima}">
+                            </div>
+
+                            <!-- Fecha carga máxima -->
+                            <div class="mb-2">
+                                <label for="fechaCargaMaxima" class="form-label">
+                                    <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha carga máxima
+                                </label>
+                                <input type="date" class="form-control" id="fechaCargaMaxima" name="fechaCargaMaxima" th:value="${filtroFechaCargaMaxima}">
+                            </div>
+
+                            <!-- Origen -->
+                            <div class="mb-2">
+                                <label for="origen" class="form-label">
+                                    <i class="bi bi-database-fill me-2 text-danger"></i> Origen
+                                </label>
+                                <select class="form-control" id="origen" name="origen">
+                                    <option value="">Todas</option>
+                                    <option th:each="origen : ${origenes}" th:value="${origen}" th:text="${origen}" th:selected="${filtroOrigen == origen}"></option>
+                                </select>
+                            </div>
+
+                            <!-- Modo de navegación (solo para colecciones) -->
+                            <div class="mb-2" th:if="${coleccionId != null}">
+                                <label class="form-label">Modo de navegación</label>
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <label class="form-check-label d-flex align-items-center mb-0" for="irrestricta">
+                                        <i class="bi bi-slash-circle me-2 text-danger"></i> Irrestricta
+                                    </label>
+                                    <input class="form-check-input ms-2" type="radio" name="modoDeNavegacion" id="irrestricta" value="IRRESTRICTO" th:checked="${modoDeNavegacion == 'IRRESTRICTO'}">
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <label class="form-check-label d-flex align-items-center mb-0" for="curada">
+                                        <i class="bi bi-shield me-2 text-danger"></i> Curada
+                                    </label>
+                                    <input class="form-check-input ms-2" type="radio" name="modoDeNavegacion" id="curada" value="CURADO" th:checked="${modoDeNavegacion == 'CURADO'}">
+                                </div>
+                            </div>
+
+                            <input type="hidden" name="page" value="1">
+                            <!-- Botón para aplicar filtros -->
+                            <button type="submit" class="btn btn-danger mt-4">Aplicar filtros</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hechos -->
+        <div class="col-12 col-lg-9">
+            <div class="row row-cols-1 row-cols-lg-2 g-4 pt-3">
+
+                <!-- Cajita de cada hecho -->
+                <div class="col" th:each="hecho : ${hechos}">
+                    <!-- Enlace envolviendo la card -->
+                    <a th:href="@{'/hechos/' + ${hecho.id}}" class="text-decoration-none text-dark">
+                        <div class="card mb-3 hover-shadow" style="max-width: 560px; max-height: 700px; cursor: pointer;">
+                            <div class="card-title rounded-1">
+                                <h5 class="tituloHecho pt-1 ps-2" th:text="${hecho.titulo}"></h5>
+                            </div>
+
+                            <div class="contenedor-card">
+                                <div class="row g-0">
+                                    <div class="col-md-7">
+                                        <div class="card-body">
+                                            <p class="card-text" th:text="${hecho.descripcion}">
+                                                Texto de ejemplo...
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-5 ps-2 my-3 columnaCategorias">
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-tag-fill iconos-categorias"></i> Categoría</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.categoria}"></p>
+                                        </div>
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i> Provincia</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.provincia}"></p>
+                                        </div>
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i> Municipio</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.municipio}"></p>
+                                        </div>
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i> Ciudad</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.ciudad}"></p>
+                                        </div>
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-calendar-fill iconos-categorias"></i> Fecha carga</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.fecha_carga}"></p>
+                                        </div>
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-calendar2-plus-fill iconos-categorias"></i> Fecha acontecimiento</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.fecha_acontecimiento}"></p>
+                                        </div>
+                                        <div>
+                                            <p class="subCategorias"><i class="bi bi-database-fill iconos-categorias"></i> Origen</p>
+                                            <p class="valorSubCategorias" th:text="${hecho.origen}"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paginación -->
+        <div th:with="baseUrl=${coleccionId == null} ? '/hechos' : '/navegar/${coleccionId}'">
+            <ul th:if="${totalDePaginas > 1}" class="pagination justify-content-center mt-4">
+                <li class="page-item" th:classappend="${filtroPage == 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{${baseUrl}(page=1,categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}">Primera</a>
+                </li>
+                <li class="page-item disabled" th:if="${filtroPage > 3}">
+                    <a class="page-link">...</a>
+                </li>
+                <li class="page-item" th:if="${filtroPage > 1}">
+                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage - 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage - 1}">i-1</a>
+                </li>
+                <li class="page-item active" th:if="${filtroPage > 1 and filtroPage < totalDePaginas}">
+                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage}">i</a>
+                </li>
+                <li class="page-item" th:if="${filtroPage < totalDePaginas}">
+                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage + 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage + 1}">i+1</a>
+                </li>
+                <li class="page-item disabled" th:if="${filtroPage < totalDePaginas - 2}">
+                    <a class="page-link">...</a>
+                </li>
+                <li class="page-item" th:if="${totalDePaginas > 1}" th:classappend="${filtroPage == totalDePaginas} ? 'active'">
+                    <a class="page-link" th:href="@{${baseUrl}(page=${totalDePaginas},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${totalDePaginas}">Última</a>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+
+    <!-- === JS: Cascada GEOREF (Provincia -> Municipio -> Ciudad) === -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const selProvincia = document.getElementById("provincia");
+            const selMunicipio = document.getElementById("municipio");
+            const selCiudad    = document.getElementById("ciudad");
+
+            const reset = (el, placeholder) => { el.innerHTML = `<option value="">${placeholder}</option>`; };
+
+            // Estado inicial (por si la vista se renderiza sin provincia/municipio)
+            const init = () => {
+                if (!selProvincia.value) {
+                    reset(selMunicipio, "Todas");
+                    reset(selCiudad, "Todas");
+                    selMunicipio.disabled = true;
+                    selCiudad.disabled = true;
+                } else {
+                    selMunicipio.disabled = false;
+                    if (!selMunicipio.value) {
+                        reset(selCiudad, "Todas");
+                        selCiudad.disabled = true;
+                    } else {
+                        selCiudad.disabled = false;
+                    }
+                }
+            };
+            init();
+
+            selProvincia?.addEventListener("change", async () => {
+                const provincia = selProvincia.value;
+                reset(selMunicipio, "Todas");
+                reset(selCiudad, "Todas");
+                selCiudad.disabled = true;
+
+                if (!provincia) {
+                    selMunicipio.disabled = true;
+                    return;
+                }
+
+                selMunicipio.disabled = true;
+                try {
+                    const r = await fetch(`/georef/municipios?provincia=${encodeURIComponent(provincia)}`);
+                    if (!r.ok) throw new Error("Error HTTP " + r.status);
+                    const data = await r.json(); // List<String>
+                    data.forEach(m => {
+                        const opt = document.createElement("option");
+                        opt.value = m; opt.textContent = m;
+                        selMunicipio.appendChild(opt);
+                    });
+                } catch (e) {
+                    console.error("Error cargando municipios:", e);
+                } finally {
+                    selMunicipio.disabled = false;
+                }
+            });
+
+            selMunicipio?.addEventListener("change", async () => {
+                const provincia = selProvincia.value;
+                const municipio = selMunicipio.value;
+                reset(selCiudad, "Todas");
+
+                if (!municipio) {
+                    selCiudad.disabled = true;
+                    return;
+                }
+
+                selCiudad.disabled = true;
+                try {
+                    const r = await fetch(`/georef/ciudades?provincia=${encodeURIComponent(provincia)}&municipio=${encodeURIComponent(municipio)}`);
+                    if (!r.ok) throw new Error("Error HTTP " + r.status);
+                    const data = await r.json(); // List<String>
+                    data.forEach(c => {
+                        const opt = document.createElement("option");
+                        opt.value = c; opt.textContent = c;
+                        selCiudad.appendChild(opt);
+                    });
+                } catch (e) {
+                    console.error("Error cargando ciudades:", e);
+                } finally {
+                    selCiudad.disabled = false;
+                }
+            });
+        });
+    </script>
+</div>

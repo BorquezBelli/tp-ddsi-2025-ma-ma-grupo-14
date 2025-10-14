@@ -1,0 +1,46 @@
+<html th:replace="~{layout/base :: html}">
+<div th:fragment="contenido" class="row">
+
+    <div th:if="${param.error}" class="alert alert-danger mt-3">
+        Usuario o contraseña incorrectos
+    </div>
+    <div th:if="${param.unauthorized}" class="alert alert-danger mt-3">
+        Necesita indentificarse para acceder al recurso
+    </div>
+    <div th:if="${param.logout}" class="alert alert-success mt-3">
+        Sesión cerrada correctamente
+    </div>
+
+
+    <div class="container ingreso-datos py-5 my-5">
+        <h1 class="mb-4 text-center" style="color:#0056b3">Iniciar Sesion</h1>
+        <div class="row g-4 justify-content-center">
+            <div class="col-12 col-md-6 col-lg-4 d-flex align-items-center justify-content-center mb-4 mb-lg-0">
+                <img th:src="@{/multimedia/sign-up.svg}" alt="Persona completando datos para iniciar sesión" class="img-fluid">
+            </div>
+            <div class="col-12 col-md-6 col-lg-4 d-flex align-items-center justify-content-center mb-4 mb-lg-0">
+                <form th:action="@{/iniciar-sesion}" th:method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Nombre de usuario<span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="username" name="username" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña<span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="password" name="password" >
+                    </div>
+                    <button type="submit" class="btn btn-secondary w-100">Iniciar Sesión</button>
+                    <div class="text-center mt-3">
+                        <span>¿No tenés cuenta?</span>
+                        <a th:href="@{/crear-cuenta}" class="text-primary text-decoration-none">Crea una</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+</html>
+
+
+

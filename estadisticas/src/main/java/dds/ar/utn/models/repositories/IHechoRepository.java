@@ -12,18 +12,19 @@ import java.util.List;
 public interface IHechoRepository extends JpaRepository<Hecho, String> {
 
     @Query("""
-           SELECT h.provincia.nombre, COUNT(h)
-           FROM Coleccion c
-           JOIN c.hechos h
-           WHERE c.id = :coleccionId
-           GROUP BY h.provincia.nombre
-           ORDER BY COUNT(h) DESC
-           """)
+       SELECT h.provincia.nombre, COUNT(h)
+       FROM Coleccion c
+       JOIN c.hechos h
+       WHERE c.id = :coleccionId AND h.eliminado = false AND c.eliminada = false
+       GROUP BY h.provincia.nombre
+       ORDER BY COUNT(h) DESC
+       """)
     List<Object[]> obtenerProvinciaConMasHechos(@Param("coleccionId") String coleccionId);
 
     @Query("""
        SELECT h.categoria.nombre, COUNT(h)
        FROM Hecho h
+       WHERE h.eliminado = false
        GROUP BY h.categoria.nombre
        ORDER BY COUNT(h) DESC
        """)
@@ -33,7 +34,7 @@ public interface IHechoRepository extends JpaRepository<Hecho, String> {
     @Query("""
        SELECT h.provincia.nombre, COUNT(h)
        FROM Hecho h
-       WHERE h.categoria.clave = :categoriaId
+       WHERE h.categoria.clave = :categoriaId AND h.eliminado = false
        GROUP BY h.provincia.nombre
        ORDER BY COUNT(h) DESC
        """)
@@ -42,7 +43,7 @@ public interface IHechoRepository extends JpaRepository<Hecho, String> {
     @Query("""
        SELECT FUNCTION('HOUR', h.fecha_acontecimiento), COUNT(h)
        FROM Hecho h
-       WHERE h.categoria.clave = :categoriaId
+       WHERE h.categoria.clave = :categoriaId AND h.eliminado = false
        GROUP BY FUNCTION('HOUR', h.fecha_acontecimiento)
        ORDER BY COUNT(h) DESC
        """)

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Set;
 
 @RestController
-@RequestMapping("/api/administrativa/hechos")
+@RequestMapping("/api/hechos")
 public class HechoControllerAdministrativo {
 
     @Autowired
@@ -17,7 +17,7 @@ public class HechoControllerAdministrativo {
 
     @GetMapping
     public Set<HechoOutputDTO> findAll() {
-        return hechoService.buscarTodosLosHechosActuales();
+        return hechoService.buscarTodosLosHechosActuales();//todo agregar query params
     }
 
     @PutMapping("/{id}/etiquetas")

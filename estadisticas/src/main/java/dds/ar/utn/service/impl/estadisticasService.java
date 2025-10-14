@@ -24,35 +24,35 @@ public class estadisticasService implements IEstadisticasService {
     @Override
     public String buscarProvinciaConMasHechosDeColeccion(String id) {
         TipoPregunta pregunta = TipoPregunta.TOP_PROVINCIA_COLECCION;
-        return respuestaRepository.findTopByTipoAndColeccionIdOrderByGeneradoEnDesc(pregunta, id)
+        return respuestaRepository.findTopByTipoPreguntaAndColeccionId(pregunta, id)
                 .map(Respuesta::getRespuestaPregunta).orElse("Sin datos para la coleccion "+ id);
     }
 
     @Override
     public String buscarCategoriaConMasHechos() {
         TipoPregunta pregunta = TipoPregunta.CATEGORIA_MAS_HECHOS;
-        return respuestaRepository.findTopByTipoOrderByGeneradoEnDesc(pregunta)
+        return respuestaRepository.findTopByTipoPregunta(pregunta)
                 .map(Respuesta::getRespuestaPregunta).orElse("Sin datos calculados aun");
     }
 
     @Override
     public String buscarProvinciaConMasHechosDeCategoria(String categoriaId) {
         TipoPregunta pregunta = TipoPregunta.TOP_PROVINCIA_DE_CATEGORIA;
-        return respuestaRepository.findTopByTipoAndCategoriaIdOrderByGeneradoEnDesc(pregunta,categoriaId)
+        return respuestaRepository.findTopByTipoPreguntaAndCategoriaId(pregunta,categoriaId)
                 .map(Respuesta::getRespuestaPregunta).orElse("Sin datos para la categoria "+ categoriaId);
     }
 
     @Override
     public String buscarHoraConMasHechosDeCategoria(String categoriaId) {
         TipoPregunta pregunta = TipoPregunta.TOP_HORA_DE_CATEGORIA;
-        return respuestaRepository.findTopByTipoAndCategoriaIdOrderByGeneradoEnDesc(pregunta,categoriaId)
+        return respuestaRepository.findTopByTipoPreguntaAndCategoriaId(pregunta,categoriaId)
                 .map(Respuesta::getRespuestaPregunta).orElse("Sin datos para la categoria "+ categoriaId);
     }
 
     @Override
     public String buscarCantidadDeSolicitudesDeEliminacionSpam() {
         TipoPregunta pregunta = TipoPregunta.CANTIDAD_SOLICITUDES_SPAM;
-        return respuestaRepository.findTopByTipoOrderByGeneradoEnDesc(pregunta)
+        return respuestaRepository.findTopByTipoPregunta(pregunta)
                 .map(Respuesta::getRespuestaPregunta).orElse("Sin datos calculados aun");
     }
 

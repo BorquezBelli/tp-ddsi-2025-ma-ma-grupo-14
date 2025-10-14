@@ -1,0 +1,48 @@
+<html th:replace="~{layout/base :: html}">
+
+<div th:fragment="contenido" class="row">
+
+    <div class="container my-5" xmlns:th="http://www.thymeleaf.org" th:object="${signUpForm}">
+        <h1 class="mb-4 text-center">Crear Cuenta</h1>
+        <div class="row g-4 justify-content-center">
+            <div class="col-12 col-md-6 col-lg-4 d-flex align-items-center justify-content-center mb-4 mb-lg-0">
+                <img th:src="@{/multimedia/log-in.svg}" alt="Persona completando datos para crear cuenta" class="img-fluid">
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+                <form th:action="@{/sign-up}" th:method="post">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Nombre <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" th:field="*{name}" required>
+                        <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="surname" class="form-label">Apellido <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="surname" th:field="*{surname}" required>
+                        <div th:if="${#fields.hasErrors('surname')}" th:errors="*{surname}" class="text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Nombre de usuario <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="username" th:field="*{username}" required>
+                        <div th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="password" th:field="*{password}" required>
+                        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="passwordConfirm" class="form-label">Repetir contraseña <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="passwordConfirm" th:field="*{passwordConfirm}" required>
+                        <div th:if="${#fields.hasErrors('passwordConfirm')}" th:errors="*{passwordConfirm}" class="text-danger"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Crear</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+</html>
+
+

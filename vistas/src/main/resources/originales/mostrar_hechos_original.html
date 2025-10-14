@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hechos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+
+    <link rel="stylesheet" href="../static/css/style.css">
+    <link rel="stylesheet" href="../static/css/styleColeccionDetalle.css">
+
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+
+</head>
+<body>
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+        <p class="poppins-regular"><a class="nav-link active" aria-current="page" href="landing.html">MetaMapa</a></p>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="mostrar_hechos.html">Hechos</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="mostrar_colecciones.html">Colecciones</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="informacion_legal_privacidad.html">Información legal</a>
+                </li>
+                <li class="nav-item ">
+                    <a class="nav-link" href="login.html">Iniciar Sesion</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+
+<!-- Contenido de Mostrar Hechos -->
+
+<h1 class="nombre-coleccion poppins-regular pt-3 ">Hechos</h1>
+<div class="container">
+    <div class="row">
+
+
+        <div class="col-12 col-lg-3">
+            <div class="row ">
+
+                <div class="col-6 col-lg-12 filtros pt-4">
+                    <button type="button" class="btn btn-outline-danger mb-4">Subir Hecho</button>
+
+                    <form th:action="@{/hechos}" method="GET">
+                        <!-- Categoría -->
+                        <div class="mb-2">
+                            <label for="categoria" class="form-label">
+                                <i class="bi bi-tag-fill me-2 text-danger"></i> Categoría
+                            </label>
+                            <select class="form-control" id="categoria" name="categoria">
+                                <option value="">Todas</option>
+                                <option th:each="categoria : ${categorias}" th:value="${categoria}" th:text="${categoria}" th:selected="${filtroCategoria == categoria}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Provincia -->
+                        <div class="mb-2">
+                            <label for="provincia" class="form-label">
+                                <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Provincia
+                            </label>
+                            <select class="form-control" id="provincia" name="provincia">
+                                <option value="">Todas</option>
+                                <option th:each="provincia : ${provincias}" th:value="${provincia}" th:text="${provincia}" th:selected="${filtroProvincia == provincia}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Municipio -->
+                        <div class="mb-2">
+                            <label for="municipio" class="form-label">
+                                <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Municipio
+                            </label>
+                            <select class="form-control" id="municipio" name="municipio">
+                                <option value="">Todas</option>
+                                <option th:each="municipio : ${municipios}" th:value="${municipio}" th:text="${municipio}" th:selected="${filtroMunicipio == municipio}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Ciudad -->
+                        <div class="mb-2">
+                            <label for="ciudad" class="form-label">
+                                <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Ciudad
+                            </label>
+                            <select class="form-control" id="ciudad" name="ciudad">
+                                <option value="">Todas</option>
+                                <option th:each="ciudad : ${ciudades}" th:value="${ciudad}" th:text="${ciudad}" th:selected="${filtroCiudad == ciudad}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Fecha mínima -->
+                        <div class="mb-2">
+                            <label for="fechaMinima" class="form-label">
+                                <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento mínima
+                            </label>
+                            <input type="date" class="form-control" id="fechaMinima" name="fechaMinima" th:value="${filtroFechaMinima}">
+                        </div>
+
+                        <!-- Fecha máxima -->
+                        <div class="mb-2">
+                            <label for="fechaMaxima" class="form-label">
+                                <i class="bi bi-calendar-event-fill me-2 text-danger"></i> Fecha acontecimiento máxima
+                            </label>
+                            <input type="date" class="form-control" id="fechaMaxima" name="fechaMaxima" th:value="${filtroFechaMaxima}">
+                        </div>
+
+                        <!-- Fecha carga mínima -->
+                        <div class="mb-2">
+                            <label for="fechaCargaMinima" class="form-label">
+                                <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha carga mínima
+                            </label>
+                            <input type="date" class="form-control" id="fechaCargaMinima" name="fechaCargaMinima" th:value="${filtroFechaCargaMinima}">
+                        </div>
+
+                        <!-- Fecha carga máxima -->
+                        <div class="mb-2">
+                            <label for="fechaCargaMaxima" class="form-label">
+                                <i class="bi bi-calendar2-plus-fill me-2 text-danger"></i> Fecha carga máxima
+                            </label>
+                            <input type="date" class="form-control" id="fechaCargaMaxima" name="fechaCargaMaxima" th:value="${filtroFechaCargaMaxima}">
+                        </div>
+
+                        <!-- Origen -->
+                        <div class="mb-2">
+                            <label for="origen" class="form-label">
+                                <i class="bi bi-database-fill me-2 text-danger"></i> Origen
+                            </label>
+                            <select class="form-control" id="origen" name="origen">
+                                <option value="">Todas</option>
+                                <option th:each="origen : ${origenes}" th:value="${origen}" th:text="${origen}" th:selected="${filtroOrigen == origen}"></option>
+                            </select>
+                        </div>
+
+                        <!-- Campo oculto para la página -->
+                        <input type="hidden" name="page" th:value="${filtroPage ?: 0}">
+
+                        <!-- Botón para aplicar filtros -->
+                        <button type="submit" class="btn btn-danger mt-4">Aplicar filtros</button>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-12 col-lg-9">
+
+
+            <div class="row row-cols-1 row-cols-lg-2 g-4 pt-3">
+
+                <div class="col">
+                    <div class="card mb-3" style="max-width: 560px; max-height: 700px">
+                        <div class="card-title rounded-1">
+                            <h5 class="tituloHecho pt-1 ps-2">Titulo Hecho</h5>
+                        </div>
+                        <div class="contenedor-card">
+                            <div class="row g-0">
+                                <div class="col-md-7">
+                                    <div class="card-body">
+                                        <p class="card-text">This is a wider card with supporting text below as a natural lead-in to additional content.This is a wider card with supporting text below as a natural lead-in to additional content.This is a wider card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-5 ps-2 my-3 columnaCategorias">
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-tag-fill iconos-categorias"></i>Categoria</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-file-earmark-image iconos-categorias"></i></i>Multimedia</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i></i>Lugar</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-calendar-fill iconos-categorias"></i>Suceso</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-calendar2-plus-fill iconos-categorias"></i>Carga</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-database-fill iconos-categorias"></i></i>Origen</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="col">
+                    <div class="card mb-3" style="max-width: 560px; max-height: 700px">
+                        <div class="card-title rounded-1">
+                            <h5 class="tituloHecho pt-1 ps-2">Titulo Hecho</h5>
+                        </div>
+                        <div class="contenedor-card">
+                            <div class="row g-0">
+                                <div class="col-md-7">
+                                    <div class="card-body">
+                                        <p class="card-text">This is a wider card with supporting text below as a natural lead-in to additional content.This is a wider card with supporting text below as a natural lead-in to additional content.This is a wider card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-5 ps-2 my-3 columnaCategorias">
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-tag-fill iconos-categorias"></i>Categoria</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-file-earmark-image iconos-categorias"></i></i>Multimedia</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i></i>Lugar</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-calendar-fill iconos-categorias"></i>Suceso</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-calendar2-plus-fill iconos-categorias"></i>Carga</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-database-fill iconos-categorias"></i></i>Origen</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+
+                <div class="col">
+                    <div class="card mb-3" style="max-width: 560px; max-height: 700px">
+                        <div class="card-title rounded-1">
+                            <h5 class="tituloHecho pt-1 ps-2">Titulo Hecho</h5>
+                        </div>
+                        <div class="contenedor-card">
+                            <div class="row g-0">
+                                <div class="col-md-7">
+                                    <div class="card-body">
+                                        <p class="card-text">This is a wider card with supporting text below as a natural lead-in to additional content.This is a wider card with supporting text below as a natural lead-in to additional content.This is a wider card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-5 ps-2 my-3 columnaCategorias">
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-tag-fill iconos-categorias"></i>Categoria</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-file-earmark-image iconos-categorias"></i></i>Multimedia</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i></i>Lugar</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-calendar-fill iconos-categorias"></i>Suceso</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-calendar2-plus-fill iconos-categorias"></i>Carga</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-database-fill iconos-categorias"></i></i>Origen</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+
+                <div class="col">
+                    <div class="card mb-3" style="max-width: 560px; max-height: 700px">
+                        <div class="card-title rounded-1">
+                            <h5 class="tituloHecho pt-1 ps-2">Titulo Hecho</h5>
+                        </div>
+                        <div class="contenedor-card">
+                            <div class="row g-0">
+                                <div class="col-md-7">
+                                    <div class="card-body">
+                                        <p class="card-text">This is a wider card with supporting text below as a natural lead-in to additional content.This is a wider card with supporting text below as a natural lead-in to additional content.This is a wider card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-5 ps-2 my-3 columnaCategorias">
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-tag-fill iconos-categorias"></i>Categoria</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-file-earmark-image iconos-categorias"></i></i>Multimedia</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-geo-alt-fill iconos-categorias"></i></i>Lugar</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-calendar-fill iconos-categorias"></i>Suceso</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-calendar2-plus-fill iconos-categorias"></i>Carga</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+                                    <div>
+                                        <p class="subCategorias"><i class="bi bi-database-fill iconos-categorias"></i></i>Origen</p>
+                                        <p class="valorSubCategorias">Valor</p>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+</body>
+</html>

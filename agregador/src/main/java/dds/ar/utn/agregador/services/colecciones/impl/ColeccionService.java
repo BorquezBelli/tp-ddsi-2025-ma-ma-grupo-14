@@ -17,13 +17,13 @@ import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeN
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeNavegacionConverter;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
+import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
 import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.ModoDeNavegacionNoEspecificadoException;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
@@ -32,9 +32,11 @@ import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForColeccionSc
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForEstadisticasController;
 import dds.ar.utn.agregador.utils.INormalizador;
+import dds.ar.utn.agregador.utils.IServicioEstadisticas;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -55,6 +57,8 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     @Autowired
     private INormalizador normalizador;
 
+    @Autowired
+    private IServicioEstadisticas servicioEstadisticas;
 
     @Override
     public List<MostrarColeccionOutputDTO> findAll() {
@@ -91,6 +95,11 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
                 crearColeccionInputDTO.getColeccionInputDTO().getDescripcion()
         );
 
+        coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
+
+        //todo que intente agregar todos los hechos de agregador
+        //como no tiene asociadas fuentes, agregara todos
+
         coleccion.agregarCriterios(criteriosDePertenencia);
 
         coleccion = coleccionRepository.save(coleccion);
@@ -118,6 +127,8 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
                 coleccion.marcarEliminada();
                 coleccionRepository.save(coleccion);//marcar como eliminada y guardar
             }
+
+            servicioEstadisticas.informarEliminacionDeColeccion(id);
     }
 
     @Override
@@ -125,8 +136,8 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         List<Criterio> criteriosFiltro = this.obtenerCriterios(filtros);
 
-        if (idModoDeNavegacion == null || (!idModoDeNavegacion.matches("(?i)curada") && !idModoDeNavegacion.matches("(?i)irrestricta")) )
-            throw new ModoDeNavegacionNoEspecificadoException("El modo de navegación no fue especificado");
+        if (!idModoDeNavegacion.matches("(?i)curada") && !idModoDeNavegacion.matches("(?i)irrestricta"))
+            throw new ModoDeNavegacionNoEspecificadoException("El modo de navegación no fue especificado correctamente.");
 
         ModoDeNavegacion tipoDeModoDeNavegacion = ModoDeNavegacion.valueOf(idModoDeNavegacion);
 
@@ -144,7 +155,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             if(coleccion == null) {
                 throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",id));
             }
-            List <Hecho> hechos = modoDeNavegacion.obtenerHechosAcordeAModo(coleccion,criteriosFiltro);
+            List <Hecho> hechos = modoDeNavegacion.obtenerHechosAcordeAModo(coleccion,criteriosFiltro,normalizador);
             return hechos.stream().map(HechoOutputDTO::of).toList();
         }
 
@@ -171,8 +182,9 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         */
 
         coleccion.vaciarCriterios();
-
         coleccion.agregarCriterios(criterios);
+
+        coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
 
         coleccionRepository.save(coleccion);
     }
@@ -215,6 +227,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             if(coleccion==null)
                 throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",idColeccion));
             coleccion.agregarFuente(fuente);
+            coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
             coleccionRepository.save(coleccion);
         } catch (FuenteNoExisteException | ColeccionNoExisteException e ) {
             return;
@@ -231,64 +244,118 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             if(coleccion==null)
                 throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",idColeccion));
             coleccion.quitarFuente(fuente);
+            coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
             coleccionRepository.save(coleccion);
         } catch (FuenteNoExisteException | ColeccionNoExisteException e ) {
-            return;
         }
     }
 
+    @Override
+    public CriteriosInputDTO obtenerCriteriosInputDTO(String titulo, String descripcion, String categoria, Double latitud, Double longitud, Set<String> etiquetas, String ciudad, String municipio, String provincia, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta, String tipoDeOrigen) {
+        CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO();
+        if(titulo!=null)
+            criteriosInputDTO.setTitulo(titulo);
+        if(descripcion!=null)
+            criteriosInputDTO.setDescripcion(descripcion);
+        if(categoria!=null)
+            criteriosInputDTO.setCategoria(categoria);
+        if(latitud !=null && longitud !=null){
+            criteriosInputDTO.setLatitud(latitud);
+            criteriosInputDTO.setLongitud(latitud);
+        }
+        if(latitud == null ^ longitud == null)
+            throw new CoordenadaIncompletaException("La coordenada pasada no esta completa.");
+        if (etiquetas != null && !etiquetas.isEmpty())
+            criteriosInputDTO.setEtiquetas(etiquetas);
+        if (ciudad != null)
+            criteriosInputDTO.setCiudad(ciudad);
+        if (municipio != null)
+            criteriosInputDTO.setMunicipio(municipio);
+        if (provincia != null)
+            criteriosInputDTO.setProvincia(provincia);
+        if (tipoDeOrigen != null)
+            criteriosInputDTO.setTipoDeOrigen(tipoDeOrigen);
+        if (fechaAcontecimientoDesde != null)
+            criteriosInputDTO.setFechaAcontecimientoDesde(fechaAcontecimientoDesde);
+        if (fechaAcontecimientoHasta != null)
+            criteriosInputDTO.setFechaAcontecimientoHasta(fechaAcontecimientoHasta);
+        if (fechaReporteDesde != null)
+            criteriosInputDTO.setFechaReporteDesde(fechaReporteDesde);
+        if (fechaReporteHasta != null)
+            criteriosInputDTO.setFechaReporteHasta(fechaReporteHasta);
+
+        return criteriosInputDTO;
+    }
+
     private List<Criterio> obtenerCriterios(CriteriosInputDTO criteriosInputDTO){
-        //
+
         List<Criterio> criterios = new ArrayList<Criterio>();
-        //todo modificar despues de la entrega
+
         String titulo = criteriosInputDTO.getTitulo();
-        //todo String nombreCategoria = criteriosInputDTO.getCategoria();
         String descripcion = criteriosInputDTO.getDescripcion();
-        //todo Set<String> etiquetas = criteriosInputDTO.getEtiquetas();
-        String fechaAcontecimientoDesde =criteriosInputDTO.getFechaAcontecimientoDesde();
-        String fechaAcontecimientoHasta = criteriosInputDTO.getFechaAcontecimientoHasta();
-        String fechaReporteDesde = criteriosInputDTO.getFechaReporteDesde();
-        String fechaReporteHasta= criteriosInputDTO.getFechaReporteHasta();
+        String nombreCategoria = criteriosInputDTO.getCategoria();
         Double latitud = criteriosInputDTO.getLatitud();
         Double longitud = criteriosInputDTO.getLongitud();
+        Set<String> etiquetas = criteriosInputDTO.getEtiquetas();
+        String nombreCiudad = criteriosInputDTO.getCiudad();
+        String nombreMunicipio = criteriosInputDTO.getMunicipio();
+        String nombreProvincia = criteriosInputDTO.getProvincia();
+        String fechaAcontecimientoDesde = criteriosInputDTO.getFechaAcontecimientoDesde();
+        String fechaAcontecimientoHasta = criteriosInputDTO.getFechaAcontecimientoHasta();
+        String fechaReporteDesde = criteriosInputDTO.getFechaReporteDesde();
+        String fechaReporteHasta = criteriosInputDTO.getFechaReporteHasta();
+        String tipoDeOrigen = criteriosInputDTO.getTipoDeOrigen();
 
-        if(titulo!=null)
+        if(titulo!=null){
             criterios.add(CriterioFactory.crearCriterioTitulo(titulo));
-        /*
-        todo
-        if(nombreCategoria!=null){
-
         }
-        */
-
-        if(descripcion!=null)
+        if(descripcion!=null){
             criterios.add(CriterioFactory.crearCriterioDescripcion(descripcion));
-
-        /* todo
+        }
+        if(nombreCategoria!=null){
+            Categoria categoria = Categoria.of(normalizador.normalizar(nombreCategoria), nombreCategoria);
+            criterios.add(CriterioFactory.crearCriterioCategoria(categoria));
+        }
+        if(latitud!=null){//previamente se comprobo que si latitud existe, tmb la longitud
+            Coordenada coordenada = Coordenada.of(latitud, longitud);
+            criterios.add(CriterioFactory.crearCriterioCoordenada(coordenada));
+        }
         if(etiquetas != null){
             for(String nombreEtiqueta : criteriosInputDTO.getEtiquetas()){
                 Etiqueta etiqueta = Etiqueta.of(nombreEtiqueta);
                 criterios.add(CriterioFactory.crearCriterioEtiqueta(etiqueta));
             }
         }
-        * */
-
-        if(latitud!=null)//no necesito verificar los 2, ya se que si esta uno, esta el otro
-            criterios.add(CriterioFactory.crearCriterioUbicacion(Coordenada.of(latitud,longitud)));
-
+        if(nombreCiudad!=null){
+            Ciudad ciudad = Ciudad.of(nombreCiudad, normalizador.normalizar(nombreCiudad));
+            criterios.add(CriterioFactory.crearCriterioCiudad(ciudad));
+        }
+        if(nombreMunicipio!=null){
+            Municipio municipio = Municipio.of(nombreMunicipio, normalizador.normalizar(nombreMunicipio));
+            criterios.add(CriterioFactory.crearCriterioMunicipio(municipio));
+        }
+        if(nombreProvincia!=null){
+            Provincia provincia = Provincia.of(nombreProvincia, normalizador.normalizar(nombreProvincia));
+            criterios.add(CriterioFactory.crearCriterioProvincia(provincia));
+        }
         if(fechaAcontecimientoDesde!=null)
             criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoDesde(LocalDateTime.parse(fechaAcontecimientoDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
-
         if(fechaAcontecimientoHasta!=null)
             criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoHasta(LocalDateTime.parse(fechaAcontecimientoHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
-
         if(fechaReporteDesde!=null)
             criterios.add(CriterioFactory.crearCriterioFechaReporteDesde(LocalDateTime.parse(fechaReporteDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
-
         if(fechaReporteHasta!=null)
             criterios.add(CriterioFactory.crearCriterioFechaReporteHasta(LocalDateTime.parse(fechaReporteHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
 
-
+        if(tipoDeOrigen!=null){
+            TipoDeOrigen origen;
+            try {
+                origen = TipoDeOrigen.valueOf(tipoDeOrigen.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                throw new TipoDeOrigenInvalidoException("El TipoDeOrigen: " + tipoDeOrigen + " es invalido.");
+            }
+            criterios.add(CriterioFactory.crearCriterioTipoDeOrigen(origen));
+        }
         return criterios;
     }
 
@@ -298,41 +365,51 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         List<Coleccion> colecciones = this.coleccionRepository.findByEliminada(Boolean.FALSE);
         Set<Hecho> hechos = this.hechoRepository.findByEliminado(Boolean.FALSE);
-        Set<Hecho> hechosRecalculablesEnTodasLasColecciones = hechos.stream().filter(Hecho::getDebeRecalcularseEnTodasLasColecciones).collect(Collectors.toSet());
+        Set<Hecho> hechosRecalculablesEnTodasLasColecciones = hechos.stream().filter(hecho -> hecho.getUltimaFechaActualizacion().isAfter(LocalDateTime.now().minusHours(1))).collect(Collectors.toSet()); //'1' porque las colecciones se actualizan cada una hora
 
-        colecciones.forEach(c -> {
-            if(c.getDebeActualizarsePorCompleto()){
-                c.vaciar();
-                c.calcularHechos(hechos);//LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
-                c.setDebeActualizarsePorCompleto(Boolean.FALSE);
+        colecciones.forEach(coleccion -> {
+            if(coleccion.getUltimaFechaActualizacion().isAfter(LocalDateTime.now().minusHours(1))) { // '1' porque las colecciones se actualizan cada una hora
+                coleccion.vaciar();
+                coleccion.calcularHechos(hechos);//LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
+                coleccion.setUltimaFechaCambioDeContenido(LocalDateTime.now());
+
+                // Si se actualizó (consensos, fuentes, etc), cambia el contenido
             }else{
-                c.quitarHechosARecalcular();
-                c.calcularHechos(hechosRecalculablesEnTodasLasColecciones);//NUEVOS O MODIFICADOS EN REPO // LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
-                        //si alguno ya pertencia, no hay problema, si no pertencia,ahora pertenece
+                Set<Hecho> contenidoAntesDelCambio = coleccion.getHechos();
+                coleccion.quitarHechos(hechosRecalculablesEnTodasLasColecciones);
+                //se quitan los hechos de la coleccion que pertenezcan a "hechosRecalculablesEnTodasLasColecciones"
+                coleccion.calcularHechos(hechosRecalculablesEnTodasLasColecciones);//NUEVOS O MODIFICADOS EN REPO // LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
+                //recalculamos la coleccion
+                Set<Hecho> contenidoDespuesDelCambio = coleccion.getHechos();
+
+
+                if(contenidoAntesDelCambio.containsAll(contenidoDespuesDelCambio) && contenidoDespuesDelCambio.containsAll(contenidoAntesDelCambio)){
+                    coleccion.setUltimaFechaCambioDeContenido(LocalDateTime.now());
+                }
+
+                //FUNDAMENTAL: Si cambió de contenido, marcar
+
+
             }
         });
 
-        hechosRecalculablesEnTodasLasColecciones.forEach(h -> {
-            h.setDebeRecalcularseEnTodasLasColecciones(Boolean.FALSE);
-        });
-
-        hechoRepository.saveAll(hechosRecalculablesEnTodasLasColecciones);
         coleccionRepository.saveAll(colecciones);
-
         return null;
     }
 
     @Override
-    public List<ColeccionEstadisticasDTO> informarColecciones() {
+    public List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteActualizacion) {
+
+        LocalDateTime fecha = LocalDateTime.parse(fechaLimiteActualizacion, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"));
 
         List<ColeccionEstadisticasDTO> coleccionEstadisticasDTOS = new ArrayList<>();
 
-        List<Coleccion> colecciones = this.coleccionRepository.findAll();
+        List<Coleccion> colecciones = this.coleccionRepository.findByUltimaFechaActualizacionAfter(fecha);
         //tenemos de las colecciones persistidas con los hechos persistidos, pero NO los hechos metamapa
 
         List<Fuente> fuentesProxy = this.fuenteRepository.findByTipo(TipoDeFuente.PROXY);
 
-        List<Coleccion> coleccionesMetamapa = fuentesProxy.stream().flatMap(f -> f.pedirColeccionesMetamapa(normalizador).stream()).toList();
+        List<Coleccion> coleccionesMetamapa = fuentesProxy.stream().flatMap(f -> f.informarColeccionesMetamapa(normalizador,fechaLimiteActualizacion).stream()).toList();
 
         colecciones.addAll(coleccionesMetamapa);
 
@@ -341,12 +418,15 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             coleccionEstadisticasDTO.setId(coleccion.getId());
             coleccionEstadisticasDTO.setTitulo(coleccion.getTitulo());
             coleccionEstadisticasDTO.setHechos(
-                    coleccion.obtenerHechos(null).stream().map(HechoEstadisticasDTO::of).toList() //TODO EN la clase COLECCION se explica por qué da igual si es una coleccion interna o externa
+                    coleccion.obtenerHechosSinCurar(null,normalizador).stream().map(HechoEstadisticasDTO::of).toList()
+                    //SI ES EXTERNA DEVUELVE LOS HECHOS DE SOLO LA LISTA YA QUE NO TIENE FUENTES PROXY ASOCIADAS
+                    //SI ES INTERNA, CONSULTA A FUENTES PROXY ASOCIADAS.
             );
             coleccionEstadisticasDTO.setEliminada(coleccion.getEliminada());
 
             coleccionEstadisticasDTOS.add(coleccionEstadisticasDTO);
         });
+
 
         return coleccionEstadisticasDTOS;
 

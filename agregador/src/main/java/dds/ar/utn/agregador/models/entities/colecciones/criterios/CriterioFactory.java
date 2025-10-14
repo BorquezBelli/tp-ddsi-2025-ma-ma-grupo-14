@@ -1,37 +1,46 @@
 package dds.ar.utn.agregador.models.entities.colecciones.criterios;
 
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.impl.*;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.*;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.TipoDeOrigen;
 
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class CriterioFactory {
 
-    public static CriterioCategoria crearCriterioCategoria(Categoria categoria){
-        return new CriterioCategoria(categoria);
+    public static CriterioTitulo crearCriterioTitulo(String titulo){
+        return new CriterioTitulo(titulo);
     }
 
     public static CriterioDescripcion crearCriterioDescripcion(String descripcion){
         return new CriterioDescripcion(descripcion);
     }
 
+    public static CriterioCategoria crearCriterioCategoria(Categoria categoria){
+        return new CriterioCategoria(categoria);
+    }
+
+    public static CriterioCoordenada crearCriterioCoordenada(Coordenada coordenada){
+        return new CriterioCoordenada(coordenada);
+    }
+
     public static CriterioEtiqueta crearCriterioEtiqueta(Etiqueta etiqueta){
         return new CriterioEtiqueta(etiqueta);
     }
 
-    public static CriterioTitulo crearCriterioTitulo(String titulo){
-        return new CriterioTitulo(titulo);
+    public static CriterioCiudad crearCriterioCiudad(Ciudad ciudad){
+        return new CriterioCiudad(ciudad);
     }
 
-    public static CriterioUbicacion crearCriterioUbicacion(Coordenada coordenada){
-        return new CriterioUbicacion(coordenada);
+    public static CriterioMunicipio crearCriterioMunicipio(Municipio municipio){
+        return new CriterioMunicipio(municipio);
     }
 
+    public static CriterioProvincia crearCriterioProvincia(Provincia provincia){
+        return new CriterioProvincia(provincia);
+    }
 
     public static CriterioFechaAcontecimientoDesde crearCriterioFechaAcontecimientoDesde(LocalDateTime fechaAcontecimiento){
         return new CriterioFechaAcontecimientoDesde(fechaAcontecimiento);

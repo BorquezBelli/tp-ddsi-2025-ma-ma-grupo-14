@@ -27,7 +27,7 @@ public class CriterioFechaAcontecimientoHasta extends Criterio {
 
     @Override
     public String getQueryParamValue() {
-        return fechaAcontecimiento.toString();
+        return this.fechaAcontecimiento.toString();
     }
 
     @Override

@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface IColeccionServiceForEstadisticasController {
 
-     List<ColeccionEstadisticasDTO> informarColecciones();
+     List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteCambioDeContenido);
 }

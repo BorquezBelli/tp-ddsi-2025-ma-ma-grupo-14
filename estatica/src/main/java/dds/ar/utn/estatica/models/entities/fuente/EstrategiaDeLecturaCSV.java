@@ -5,6 +5,7 @@ import dds.ar.utn.estatica.models.entities.lector.FactoryLector;
 import dds.ar.utn.estatica.models.entities.lector.ILector;
 import dds.ar.utn.estatica.models.entities.lector.LectorCSV;
 
+import java.io.File;
 import java.util.List;
 
 public class EstrategiaDeLecturaCSV implements EstrategiaDeLectura {

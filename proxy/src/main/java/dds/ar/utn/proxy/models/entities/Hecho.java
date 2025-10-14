@@ -6,6 +6,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -20,21 +21,21 @@ public class Hecho {
     @GeneratedValue(strategy = GenerationType.UUID)
     private String idSistema; //ID que le asigno cuando entra a PROXY
 
-    //Estos valores todavia no los guardo, tengo que hablar con los de agregador para ver bien que quieren hacer
-    private String idDeLaFuente; //Nombre de la fuente de la que viene
-    private String tipoDeFuente;
+    @Column(name = "origen")
+    private String origen;
 
     @Column(name = "eliminado", nullable = false)
     private Boolean eliminado;
 
     //Datos que me llegan de las fuentes
-    @Column(name = "id_en_origen")
+    @Column(name = "id_en_fuente", nullable = false, unique = true)
     private Long idEnFuente;
 
     @Column(name = "titulo")
     private String titulo;
 
-    @Column(name = "descripcion")
+    @Lob
+    @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
     @ManyToOne(cascade = CascadeType.PERSIST)
@@ -53,12 +54,12 @@ public class Hecho {
     @Column(name = "fecha_reporte")
     private String fechaReporte;
 
-    @Column(name = "tipo_contenido_multimedia")
-    private String tipoContenidoMultimedia;
+    @ElementCollection
+    @CollectionTable(name = "hecho_multimedia", joinColumns = @JoinColumn(name = "hecho_idSistema"))
+    private Set<ContenidoMultimedia> multimedia;
 
-    @Column(name = "path_contenido_multimedia")
-    private String path; // Hay que hacerlo lista
-
+    @Column(name = "idProxy")
+    private Long idProxy;
 
 
 
@@ -70,8 +71,9 @@ public class Hecho {
                            Double longitud,
                            String fechaAcontecimiento,
                            String fechaReporte,
-                           String tipoContenidoMultimedia,
-                           String path,
+                           Set<ContenidoMultimedia> multimedia,
+                           String origen,
+                           Long idProxy,
                            Boolean eliminado){
         return builder().
                 idEnFuente(idEnFuente).
@@ -82,9 +84,10 @@ public class Hecho {
                 longitud(longitud).
                 fechaAcontecimiento(fechaAcontecimiento).
                 fechaReporte(fechaReporte).
-                tipoContenidoMultimedia(tipoContenidoMultimedia).
-                path(path).
+                multimedia(multimedia).
                 eliminado(eliminado).
+                origen(origen).
+                idProxy(idProxy).
                 build();
     }
 
@@ -98,10 +101,4 @@ public class Hecho {
                 && fechaAcontecimiento.equals(hecho.fechaAcontecimiento);
     }
 
-    public boolean fueActualizado(Hecho hecho){
-        return !esIgual(hecho)
-                || !fechaReporte.equals(hecho.fechaReporte)
-                || !tipoContenidoMultimedia.equals(hecho.tipoContenidoMultimedia)
-                || !path.equals(hecho.path);
-    }
 }

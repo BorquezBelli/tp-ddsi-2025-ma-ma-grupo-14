@@ -1,0 +1,212 @@
+<html lang="es" th:replace="~{layout/base ::html}">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styleColeccionDetalle.css">
+</head>
+<body class="container mt-5">
+<main th:fragment="contenido">
+
+    <div class="container mt-5">
+        <h1 class="display-4 fw-bold text-center mb-5"
+            th:text="${coleccion.idDeColeccion == null} ? 'Crear una coleccion' : 'Editar coleccion: ' + ${coleccion.idDeColeccion}">
+        </h1>
+    </div>
+
+    <form th:action="@{/colecciones/editar}" method="post" onsubmit="return validarFormulario()">
+
+        <input type="hidden" name="idDeColeccion" th:value="${coleccion.idDeColeccion}"/>
+
+        <div class="form-group form-section mb-4">
+            <h4>Titulo</h4>
+            <input type="text" class="form-control" id="titulo" name="titulo"
+                   th:value="${coleccion.titulo}" required>
+            <div id="error-titulo" class="error d-none">La coleccion no puede quedar sin titulo.</div>
+        </div>
+
+        <div class="form-group form-section mb-4">
+            <h4>Descripcion</h4>
+            <textarea class="form-control" id="descripcion" name="descripcion" rows="3"
+                      th:text="${coleccion.descripcion}"></textarea>
+            <div id="error-descripcion" class="error d-none">La coleccion no puede quedar sin descripcion.</div>
+        </div>
+
+        <div class="form-section mb-4">
+            <h4>Criterios</h4>
+            <div class="row">
+
+                <div class="col-md-4 criterio-select mb-3">
+                    <label for="categoria">Categoría</label>
+                    <select class="form-control" id="categoria" name="categoria">
+                        <option th:each="x : ${categorias}" th:value="${x}" th:text="${x}"
+                                th:selected="${x == coleccion.categoriaSeleccionada}"></option>
+                        <!--
+                        <option value="">Ninguno</option>
+                        <option selected>Incendio forestal</option>
+                        <option>Inundación</option>
+                        -->
+                    </select>
+                </div>
+
+                <div class="col-md-4 criterio-select mb-3">
+                    <label for="provincia">Provincia</label>
+                    <select class="form-control" id="provincia" name="provincia">
+                        <option th:each="x : ${provincias}" th:value="${x}" th:text="${x}"
+                                th:selected="${x == coleccion.provinciaSeleccionada}"></option>
+                        <!--
+                        <option value="">Ninguno</option>
+                        <option selected>Chubut</option>
+                        <option>Buenos Aires</option>
+                        -->
+                    </select>
+                </div>
+
+                <div class="col-md-4 criterio-select mb-3">
+                    <label for="municipio">Municipio</label>
+                    <select class="form-control" id="municipio" name="municipio">
+                        <option th:each="x : ${municipios}" th:value="${x}" th:text="${x}"
+                                th:selected="${x == coleccion.municipioSeleccionado}"></option>
+                        <!--
+                        <option value="">Ninguno</option>
+                        <option>Municipio A</option>
+                        <option selected>Municipio B</option>
+                        -->
+                    </select>
+                </div>
+
+                <div class="col-md-4 criterio-select mb-3">
+                    <label for="ciudad">Ciudad</label>
+                    <select class="form-control" id="ciudad" name="ciudad">
+                        <option th:each="x : ${ciudades}" th:value="${x}" th:text="${x}"
+                                th:selected="${x == coleccion.ciudadSeleccionada}"></option>
+                        <!--
+                        <option value="">Ninguno</option
+                        <option selected>Bahía Blanca</option>
+                        <option>Rosario</option>
+                        -->
+                    </select>
+                </div>
+
+                <div class="col-md-4 criterio-select mb-3">
+                    <label for="fechaMin">Fecha acontecimiento mínima</label>
+                    <input type="date" class="form-control" id="fechaMin" name="fechaAcontecimientoMinima"
+                           th:value="${coleccion.fechaAcontecimientoMinima}">
+                </div>
+
+                <div class="col-md-4 criterio-select mb-3">
+                    <label for="fechaMax">Fecha acontecimiento máxima</label>
+                    <input type="date" class="form-control" id="fechaMax" name="fechaAcontecimientoMaxima"
+                           th:value="${coleccion.fechaAcontecimientoMaxima}">
+                </div>
+
+                <div class="col-md-4 criterio-select mb-3">
+                    <label for="cargaMin">Fecha carga mínima</label>
+                    <input type="date" class="form-control" id="cargaMin" name="fechaCargaMinima"
+                           th:value="${coleccion.fechaCargaMinima}">
+                </div>
+
+                <div class="col-md-4 criterio-select mb-3">
+                    <label for="cargaMax">Fecha carga máxima</label>
+                    <input type="date" class="form-control" id="cargaMax" name="fechaCargaMaxima"
+                           th:value="${coleccion.fechaCargaMaxima}">
+                </div>
+
+                <div class="col-md-4 criterio-select">
+                    <label for="origen">Origen</label>
+                    <select class="form-control" id="origen" name="origen">
+                        <option value="">Ninguno</option>
+                        <option th:each="o : ${origenes}" th:value="${o}" th:text="${o}"
+                                th:selected="${o == coleccion.origenSeleccionado}"></option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section mb-4">
+            <h4>Fuentes</h4>
+            <div class="row">
+                <div class="col-md-4" th:each="fuente : ${fuentes}">
+                    <div class="fuente-card p-3 m-2" th:data-id="${fuente.id}"
+                         th:classappend="${#lists.contains(coleccion.fuentesSeleccionadas, fuente.id)} ? 'seleccionada'">
+                        <input type="checkbox" name="fuentes" th:value="${fuente.id}" style="display: none;"
+                               th:checked="${#lists.contains(coleccion.fuentesSeleccionadas, fuente.id)}"/>
+                        <p><strong>ID:</strong> <span th:text="${fuente.id}"></span></p>
+                        <p><strong>URL:</strong> <span th:text="${fuente.url}"></span></p>
+                        <p><strong>Tipo:</strong> <span th:text="${fuente.tipo}"></span></p>
+                    </div>
+                </div>
+            </div>
+            <div id="error-fuentes" class="error d-none">Debe seleccionar al menos una fuente.</div>
+        </div>
+
+        <div class="form-section mb-4">
+            <h4>Consensos</h4>
+            <div class="form-check" th:each="c : ${consensosPosibles}">
+                <input class="form-check-input" type="checkbox" name="consensos"
+                       th:id="${c}" th:value="${c}"
+                       th:checked="${coleccion.consensos.contains(c)}"/>
+                <label class="form-check-label" th:for="${c}" th:text="${c}"></label>
+            </div>
+        </div>
+
+        <div class="form-section mb-4">
+            <button type="submit" class="btn btn-success">Aceptar</button>
+            <a href="/colecciones" class="btn btn-danger" onclick="return confirmarSalida()">Cancelar</a>
+        </div>
+    </form>
+</main>
+
+<script>
+    document.querySelectorAll('.fuente-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const checkbox = card.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            card.classList.toggle('seleccionada', checkbox.checked);
+        });
+    });
+
+    function validarFormulario() {
+        let valido = true;
+
+        const titulo = document.getElementById('titulo').value.trim();
+        const descripcion = document.getElementById('descripcion').value.trim();
+        const fuentesSeleccionadas = document.querySelectorAll('.fuente-card input:checked');
+
+        if (titulo === "") {
+            document.getElementById('error-titulo').classList.remove('d-none');
+            valido = false;
+        } else {
+            document.getElementById('error-titulo').classList.add('d-none');
+        }
+
+        if (descripcion === "") {
+            document.getElementById('error-descripcion').classList.remove('d-none');
+            valido = false;
+        } else {
+            document.getElementById('error-descripcion').classList.add('d-none');
+        }
+
+        if (fuentesSeleccionadas.length === 0) {
+            document.getElementById('error-fuentes').classList.remove('d-none');
+            valido = false;
+        } else {
+            document.getElementById('error-fuentes').classList.add('d-none');
+        }
+
+        if (valido) {
+            return confirm("¿Está seguro que desea guardar los cambios?");
+        }
+
+        return valido;
+    }
+
+    function confirmarSalida() {
+        return confirm("¿Está seguro que desea cancelar la operación?");
+    }
+</script>
+</body>
+</html>

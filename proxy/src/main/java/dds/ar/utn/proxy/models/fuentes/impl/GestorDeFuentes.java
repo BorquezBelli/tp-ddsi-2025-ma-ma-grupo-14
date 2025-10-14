@@ -1,6 +1,8 @@
 package dds.ar.utn.proxy.models.fuentes.impl;
 
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
+import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Coleccion;
 import dds.ar.utn.proxy.models.entities.Filtro;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -27,24 +29,37 @@ public class GestorDeFuentes implements IGestorDeFuentes {
 
 
     @Override
-    public List<Coleccion> buscarTodasLasColecciones(String idFuente) {
-        return List.of();
-    } //TODO
-
-    @Override
-    public List<Hecho> buscarHechosDeColeccion(String idFuente, String identificador) {
-        return List.of();
-    } //TODO
-
-    @Override
-    public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacionInputDTO) {
-        return null;
-    } //TODO
-
-    @Override
-    public List<Hecho> buscarTodosLosHechosFiltrando(String nombreFuente, Filtro filtro) {
+    public List<ColeccionMetamapaDTO> buscarTodasLasColecciones() {
         return fuentesAvanzadas.stream()
-                .flatMap(fuente -> fuente.buscarTodosLosHechosFiltrando(nombreFuente, filtro).stream())
+                .flatMap(fuente -> fuente.buscarTodasLasColecciones().stream())
+                .toList();
+    }
+
+    @Override
+    public List<ColeccionMetamapaDTO> buscarColeccionesActualizadasEn(String fechaActualizacion) {
+        return fuentesAvanzadas.stream()
+                .flatMap(fuente -> fuente.buscarColeccionesActualizadasEn(fechaActualizacion).stream())
+                .toList();
+    }
+
+    @Override
+    public List<HechoOutputDTO> navegarColeccion(String idMetamapa, String modoDeNavegacion, Filtro filtro) {
+        return fuentesAvanzadas.stream()
+                .flatMap(fuente -> fuente.navegarColeccion(idMetamapa,modoDeNavegacion, filtro).stream())
+                .toList();
+    }
+
+    @Override
+    public List<HechoServiciosExternosDTO> buscarTodosLosHechosActualizadosEn(String fechaActualizacion) {
+        return fuentesAvanzadas.stream()
+                .flatMap(fuente -> fuente.buscarTodosLosHechosActualizadosEn(fechaActualizacion).stream())
+                .toList();
+    }
+
+    @Override
+    public List<HechoOutputDTO> buscarTodosLosHechosFiltrando(Filtro filtro) {
+        return fuentesAvanzadas.stream()
+                .flatMap(fuente -> fuente.buscarTodosLosHechosFiltrando(filtro).stream())
                 .toList();
     }
 
@@ -56,17 +71,4 @@ public class GestorDeFuentes implements IGestorDeFuentes {
                 .toList();
     }
 
-    @Override
-    public List<HechoServiciosExternosDTO>  buscarTodosLosHechosDe(String tipoDeFuente) {
-        return fuentesBasicas.stream()
-                .flatMap(fuente -> fuente.buscarTodosLosHechosDe(tipoDeFuente).stream())
-                .toList();
-    }
-
-    @Override
-    public List<HechoServiciosExternosDTO>  buscarTodosLosHechosDeLaFuente(String tipoDeFuente, String idFuente) {
-        return fuentesBasicas.stream()
-                .flatMap(fuente -> fuente.buscarTodosLosHechosDeLaFuente(tipoDeFuente, idFuente).stream())
-                .toList();
-    }
 }

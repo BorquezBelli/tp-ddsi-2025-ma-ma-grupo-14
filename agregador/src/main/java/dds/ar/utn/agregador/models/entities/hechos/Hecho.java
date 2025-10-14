@@ -44,11 +44,8 @@ public class Hecho {
     @Column(name = "eliminado", nullable = false)
     private Boolean eliminado;
 
-    @Column(name = "debe_recalcularse_en_todas_las_colecciones", nullable = false)
-    private Boolean debeRecalcularseEnTodasLasColecciones;
-
-    @Column(name = "debe_recalcularse_consensos", nullable = false)
-    private Boolean debeRecalcularseConsensos;
+    @Column(name = "ultima_fecha_actualizacion", nullable = false)
+    private LocalDateTime ultimaFechaActualizacion;
 
     @Column(name = "contribuyente")
     private String contribuyente;
@@ -105,16 +102,12 @@ public class Hecho {
                 .multimedia(multimedia)
                 .etiquetas(new HashSet<>())
                 .eliminado(false)
-                .modificadoEnAgregador(true)
                 .contribuyente(contribuyente)
         .build();
     }
 
     public void agregarEtiqueta(Etiqueta etiqueta) {
-        if (this.getOrigen().getTipo() != TipoDeOrigen.CONTRIBUYENTE)
-            throw new HechoInvalidoException( String.format("No se puede etiquetar el hecho %s porque es de tipo %s ", id ,this.getOrigen().getTipo().toString()));
         etiquetas.add(etiqueta);
-        modificadoEnAgregador = true;
     }
 
     public void agregarConsenso(Consenso consenso){
@@ -126,27 +119,15 @@ public class Hecho {
     }
 
 
-    public boolean cumple(Criterio criterio) {
+    public Boolean cumple(Criterio criterio) {
         return criterio.esCumplidoPor(this);
     }
 
-    public boolean cumpleConsensos(Set<Consenso> consensosNecesarios){
+    public Boolean cumpleConsensos(Set<Consenso> consensosNecesarios){
         if(consensos == null || consensos.isEmpty())
-            return false;
-        return new HashSet<>(consensos).containsAll(consensosNecesarios);
+            return Boolean.TRUE;
+        return consensos.containsAll(consensosNecesarios);
     }
 
-    public boolean modificadoEnAgregador(){
-        if(modificadoEnAgregador){
-            modificadoEnAgregador = false;
-            return true;
-        }else{
-            return false;
-        }
-    }
-
-    public TipoDeOrigen getTipoDeOrigen() {
-       return null;//todo
-    }
 
 }

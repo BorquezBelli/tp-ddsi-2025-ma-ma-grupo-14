@@ -2,6 +2,8 @@ package dds.ar.utn.proxy.models.dtos.external.servicioExternos;
 
 import lombok.Data;
 
+import java.util.Set;
+
 @Data
 public class HechoServiciosExternosDTO {
     private Long id;
@@ -12,9 +14,9 @@ public class HechoServiciosExternosDTO {
     private Double longitud;
     private String fecha_hecho;
     private String created_at;
-    private String tipoContenidoMultimedia;
-    private String path;
-    private String tipoFuente;
+    private Set<MultimediaDTO> multimediaDTOs;
+    private String origen;
+    private Long id_proxy;
 
 }
 

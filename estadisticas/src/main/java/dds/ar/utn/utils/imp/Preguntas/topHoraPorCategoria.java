@@ -6,10 +6,12 @@ import dds.ar.utn.models.repositories.ICategoriaRepository;
 import dds.ar.utn.models.repositories.IHechoRepository;
 import dds.ar.utn.models.entities.Respuestas.Respuesta;
 import dds.ar.utn.models.entities.Respuestas.TipoPregunta;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class topHoraPorCategoria implements IPregunta{
     private final ICategoriaRepository categoriaRepository;
     private final IHechoRepository hechoRepository;
@@ -37,7 +39,7 @@ public class topHoraPorCategoria implements IPregunta{
                         " - Hora del día: " + hora + ":00" +
                         " (" + cantidad.longValue() + " hechos)";
 
-                respuestas.add(Respuesta.of(TipoPregunta.TOP_HORA_DE_CATEGORIA, contenido));
+                respuestas.add(Respuesta.of(TipoPregunta.TOP_HORA_DE_CATEGORIA, contenido,null,null));
             }
         }
 

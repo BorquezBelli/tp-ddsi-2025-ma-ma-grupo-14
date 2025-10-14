@@ -1,0 +1,89 @@
+<html th:replace="~{layout/base ::html}">
+
+<head>
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        main {
+            flex: 1;
+        }
+        i{
+            color:#5687e0;
+        }
+    </style>
+    <script>
+        function confirmarEvaluacion(accion) {
+            return confirm("Estas seguro que quieres " + accion + " la solicitud?");
+        }
+    </script>
+</head>
+<body>
+
+<main th:fragment="contenido">
+    <div class="container mt-5">
+        <h1 class="display-4 fw-bold text-center mb-5" th:text="'Solicitud de Eliminación: ' + ${solicitud.idDeSolicitud}" style="text-decoration: none;">
+            Solicitud de Eliminacion: ID de Solicitud</h1>
+    </div>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-4 mx-0 col-md-3 mb-5 mx-md-4 mx-xll-5">
+                <div class="card h-100 shadow-sm" style="background-color:#a1bdfc; max-width: 200px;">
+                    <h4 class="card-title pt-1 pb-2 ps-2 rounded text-white bg-primary m-0">Estado</h4>
+                    <div class="card-body ps-2 pt-1 pb-2">
+                        <p class="card-text">Estado:
+                            <span th:switch="${solicitud.estado}">
+                                <span th:case="'PENDIENTE'" class="badge bg-warning text-dark">PENDIENTE</span>
+                                <span th:case="'ACEPTADA'" class="badge bg-success">ACEPTADA</span>
+                                <span th:case="'RECHAZADA'" class="badge bg-danger">RECHAZADA</span>
+                                <span th:case="*" class="badge bg-secondary">ESTADO DESCONOCIDO</span>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4 mx-0 col-md-3 mb-5 mx-md-4 mx-xll-5">
+
+                <div class="card h-100 shadow-sm" style="background-color:#a1bdfc; max-width: 200px;">
+                    <a th:href="@{/hechos/{id}(id=${solicitud.idDeHecho})}">
+                        <h4 class="card-title pt-1 pb-2 ps-2 rounded text-white bg-primary m-0" >Hecho</h4>
+                        <div class="card-body ps-2 pt-1 pb-2">
+                            <p class="card-text"><i class="bi bi-file-earmark-text-fill"></i></p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <p th:text="${solicitud.justificacion}">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean id efficitur metus. Interdum et malesuada fames ac ante ipsum primis in faucibus. Nunc bibendum sit amet felis vel ultricies. In condimentum ante leo, quis ultricies nibh tincidunt eu. Maecenas sit amet purus faucibus, egestas odio in, aliquet nunc. Integer lacinia euismod massa ut porttitor. Nam quis finibus tortor, nec varius arcu. Vestibulum cursus libero eleifend turpis finibus commodo. Aliquam finibus id est non elementum. Pellentesque mollis purus eget velit sagittis luctus.Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean id efficitur metus. Interdum et malesuada fames ac ante ipsum primis in faucibus. Nunc bibendum sit amet felis vel ultricies. In condimentum ante leo, quis ultricies nibh tincidunt eu. Maecenas sit amet purus faucibus, egestas odio in, aliquet nunc. Integer lacinia euismod massa ut porttitor. Nam quis finibus tortor, nec varius arcu. Vestibulum cursus libero eleifend turpis finibus commodo. Aliquam finibus id est non elementum. Pellentesque mollis purus eget velit sagittis luctus.Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean id efficitur metus. Interdum et malesuada fames ac ante ipsum primis in faucibus. Nunc bibendum sit amet felis vel ultricies. In condimentum ante leo, quis ultricies nibh tincidunt eu. Maecenas sit amet purus faucibus, egestas odio in, aliquet nunc. Integer lacinia euismod massa ut porttitor. Nam quis finibus tortor, nec varius arcu. Vestibulum cursus libero eleifend turpis finibus commodo. Aliquam finibus id est non elementum. Pellentesque mollis purus eget velit sagittis luctus.Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean id efficitur metus. Interdum et malesuada fames ac ante ipsum primis in faucibus. Nunc bibendum sit amet felis vel ultricies. In condimentum ante leo, quis ultricies nibh tincidunt eu. Maecenas sit amet purus faucibus, egestas odio in, aliquet nunc. Integer lacinia euismod massa ut porttitor. Nam quis finibus tortor, nec varius arcu. Vestibulum cursus libero eleifend turpis finibus commodo. Aliquam finibus id est non elementum. Pellentesque mollis purus eget velit sagittis luctus.</p>
+    </div>
+
+<div sec:authorize="hasAuthority('ADMIN')" th:if="${solicitud.estado.name() != 'PENDIENTE'}" class="alert alert-info mt-4">
+    Esta solicitud ya fue evaluada.
+</div>
+
+<div sec:authorize="hasAuthority('ADMIN')" th:if="${solicitud.estado.name() == 'PENDIENTE'}" class="container mt-4 pe-5">
+    <div class="d-flex justify-content-end">
+        <form th:action="@{/solicitudes/{id}/evaluar(id=${solicitud.id})}" method="post" class="me-3" onsubmit="return confirmarEvaluacion('aceptar');">
+            <input type="hidden" name="_method" value="put" />
+            <input type="hidden" name="evaluacion" value="true" />
+            <button type="submit" class="btn btn-success">Aceptar</button>
+        </form>
+        <form th:action="@{/solicitudes/{id}/evaluar(id=${solicitud.id})}" method="post" onsubmit="return confirmarEvaluacion('rechazar');">
+            <input type="hidden" name="_method" value="put" />
+            <input type="hidden" name="evaluacion" value="false" />
+            <button type="submit" class="btn btn-danger">Rechazar</button>
+        </form>
+    </div>
+</div>
+
+</main>
+
+</body>
+</html>

@@ -2,6 +2,7 @@ package dds.ar.utn.agregador.services.solicitudes.impl;
 
 import dds.ar.utn.agregador.models.dto.externals.outputs.SolicitudEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.MostrarSolicitudOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
@@ -18,10 +19,13 @@ import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionServiceF
 import dds.ar.utn.agregador.utils.IDetectorDeSpam;
 import dds.ar.utn.agregador.models.repositories.ISolicitudDeEliminacionRepository;
 import dds.ar.utn.agregador.utils.INormalizador;
+import dds.ar.utn.agregador.utils.IServicioEstadisticas;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -41,6 +45,9 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
     @Autowired
     private INormalizador normalizador;
+
+    @Autowired
+    private IServicioEstadisticas servicioEstadisticas;
 
     private final IDetectorDeSpam detectorDeSpam;
 
@@ -100,8 +107,10 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
             throw new SolicitudInvalidaException(String.format("No existe el solicitud %d", id));
         }
 
+        Hecho hecho=null;
+
         if(solicitud.evaluarSolicitud(evaluacion,nombreEvaluador)){ //aca evaluamos, si fue aceptada, debemos hacer save del estado del hecho en el repo
-            Hecho hecho = hechoRepository.findHechoById(solicitud.getIdDeHecho());
+            hecho = hechoRepository.findHechoById(solicitud.getIdDeHecho());
             if(hecho != null){
                 hecho.setEliminado(Boolean.TRUE);
                 hechoRepository.save(hecho);
@@ -109,6 +118,8 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
             }else{
                 solicitud.getFuenteProxy().eliminarHecho(solicitud.getIdDeHecho());
             }
+
+            servicioEstadisticas.informarEliminacionDeHecho(solicitud.getIdDeHecho());
         }
 
         solicitudDeEliminacionRepository.save(solicitud);
@@ -123,15 +134,20 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     }
 
     @Override
-    public List<SolicitudOutputDTO> findAll() {
+    public List<MostrarSolicitudOutputDTO> findAll() {
         List<SolicitudDeEliminacion> solicitudes = solicitudDeEliminacionRepository.findAll();
-        return solicitudes.stream().map(SolicitudOutputDTO::of).toList();
+        return solicitudes.stream().map(MostrarSolicitudOutputDTO::of).toList();
     }
 
 
     @Override
-    public List<SolicitudEstadisticasDTO> informarSolicitudesDeEliminacion() {
-        List<SolicitudDeEliminacion> solicitudes = solicitudDeEliminacionRepository.findAll();
+    public List<SolicitudEstadisticasDTO> informarSolicitudesDeEliminacion(String fechaLimiteActualizacion) {
+
+        LocalDateTime fecha = LocalDateTime.parse(fechaLimiteActualizacion, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"));
+
+        List<SolicitudDeEliminacion> solicitudes = solicitudDeEliminacionRepository.findByFechaYHoraDeCreacionAfter(fecha);
+
         return solicitudes.stream().map(SolicitudEstadisticasDTO::of).collect(Collectors.toList());
     }
+
 }

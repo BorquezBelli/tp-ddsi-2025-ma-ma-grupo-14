@@ -16,5 +16,5 @@ public interface IHechoService {
     //List<HechoOutputExternalDTO> updateAgregador(List<HechoOutputExternalDTO> hechosModificados);
     void softDelete(Long id);
     void delete(Long id);
-    HechoOutputDTO update(HechoInputDTO hechoInputDTO); //para modificar
+    HechoOutputDTO update(Long id, HechoInputDTO hechoInputDTO); //para modificar
 }

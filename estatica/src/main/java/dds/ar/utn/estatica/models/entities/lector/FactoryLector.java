@@ -1,5 +1,7 @@
 package dds.ar.utn.estatica.models.entities.lector;
 
+import java.io.File;
+
 public class FactoryLector {
     public static ILector crearLector(String archivo) {
         ILector lector = null;
