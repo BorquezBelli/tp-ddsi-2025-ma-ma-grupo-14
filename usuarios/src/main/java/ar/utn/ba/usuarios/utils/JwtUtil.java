@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 
 public class JwtUtil {
 
-    private static final String SECRET_KEY = "bocajuniors"; // Cambia esto por una clave segura
+    private static final String SECRET_KEY = "3f2f4a3b0b9c1e8a7d6c5b4a3a2f1c9e0d7f6a5b4c3d2e1f0a9b8c7d6e5f4a3"; // Cambia esto por una clave segura
     @Getter
     private static final SecretKey key = Keys.hmacShaKeyFor(Base64.getDecoder().decode(SECRET_KEY));
 
