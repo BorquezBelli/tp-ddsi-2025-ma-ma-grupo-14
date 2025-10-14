@@ -7,12 +7,15 @@ import ar.utn.ba.vistas.exceptions.NotFoundException;
 import ar.utn.ba.vistas.services.GeoRefService;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import ar.utn.ba.vistas.services.ServicioDinamica;
+import ar.utn.ba.vistas.services.ServicioEstatico;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.HashMap;
@@ -29,6 +32,9 @@ public class HechoController {
 
     @Autowired
     private final ServicioDinamica servicioDinamica;
+
+    @Autowired
+    private final ServicioEstatico servicioEstatico;
 
     @Autowired
     private final GeoRefService geoRefService;
@@ -128,6 +134,11 @@ public class HechoController {
             redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
             return "redirect:/404";
         }
+    }
+
+    @PostMapping("/importar-csvs")
+    public String importarCsv(@RequestParam("file") MultipartFile file){
+        return servicioEstatico.handleFileUpload(file);
     }
 
     @GetMapping("/importar-hechos")
