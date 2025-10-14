@@ -50,11 +50,6 @@ public class GestorDeFuentes implements IGestorDeFuentes {
     }
 
     @Override
-    public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacionInputDTO) {
-        return null;
-    } //TODO
-
-    @Override
     public List<HechoServiciosExternosDTO> buscarTodosLosHechosActualizadosEn(String fechaActualizacion) {
         return fuentesAvanzadas.stream()
                 .flatMap(fuente -> fuente.buscarTodosLosHechosActualizadosEn(fechaActualizacion).stream())

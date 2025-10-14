@@ -146,11 +146,6 @@ public class GestorMetamapa implements IFuenteAvanzada {
                 .block();
     }
 
-
-
-    @Override
-    public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacion){return solicitudEliminacion;}
-
     @Override
     public List<HechoServiciosExternosDTO> buscarTodosLosHechosActualizadosEn(String fechaActualizacion) {
         return fuentesConfig.getFuentes().stream()
@@ -250,25 +245,6 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
 
 }
-
-    /*
-    //Deberia devolver una SolicitudDeEliminacion o el bool que me devuelve? CREO que el BOOL.
-    //Atento para proximas entregas, para esta no es necesario detallar esto pero estar atento.
-    @Override
-    public SolicitudDeEliminacion enviarSolicitud(SolicitudDeEliminacion solicitudEliminacion) {
-        Hecho hecho = this.hechoRepository.buscarPorId(solicitudEliminacion.getIdHecho());//nunca deberia devolver null
-
-        webClient.post()
-                .uri(this.urlBase(hecho.getIdDeLaFuente()) + "/solicitudes")
-                .bodyValue(this.conversorSolicitudADTO.convertirSolicitudADTO(solicitudEliminacion))
-                .retrieve()
-                .bodyToMono(Boolean.class)
-                .block();
-
-        return solicitudEliminacion;
-    }
-
-     */
 
 
 
