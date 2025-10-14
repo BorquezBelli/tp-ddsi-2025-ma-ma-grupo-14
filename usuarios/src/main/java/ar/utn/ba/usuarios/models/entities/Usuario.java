@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -38,7 +39,7 @@ public class Usuario {
             joinColumns = @JoinColumn(name = "usuario_id",referencedColumnName="id")
     )
     @Column(name = "rol")
-    private List<Rol> roles;
+    private List<Rol> roles = new ArrayList<>();
 
     public void agregarRol(Rol rol) {
         this.roles.add(rol);

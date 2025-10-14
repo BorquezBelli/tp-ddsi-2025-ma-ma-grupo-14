@@ -9,7 +9,7 @@
                 <img src="../static/multimedia/sign-up.svg" alt="Persona completando datos para crear cuenta" class="img-fluid">
             </div>
             <div class="col-12 col-md-6 col-lg-4">
-                <form th:action="@{/sign-up}" th:method="POST">
+                <form th:action="@{/sign-up}" th:method="post">
                     <div class="mb-3">
                         <label for="name" class="form-label">Nombre <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="name" th:field="*{name}" required>

@@ -27,7 +27,7 @@ public class AuthenticationService {
     @Autowired
     public AuthenticationService(
             @Value("${auth.service.url}") String authServiceUrl) {
-        this.webClient = WebClient.builder().build();
+        this.webClient = WebClient.builder().baseUrl(authServiceUrl).build();
         this.authServiceUrl = authServiceUrl;
         //aca se podrían inyectar las urls de agregador, dinamicas y estaticas
     }
@@ -37,7 +37,7 @@ public class AuthenticationService {
             LogInRequest logInRequest = new LogInRequest(username, password);
             return webClient
                     .post()
-                    .uri(authServiceUrl + "/auth")
+                    .uri("/api/auth")
                     .bodyValue(logInRequest)
                     .retrieve()
                     .bodyToMono(LogInResponse.class)
@@ -67,7 +67,7 @@ public class AuthenticationService {
             SignUpRequest signUpRequest = new SignUpRequest(username, name, surname,password);
             return webClient
                     .post()
-                    .uri(authServiceUrl + "/auth/sign-up")
+                    .uri("/api/auth/sign-up")
                     .bodyValue(signUpRequest)
                     .retrieve()
                     .bodyToMono(SignUpResponse.class)
