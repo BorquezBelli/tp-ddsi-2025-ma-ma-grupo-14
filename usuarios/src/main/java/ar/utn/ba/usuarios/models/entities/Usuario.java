@@ -10,6 +10,7 @@ import java.util.List;
 
 @Data
 @Builder
+@Entity
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name="usuarios")

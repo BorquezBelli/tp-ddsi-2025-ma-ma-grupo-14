@@ -130,6 +130,10 @@ public class HechoController {
         }
     }
 
+    @GetMapping("/importar-hechos")
+    public String mostrarImportarHechos(Model model, RedirectAttributes redirectAttributes){
+        return "hecho/importar_hechos";
+    }
 
     @GetMapping("/cargar")
     public String cargarHecho(Model model){

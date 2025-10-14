@@ -30,6 +30,7 @@ public class SecurityConfig {
                                 "/",
                                 "/home",
                                 "/informacion-legal",
+                                "/importar-hechos",
                                 "/crear-cuenta",
                                 "/iniciar-sesion",
                                 "/mapa",
