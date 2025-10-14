@@ -24,9 +24,6 @@ public class HechosService implements IHechosService {
     @Autowired
     private IHechosRepository hechosRepository;
 
-    @Autowired
-    private ISeederService seederService;
-
     @Override
     public List<HechoOutputDTO> buscarTodos() {
         List<Hecho> hechos = hechosRepository.findAll();
