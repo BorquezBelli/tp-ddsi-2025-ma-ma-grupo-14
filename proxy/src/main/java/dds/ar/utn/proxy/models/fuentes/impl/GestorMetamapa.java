@@ -19,7 +19,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -83,7 +85,7 @@ public class GestorMetamapa implements IFuenteAvanzada {
     }
 
     private String construirUriParaInstancia (FuentesConfig.FuenteConfig instancia){
-        return instancia.getUrl() + "/hechos";
+        return instancia.getUrl() + "/api/hechos";
     }
 
 
@@ -224,19 +226,25 @@ public class GestorMetamapa implements IFuenteAvanzada {
     }
 
     private List<HechoOutputDTO> obtenerHechosFiltradosDesdeInstancia(FuentesConfig.FuenteConfig instancia, Filtro filtro) {
+        String base = instancia.getUrl();
+
+        URI uri = UriComponentsBuilder.
+                fromHttpUrl(base)
+                .path("/api/hechos")
+                .queryParamIfPresent("categoria", Optional.ofNullable(filtro.getCategoria()))
+                .queryParamIfPresent("ciudad", Optional.ofNullable(filtro.getCiudad()))
+                .queryParamIfPresent("municipio", Optional.ofNullable(filtro.getMunicipio()))
+                .queryParamIfPresent("provincia", Optional.ofNullable(filtro.getProvincia()))
+                .queryParamIfPresent("fechaAcontecimientoDesde", Optional.ofNullable(filtro.getFechaAcontecimientoDesde()))
+                .queryParamIfPresent("fechaAcontecimientoHasta", Optional.ofNullable(filtro.getFechaAcontecimientoHasta()))
+                .queryParamIfPresent("fechaReporteDesde", Optional.ofNullable(filtro.getFechaReporteDesde()))
+                .queryParamIfPresent("fechaReporteHasta", Optional.ofNullable(filtro.getFechaReporteHasta()))
+                .queryParamIfPresent("tipoDeOrigen", Optional.ofNullable(filtro.getTipoDeOrigen()))
+                .build(true)
+                .toUri();
+
         return webClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path(instancia.getUrl() + "/api/metamapa/hechos")
-                        .queryParamIfPresent("categoria", Optional.ofNullable(filtro.getCategoria()))
-                        .queryParamIfPresent("ciudad", Optional.ofNullable(filtro.getCiudad()))
-                        .queryParamIfPresent("municipio", Optional.ofNullable(filtro.getMunicipio()))
-                        .queryParamIfPresent("provincia", Optional.ofNullable(filtro.getProvincia()))
-                        .queryParamIfPresent("fechaAcontecimientoDesde", Optional.ofNullable(filtro.getFechaAcontecimientoDesde()))
-                        .queryParamIfPresent("fechaAcontecimientoHasta", Optional.ofNullable(filtro.getFechaAcontecimientoHasta()))
-                        .queryParamIfPresent("fechaReporteDesde", Optional.ofNullable(filtro.getFechaReporteDesde()))
-                        .queryParamIfPresent("fechaReporteHasta", Optional.ofNullable(filtro.getFechaReporteHasta()))
-                        .queryParamIfPresent("tipoDeOrigen", Optional.ofNullable(filtro.getTipoDeOrigen()))
-                        .build())
+                .uri(uri)
                 .retrieve()
                 .bodyToFlux(HechoOutputDTO.class)
                 .collectList()
