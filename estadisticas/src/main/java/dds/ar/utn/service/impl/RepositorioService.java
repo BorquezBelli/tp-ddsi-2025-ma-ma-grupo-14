@@ -6,10 +6,12 @@ import dds.ar.utn.models.dtos.input.SolicitudInputDTO;
 import dds.ar.utn.models.entities.*;
 import dds.ar.utn.models.repositories.IColeccionRepository;
 import dds.ar.utn.models.repositories.IHechoRepository;
+import dds.ar.utn.models.repositories.IRespuestaRepository;
 import dds.ar.utn.models.repositories.ISolicitudDeEliminacionRepository;
 import dds.ar.utn.service.IRepositorioService;
 import dds.ar.utn.utils.IAgregadorClient;
 import dds.ar.utn.utils.INormalizador;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -18,22 +20,27 @@ public class RepositorioService implements IRepositorioService {
     private final INormalizador normalizador;
     private final IHechoRepository hechoRepo;
     private final IColeccionRepository colecccionRepo;
+    private final IRespuestaRepository respuestaRepo;
     private final ISolicitudDeEliminacionRepository solicitudRepo;
 
     public RepositorioService(IAgregadorClient agregadorClient,
                               IHechoRepository hechoRepo,
                               IColeccionRepository coleccionRepo,
                               ISolicitudDeEliminacionRepository solicitudRepository,
+                              IRespuestaRepository respuestaRepo,
                               INormalizador normalizador) {
         this.agregadorClient = agregadorClient;
         this.hechoRepo = hechoRepo;
         this.colecccionRepo = coleccionRepo;
         this.solicitudRepo = solicitudRepository;
         this.normalizador = normalizador;
+        this.respuestaRepo = respuestaRepo;
     }
 
     @Override
+    @Transactional
     public void actualizarRepositorios() {
+        respuestaRepo.deleteAll();
         actualizarRepositorioHechos();
         actualizarRepositorioColecciones();
         actualizarRepositorioSolicitudes();
