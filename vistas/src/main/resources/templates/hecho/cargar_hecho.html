@@ -1,4 +1,4 @@
-<html th:replace="~{layout/base ::html}">
+<html lang="es" th:replace="~{layout/base ::html}">
 <div th:fragment="contenido">
 <div class="container my-5">
     <h1 class="mb-4 text-center" th:text="${titulo}">Cargar Hecho</h1>
@@ -95,8 +95,8 @@
                                         Sin categoría
                                     </option>
                                     <option th:each="c : ${categorias}"
-                                            th:value="${c.id} ?: ${c.nombre} ?: ${c}"
-                                            th:text="${c.nombre} ?: ${c}">
+                                            th:value="${c.id} != null ? c.id : (c.nombre != null ? c.nombre : c)"
+                                            th:text="${c.nombre} != null ? c.nombre : c">
                                     </option>
                                 </select>
                             </div>
