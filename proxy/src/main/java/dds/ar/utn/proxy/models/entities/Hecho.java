@@ -72,21 +72,38 @@ public class Hecho {
 
 
 
-    public static Hecho of(String idEnFuente,
-                           String titulo,
-                           String descripcion,
-                           Categoria categoria,
-                           Double latitud,
-                           Double longitud,
-                           String fechaAcontecimiento,
-                           String fechaReporte,
-                           Set<ContenidoMultimedia> multimedia,
-                           String origen,
-                           Long idProxy,
-                           Boolean eliminado){
-        return builder().
-
-                build();
+    public static Hecho of(
+            String idEnFuente,
+            String titulo,
+            String descripcion,
+            Categoria categoria,
+            Double latitud,
+            Double longitud,
+            String provincia,
+            String municipio,
+            String ciudad,
+            String fechaAcontecimiento,
+            String fechaReporte,
+            Set<ContenidoMultimedia> multimedia,
+            String origen,
+            Long idProxy
+    ){
+        return builder()
+                .idEnFuente(idEnFuente)
+                .titulo(titulo)
+                .descripcion(descripcion)
+                .categoria(categoria)
+                .latitud(latitud)
+                .longitud(longitud)
+                .provincia(provincia)
+                .municipio(municipio)
+                .ciudad(ciudad)
+                .fechaAcontecimiento(fechaAcontecimiento)
+                .fechaReporte(fechaReporte)
+                .multimedia(multimedia)
+                .origen(origen)
+                .idProxy(idProxy)
+                .build();
     }
 
 
