@@ -3,6 +3,7 @@ package dds.ar.utn.proxy.models.fuentes.impl;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import dds.ar.utn.proxy.config.FuentesConfig;
 import  dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
+import dds.ar.utn.proxy.models.conversores.IConversorDTOAPIaOutputDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoAPIDesastresInputDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.fuentes.IFuenteBase;
@@ -29,6 +30,9 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
 
     @Autowired
     private IConversorDTOAHecho conversorDTOAHecho;
+    @Autowired
+    private IConversorDTOAPIaOutputDTO conversorDTOAPIaOutputDTO;
+
 
 
     public GestorAPIDesastresNaturales(
@@ -46,6 +50,7 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
         return fuentesConfig.getFuentes().stream()
                 .filter(fuente -> fuente.getTipo().equals("API_EXTERNA"))
                 .flatMap(this::procesarInstancia)
+                .map(hechoAPIDesastresInputDTO -> conversorDTOAPIaOutputDTO.convertirDTOAPIaOutputDTO(hechoAPIDesastresInputDTO))
                 .collect(Collectors.toList());
     }
 

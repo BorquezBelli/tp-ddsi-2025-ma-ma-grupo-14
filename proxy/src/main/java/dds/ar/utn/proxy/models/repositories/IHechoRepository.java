@@ -18,5 +18,5 @@ public interface IHechoRepository extends JpaRepository<Hecho, String> {
 
     List<Hecho> findByOrigenAndEliminadoFalse(String apiExterna);
 
-    Optional<Hecho> findByidEnFuente(Long idEnOrigen); // para batch
+    Optional<Hecho> findByidEnFuente(String idEnOrigen); // para batch
 }

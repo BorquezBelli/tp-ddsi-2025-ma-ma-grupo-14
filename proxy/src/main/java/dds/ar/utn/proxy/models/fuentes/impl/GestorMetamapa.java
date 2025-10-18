@@ -3,7 +3,6 @@ package dds.ar.utn.proxy.models.fuentes.impl;
 import dds.ar.utn.proxy.config.FuentesConfig;
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAColeccion;
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
-import dds.ar.utn.proxy.models.conversores.IConversorSolicitudADTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.ColeccionMetamapaDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoAPIDesastresInputDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;

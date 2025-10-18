@@ -4,6 +4,7 @@ import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.conversores.IConversorMultimediaDTOaMultimedia;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoAPIDesastresInputDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.MultimediaDTO;
+import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Categoria;
 import dds.ar.utn.proxy.models.entities.ContenidoMultimedia;
 import dds.ar.utn.proxy.models.entities.Hecho;
@@ -20,7 +21,7 @@ public class ConversorDTOAHecho implements IConversorDTOAHecho {
     private IConversorMultimediaDTOaMultimedia conversorMultimediaDTOaMultimedia;
 
     @Override
-    public Hecho convertirDTOAHecho(HechoAPIDesastresInputDTO dto, Categoria categoria) {
+    public Hecho convertirDTOAHecho(HechoOutputDTO dto, Categoria categoria) {
         return Hecho.of(
                 dto.getId(),
                 dto.getTitulo(),
