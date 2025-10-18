@@ -230,7 +230,7 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
         URI uri = UriComponentsBuilder.
                 fromHttpUrl(base)
-                .path("/api/hechos")
+                .path("/api/metamapa/hechos")
                 .queryParamIfPresent("categoria", Optional.ofNullable(filtro.getCategoria()))
                 .queryParamIfPresent("ciudad", Optional.ofNullable(filtro.getCiudad()))
                 .queryParamIfPresent("municipio", Optional.ofNullable(filtro.getMunicipio()))
