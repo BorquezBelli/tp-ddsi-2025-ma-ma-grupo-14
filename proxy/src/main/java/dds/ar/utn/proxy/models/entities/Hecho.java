@@ -29,7 +29,7 @@ public class Hecho {
 
     //Datos que me llegan de las fuentes
     @Column(name = "id_en_fuente", nullable = false, unique = true)
-    private Long idEnFuente;
+    private String idEnFuente;
 
     @Column(name = "titulo")
     private String titulo;
@@ -47,6 +47,15 @@ public class Hecho {
 
     @Column(name = "longitud")
     private Double longitud;
+
+    @Column(name = "provincia")
+    private String provincia;
+
+    @Column(name = "municipio")
+    private String municipio;
+
+    @Column(name = "ciudad")
+    private String ciudad;
 
     @Column(name = "fecha_acontecimiento")
     private String fechaAcontecimiento;

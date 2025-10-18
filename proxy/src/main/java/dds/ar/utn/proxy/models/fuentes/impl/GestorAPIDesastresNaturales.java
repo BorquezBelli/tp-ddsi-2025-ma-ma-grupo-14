@@ -3,9 +3,8 @@ package dds.ar.utn.proxy.models.fuentes.impl;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import dds.ar.utn.proxy.config.FuentesConfig;
 import  dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
-import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
-import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
-import dds.ar.utn.proxy.models.entities.Hecho;
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoAPIDesastresInputDTO;
+import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.fuentes.IFuenteBase;
 
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
@@ -17,7 +16,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -44,14 +42,14 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
     }
 
     @Override
-    public List<HechoServiciosExternosDTO> buscarTodosLosHechos() {
+    public List<HechoOutputDTO> buscarTodosLosHechos() {
         return fuentesConfig.getFuentes().stream()
                 .filter(fuente -> fuente.getTipo().equals("API_EXTERNA"))
                 .flatMap(this::procesarInstancia)
                 .collect(Collectors.toList());
     }
 
-    private Stream<HechoServiciosExternosDTO> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
+    private Stream<HechoAPIDesastresInputDTO> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
         try {
            return obtenerHechosDeAPI(instancia).stream()
                    .peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setOrigen("API_EXTERNA"));
@@ -64,8 +62,8 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
     /**
      * Trae TODOS los hechos de la API externa, paginando hasta last_page.
      */
-    private List<HechoServiciosExternosDTO> obtenerHechosDeAPI(FuentesConfig.FuenteConfig instancia) {
-        List<HechoServiciosExternosDTO> acumulado = new ArrayList<>();
+    private List<HechoAPIDesastresInputDTO> obtenerHechosDeAPI(FuentesConfig.FuenteConfig instancia) {
+        List<HechoAPIDesastresInputDTO> acumulado = new ArrayList<>();
         int page = 1;
         int perPage = 100; // máximo permitido por la API, Creo que se podria pedirle al a API que te lo pase asi no queda tan hardcodeado pero por ahroa lo dejo asi
         boolean hayMas = true;
@@ -112,7 +110,7 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
         private String nextPageUrl;
 
         @Setter
-        private List<HechoServiciosExternosDTO> data;
+        private List<HechoAPIDesastresInputDTO> data;
 
     }
 

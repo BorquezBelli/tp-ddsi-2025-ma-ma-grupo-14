@@ -2,7 +2,7 @@ package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
-import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoAPIDesastresInputDTO;
 import dds.ar.utn.proxy.models.dtos.input.HechoAChequearConsensoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
@@ -41,7 +41,7 @@ public class HechoService implements IHechoService {
 
 
     private void actualizarRepo() {
-        List<HechoServiciosExternosDTO> externos = gestorFuentes.buscarTodosLosHechos();
+        List<HechoAPIDesastresInputDTO> externos = gestorFuentes.buscarTodosLosHechos();
         long countMeta = externos.stream().filter(e -> "METAMAPA".equals(e.getOrigen())).count();
         long countApi  = externos.stream().filter(e -> "API_EXTERNA".equals(e.getOrigen())).count();
         log.info("[ACTUALIZAR_REPO] externos: {}, METAMAPA: {}, API_EXTERNA: {}", externos.size(), countMeta, countApi);
@@ -51,7 +51,7 @@ public class HechoService implements IHechoService {
         log.info("[ACTUALIZAR_REPO] persistidos: {}", hechosActualizados.size());
     }
 
-    private List<Hecho> actualizarHechos(List<HechoServiciosExternosDTO> externos) {
+    private List<Hecho> actualizarHechos(List<HechoAPIDesastresInputDTO> externos) {
         return externos.stream()
                 .map(dto -> {
                     Hecho nuevo = conversorDTOAHecho.convertirDTOAHecho(
@@ -76,10 +76,9 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO buscarHecho(String id) {
-        this.actualizarRepo();
         Hecho hecho = hechoRepository.findById(id).orElse(null);
         if (hecho != null && hecho.getEliminado().equals(Boolean.FALSE)) {
-            return conversorHechoADTO.convertirHechoADTO(hecho); //TODO ACTUALIZAR ESTE CONVERSOR, ESTA DESACTUALIZADO
+            return conversorHechoADTO.convertirHechoADTO(hecho);
         }
         return null;
     }
@@ -91,7 +90,7 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<HechoOutputDTO> buscarTodosLosActualizadosEn(String fecha) {
-        List<HechoServiciosExternosDTO> hechosaActualizar = gestorFuentes.buscarTodosLosHechosActualizadosEn(fecha);
+        List<HechoAPIDesastresInputDTO> hechosaActualizar = gestorFuentes.buscarTodosLosHechosActualizadosEn(fecha);
 
         List<Hecho> hechosActualizados = this.actualizarHechos(hechosaActualizar);
 

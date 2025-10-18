@@ -2,7 +2,7 @@ package dds.ar.utn.proxy.models.conversores.impl;
 
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.conversores.IConversorMultimediaDTOaMultimedia;
-import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoAPIDesastresInputDTO;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.MultimediaDTO;
 import dds.ar.utn.proxy.models.entities.Categoria;
 import dds.ar.utn.proxy.models.entities.ContenidoMultimedia;
@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -21,7 +20,7 @@ public class ConversorDTOAHecho implements IConversorDTOAHecho {
     private IConversorMultimediaDTOaMultimedia conversorMultimediaDTOaMultimedia;
 
     @Override
-    public Hecho convertirDTOAHecho(HechoServiciosExternosDTO dto, Categoria categoria) {
+    public Hecho convertirDTOAHecho(HechoAPIDesastresInputDTO dto, Categoria categoria) {
         return Hecho.of(
                 dto.getId(),
                 dto.getTitulo(),
