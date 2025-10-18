@@ -24,7 +24,7 @@ public class Hecho {
     @Column(name = "origen")
     private String origen;
 
-    @Column(name = "eliminado", nullable = false)
+    @Column(name = "eliminado")
     private Boolean eliminado;
 
     //Datos que me llegan de las fuentes
@@ -103,6 +103,7 @@ public class Hecho {
                 .multimedia(multimedia)
                 .origen(origen)
                 .idProxy(idProxy)
+                .eliminado(false)
                 .build();
     }
 

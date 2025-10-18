@@ -8,6 +8,7 @@ import dds.ar.utn.proxy.models.entities.Hecho;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -32,8 +33,8 @@ public class ConversorHechoADTO implements IConversorHechoADTO {
         return hechoOutputDTO;
     }
 
-    private List<MultimediaDTO> convertirMultimedia(Set<ContenidoMultimedia> multimedias){
-        List<MultimediaDTO> multimediaDTOs = new ArrayList<>();
+    private Set<MultimediaDTO> convertirMultimedia(Set<ContenidoMultimedia> multimedias){
+        Set<MultimediaDTO> multimediaDTOs = new HashSet<>();
 
         multimedias.forEach(multimedia -> {
             MultimediaDTO multimediaDTO = new MultimediaDTO();

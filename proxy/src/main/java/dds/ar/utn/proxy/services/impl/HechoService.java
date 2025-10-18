@@ -126,7 +126,7 @@ public class HechoService implements IHechoService {
     @Override
     public boolean esConsensuado(HechoAChequearConsensoDTO hechoAChequearConsensoDTO) {
         this.actualizarRepo(); //Con eso actualizo el REPO a lo mas nuevo de metamapa y API
-        Hecho hechoAChequearConsenso = Hecho.of(null,hechoAChequearConsensoDTO.getTitulo(),hechoAChequearConsensoDTO.getDescripcion(),categoriaService.normalizarCategoria(hechoAChequearConsensoDTO.getCategoria()),hechoAChequearConsensoDTO.getLatitud(),hechoAChequearConsensoDTO.getLongitud(),hechoAChequearConsensoDTO.getFechaAcontecimiento(),null,null,null,null,null);
+        Hecho hechoAChequearConsenso = Hecho.of(null,hechoAChequearConsensoDTO.getTitulo(),hechoAChequearConsensoDTO.getDescripcion(),categoriaService.normalizarCategoria(hechoAChequearConsensoDTO.getCategoria()),hechoAChequearConsensoDTO.getLatitud(),hechoAChequearConsensoDTO.getLongitud(),hechoAChequearConsensoDTO.getFechaAcontecimiento(),null,null,null,null,null,null,null);
         List<Hecho> hechosIguales = this.hechosIguales(hechoAChequearConsenso);
         if(!hechosIguales.isEmpty()){
             List<Hecho> hechoConMismoTitulo = this.buscarPorTitulo(hechoAChequearConsenso.getTitulo());

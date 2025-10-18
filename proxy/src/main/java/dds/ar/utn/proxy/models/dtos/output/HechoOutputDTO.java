@@ -5,7 +5,9 @@ import dds.ar.utn.proxy.models.dtos.external.servicioExternos.MultimediaDTO;
 import lombok.Data;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 
 @Data
@@ -22,7 +24,7 @@ public class HechoOutputDTO {
     private String ciudad;
     private String fechaAcontecimiento;
     private String fechaReporte;
-    private List<MultimediaDTO> contenidoMultimediaDTO = new ArrayList<MultimediaDTO>();
+    private Set<MultimediaDTO> contenidoMultimediaDTO = new HashSet<MultimediaDTO>();
     private String tipoDeOrigen;
     private Long idProxy;
 
