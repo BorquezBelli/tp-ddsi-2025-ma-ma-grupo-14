@@ -85,12 +85,18 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechosDeMetamapa(Filtro filtro) {
-        return gestorFuentes.buscarTodosLosHechosFiltrando(filtro);
+        List<HechoOutputDTO> hechosaActualizar= gestorFuentes.buscarTodosLosHechosFiltrando(filtro);
+
+        List<Hecho> hechosActualizados = this.actualizarHechos(hechosaActualizar);
+
+        hechoRepository.saveAll(hechosActualizados);
+
+        return hechosActualizados.stream().map(hecho -> conversorHechoADTO.convertirHechoADTO(hecho)).toList();
     }
 
     @Override
     public List<HechoOutputDTO> buscarTodosLosActualizadosEn(String fecha) {
-        List<HechoAPIDesastresInputDTO> hechosaActualizar = gestorFuentes.buscarTodosLosHechosActualizadosEn(fecha);
+        List<HechoOutputDTO> hechosaActualizar = gestorFuentes.buscarTodosLosHechosActualizadosEn(fecha);
 
         List<Hecho> hechosActualizados = this.actualizarHechos(hechosaActualizar);
 

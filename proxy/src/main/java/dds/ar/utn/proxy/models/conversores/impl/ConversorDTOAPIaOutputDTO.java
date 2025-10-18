@@ -10,6 +10,7 @@ public class ConversorDTOAPIaOutputDTO implements IConversorDTOAPIaOutputDTO {
     @Override
     public HechoOutputDTO convertirDTOAPIaOutputDTO(HechoAPIDesastresInputDTO hechoAPIDesastresInputDTO) {
         HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
+        hechoOutputDTO.setId(hechoAPIDesastresInputDTO.getId().toString());
         hechoOutputDTO.setTitulo(hechoAPIDesastresInputDTO.getTitulo());
         hechoOutputDTO.setDescripcion(hechoAPIDesastresInputDTO.getDescripcion());
         hechoOutputDTO.setCategoria(hechoAPIDesastresInputDTO.getCategoria());

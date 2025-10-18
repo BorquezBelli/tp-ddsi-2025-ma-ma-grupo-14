@@ -8,6 +8,7 @@ import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoAPIDesastresI
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
+import dds.ar.utn.proxy.models.entities.Hecho;
 import dds.ar.utn.proxy.models.fuentes.IFuenteAvanzada;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -155,26 +156,30 @@ public class GestorMetamapa implements IFuenteAvanzada {
                 .flatMap(instancia -> this.procesarInstanciaHechosActualizados(instancia, fechaActualizacion))
                 .toList();
     }
-    private Stream<HechoAPIDesastresInputDTO> procesarInstanciaHechosActualizados(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
+    private Stream<HechoOutputDTO> procesarInstanciaHechosActualizados(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
         try {
-            return obtenerHechosActualizadosDesdeInstancia(instancia,fechaActualizacion).stream().peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setOrigen("METAMAPA"));
+            return obtenerHechosActualizadosDesdeInstancia(instancia,fechaActualizacion).stream().peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setTipoDeOrigen("METAMAPA"));
         }catch (Exception e){
             log.error("(buscarTodosLosHechosActualizados:GestorMetamapa)Error en instancia {}: {}", instancia.getId(), e.getMessage());
             return Stream.empty();
         }
     }
 
-    private List<HechoAPIDesastresInputDTO> obtenerHechosActualizadosDesdeInstancia(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
+    private List<HechoOutputDTO> obtenerHechosActualizadosDesdeInstancia(FuentesConfig.FuenteConfig instancia, String fechaActualizacion) {
+        String base = instancia.getUrl();
+
+        URI uri = UriComponentsBuilder
+                .fromHttpUrl(base)
+                .queryParam("fechaActualizacion",fechaActualizacion)
+                .build(true)
+                .toUri();
+
         return webClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path(construirUriParaInstancia(instancia))
-                        .queryParam("fechaActualizacion", fechaActualizacion)
-                        .build())
+                .uri(uri)
                 .retrieve()
-                .bodyToMono(HechosResponseServiciosExternosDTO.class)
-                .blockOptional()
-                .map(HechosResponseServiciosExternosDTO::getHechosDTOS)
-                .orElse(Collections.emptyList());
+                .bodyToFlux(HechoOutputDTO.class)
+                .collectList()
+                .block();
     }
 
     @Override

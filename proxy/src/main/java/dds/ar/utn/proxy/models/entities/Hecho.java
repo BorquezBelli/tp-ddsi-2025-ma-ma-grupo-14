@@ -72,7 +72,7 @@ public class Hecho {
 
 
 
-    public static Hecho of(Long idEnFuente,
+    public static Hecho of(String idEnFuente,
                            String titulo,
                            String descripcion,
                            Categoria categoria,
@@ -85,18 +85,7 @@ public class Hecho {
                            Long idProxy,
                            Boolean eliminado){
         return builder().
-                idEnFuente(idEnFuente).
-                titulo(titulo).
-                descripcion(descripcion).
-                categoria(categoria).
-                latitud(latitud).
-                longitud(longitud).
-                fechaAcontecimiento(fechaAcontecimiento).
-                fechaReporte(fechaReporte).
-                multimedia(multimedia).
-                eliminado(eliminado).
-                origen(origen).
-                idProxy(idProxy).
+
                 build();
     }
 
