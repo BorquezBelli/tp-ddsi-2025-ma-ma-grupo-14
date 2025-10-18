@@ -6,17 +6,22 @@ import java.util.List;
 
 @Data
 public class HechoMetamapaInputDTO {
+
+    private String id;
     private String titulo;
     private String descripcion;
     private String categoria;
-    private String ubicacion;
-    private String fecha;
-    private List<String> contenidoMultimedia;
+    private Double latitud;
+    private Double longitud;
+    private String fechaAcontecimiento;
+    private String fechaReporte;
+    private List<MultimediaDTO> contenidoMultimedia;
+    private String origen;
+    private String contribuyente;
     private String provincia;
     private String municipio;
     private String ciudad;
-    private String id;
-    private String contribuyente;
+    private Long idProxy;
 
 
 }

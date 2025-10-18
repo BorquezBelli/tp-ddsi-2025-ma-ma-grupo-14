@@ -34,8 +34,6 @@ public class GestorMetamapa implements IFuenteAvanzada {
     private IConversorDTOAHecho conversorDTOAHecho;
     @Autowired
     private IConversorDTOAColeccion conversorDTOAColeccion;
-    @Autowired
-    private IConversorSolicitudADTO conversorSolicitudADTO;
 
     public GestorMetamapa(FuentesConfig fuentesConfig,
                           WebClient.Builder webClientBuilder,
@@ -58,9 +56,9 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
 
 
-    private Stream<HechoAPIDesastresInputDTO> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
+    private Stream<HechoOutputDTO> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
         try {
-            return obtenerHechosDesdeInstancia(instancia).stream().peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setOrigen("METAMAPA"));
+            return obtenerHechosDesdeInstancia(instancia).stream().peek(hechoMetamapaInputDTO -> hechoMetamapaInputDTO.setTipoDeOrigen("METAMAPA"));
 
         } catch (Exception e) {
             log.error("(buscarTodosLosHechos:Gestor Metamapa)Error en instancia {}: {}", instancia.getId(), e.getMessage());
@@ -68,7 +66,8 @@ public class GestorMetamapa implements IFuenteAvanzada {
         }
     }
 
-    private List<HechoAPIDesastresInputDTO> obtenerHechosDesdeInstancia(FuentesConfig.FuenteConfig instancia) {
+    //Se que esta mal que reciba un OUTPUT DTO pero en este caso justo se da que llega lo que se devuelve
+    private List<HechoOutputDTO> obtenerHechosDesdeInstancia(FuentesConfig.FuenteConfig instancia) {
         String base = instancia.getUrl();
 
         URI uri = UriComponentsBuilder.
@@ -80,7 +79,7 @@ public class GestorMetamapa implements IFuenteAvanzada {
         return webClient.get()
                 .uri(uri)
                 .retrieve()
-                .bodyToFlux(HechoAPIDesastresInputDTO.class)
+                .bodyToFlux(HechoOutputDTO.class)
                 .collectList()
                 .block();
     }
