@@ -29,12 +29,14 @@ public class ConversorDTOAHecho implements IConversorDTOAHecho {
                 categoria,
                 dto.getLatitud(),
                 dto.getLongitud(),
-                dto.getFecha_hecho(),
-                dto.getCreated_at(),
-                this.convertirMultimedia(dto.getMultimediaDTOs()),
-                dto.getOrigen(),
-                dto.getId_proxy(),
-                false
+                dto.getProvincia(),
+                dto.getMunicipio(),
+                dto.getCiudad(),
+                dto.getFechaAcontecimiento(),
+                dto.getFechaReporte(),
+                convertirMultimedia((Set<MultimediaDTO>) dto.getContenidoMultimediaDTO()),
+                dto.getTipoDeOrigen(),
+                dto.getIdProxy()
         );
     }
 
