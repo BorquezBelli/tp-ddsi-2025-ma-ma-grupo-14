@@ -75,17 +75,24 @@ public class GestorMetamapa implements IFuenteAvanzada {
     }
 
     private List<HechoServiciosExternosDTO> obtenerHechosDesdeInstancia(FuentesConfig.FuenteConfig instancia) {
+        String base = instancia.getUrl();
+
+        URI uri = UriComponentsBuilder.
+                fromHttpUrl(base)
+                .path("/api/metamapa/hechos")
+                .build(true)
+                .toUri();
+
         return webClient.get()
-                .uri(construirUriParaInstancia(instancia))
+                .uri(uri)
                 .retrieve()
-                .bodyToMono(HechosResponseServiciosExternosDTO.class)
-                .blockOptional()
-                .map(HechosResponseServiciosExternosDTO::getHechosDTOS)
-                .orElse(Collections.emptyList());
+                .bodyToFlux(HechoServiciosExternosDTO.class)
+                .collectList()
+                .block();
     }
 
     private String construirUriParaInstancia (FuentesConfig.FuenteConfig instancia){
-        return instancia.getUrl() + "/api/hechos";
+        return instancia.getUrl() + "/api/metamapa/hechos";
     }
 
 

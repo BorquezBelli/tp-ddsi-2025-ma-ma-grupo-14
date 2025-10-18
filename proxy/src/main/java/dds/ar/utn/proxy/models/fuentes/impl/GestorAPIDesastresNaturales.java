@@ -1,5 +1,6 @@
 package dds.ar.utn.proxy.models.fuentes.impl;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import dds.ar.utn.proxy.config.FuentesConfig;
 import  dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
@@ -80,6 +81,7 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
 
                 if (resp == null || resp.getData() == null || resp.getData().isEmpty()) {
                     hayMas = false;
+                    log.info("No hay mas paginas: la ultima fue {}",page);
                 } else {
                     acumulado.addAll(resp.getData());
                     hayMas = resp.getCurrentPage() < resp.getLastPage();
@@ -97,20 +99,22 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
     /**
      * DTO para mapear la respuesta paginada de la API externa.
      */
+
+    @Getter
     public static class PaginatedResponse {
-        private int current_page;
-        private int last_page;
+        @JsonProperty("current_page")
+        private int currentPage;
+
+        @JsonProperty("last_page")
+        private int lastPage;
+
+        @JsonProperty("next_page_url")
+        private String nextPageUrl;
+
         @Setter
-        @Getter
         private List<HechoServiciosExternosDTO> data;
 
-        // getters y setters
-        public int getCurrentPage() { return current_page; }
-        public void setCurrentPage(int current_page) { this.current_page = current_page; }
-
-        public int getLastPage() { return last_page; }
-        public void setLastPage(int last_page) { this.last_page = last_page; }
-
     }
+
 
 }

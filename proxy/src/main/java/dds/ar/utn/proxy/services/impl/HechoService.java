@@ -11,11 +11,13 @@ import dds.ar.utn.proxy.models.fuentes.IGestorDeFuentes;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import dds.ar.utn.proxy.services.ICategoriaService;
 import dds.ar.utn.proxy.services.IHechoService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class HechoService implements IHechoService {
 
@@ -40,8 +42,13 @@ public class HechoService implements IHechoService {
 
     private void actualizarRepo() {
         List<HechoServiciosExternosDTO> externos = gestorFuentes.buscarTodosLosHechos();
+        long countMeta = externos.stream().filter(e -> "METAMAPA".equals(e.getOrigen())).count();
+        long countApi  = externos.stream().filter(e -> "API_EXTERNA".equals(e.getOrigen())).count();
+        log.info("[ACTUALIZAR_REPO] externos: {}, METAMAPA: {}, API_EXTERNA: {}", externos.size(), countMeta, countApi);
+
         List<Hecho> hechosActualizados = this.actualizarHechos(externos);
         hechoRepository.saveAll(hechosActualizados);
+        log.info("[ACTUALIZAR_REPO] persistidos: {}", hechosActualizados.size());
     }
 
     private List<Hecho> actualizarHechos(List<HechoServiciosExternosDTO> externos) {
