@@ -47,4 +47,13 @@ public class Hecho extends Persistente{
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contribuyente_id", nullable = true)
     private Contribuyente contribuyente;
+
+    @Column(name = "provincia")
+    private String provincia;
+
+    @Column(name = "municipio")
+    private String municipio;
+
+    @Column(name = "ciudad")
+    private String ciudad;
 }

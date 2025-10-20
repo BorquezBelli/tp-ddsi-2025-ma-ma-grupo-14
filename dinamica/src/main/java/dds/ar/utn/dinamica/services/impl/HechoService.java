@@ -195,24 +195,27 @@ public class HechoService implements IHechoService {
         dto.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
         dto.setFechaReporte(hecho.getFechaCreacion().toString());
 
-        //TODO: le paso el 1ro, pero hay q cambiarlo
         if (hecho.getContenidoMultimedia() != null && !hecho.getContenidoMultimedia().isEmpty()) {
-            dto.setTipoContenidoMultimedia(hecho.getContenidoMultimedia().get(0).getTipo());
-            dto.setPath(hecho.getContenidoMultimedia().get(0).getPath());
+            dto.setContenidoMultimedia(
+                hecho.getContenidoMultimedia().stream().map(contenido -> {;
+                MultimediaDTO contenidoDTO = new MultimediaDTO();
+                contenidoDTO.setId(contenido.getId());
+                contenidoDTO.setTipo(contenido.getTipo());
+                contenidoDTO.setPath(contenido.getPath());
+                contenidoDTO.setNombre(contenido.getNombre());
+                contenidoDTO.setIdHecho(hecho.getId());
+                return contenidoDTO;
+            }).toList()
+            );
         } else {
-            dto.setTipoContenidoMultimedia(null);
-            dto.setPath(null);
+            dto.setContenidoMultimedia(java.util.List.of());
         }
 
         dto.setTipoDeOrigen("CONTRIBUYENTE");
         dto.setContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getNombre() : null);
-        /*
-        Por ahora se los seteo en null, pero creo que con la longitud y latitud
-        se pueden obtener estos datos con GEOREF
-         */
-        dto.setProvincia(null);
-        dto.setMunicipio(null);
-        dto.setCiudad(null);
+        dto.setProvincia(hecho.getProvincia());
+        dto.setMunicipio(hecho.getMunicipio());
+        dto.setCiudad(hecho.getCiudad());
         return dto;
     }
 

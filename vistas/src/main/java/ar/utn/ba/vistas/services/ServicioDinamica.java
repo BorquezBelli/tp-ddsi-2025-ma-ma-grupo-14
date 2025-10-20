@@ -45,7 +45,6 @@ public class ServicioDinamica {
         }
 
         HechoDetalladoDTO response = webApiCallerService.postNoAuth(url+"/crear", dto, HechoDetalladoDTO.class);
-        //HechoDetalladoDTO response = webApiCallerService.post(url+"/crear", dto, HechoDetalladoDTO.class);
         if (response == null) {
             throw new RuntimeException("Error al crear Hecho en el servicio de Dinámicas");
         }
