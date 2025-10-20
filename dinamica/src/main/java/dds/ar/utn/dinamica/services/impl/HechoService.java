@@ -231,7 +231,7 @@ public class HechoService implements IHechoService {
             try {
                 categoria = categoriaRepository.save(nuevaCategoria);
             } catch (DataIntegrityViolationException ex) {
-                // Carrera: otra transacción insertó la categoría; reintentar fetch
+                // Posible condicion de carrera (increible!) otra transacción inserto la categoría; reintentar fetch
                 categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria());
             }
         }
@@ -250,7 +250,7 @@ public class HechoService implements IHechoService {
                 cm.setTipo(md.getTipo());
                 cm.setPath(md.getPath());
                 cm.setNombre(md.getNombre());
-                cm.setHecho(hecho); // back-reference: lado dueño
+                cm.setHecho(hecho); // back-reference: para el lado dueño
                 hecho.getContenidoMultimedia().add(cm);
             });
         }

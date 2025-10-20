@@ -8,6 +8,8 @@ import ar.utn.ba.vistas.services.GeoRefService;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import ar.utn.ba.vistas.services.ServicioDinamica;
 import ar.utn.ba.vistas.services.ServicioEstatico;
+import ar.utn.ba.vistas.services.storage.FileStorageService;
+import ar.utn.ba.vistas.services.storage.StoredMedia;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -38,6 +40,9 @@ public class HechoController {
 
     @Autowired
     private final GeoRefService geoRefService;
+
+    @Autowired
+    private final FileStorageService fileStorageService;
 
     @GetMapping
     public String listarHechos(
@@ -160,6 +165,7 @@ public class HechoController {
                              @RequestParam String municipio,
                              @RequestParam(name = "ciudad") String localidad,
                              @RequestParam(name = "direccionExacta", required = false) String direccionExacta,
+                             @RequestParam(name = "archivos", required = false) MultipartFile[] archivos,
                              BindingResult bindingResult,
                              Model model,
                              RedirectAttributes redirectAttributes){
@@ -171,7 +177,12 @@ public class HechoController {
                         dto.setLongitud(p.lon());
                     });
 
-            HechoDetalladoDTO hechoCreado = servicioDinamica.crearHecho(dto);
+            List<StoredMedia> media = java.util.Collections.emptyList();
+            if (archivos != null && archivos.length > 0) {
+                media = fileStorageService.storeAll(archivos);
+            }
+
+            HechoDetalladoDTO hechoCreado = servicioDinamica.crearHecho(dto, media);
             return "redirect:/hechos/";
         } catch (Exception e) {
             model.addAttribute("error", "Error al crear el hecho: " + e.getMessage());
