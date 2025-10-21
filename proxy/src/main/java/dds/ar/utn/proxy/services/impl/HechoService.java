@@ -44,11 +44,10 @@ public class HechoService implements IHechoService {
         List<HechoOutputDTO> externos = gestorFuentes.buscarTodosLosHechos();
         long countMeta = externos.stream().filter(e -> "METAMAPA".equals(e.getTipoDeOrigen())).count();
         long countApi  = externos.stream().filter(e -> "API_EXTERNA".equals(e.getTipoDeOrigen())).count();
-        log.info("[ACTUALIZAR_REPO] externos: {}, METAMAPA: {}, API_EXTERNA: {}", externos.size(), countMeta, countApi);
 
         List<Hecho> hechosActualizados = this.actualizarHechos(externos);
         hechoRepository.saveAll(hechosActualizados);
-        log.info("[ACTUALIZAR_REPO] persistidos: {}", hechosActualizados.size());
+
     }
 
     private List<Hecho> actualizarHechos(List<HechoOutputDTO> externos) {
