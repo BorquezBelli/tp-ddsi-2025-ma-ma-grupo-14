@@ -17,6 +17,7 @@ public class ConversorHechoADTO implements IConversorHechoADTO {
     @Override
     public HechoOutputDTO convertirHechoADTO(Hecho hecho){
         HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
+        hechoOutputDTO.setId(hecho.getIdSistema());
         hechoOutputDTO.setTitulo(hecho.getTitulo());
         hechoOutputDTO.setDescripcion(hecho.getDescripcion());
         hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre_desnormalizado());
