@@ -111,7 +111,7 @@ public class GestorMetamapa implements IFuenteAvanzada {
 
     private List<ColeccionMetamapaDTO> obtenerColeccionesDe(FuentesConfig.FuenteConfig instancia) {
         return webClient.get()
-                .uri(instancia.getUrl() + "/api/administrativa/colecciones")
+                .uri(instancia.getUrl() + "/api/metamapa/colecciones")
                 .retrieve()
                 .bodyToFlux(ColeccionMetamapaDTO.class)
                 .collectList()
@@ -185,33 +185,49 @@ public class GestorMetamapa implements IFuenteAvanzada {
     @Override
     public List<HechoOutputDTO> navegarColeccion(String idMetamapa, String modoDeNavegacion, Filtro filtro) {
         FuentesConfig.FuenteConfig metamapaAConsultar = fuentesConfig.getFuentes().stream()
-                .filter(fuente -> fuente.getId().equals(idMetamapa)).findFirst().orElse(null);
+                .filter(fuente -> fuente.getId().equals(idMetamapa))
+                .findFirst()
+                .orElse(null);
+
+        if (metamapaAConsultar == null) {
+            log.error("(navegarColeccion:GestorMetamapa) No se encontró la instancia con id {}", idMetamapa);
+            return Collections.emptyList();
+        }
 
         try {
+            // Construcción segura de la URI
+            String base = metamapaAConsultar.getUrl();
+
+            URI uri = UriComponentsBuilder
+                    .fromHttpUrl(base)
+                    .path("/api/metamapa/colecciones/{id}/hechos")
+                    .queryParamIfPresent("categoria", Optional.ofNullable(filtro.getCategoria()))
+                    .queryParamIfPresent("ciudad", Optional.ofNullable(filtro.getCiudad()))
+                    .queryParamIfPresent("municipio", Optional.ofNullable(filtro.getMunicipio()))
+                    .queryParamIfPresent("provincia", Optional.ofNullable(filtro.getProvincia()))
+                    .queryParamIfPresent("fechaAcontecimientoDesde", Optional.ofNullable(filtro.getFechaAcontecimientoDesde()))
+                    .queryParamIfPresent("fechaAcontecimientoHasta", Optional.ofNullable(filtro.getFechaAcontecimientoHasta()))
+                    .queryParamIfPresent("fechaReporteDesde", Optional.ofNullable(filtro.getFechaReporteDesde()))
+                    .queryParamIfPresent("fechaReporteHasta", Optional.ofNullable(filtro.getFechaReporteHasta()))
+                    .queryParamIfPresent("tipoDeOrigen", Optional.ofNullable(filtro.getTipoDeOrigen()))
+                    .queryParam("modoDeNavegacion", modoDeNavegacion)
+                    .buildAndExpand(idMetamapa)
+                    .toUri();
+
+            // Llamada al endpoint
             return webClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            //Esto es medio negrada pero bueno
-                            .path(metamapaAConsultar.getUrl() + "/colecciones/{id}/hechos")
-                            .queryParamIfPresent("categoria", Optional.ofNullable(filtro.getCategoria()))
-                            .queryParamIfPresent("ciudad", Optional.ofNullable(filtro.getCiudad()))
-                            .queryParamIfPresent("municipio", Optional.ofNullable(filtro.getMunicipio()))
-                            .queryParamIfPresent("provincia", Optional.ofNullable(filtro.getProvincia()))
-                            .queryParamIfPresent("fechaAcontecimientoDesde", Optional.ofNullable(filtro.getFechaAcontecimientoDesde()))
-                            .queryParamIfPresent("fechaAcontecimientoHasta", Optional.ofNullable(filtro.getFechaAcontecimientoHasta()))
-                            .queryParamIfPresent("fechaReporteDesde", Optional.ofNullable(filtro.getFechaReporteDesde()))
-                            .queryParamIfPresent("fechaReporteHasta", Optional.ofNullable(filtro.getFechaReporteHasta()))
-                            .queryParamIfPresent("tipoDeOrigen", Optional.ofNullable(filtro.getTipoDeOrigen()))
-                            .queryParam("modoDeNavegacion", modoDeNavegacion)
-                            .build(idMetamapa))
+                    .uri(uri)
                     .retrieve()
                     .bodyToFlux(HechoOutputDTO.class)
                     .collectList()
                     .block();
-        }catch (Exception e){
-            log.error("(navegarColeccion:GestorMetamapa)Error en instancia: {}", e.getMessage());
+
+        } catch (Exception e) {
+            log.error("(navegarColeccion:GestorMetamapa) Error en instancia {}: {}", idMetamapa, e.getMessage());
             return Collections.emptyList();
-            }
+        }
     }
+
 
     @Override
     public List<HechoOutputDTO> buscarTodosLosHechosFiltrando(Filtro filtro) {
