@@ -35,7 +35,7 @@
                         <input type="password" class="form-control" id="passwordConfirm" th:field="*{passwordConfirm}" required>
                         <div th:if="${#fields.hasErrors('passwordConfirm')}" th:errors="*{passwordConfirm}" class="text-danger"></div>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100">Crear</button>
+                    <button type="submit" class="btn btn-outline-primary w-100">Crear</button>
                 </form>
             </div>
         </div>

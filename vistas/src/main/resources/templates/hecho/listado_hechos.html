@@ -7,7 +7,7 @@
         <div class="col-12 col-lg-3">
             <div class="row ">
                 <div class="col-6 col-lg-12 filtros pt-4">
-                    <button type="button" th:href="@{/hechos/nuevo}" class="btn btn-outline-danger mb-4">Subir hecho</button>
+                    <button type="button" th:href="@{/hechos/nuevo}" class="btn btn-outline-primary mb-4">Subir hecho</button>
                     <!-- Botón para ir al formulario de subir un hecho  -->
                     <!-- Definimos la URL del formulario con th:with -->
                     <div th:with="formAction=${coleccionId == null} ? '/hechos' : '/navegar/${coleccionId}'">
@@ -118,7 +118,7 @@
 
                             <input type="hidden" name="page" value="1">
                             <!-- Botón para aplicar filtros -->
-                            <button type="submit" class="btn btn-danger mt-4">Aplicar filtros</button>
+                            <button type="submit" class="btn btn-outline-primary mt-4">Aplicar filtros</button>
                         </form>
                     </div>
                 </div>
