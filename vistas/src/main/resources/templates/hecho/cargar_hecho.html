@@ -7,7 +7,7 @@
             <img th:src="@{/multimedia/subir-archivo.svg}" src="/multimedia/subir-archivo.svg" alt="Persona subiendo archivo para otra" class="img-fluid">
         </div>
 
-        <div class="col-12 col-md-6 col-lg-6 d-flex align-items-center justify-content-center">
+        <div class="col-12 col-md-6 col-lg-8 d-flex align-items-center justify-content-center">
             <div class="w-100">
                 <!-- Vinculado al DTO HechoDetalladoDTO -->
                 <form th:action="@{/hechos/crear}" th:object="${hecho}" method="post" id="formHecho" enctype="multipart/form-data">
@@ -15,7 +15,9 @@
                     <input type="file" name="archivos" id="archivos" accept="image/*,video/*,audio/*" multiple hidden>
 
                     <div class="row justify-content-center align-items-center" style="min-height: 400px;">
+                        <!-- 1er Columna -->
                         <div class="col-md-6">
+
                             <div class="mb-3">
                                 <label for="titulo" class="form-label">
                                     <i class="bi bi-fonts"></i>
@@ -70,13 +72,12 @@
                             <input type="hidden" th:field="*{latitud}" id="latitud" />
                             <input type="hidden" th:field="*{longitud}" id="longitud" />
                             <input type="hidden" name="eliminado" value="false" />
-                            <!-- idContribuyente y contenidoMultimedia se dejan null por ahora -->
+                            <!-- TODO: idContribuyente -->
 
                         </div>
-
+                        <!-- 2da Columna -->
                         <div class="col-md-6">
 
-                            <!-- Fecha del hecho -->
                             <div class="mb-3">
                                 <label for="fechaAcontecimiento" class="form-label">
                                     <i class="bi bi-calendar3"></i>
@@ -115,25 +116,31 @@
 
                     </div>
 
-
-                    <div class="mt-4 d-flex justify-content-center gap-2">
-                        <label for="archivos" class="btn btn-outline-primary mb-0">
-                            <i class="bi bi-file-earmark-image me-2"></i> Seleccionar archivos
-                        </label>
-                        <button type="submit" class="btn btn-outline-primary" id="btnEnviar">Subir</button>
-                    </div>
                 </form>
 
-                <!-- Previsualización -->
-                <div class="mt-3">
-                    <p id="fileCount" class="text-center small">0 archivos seleccionados</p>
-                    <div id="previews" class="row g-2"></div>
-                </div>
+
+
+
+
             </div>
+
+        </div>
+        <p sec:athorize="hasRole('CONTRIBUYENTE')" class="text-center">Estás cargando un hecho como anónimo. <a th:href="@{/iniciar-sesion}">Inicia sesión</a> para que puedas modificarlo.</p>
+
+        <!-- Previsualización y botones-->
+        <div class="mt-4 d-flex justify-content-center gap-2">
+            <label for="archivos" class="btn btn-outline-primary mb-0">
+                <i class="bi bi-file-earmark-image me-2"></i> Seleccionar archivos
+            </label>
+            <button type="submit" class="btn btn-outline-primary" id="btnEnviar" form="formHecho">Subir hecho</button>
+        </div>
+        <div class="mt-3">
+            <p id="fileCount" class="text-center small">0 archivos seleccionados</p>
+            <div id="previews" class="row g-2"></div>
         </div>
 
     </div>
-    <p class="text-center">Estás cargando un hecho como anónimo. <a th:href="@{/iniciar-sesion}">Inicia sesión</a> para que puedas modificarlo.</p>
+
 </div>
 
 <!-- Modal para ver archivo -->
@@ -338,7 +345,8 @@
       let mediaEl;
       if (file.type.startsWith('image/')) {
         mediaEl = document.createElement('img');
-        mediaEl.className = 'card-img-top object-fit-cover';
+        mediaEl.className = 'w-100 h-100';
+        mediaEl.style.objectFit = 'cover';
         const reader = new FileReader();
         reader.onload = e => mediaEl.src = e.target.result;
         reader.readAsDataURL(file);
