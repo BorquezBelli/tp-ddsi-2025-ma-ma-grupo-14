@@ -13,6 +13,7 @@ import ar.utn.ba.vistas.services.storage.StoredMedia;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -151,6 +152,7 @@ public class HechoController {
         return "hecho/importar_hechos";
     }
 
+    @PreAuthorize("hasRole('CONTRIBUYENTE') or isAnonymous()")
     @GetMapping("/cargar")
     public String cargarHecho(Model model){
         model.addAttribute("hecho", new HechoDetalladoDTO());
@@ -194,6 +196,48 @@ public class HechoController {
             model.addAttribute("ciudades", List.of());
             return "hecho/cargar_hecho";
         }
+    }
+
+    @GetMapping("/contribuyente")
+    public String hechosDelContribuyente(
+            @RequestParam(name = "categoria", required = false, defaultValue = "") String categoria,
+            @RequestParam(name = "provincia", required = false, defaultValue = "") String provincia,
+            @RequestParam(name = "municipio", required = false, defaultValue = "") String municipio,
+            @RequestParam(name = "ciudad", required = false, defaultValue = "") String ciudad,
+            @RequestParam(name = "fechaMinima", required = false) String fechaMinima,
+            @RequestParam(name = "fechaMaxima", required = false) String fechaMaxima,
+            @RequestParam(name = "fechaCargaMinima", required = false) String fechaCargaMinima,
+            @RequestParam(name = "fechaCargaMaxima", required = false) String fechaCargaMaxima,
+            @RequestParam(name = "origen", required = false, defaultValue = "") String origen,
+            @RequestParam(name = "page", required = false, defaultValue = "1") int page,
+            Model model){
+
+        if (page<1) page = 1;
+
+        /* TODO: VER QUE FALTA ACA */
+
+
+        // ---------- Combos desde GEOREF (cascada obligatoria) ----------
+        // Provincias: siempre
+        List<String> provincias = geoRefService.nombresProvincias();
+
+        // Municipios: solo si hay provincia seleccionada
+        List<String> municipios = (provincia != null && !provincia.isEmpty())
+                ? geoRefService.nombresMunicipios(provincia)
+                : List.of();
+
+        // Ciudades/Localidades: solo si hay provincia + municipio
+        List<String> ciudades = (provincia != null && !provincia.isEmpty()
+                && municipio != null && !municipio.isEmpty())
+                ? geoRefService.nombresLocalidades(provincia, municipio) // o listarCiudades(...)
+                : List.of();
+
+        model.addAttribute("coleccionId", null);     // no es una colección
+        model.addAttribute("idFuenteProxy", null);   // no es una navegación por proxy
+
+
+        // TODO obtener hechos del contribuyente logueado
+        return "hecho/hechos_contribuyente";
     }
 
     @GetMapping("/geocodificar")
