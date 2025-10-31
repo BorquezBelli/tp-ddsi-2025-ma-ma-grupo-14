@@ -49,20 +49,27 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     @Autowired
     private IFuenteRepository fuenteRepository;
 
-    // seria:
-    //intenta recuperar las fuentes, si no podes, si es null, levantalas del archivo y guardalas en en el repo
-
     @Autowired
     private INormalizador normalizador;
 
 
     private final ProcesoDeConsenso procesoDeConsenso;
 
-    public HechoService(WebClient.Builder clientBuilder,
-                        @Value("${fuenteEstatica.port}") int fuenteEstaticaPort,
-                        @Value("${fuenteDinamica.port}") int fuenteDinamicaPort,
-                        @Value("${fuenteProxy.port}") int fuenteProxyPort) {
+    public HechoService(
+                        @Value("${fuenteEstatica.url}") String fuenteEstaticaUrl,
+                        @Value("${fuenteDinamica.url}") String fuenteDinamicaUrl,
+                        @Value("${fuenteProxy.url}") String fuenteProxyUrl) {
         procesoDeConsenso = new ProcesoDeConsenso();
+
+        Fuente fuenteEstatica = Fuente.of(fuenteEstaticaUrl,TipoDeFuente.ESTATICA);
+        fuenteRepository.save(fuenteEstatica);
+
+        Fuente fuenteDinamica = Fuente.of(fuenteDinamicaUrl,TipoDeFuente.DINAMICA);
+        fuenteRepository.save(fuenteDinamica);
+
+        Fuente fuenteProxy = Fuente.of(fuenteProxyUrl,TipoDeFuente.PROXY);
+        fuenteRepository.save(fuenteProxy);
+
     }
 
     @Override

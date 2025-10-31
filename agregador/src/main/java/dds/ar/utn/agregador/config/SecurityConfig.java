@@ -31,7 +31,8 @@ public class SecurityConfig {
                             "/api/municipios",
                             "/api/ciudades",
                             "/api/origenes",
-                            "/api/fuentes"
+                            "/api/fuentes",
+                            "/api/metamapa/**"
                             ).permitAll();
 
                     auth.anyRequest().authenticated();

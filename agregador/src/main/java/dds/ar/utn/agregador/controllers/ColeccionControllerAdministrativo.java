@@ -22,21 +22,31 @@ public class ColeccionControllerAdministrativo {
     @Autowired
     private IColeccionService coleccionService;
 
+    private int tamanioPaginaColeccion = 100;
+
     @GetMapping
     public PaginaColeccionesDTO mostrarColeccionesPaginadas(@RequestParam(defaultValue="1") int pagina) {
+
         List<MostrarColeccionOutputDTO> todas = coleccionService.findAll();
-        int tamanioPagina = 6;//cantidad de colecciones por pagina, no se si iria aca pero fue
+
         int totalColecciones = todas.size();
-        int totalPaginas = (int) Math.ceil((double) totalColecciones / tamanioPagina);
+
+        int totalPaginas = (int) Math.ceil((double) totalColecciones / tamanioPaginaColeccion);
+
         if(pagina<1){//si envian un nro negativo, devolvemos 1era pagina
             pagina = 1;
         }
+
         if(pagina>totalPaginas){//si envian un nro enorme, devolvemos ultima pagina
             pagina = totalPaginas;
         }
-        int desde = (pagina-1)*tamanioPagina;
-        int hasta = Math.min(desde+tamanioPagina, totalColecciones);
+
+        int desde = (pagina-1)*tamanioPaginaColeccion;
+
+        int hasta = Math.min(desde+tamanioPaginaColeccion, totalColecciones);
+
         List <MostrarColeccionOutputDTO> coleccionesAEnviar= todas.subList(desde, hasta);
+
         return PaginaColeccionesDTO.of(coleccionesAEnviar, pagina, totalPaginas);
     }
 

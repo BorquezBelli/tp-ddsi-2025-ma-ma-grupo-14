@@ -51,9 +51,8 @@ public class Fuente {
     // cuando levanto el service por primera vez, busco las url, instancio fuentes y las guardo
     // fijate al principio de hecho service qué dice
 
-    public static Fuente of(Long id, String url, TipoDeFuente tipo) {
+    public static Fuente of( String url, TipoDeFuente tipo) {
         return builder()
-                .id(id)
                 .url(url)
                 .tipo(tipo)
                 .webClient(WebClient.create(url))//todo -> no se si esto esta bien
@@ -180,6 +179,7 @@ public class Fuente {
                                            coleccionMetamapa.getDescripcion()
                                    );
                                    coleccion.setId(coleccionMetamapa.getId());
+                                   coleccion.setFuenteProxyDeOrigen(this);
                                    return coleccion;
                                }
                         ).toList();
