@@ -66,8 +66,8 @@ public class Hecho {
     private Municipio municipio;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-    @JoinColumn(name = "ciudad_clave", nullable = false)
-    private Ciudad ciudad;
+    @JoinColumn(name = "localidad_clave", nullable = false)
+    private Localidad localidad;
 
     @ElementCollection
     @CollectionTable(name = "hecho_multimedia", joinColumns = @JoinColumn(name = "hecho_id"))

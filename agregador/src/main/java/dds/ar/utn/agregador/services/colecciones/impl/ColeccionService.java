@@ -20,6 +20,7 @@ import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Localidad;
 import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.ModoDeNavegacionNoEspecificadoException;
@@ -84,25 +85,40 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     @Override
     public MostrarColeccionOutputDTO crear(CrearColeccionInputDTO crearColeccionInputDTO) {
 
-        List<Criterio> criteriosDePertenencia = null;
-
-        criteriosDePertenencia = this.obtenerCriterios(crearColeccionInputDTO.getCriteriosInputDTO());
-        //criteriosDePertenencia puede ser nulo, porque ColeccionInputDTO puede tener todos los elementos con null
-        //esto se tiene que verificar
-
-        Coleccion coleccion = Coleccion.of(
-                crearColeccionInputDTO.getColeccionInputDTO().getTitulo(),
-                crearColeccionInputDTO.getColeccionInputDTO().getDescripcion()
+        CriteriosInputDTO criteriosInputDTO = this.obtenerCriteriosInputDTO(
+                crearColeccionInputDTO.getCategoria(),
+                crearColeccionInputDTO.getLocalidad(),
+                crearColeccionInputDTO.getMunicipio(),
+                crearColeccionInputDTO.getProvincia(),
+                crearColeccionInputDTO.getTipoDeOrigen(),
+                crearColeccionInputDTO.getFechaAcontecimientoMinima(),
+                crearColeccionInputDTO.getFechaAcontecimientoMaxima(),
+                crearColeccionInputDTO.getFechaCargaMinima(),
+                crearColeccionInputDTO.getFechaCargaMaxima()
         );
 
-        coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
+        List<Criterio> criteriosDePertenencia = this.obtenerCriterios(criteriosInputDTO);
 
-        //todo que intente agregar todos los hechos de agregador
-        //como no tiene asociadas fuentes, agregara todos
+        final Coleccion coleccion = Coleccion.of(
+                crearColeccionInputDTO.getTitulo(),
+                crearColeccionInputDTO.getDescripcion()
+        );
 
         coleccion.agregarCriterios(criteriosDePertenencia);
 
-        coleccion = coleccionRepository.save(coleccion);
+        crearColeccionInputDTO.getFuentes().forEach(id->{
+            coleccion.agregarFuente(fuenteRepository.findFuenteById(id));
+        });
+
+        crearColeccionInputDTO.getConsensos().forEach(consenso->{
+            coleccion.agregarConsenso(Consenso.valueOf(consenso));
+        });
+
+        coleccion.calcularHechos(hechoRepository.findByEliminado(Boolean.FALSE)); //debemos calcular todos los hechos
+
+        coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
+
+        coleccionRepository.save(coleccion);
 
         return MostrarColeccionOutputDTO.of(coleccion);
 
@@ -251,7 +267,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public CriteriosInputDTO obtenerCriteriosInputDTO(String titulo, String descripcion, String categoria, Double latitud, Double longitud, Set<String> etiquetas, String ciudad, String municipio, String provincia, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta, String tipoDeOrigen) {
+    public CriteriosInputDTO obtenerCriteriosInputDTO(String categoria, String localidad, String municipio, String provincia,String tipoDeOrigen, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta) {
         CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO();
         if(titulo!=null)
             criteriosInputDTO.setTitulo(titulo);
@@ -326,9 +342,9 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
                 criterios.add(CriterioFactory.crearCriterioEtiqueta(etiqueta));
             }
         }
-        if(nombreCiudad!=null){
-            Ciudad ciudad = Ciudad.of(nombreCiudad, normalizador.normalizar(nombreCiudad));
-            criterios.add(CriterioFactory.crearCriterioCiudad(ciudad));
+        if(nombreLocalidad!=null){
+            Localidad localidad = Localidad.of(nombreLocalidad, normalizador.normalizar(nombreCiudad));
+            criterios.add(CriterioFactory.crearCriterioLocalidad(localidad));
         }
         if(nombreMunicipio!=null){
             Municipio municipio = Municipio.of(nombreMunicipio, normalizador.normalizar(nombreMunicipio));

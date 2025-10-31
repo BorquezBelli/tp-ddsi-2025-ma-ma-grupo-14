@@ -25,7 +25,7 @@ public class SecurityConfig {
                             "/api/auth",
                             "/api/auth/refresh",
                             "/api/hechos/**",
-                            "/api/colecciones/**",
+                            "/api/colecciones", // SOLO PONE COMO PÚBLICO LA EXPOSICION DE LAS COLECCIONES VACÍAS
                             "/api/categorias",
                             "/api/provincias",
                             "/api/municipios",

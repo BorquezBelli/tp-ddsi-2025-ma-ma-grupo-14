@@ -17,7 +17,7 @@ public interface IColeccionService {
     MostrarColeccionOutputDTO crear(CrearColeccionInputDTO crearColeccionInputDTO);
     void eliminar(String id, Long idFuenteProxy);
     List<HechoOutputDTO> navegarColeccion(String id, Long idFuenteProxy , String modoDeNavegacion, CriteriosInputDTO filtros);
-    CriteriosInputDTO obtenerCriteriosInputDTO(String titulo, String descripcion, String categoria, Double latitud, Double longitud, Set<String> etiquetas, String ciudad, String municipio, String provincia, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta, String tipoDeOrigen);
+    CriteriosInputDTO obtenerCriteriosInputDTO( String categoria,  String localidad, String municipio, String provincia,String tipoDeOrigen, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta);
     void establecerCriteriosDePertenencia(String handle, CriteriosInputDTO criteriosInputDTO);//para este ver bien como se usar query params
     void agregarConsenso(String id, String idConsenso);
     void quitarConsenso(String id, String idConsenso);

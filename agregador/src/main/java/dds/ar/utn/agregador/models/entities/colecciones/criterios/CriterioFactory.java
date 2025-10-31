@@ -30,8 +30,8 @@ public class CriterioFactory {
         return new CriterioEtiqueta(etiqueta);
     }
 
-    public static CriterioCiudad crearCriterioCiudad(Ciudad ciudad){
-        return new CriterioCiudad(ciudad);
+    public static CriterioLocalidad crearCriterioLocalidad(Localidad localidad){
+        return new CriterioLocalidad(localidad);
     }
 
     public static CriterioMunicipio crearCriterioMunicipio(Municipio municipio){

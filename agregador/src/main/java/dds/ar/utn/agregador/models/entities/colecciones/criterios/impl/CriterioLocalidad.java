@@ -2,7 +2,7 @@ package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Ciudad;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Localidad;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -11,25 +11,25 @@ import lombok.*;
 @AllArgsConstructor
 @Setter
 @Getter
-@Entity  @DiscriminatorValue("ciudad")
-public class CriterioCiudad extends Criterio {
+@Entity  @DiscriminatorValue("localidad")
+public class CriterioLocalidad extends Criterio {
 
     @ManyToOne
-    @JoinColumn(name = "ciudad_id")
-    private Ciudad ciudad;
+    @JoinColumn(name = "localidad_id")
+    private Localidad localidad;
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
-        return unHecho.getCiudad().equals(ciudad);
+        return unHecho.getLocalidad().equals(localidad);
     }
 
     @Override
     public String getQueryParamValue() {
-        return ciudad.getNombre();
+        return localidad.getNombre();
     }
 
     @Override
     public String getQueryParamName() {
-        return "ciudad";
+        return "localidad";
     }
 }

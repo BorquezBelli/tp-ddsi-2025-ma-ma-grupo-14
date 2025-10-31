@@ -56,7 +56,7 @@ public class ColeccionControllerAdministrativo {
         return coleccionService.findById(id,idFuenteProxy); //para qué es este endpoint?
     }
 
-    @PutMapping()
+    @PostMapping()
     public MostrarColeccionOutputDTO crearColeccion(@RequestBody CrearColeccionInputDTO crearColeccionInputDTO) {
         return coleccionService.crear(crearColeccionInputDTO);
     }
@@ -69,13 +69,8 @@ public class ColeccionControllerAdministrativo {
     @GetMapping("/{id}/hechos")
     public List<HechoOutputDTO> navegarColeccion(
             @PathVariable String id,
-            @RequestParam(required = false) String titulo,
-            @RequestParam(required = false) String descripcion,
             @RequestParam(required = false) String categoria,
-            @RequestParam(required = false) Double latitud,
-            @RequestParam(required = false) Double longitud,
-            @RequestParam(value = "etiqueta", required = false) Set<String> etiquetas,
-            @RequestParam(required = false) String ciudad,
+            @RequestParam(required = false) String localidad,
             @RequestParam(required = false) String municipio,
             @RequestParam(required = false) String provincia,
             @RequestParam(required = false) String fechaAcontecimientoDesde,
@@ -86,7 +81,7 @@ public class ColeccionControllerAdministrativo {
             @RequestParam(required = false) Long idFuenteProxy,
             @RequestParam String modoDeNavegacion
     ) {
-        CriteriosInputDTO criterios = coleccionService.obtenerCriteriosInputDTO(titulo, descripcion, categoria, latitud, longitud, etiquetas, ciudad, municipio, provincia, fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta, tipoDeOrigen);
+        CriteriosInputDTO criterios = coleccionService.obtenerCriteriosInputDTO(categoria, localidad, municipio, provincia,tipoDeOrigen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
 
         return coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
     }

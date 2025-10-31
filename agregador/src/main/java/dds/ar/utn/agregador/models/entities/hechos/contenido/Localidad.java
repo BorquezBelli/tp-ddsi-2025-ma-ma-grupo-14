@@ -16,19 +16,16 @@ import lombok.NoArgsConstructor;
 
 
 @Entity
-@Table(name = "ciudades")
-public class Ciudad {
+@Table(name = "localidades")
+public class Localidad {
     @Id
     private String clave;
     @Column(name="nombre",nullable = false)
     private String nombre;
-    public static Ciudad of(String nombre, String clave) {
-        return Ciudad.builder()
+    public static Localidad of(String nombre, String clave) {
+        return Localidad.builder()
                 .nombre(nombre)
                 .nombre(clave)
                 .build();
-    }
-    public Boolean esLaMismaCiudadQue(String otraClave) {
-        return this.clave.equals(otraClave);
     }
 }
