@@ -19,6 +19,6 @@ public class Normalizador implements INormalizador {
         resultado = resultado.replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
         //quitar espacios
         resultado = resultado.replaceAll("\\s+", "-");
-        return texto;
+        return resultado;
     }
 }

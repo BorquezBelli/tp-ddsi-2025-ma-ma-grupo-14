@@ -74,7 +74,7 @@ public class ServicioAgregador {
                         .queryParamIfPresent("fechaMaxima", Optional.ofNullable(filtros.getFechaMaxima()))
                         .queryParamIfPresent("fechaCargaMinima", Optional.ofNullable(filtros.getFechaCargaMinima()))
                         .queryParamIfPresent("fechaCargaMaxima", Optional.ofNullable(filtros.getFechaCargaMaxima()))
-                        .queryParamIfPresent("origen", Optional.ofNullable(filtros.getOrigen()))
+                        .queryParamIfPresent("tipoDeOrigen", Optional.ofNullable(filtros.getOrigen()))
                         .queryParam("page", filtros.getPage()) // page es un int, no necesita Optional
                         .build(id)
                 )
@@ -164,7 +164,7 @@ public class ServicioAgregador {
         String id = formularioColeccionDTO.getIdDeColeccion();
         try {
             agregador
-                    .put()
+                    .patch()
                     .uri(uriBuilder -> uriBuilder
                             .path("/api/colecciones/{id}")
                             .build(id)

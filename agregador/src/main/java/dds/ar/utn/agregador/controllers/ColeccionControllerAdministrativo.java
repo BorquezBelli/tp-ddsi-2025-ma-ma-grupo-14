@@ -1,11 +1,8 @@
 package dds.ar.utn.agregador.controllers;
 
-import dds.ar.utn.agregador.models.dto.inputs.CrearColeccionInputDTO;
+import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
-import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
-import dds.ar.utn.agregador.models.dto.outputs.PaginaColeccionesDTO;
-import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
-import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.*;
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -13,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 
 
 import java.util.List;
-import java.util.Set;
 
 @RestController
 @RequestMapping("/api/colecciones")
@@ -23,6 +19,7 @@ public class ColeccionControllerAdministrativo {
     private IColeccionService coleccionService;
 
     private int tamanioPaginaColeccion = 100;
+    private int tamanioPaginaHechos = 100;
 
     @GetMapping
     public PaginaColeccionesDTO mostrarColeccionesPaginadas(@RequestParam(defaultValue="1") int pagina) {
@@ -57,8 +54,13 @@ public class ColeccionControllerAdministrativo {
     }
 
     @PostMapping()
-    public MostrarColeccionOutputDTO crearColeccion(@RequestBody CrearColeccionInputDTO crearColeccionInputDTO) {
-        return coleccionService.crear(crearColeccionInputDTO);
+    public MostrarColeccionOutputDTO crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO) {
+        return coleccionService.crear(coleccionInputDTO);
+    }
+
+    @PostMapping()
+    public MostrarColeccionOutputDTO editarColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO) {
+        return coleccionService.editar(coleccionInputDTO);
     }
 
     @DeleteMapping("/{id}")
@@ -67,7 +69,7 @@ public class ColeccionControllerAdministrativo {
     }
 
     @GetMapping("/{id}/hechos")
-    public List<HechoOutputDTO> navegarColeccion(
+    public PaginaHechosDTO navegarColeccion(
             @PathVariable String id,
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String localidad,
@@ -79,11 +81,33 @@ public class ColeccionControllerAdministrativo {
             @RequestParam(required = false) String fechaReporteHasta,
             @RequestParam(required = false) String tipoDeOrigen,
             @RequestParam(required = false) Long idFuenteProxy,
-            @RequestParam String modoDeNavegacion
+            @RequestParam String modoDeNavegacion,
+            @RequestParam(defaultValue="1") int pagina
     ) {
         CriteriosInputDTO criterios = coleccionService.obtenerCriteriosInputDTO(categoria, localidad, municipio, provincia,tipoDeOrigen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
 
-        return coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
+        List<HechoOutputDTO> hechos = coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
+
+        int cantidadDeHechos = hechos.size();
+
+        int totalPaginas = (int) Math.ceil((double) cantidadDeHechos / tamanioPaginaHechos);
+
+        if(pagina<1){//si envian un nro negativo, devolvemos 1era pagina
+            pagina = 1;
+        }
+
+        if(pagina>totalPaginas){//si envian un nro enorme, devolvemos ultima pagina
+            pagina = totalPaginas;
+        }
+
+        int desde = (pagina-1)*tamanioPaginaColeccion;
+
+        int hasta = Math.min(desde+tamanioPaginaColeccion, cantidadDeHechos);
+
+        List <HechoOutputDTO> hechosAEnviar= hechos.subList(desde, hasta);
+
+        return PaginaHechosDTO.of(hechosAEnviar, pagina, totalPaginas);
+
     }
 
     @PatchMapping("/{id}/criterios")
@@ -91,15 +115,6 @@ public class ColeccionControllerAdministrativo {
         coleccionService.establecerCriteriosDePertenencia(id,criterios);
     }
 
-    @PostMapping ("/{id}/consensos/{idConsenso}")
-    public void agregarConsenso(@PathVariable String id, @PathVariable String idConsenso) {
-        coleccionService.agregarConsenso(id,idConsenso);
-    }
-
-    @DeleteMapping("/{id}/consensos/{idConsenso}")
-    public void quitarConsenso(@PathVariable String id,@PathVariable String idConsenso) {
-        coleccionService.quitarConsenso(id,idConsenso);
-    }
 
     @PostMapping ("/{id}/{idFuente}")
     public void agregarOrigen(@PathVariable String id, @PathVariable Long idFuente) {

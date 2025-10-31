@@ -1,12 +1,27 @@
 package dds.ar.utn.agregador.models.dto.inputs;
 
-import lombok.Data;
+import lombok.*;
 
+import java.util.List;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class ColeccionInputDTO {
 
+    private String idDeColeccion;
     private String titulo;
     private String descripcion;
-
+    private String categoria;
+    private String provincia;
+    private String municipio;
+    private String localidad;
+    private String fechaAcontecimientoMinima;
+    private String fechaAcontecimientoMaxima;
+    private String fechaCargaMinima;
+    private String fechaCargaMaxima;
+    private String tipoDeOrigen;
+    private List<Long> fuentes;
+    private List<String> consensos;
 }

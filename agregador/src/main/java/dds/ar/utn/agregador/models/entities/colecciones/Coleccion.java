@@ -70,7 +70,7 @@ public class Coleccion {
     private Set<Consenso> consensosNecesarios;
 
     @Column(name="ultima_fecha_actualizacion")
-    private LocalDateTime ultimaFechaActualizacion;
+    private LocalDateTime ultimaFechaActualizacion; //se usa
 
     @Column(name="ultima_fecha_cambio_de_contenido")
     private LocalDateTime ultimaFechaCambioDeContenido;
@@ -178,17 +178,22 @@ public class Coleccion {
         consensosNecesarios.add(consenso);
     }
 
-    public void quitarConsenso(Consenso consenso){
-        consensosNecesarios.remove(consenso);
+    public void vaciarConsensos(){
+        this.consensosNecesarios.clear();
+    }
+
+    public Boolean asociadoAFuente(Fuente fuente){
+        return this.fuentes.contains(fuente);
     }
 
     public void agregarFuente(Fuente fuente){
         fuentes.add(fuente);
     }
 
-    public void quitarFuente(Fuente fuente){
-        fuentes.remove(fuente);
+    public void vaciarFuentes(){
+        this.fuentes.clear();
     }
+
 
     public void vaciar(){
         hechos.clear();
@@ -217,5 +222,7 @@ public class Coleccion {
             return hechos.stream().filter(hecho -> this.fuentes.contains(hecho.getFuente())).collect(Collectors.toSet());
         }
     }
+
+
 
 }

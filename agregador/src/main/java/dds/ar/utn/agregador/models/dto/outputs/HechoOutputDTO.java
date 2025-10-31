@@ -23,7 +23,7 @@ public class HechoOutputDTO {
     private List<String> contenidoMultimedia;
     private String provincia;
     private String municipio;
-    private String ciudad;
+    private String localidad;
     private String id; //debe ser en formato "{inicial origen}+{id origen}"
     private String contribuyente;
 
@@ -40,7 +40,7 @@ public class HechoOutputDTO {
                 .contribuyente(hecho.getContribuyente())
                 .provincia(hecho.getProvincia().getNombre())
                 .municipio(hecho.getMunicipio().getNombre())
-                .ciudad(hecho.getCiudad().getNombre())
+                .localidad(hecho.getLocalidad().getNombre())
                 .build();
     }
 }

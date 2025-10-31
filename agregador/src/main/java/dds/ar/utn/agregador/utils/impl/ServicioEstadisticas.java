@@ -1,17 +1,18 @@
 package dds.ar.utn.agregador.utils.impl;
 
 import dds.ar.utn.agregador.utils.IServicioEstadisticas;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
 @Component
 public class ServicioEstadisticas implements IServicioEstadisticas {
 
-    public ServicioEstadisticas() {
-
+    public ServicioEstadisticas(@Value("${estadisticas.url.url}") String estadisticasUrl) {
+        webClient = WebClient.create(estadisticasUrl);
     }
 
-    private WebClient webClient;
+    private final WebClient webClient;
 
 
     @Override

@@ -22,13 +22,8 @@ public class ColeccionControllerInstanciasMetamapa {
     @GetMapping("/{id}/hechos")
     public List<HechoOutputDTO> navegarColeccion(
             @PathVariable String id,
-            @RequestParam(required = false) String titulo,
-            @RequestParam(required = false) String descripcion,
             @RequestParam(required = false) String categoria,
-            @RequestParam(required = false) Double latitud,
-            @RequestParam(required = false) Double longitud,
-            @RequestParam(value = "etiqueta", required = false) Set<String> etiquetas,
-            @RequestParam(required = false) String ciudad,
+            @RequestParam(required = false) String localidad,
             @RequestParam(required = false) String municipio,
             @RequestParam(required = false) String provincia,
             @RequestParam(required = false) String fechaAcontecimientoDesde,
@@ -40,39 +35,9 @@ public class ColeccionControllerInstanciasMetamapa {
             @RequestParam String modoDeNavegacion
             
     ) {
-        CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO();
-        if(titulo!=null)
-            criteriosInputDTO.setTitulo(titulo);
-        if(descripcion!=null)
-            criteriosInputDTO.setDescripcion(descripcion);
-        if(categoria!=null)
-            criteriosInputDTO.setCategoria(categoria);
-        if(latitud !=null && longitud !=null){
-            criteriosInputDTO.setLatitud(latitud);
-            criteriosInputDTO.setLongitud(latitud);
-        }
-        if(latitud == null ^ longitud == null)
-            throw new CoordenadaIncompletaException("La coordenada pasada no esta completa.");
-        if (etiquetas != null && !etiquetas.isEmpty())
-            criteriosInputDTO.setEtiquetas(etiquetas);
-        if (ciudad != null)
-            criteriosInputDTO.setCiudad(ciudad);
-        if (municipio != null)
-            criteriosInputDTO.setMunicipio(municipio);
-        if (provincia != null)
-            criteriosInputDTO.setProvincia(provincia);
-        if (tipoDeOrigen != null)
-            criteriosInputDTO.setTipoDeOrigen(tipoDeOrigen);
-        if (fechaAcontecimientoDesde != null)
-            criteriosInputDTO.setFechaAcontecimientoDesde(fechaAcontecimientoDesde);
-        if (fechaAcontecimientoHasta != null)
-            criteriosInputDTO.setFechaAcontecimientoHasta(fechaAcontecimientoHasta);
-        if (fechaReporteDesde != null)
-            criteriosInputDTO.setFechaReporteDesde(fechaReporteDesde);
-        if (fechaReporteHasta != null)
-            criteriosInputDTO.setFechaReporteHasta(fechaReporteHasta);
+        CriteriosInputDTO criterios = coleccionService.obtenerCriteriosInputDTO(categoria, localidad, municipio, provincia,tipoDeOrigen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
 
-        return coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criteriosInputDTO);
+        return coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
     }
 
     @GetMapping

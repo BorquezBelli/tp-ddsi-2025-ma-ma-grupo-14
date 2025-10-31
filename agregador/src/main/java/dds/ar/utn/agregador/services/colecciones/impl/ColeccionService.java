@@ -2,7 +2,7 @@ package dds.ar.utn.agregador.services.colecciones.impl;
 
 import dds.ar.utn.agregador.models.dto.externals.outputs.ColeccionEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.externals.outputs.HechoEstadisticasDTO;
-import dds.ar.utn.agregador.models.dto.inputs.CrearColeccionInputDTO;
+import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
@@ -17,13 +17,13 @@ import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeN
 import dds.ar.utn.agregador.models.entities.colecciones.modoDeNavegacion.ModoDeNavegacionConverter;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
-import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Coordenada;
-import dds.ar.utn.agregador.models.entities.hechos.contenido.Localidad;
+import dds.ar.utn.agregador.models.entities.hechos.TipoDeOrigen;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.*;
 import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.ModoDeNavegacionNoEspecificadoException;
+import dds.ar.utn.agregador.models.exceptions.TipoDeOrigenInvalidoException;
 import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
 import java.time.LocalDateTime;
 
@@ -83,34 +83,34 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public MostrarColeccionOutputDTO crear(CrearColeccionInputDTO crearColeccionInputDTO) {
+    public MostrarColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO) {
 
         CriteriosInputDTO criteriosInputDTO = this.obtenerCriteriosInputDTO(
-                crearColeccionInputDTO.getCategoria(),
-                crearColeccionInputDTO.getLocalidad(),
-                crearColeccionInputDTO.getMunicipio(),
-                crearColeccionInputDTO.getProvincia(),
-                crearColeccionInputDTO.getTipoDeOrigen(),
-                crearColeccionInputDTO.getFechaAcontecimientoMinima(),
-                crearColeccionInputDTO.getFechaAcontecimientoMaxima(),
-                crearColeccionInputDTO.getFechaCargaMinima(),
-                crearColeccionInputDTO.getFechaCargaMaxima()
+                coleccionInputDTO.getCategoria(),
+                coleccionInputDTO.getLocalidad(),
+                coleccionInputDTO.getMunicipio(),
+                coleccionInputDTO.getProvincia(),
+                coleccionInputDTO.getTipoDeOrigen(),
+                coleccionInputDTO.getFechaAcontecimientoMinima(),
+                coleccionInputDTO.getFechaAcontecimientoMaxima(),
+                coleccionInputDTO.getFechaCargaMinima(),
+                coleccionInputDTO.getFechaCargaMaxima()
         );
 
         List<Criterio> criteriosDePertenencia = this.obtenerCriterios(criteriosInputDTO);
 
         final Coleccion coleccion = Coleccion.of(
-                crearColeccionInputDTO.getTitulo(),
-                crearColeccionInputDTO.getDescripcion()
+                coleccionInputDTO.getTitulo(),
+                coleccionInputDTO.getDescripcion()
         );
 
         coleccion.agregarCriterios(criteriosDePertenencia);
 
-        crearColeccionInputDTO.getFuentes().forEach(id->{
+        coleccionInputDTO.getFuentes().forEach(id->{
             coleccion.agregarFuente(fuenteRepository.findFuenteById(id));
         });
 
-        crearColeccionInputDTO.getConsensos().forEach(consenso->{
+        coleccionInputDTO.getConsensos().forEach(consenso->{
             coleccion.agregarConsenso(Consenso.valueOf(consenso));
         });
 
@@ -178,113 +178,75 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public void establecerCriteriosDePertenencia(String id, CriteriosInputDTO criteriosInputDTO) {
+    public MostrarColeccionOutputDTO editar(ColeccionInputDTO coleccionInputDTO) {
 
-        //NO HAY CASO DE: AGREGAR CRITERIO, QUITAR CRITERIO
-        //ES UNO SOLO, EN EL FRONT EL USUARIO MODIFICA LA LISTA Y MANDA TODA JUNTA
-
-        List<Criterio> criterios = this.obtenerCriterios(criteriosInputDTO);
+        String id = coleccionInputDTO.getIdDeColeccion();
 
         Coleccion coleccion = coleccionRepository.findColeccionById(id);
 
         if(coleccion == null)
             throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",id));
 
-        /*
-        todo consultar en entrega
-        para algunos debería haber algun tipo de verificacion para que no tenga ya un criterio de este tipo
-        es raro porque solo los conoce como interfaces
-        lo que podemos hacer es que no tengan criterios, si no lista de categorias necesarias
-        */
+        // actualizar consensos
+        Set<Consenso> consensos = coleccionInputDTO.getConsensos().stream().map(Consenso::valueOf).collect(Collectors.toSet());
+
+        coleccion.vaciarConsensos();
+
+        consensos.forEach(coleccion::agregarConsenso);
+
+        // actualizar fuentes
+
+        coleccion.vaciarFuentes();
+        coleccionInputDTO.getFuentes().forEach(idFuente -> {
+            Fuente fuente = fuenteRepository.findFuenteById(idFuente);
+
+            if(fuente==null)
+                throw new FuenteNoExisteException(String.format("No existe la fuente de id %d",idFuente));
+
+            coleccion.agregarFuente(fuente);
+        });
+
+
+        //actualizar criterios
+
+        CriteriosInputDTO criteriosInputDTO = this.obtenerCriteriosInputDTO(
+                coleccionInputDTO.getCategoria(),
+                coleccionInputDTO.getLocalidad(),
+                coleccionInputDTO.getMunicipio(),
+                coleccionInputDTO.getProvincia(),
+                coleccionInputDTO.getTipoDeOrigen(),
+                coleccionInputDTO.getFechaAcontecimientoMinima(),
+                coleccionInputDTO.getFechaAcontecimientoMaxima(),
+                coleccionInputDTO.getFechaCargaMinima(),
+                coleccionInputDTO.getFechaCargaMaxima()
+        );
+
+        List<Criterio> criteriosDePertenencia = this.obtenerCriterios(criteriosInputDTO);
 
         coleccion.vaciarCriterios();
-        coleccion.agregarCriterios(criterios);
+
+        coleccion.agregarCriterios(criteriosDePertenencia);
 
         coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
 
         coleccionRepository.save(coleccion);
-    }
 
-    @Override
-    public void agregarConsenso(String id, String idConsenso) {
-        try {
-            Consenso consenso = Consenso.valueOf(idConsenso.toUpperCase());
-            Coleccion coleccion = coleccionRepository.findColeccionById(id);
-            if(coleccion==null)
-                return;
-            coleccion.agregarConsenso(consenso);
-            coleccionRepository.save(coleccion);
-        } catch (IllegalArgumentException e) {
-            return;
-        }
-    }
+        //Lamentablemente no se hace la verificación de que todos la fuente haya efectivamente sido modificada, se hará solo en el front
 
-    @Override
-    public void quitarConsenso(String id, String idConsenso) {
-        try {
-            Consenso consenso = Consenso.valueOf(idConsenso.toUpperCase());
-            Coleccion coleccion = coleccionRepository.findColeccionById(id);
-            if(coleccion==null)
-                throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",id));
-            coleccion.quitarConsenso(consenso);
-            coleccionRepository.save(coleccion);
-        } catch ( IllegalArgumentException | ColeccionNoExisteException e) {
-            return;
-        }
-    }
+        return MostrarColeccionOutputDTO.of(coleccion);
 
-    @Override
-    public void agregarFuente(String idColeccion, Long idFuente) {
-        try {
-            Fuente fuente = fuenteRepository.findFuenteById(idFuente);
-            if(fuente==null)
-                throw new FuenteNoExisteException(String.format("No existe la fuente de id %d",idFuente));
-            Coleccion coleccion = coleccionRepository.findColeccionById(idColeccion);
-            if(coleccion==null)
-                throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",idColeccion));
-            coleccion.agregarFuente(fuente);
-            coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
-            coleccionRepository.save(coleccion);
-        } catch (FuenteNoExisteException | ColeccionNoExisteException e ) {
-            return;
-        }
-    }
-
-    @Override
-    public void quitarFuente(String idColeccion, Long idFuente) {
-        try {
-            Fuente fuente = fuenteRepository.findFuenteById(idFuente);
-            if(fuente==null)
-                throw new FuenteNoExisteException(String.format("No existe la fuente de id %d",idFuente));
-            Coleccion coleccion = coleccionRepository.findColeccionById(idColeccion);
-            if(coleccion==null)
-                throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",idColeccion));
-            coleccion.quitarFuente(fuente);
-            coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
-            coleccionRepository.save(coleccion);
-        } catch (FuenteNoExisteException | ColeccionNoExisteException e ) {
-        }
     }
 
     @Override
     public CriteriosInputDTO obtenerCriteriosInputDTO(String categoria, String localidad, String municipio, String provincia,String tipoDeOrigen, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta) {
         CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO();
-        if(titulo!=null)
-            criteriosInputDTO.setTitulo(titulo);
-        if(descripcion!=null)
-            criteriosInputDTO.setDescripcion(descripcion);
+
         if(categoria!=null)
             criteriosInputDTO.setCategoria(categoria);
-        if(latitud !=null && longitud !=null){
-            criteriosInputDTO.setLatitud(latitud);
-            criteriosInputDTO.setLongitud(latitud);
-        }
-        if(latitud == null ^ longitud == null)
-            throw new CoordenadaIncompletaException("La coordenada pasada no esta completa.");
-        if (etiquetas != null && !etiquetas.isEmpty())
-            criteriosInputDTO.setEtiquetas(etiquetas);
-        if (ciudad != null)
-            criteriosInputDTO.setCiudad(ciudad);
+
+        if (localidad != null)
+            criteriosInputDTO.setLocalidad(localidad);
+
         if (municipio != null)
             criteriosInputDTO.setMunicipio(municipio);
         if (provincia != null)
@@ -303,17 +265,13 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         return criteriosInputDTO;
     }
 
+
     private List<Criterio> obtenerCriterios(CriteriosInputDTO criteriosInputDTO){
 
         List<Criterio> criterios = new ArrayList<Criterio>();
 
-        String titulo = criteriosInputDTO.getTitulo();
-        String descripcion = criteriosInputDTO.getDescripcion();
         String nombreCategoria = criteriosInputDTO.getCategoria();
-        Double latitud = criteriosInputDTO.getLatitud();
-        Double longitud = criteriosInputDTO.getLongitud();
-        Set<String> etiquetas = criteriosInputDTO.getEtiquetas();
-        String nombreCiudad = criteriosInputDTO.getCiudad();
+        String nombreLocalidad = criteriosInputDTO.getLocalidad();
         String nombreMunicipio = criteriosInputDTO.getMunicipio();
         String nombreProvincia = criteriosInputDTO.getProvincia();
         String fechaAcontecimientoDesde = criteriosInputDTO.getFechaAcontecimientoDesde();
@@ -322,28 +280,13 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         String fechaReporteHasta = criteriosInputDTO.getFechaReporteHasta();
         String tipoDeOrigen = criteriosInputDTO.getTipoDeOrigen();
 
-        if(titulo!=null){
-            criterios.add(CriterioFactory.crearCriterioTitulo(titulo));
-        }
-        if(descripcion!=null){
-            criterios.add(CriterioFactory.crearCriterioDescripcion(descripcion));
-        }
         if(nombreCategoria!=null){
             Categoria categoria = Categoria.of(normalizador.normalizar(nombreCategoria), nombreCategoria);
             criterios.add(CriterioFactory.crearCriterioCategoria(categoria));
         }
-        if(latitud!=null){//previamente se comprobo que si latitud existe, tmb la longitud
-            Coordenada coordenada = Coordenada.of(latitud, longitud);
-            criterios.add(CriterioFactory.crearCriterioCoordenada(coordenada));
-        }
-        if(etiquetas != null){
-            for(String nombreEtiqueta : criteriosInputDTO.getEtiquetas()){
-                Etiqueta etiqueta = Etiqueta.of(nombreEtiqueta);
-                criterios.add(CriterioFactory.crearCriterioEtiqueta(etiqueta));
-            }
-        }
+
         if(nombreLocalidad!=null){
-            Localidad localidad = Localidad.of(nombreLocalidad, normalizador.normalizar(nombreCiudad));
+            Localidad localidad = Localidad.of(nombreLocalidad, normalizador.normalizar(nombreLocalidad));
             criterios.add(CriterioFactory.crearCriterioLocalidad(localidad));
         }
         if(nombreMunicipio!=null){
@@ -354,6 +297,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             Provincia provincia = Provincia.of(nombreProvincia, normalizador.normalizar(nombreProvincia));
             criterios.add(CriterioFactory.crearCriterioProvincia(provincia));
         }
+
         if(fechaAcontecimientoDesde!=null)
             criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoDesde(LocalDateTime.parse(fechaAcontecimientoDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
         if(fechaAcontecimientoHasta!=null)
@@ -372,6 +316,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             }
             criterios.add(CriterioFactory.crearCriterioTipoDeOrigen(origen));
         }
+
         return criterios;
     }
 
