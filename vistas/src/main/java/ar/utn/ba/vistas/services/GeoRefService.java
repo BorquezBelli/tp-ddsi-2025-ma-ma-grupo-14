@@ -14,7 +14,8 @@ import java.util.Optional;
 public class GeoRefService {
 
     private final WebClient client = WebClient.builder()
-            .baseUrl("https://apis.datos.gob.ar/georef/api")
+            //.baseUrl("https://apis.datos.gob.ar/georef/api") //Con esta anda todo bien, pero se cae esta version
+            .baseUrl("https://apis.datos.gob.ar/georef/api/v2.0") //Version nueva, pero parece que hay endpoints que fallan
             .defaultHeader(HttpHeaders.ACCEPT, "application/json")
             .build();
 
