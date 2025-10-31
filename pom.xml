@@ -21,7 +21,8 @@
         <module>proxy</module>
         <module>agregador</module>
 		<module>estadisticas</module>
-	</modules>
+        <module>geoRef</module>
+    </modules>
 	
 	<properties>
 		<java.version>17</java.version>
