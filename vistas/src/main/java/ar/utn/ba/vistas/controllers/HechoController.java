@@ -12,7 +12,6 @@ import ar.utn.ba.vistas.services.storage.FileStorageService;
 import ar.utn.ba.vistas.services.storage.StoredMedia;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -30,20 +29,24 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class HechoController {
 
-    @Autowired
     private final ServicioAgregador servicioAgregador;
-
-    @Autowired
     private final ServicioDinamica servicioDinamica;
-
-    @Autowired
     private final ServicioEstatico servicioEstatico;
-
-    @Autowired
     private final GeoRefService geoRefService;
+    private final FileStorageService fileStorageService;
 
     @Autowired
-    private final FileStorageService fileStorageService;
+    public HechoController(ServicioAgregador servicioAgregador,
+                   ServicioDinamica servicioDinamica,
+                   ServicioEstatico servicioEstatico,
+                   GeoRefService geoRefService,
+                   FileStorageService fileStorageService) {
+        this.servicioAgregador = servicioAgregador;
+        this.servicioDinamica = servicioDinamica;
+        this.servicioEstatico = servicioEstatico;
+        this.geoRefService = geoRefService;
+        this.fileStorageService = fileStorageService;
+    }
 
     @GetMapping
     public String listarHechos(
@@ -127,7 +130,7 @@ public class HechoController {
 
     @GetMapping("/{id}")
     public String mostrarHecho(@PathVariable String id,
-                               @RequestParam(name = "idFuenteProxy", required = false) Integer idFuenteProxy, //todo tener en cuenta en la maqueta
+                               @RequestParam(name = "idFuenteProxy", required = false) Integer idFuenteProxy,
                                Model model,
                                RedirectAttributes redirectAttributes){
         try {

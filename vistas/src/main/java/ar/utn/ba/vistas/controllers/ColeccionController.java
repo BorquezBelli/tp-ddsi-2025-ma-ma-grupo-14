@@ -6,6 +6,7 @@ import ar.utn.ba.vistas.dto.FormularioColeccionDTO;
 import ar.utn.ba.vistas.dto.PaginaDeColeccionesDTO;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
 import lombok.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -22,6 +23,11 @@ import java.util.List;
 public class ColeccionController {
 
     private final ServicioAgregador servicioAgregador;
+
+    @Autowired
+    public ColeccionController(ServicioAgregador servicioAgregador){
+        this.servicioAgregador = servicioAgregador;
+    }
 
     @GetMapping
     public String listarColecciones(@RequestParam(defaultValue = "1") int pagina, Model model, Authentication authentication) {
@@ -67,10 +73,11 @@ public class ColeccionController {
         filtros.setOrigen(origen.isEmpty() ? null : origen);
         filtros.setPage(page); // Restar 1 para el servicio (índice basado en 0)
 
-        ColeccionNavegadaDTO coleccionNavegada = servicioAgregador.navegarColeccion(id,idFuenteProxy, filtros);
+        ColeccionNavegadaDTO coleccionNavegada = servicioAgregador.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, filtros);
 
         model.addAttribute("coleccionId", id);
         model.addAttribute("idFuenteProxy", idFuenteProxy);
+        model.addAttribute("modoDeNavegacion", modoDeNavegacion);
 
         // Agregar los datos al modelo
         model.addAttribute("hechos", coleccionNavegada.getPagina().getHechos());

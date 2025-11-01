@@ -18,8 +18,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class SolicitudDeEliminacionController {
 
-    @Autowired
     private final ServicioAgregador servicioAgregador;
+
+    @Autowired
+    public SolicitudDeEliminacionController(ServicioAgregador servicioAgregador){
+        this.servicioAgregador = servicioAgregador;
+    }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','CONTRIBUYENTE')")
@@ -66,8 +70,13 @@ public class SolicitudDeEliminacionController {
     }
 
     @GetMapping("/crear/{hechoId}")
-    public String mostrarFormularioCreacion(@PathVariable("hechoId") String hechoId, Model model, RedirectAttributes redirectAttributes) {
+    public String mostrarFormularioCreacion(@PathVariable("hechoId") String hechoId, Model model,
+                                            @RequestParam(value = "idFuenteProxy", required = false) String idFuenteProxy,
+                                            RedirectAttributes redirectAttributes) {
         model.addAttribute("hechoId", hechoId);
+        if (idFuenteProxy != null) {
+            model.addAttribute("idFuenteProxy", idFuenteProxy);
+        }
         try{
             if(servicioAgregador.existeHecho(hechoId))
                 return "solicitudDeEliminacion/crear_solicitud";
@@ -82,9 +91,11 @@ public class SolicitudDeEliminacionController {
     @PostMapping
     public String crearSolicitud(@RequestParam("hechoId") String hechoId,
                                  @RequestParam("justificacion") String justificacion,
+                                 @RequestParam(value = "idFuenteProxy", required = false) String idFuenteProxy,
                                  RedirectAttributes redirectAttributes) {
         try{
-            servicioAgregador.crearSolicitudDeEliminacion(hechoId, justificacion);
+            servicioAgregador.crearSolicitudDeEliminacion(hechoId, justificacion, idFuenteProxy);
+            redirectAttributes.addFlashAttribute("solicitudEnviada", true);
             return "redirect:/solicitudes";
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());

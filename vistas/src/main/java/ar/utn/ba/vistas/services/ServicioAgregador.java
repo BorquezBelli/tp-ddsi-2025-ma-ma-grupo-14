@@ -60,12 +60,13 @@ public class ServicioAgregador {
         //esta bien que no se pida con autenticacion, ya que no se necesita autenticacion para ver hechos
     }
 
-    public ColeccionNavegadaDTO navegarColeccion(String id,Long idFuenteProxy,FiltrosHechosAux filtros) {
+    public ColeccionNavegadaDTO navegarColeccion(String id,Long idFuenteProxy, String modoDeNavegacion,FiltrosHechosAux filtros) {
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
 
                         .path("/api/colecciones/{id}")
                         .queryParamIfPresent("idFuenteProxy", Optional.ofNullable(idFuenteProxy))
+                        .queryParam("modoDeNavegacion", modoDeNavegacion)
                         .queryParamIfPresent("categoria", Optional.ofNullable(filtros.getCategoria()))
                         .queryParamIfPresent("provincia", Optional.ofNullable(filtros.getProvincia()))
                         .queryParamIfPresent("municipio", Optional.ofNullable(filtros.getMunicipio()))
@@ -236,7 +237,6 @@ public class ServicioAgregador {
                 .bodyToMono(HechoDetalladoDTO.class)
                 .block();
 
-        // todo throw exception si no el agregador no devuelve el hecho
     }
 
     public PaginaDeSolicitudesDTO mostrarSolicitudesPaginadas(int pagina){
@@ -303,17 +303,16 @@ public class ServicioAgregador {
         }
     }
 
-    public void crearSolicitudDeEliminacion(String idHecho, String justificacion) {
-        CrearSolicitudDTO solicitudDTO = new CrearSolicitudDTO(idHecho, justificacion);
+    public void crearSolicitudDeEliminacion(String idHecho, String justificacion, String idFuenteProxy) {
+        CrearSolicitudDTO solicitudDTO = new CrearSolicitudDTO(idHecho, justificacion, idFuenteProxy);
         try {
-            agregador
-                    .post()
+            agregador.post()
                     .uri("/api/solicitudesDeEliminacion")
                     .bodyValue(solicitudDTO)
                     .retrieve()
                     .toBodilessEntity()
                     .block();
-        }catch (Exception e) {
+        } catch (Exception e) {
             throw new RuntimeException("Hubo un error inesperado al crear la solicitud.", e);
         }
     }
