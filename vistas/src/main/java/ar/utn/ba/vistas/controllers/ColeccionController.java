@@ -133,20 +133,27 @@ public class ColeccionController {
         if (formularioColeccionDTO.getIdDeColeccion() == null) {
             try {
                 servicioAgregador.crearColeccion(formularioColeccionDTO);
-                return "redirect:/colecciones/" + formularioColeccionDTO.getIdDeColeccion();
+                redirectAttributes.addFlashAttribute("mensaje", "Colección creada exitosamente.");
+                redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+                return "redirect:/colecciones";
             } catch (Exception ex) {
                 redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
+                redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
                 return "redirect:/503";
             }
         } else {
             try {
                 servicioAgregador.actualizarColeccion(formularioColeccionDTO);
+                redirectAttributes.addFlashAttribute("mensaje", "Colección actualizada exitosamente.");
+                redirectAttributes.addFlashAttribute("tipoMensaje", "success");
                 return "redirect:/colecciones/" + formularioColeccionDTO.getIdDeColeccion();
             } catch (NotFoundException e) {
                 redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+                redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
                 return "redirect:/404";
             } catch (Exception ex) {
                 redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
+                redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
                 return "redirect:/503";
             }
         }
@@ -157,13 +164,16 @@ public class ColeccionController {
     public String eliminarColeccion(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         try {
             servicioAgregador.eliminarColeccion(id);
-            redirectAttributes.addFlashAttribute("mensaje", "Se eliminó la colección correctamente.");
+            redirectAttributes.addFlashAttribute("mensaje", "Colección eliminada exitosamente.");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
             return "redirect:/colecciones";
         } catch (NotFoundException e) {
             redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
             return "redirect:/404";
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
+            redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
             return "redirect:/503";
         }
     }

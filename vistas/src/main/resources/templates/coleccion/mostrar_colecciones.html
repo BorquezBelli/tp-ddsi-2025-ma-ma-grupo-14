@@ -18,6 +18,13 @@
 
     <div class="container">
 
+        <div th:if="${mensaje}"
+             th:class="'alert alert-' + (${tipoMensaje} ?: 'info') + ' alert-dismissible fade show mt-3'"
+             role="alert">
+            <span th:text="${mensaje}">Mensaje</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
         <div class="row justify-content-center">
             <div class="col-12 col-md-6 col-lg-4 mb-4" th:each="coleccion : ${colecciones}">
                 <a class="link" th:href="@{/colecciones/navegar/{id}(id=${coleccion.id})}" style="text-decoration:none;">
