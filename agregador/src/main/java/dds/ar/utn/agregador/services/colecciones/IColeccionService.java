@@ -17,6 +17,6 @@ public interface IColeccionService {
     void eliminar(String id, Long idFuenteProxy);
     List<HechoOutputDTO> navegarColeccion(String id, Long idFuenteProxy , String modoDeNavegacion, CriteriosInputDTO filtros);
     CriteriosInputDTO obtenerCriteriosInputDTO( String categoria,  String localidad, String municipio, String provincia,String tipoDeOrigen, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta);
-    MostrarColeccionOutputDTO editar(ColeccionInputDTO coleccionInputDTO);
+    MostrarColeccionOutputDTO editar(String id, ColeccionInputDTO coleccionInputDTO);
     List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteCambioDeContenido);
 }

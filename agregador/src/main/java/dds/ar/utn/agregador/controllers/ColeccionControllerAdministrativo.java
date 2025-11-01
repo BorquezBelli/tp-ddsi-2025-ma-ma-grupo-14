@@ -58,9 +58,9 @@ public class ColeccionControllerAdministrativo {
         return coleccionService.crear(coleccionInputDTO);
     }
 
-    @PostMapping()
-    public MostrarColeccionOutputDTO editarColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO) {
-        return coleccionService.editar(coleccionInputDTO);
+    @PatchMapping("/{id}")
+    public MostrarColeccionOutputDTO editarColeccion(@PathVariable String id, @RequestBody ColeccionInputDTO coleccionInputDTO) {
+        return coleccionService.editar(id,coleccionInputDTO);
     }
 
     @DeleteMapping("/{id}")
@@ -110,19 +110,6 @@ public class ColeccionControllerAdministrativo {
 
     }
 
-    @PatchMapping("/{id}/criterios")
-    public void establecerCriterios(@PathVariable String id, @RequestBody CriteriosInputDTO criterios) {
-        coleccionService.establecerCriteriosDePertenencia(id,criterios);
-    }
 
 
-    @PostMapping ("/{id}/{idFuente}")
-    public void agregarOrigen(@PathVariable String id, @PathVariable Long idFuente) {
-        coleccionService.agregarFuente(id,idFuente);
-    }
-
-    @DeleteMapping("/{id}/{idFuente}")
-    public void quitarOrigen(@PathVariable String id,@PathVariable Long idFuente) {
-        coleccionService.quitarFuente(id,idFuente);
-    }
 }

@@ -178,9 +178,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public MostrarColeccionOutputDTO editar(ColeccionInputDTO coleccionInputDTO) {
-
-        String id = coleccionInputDTO.getIdDeColeccion();
+    public MostrarColeccionOutputDTO editar(String id, ColeccionInputDTO coleccionInputDTO) {
 
         Coleccion coleccion = coleccionRepository.findColeccionById(id);
 
