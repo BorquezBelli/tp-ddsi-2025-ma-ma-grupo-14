@@ -35,6 +35,7 @@ public class Coleccion {
     @Column(name ="eliminada")
     private Boolean eliminada;
     //MANY TO MANY UNIDIRECCIONAL
+
     @ManyToMany
     @JoinTable(
             name="coleccion_hecho",
@@ -222,6 +223,18 @@ public class Coleccion {
             return hechos.stream().filter(hecho -> this.fuentes.contains(hecho.getFuente())).collect(Collectors.toSet());
         }
     }
+
+
+    public <T extends Criterio> T findCriterio( Class<T> tipo) {
+        if (this.criteriosDePertenencia == null || this.criteriosDePertenencia.isEmpty()) return null;
+        return this.criteriosDePertenencia.stream()
+                .filter(tipo::isInstance)
+                .map(tipo::cast)
+                .findFirst()
+                .orElse(null);
+    }
+
+    //este último metodo busca un criterio de una clase determinada en una coleccion
 
 
 

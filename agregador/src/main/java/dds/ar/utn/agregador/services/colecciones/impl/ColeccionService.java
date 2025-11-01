@@ -87,7 +87,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         CriteriosInputDTO criteriosInputDTO = this.obtenerCriteriosInputDTO(
                 coleccionInputDTO.getCategoria(),
-                coleccionInputDTO.getLocalidad(),
+                coleccionInputDTO.getCiudad(),
                 coleccionInputDTO.getMunicipio(),
                 coleccionInputDTO.getProvincia(),
                 coleccionInputDTO.getTipoDeOrigen(),
@@ -209,7 +209,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         CriteriosInputDTO criteriosInputDTO = this.obtenerCriteriosInputDTO(
                 coleccionInputDTO.getCategoria(),
-                coleccionInputDTO.getLocalidad(),
+                coleccionInputDTO.getCiudad(),
                 coleccionInputDTO.getMunicipio(),
                 coleccionInputDTO.getProvincia(),
                 coleccionInputDTO.getTipoDeOrigen(),
@@ -236,14 +236,14 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public CriteriosInputDTO obtenerCriteriosInputDTO(String categoria, String localidad, String municipio, String provincia,String tipoDeOrigen, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta) {
+    public CriteriosInputDTO obtenerCriteriosInputDTO(String categoria, String ciudad, String municipio, String provincia,String tipoDeOrigen, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta) {
         CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO();
 
         if(categoria!=null)
             criteriosInputDTO.setCategoria(categoria);
 
-        if (localidad != null)
-            criteriosInputDTO.setLocalidad(localidad);
+        if (ciudad != null)
+            criteriosInputDTO.setCiudad(ciudad);
 
         if (municipio != null)
             criteriosInputDTO.setMunicipio(municipio);
@@ -269,7 +269,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         List<Criterio> criterios = new ArrayList<Criterio>();
 
         String nombreCategoria = criteriosInputDTO.getCategoria();
-        String nombreLocalidad = criteriosInputDTO.getLocalidad();
+        String nombreCiudad = criteriosInputDTO.getCiudad();
         String nombreMunicipio = criteriosInputDTO.getMunicipio();
         String nombreProvincia = criteriosInputDTO.getProvincia();
         String fechaAcontecimientoDesde = criteriosInputDTO.getFechaAcontecimientoDesde();
@@ -283,9 +283,9 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             criterios.add(CriterioFactory.crearCriterioCategoria(categoria));
         }
 
-        if(nombreLocalidad!=null){
-            Localidad localidad = Localidad.of(nombreLocalidad, normalizador.normalizar(nombreLocalidad));
-            criterios.add(CriterioFactory.crearCriterioLocalidad(localidad));
+        if(nombreCiudad!=null){
+            Ciudad ciudad = Ciudad.of(nombreCiudad, normalizador.normalizar(nombreCiudad));
+            criterios.add(CriterioFactory.crearCriterioCiudad(ciudad));
         }
         if(nombreMunicipio!=null){
             Municipio municipio = Municipio.of(nombreMunicipio, normalizador.normalizar(nombreMunicipio));
@@ -334,15 +334,15 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
                 // Si se actualizó (consensos, fuentes, etc), cambia el contenido
             }else{
-                Set<Hecho> contenidoAntesDelCambio = coleccion.getHechos();
+                Set<Hecho> contenidoAntesDelCambio = new HashSet<>(coleccion.getHechos());
+
                 coleccion.quitarHechos(hechosRecalculablesEnTodasLasColecciones);
                 //se quitan los hechos de la coleccion que pertenezcan a "hechosRecalculablesEnTodasLasColecciones"
                 coleccion.calcularHechos(hechosRecalculablesEnTodasLasColecciones);//NUEVOS O MODIFICADOS EN REPO // LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
                 //recalculamos la coleccion
-                Set<Hecho> contenidoDespuesDelCambio = coleccion.getHechos();
+                Set<Hecho> contenidoDespuesDelCambio = new HashSet<>(coleccion.getHechos());
 
-
-                if(contenidoAntesDelCambio.containsAll(contenidoDespuesDelCambio) && contenidoDespuesDelCambio.containsAll(contenidoAntesDelCambio)){
+                if (!contenidoAntesDelCambio.equals(contenidoDespuesDelCambio)) {
                     coleccion.setUltimaFechaCambioDeContenido(LocalDateTime.now());
                 }
 
@@ -357,18 +357,18 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteActualizacion) {
+    public List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteCambioDeContenido) {
 
-        LocalDateTime fecha = LocalDateTime.parse(fechaLimiteActualizacion, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"));
+        LocalDateTime fecha = LocalDateTime.parse(fechaLimiteCambioDeContenido, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"));
 
         List<ColeccionEstadisticasDTO> coleccionEstadisticasDTOS = new ArrayList<>();
 
-        List<Coleccion> colecciones = this.coleccionRepository.findByUltimaFechaActualizacionAfter(fecha);
+        List<Coleccion> colecciones = this.coleccionRepository.findByUltimaFechaCambioDeContenidoAfter(fecha);
         //tenemos de las colecciones persistidas con los hechos persistidos, pero NO los hechos metamapa
 
         List<Fuente> fuentesProxy = this.fuenteRepository.findByTipo(TipoDeFuente.PROXY);
 
-        List<Coleccion> coleccionesMetamapa = fuentesProxy.stream().flatMap(f -> f.informarColeccionesMetamapa(normalizador,fechaLimiteActualizacion).stream()).toList();
+        List<Coleccion> coleccionesMetamapa = fuentesProxy.stream().flatMap(f -> f.informarColeccionesMetamapa(normalizador,fechaLimiteCambioDeContenido).stream()).toList();
 
         colecciones.addAll(coleccionesMetamapa);
 

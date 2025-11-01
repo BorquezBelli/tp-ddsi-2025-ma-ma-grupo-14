@@ -16,7 +16,7 @@ import java.util.Set;
 @NoArgsConstructor
 public class CriteriosInputDTO {
     private String categoria;
-    private String localidad;
+    private String ciudad;
     private String municipio;
     private String provincia;
     private String fechaAcontecimientoDesde;

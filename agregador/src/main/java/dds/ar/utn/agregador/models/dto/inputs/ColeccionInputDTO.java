@@ -16,7 +16,7 @@ public class ColeccionInputDTO {
     private String categoria;
     private String provincia;
     private String municipio;
-    private String localidad;
+    private String ciudad;
     private String fechaAcontecimientoMinima;
     private String fechaAcontecimientoMaxima;
     private String fechaCargaMinima;

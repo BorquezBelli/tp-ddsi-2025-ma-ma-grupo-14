@@ -7,15 +7,11 @@ import ar.utn.ba.vistas.services.internal.WebApiCallerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
-import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 
-import java.net.URL;
 import java.util.List;
 import java.util.Optional;
 
@@ -151,7 +147,7 @@ public class ServicioAgregador {
         try {
             agregador
                     .post()
-                    .uri("/api/colecciones")
+                    .uri("/api/colecciones/new")
                     .bodyValue(formularioColeccionDTO)
                     .retrieve()
                     .toBodilessEntity()

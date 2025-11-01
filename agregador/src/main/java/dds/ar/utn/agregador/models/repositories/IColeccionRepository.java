@@ -15,6 +15,6 @@ public interface IColeccionRepository extends JpaRepository<Coleccion,String> {
 
     List<Coleccion> findByEliminada(Boolean eliminada);
 
-    List<Coleccion> findByUltimaFechaActualizacionAfter(LocalDateTime fecha);
+    List<Coleccion> findByUltimaFechaCambioDeContenidoAfter(LocalDateTime fecha);
 
 }

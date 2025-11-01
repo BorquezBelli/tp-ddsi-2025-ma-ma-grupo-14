@@ -10,28 +10,14 @@ import java.time.LocalDateTime;
 
 public class CriterioFactory {
 
-    public static CriterioTitulo crearCriterioTitulo(String titulo){
-        return new CriterioTitulo(titulo);
-    }
-
-    public static CriterioDescripcion crearCriterioDescripcion(String descripcion){
-        return new CriterioDescripcion(descripcion);
-    }
 
     public static CriterioCategoria crearCriterioCategoria(Categoria categoria){
         return new CriterioCategoria(categoria);
     }
 
-    public static CriterioCoordenada crearCriterioCoordenada(Coordenada coordenada){
-        return new CriterioCoordenada(coordenada);
-    }
 
-    public static CriterioEtiqueta crearCriterioEtiqueta(Etiqueta etiqueta){
-        return new CriterioEtiqueta(etiqueta);
-    }
-
-    public static CriterioLocalidad crearCriterioLocalidad(Localidad localidad){
-        return new CriterioLocalidad(localidad);
+    public static CriterioCiudad crearCriterioCiudad(Ciudad ciudad){
+        return new CriterioCiudad(ciudad);
     }
 
     public static CriterioMunicipio crearCriterioMunicipio(Municipio municipio){

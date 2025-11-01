@@ -18,6 +18,7 @@ public class SolicitudDeEliminacionControllerAdministrativo {
     @Autowired
     private ISolicitudDeEliminacionService solicitudDeEliminacionService;
 
+    private final int tamanioPaginaSolicitudes = 6 ;
     //se puede tener un seeder de solicitudes
     @PutMapping
     public SolicitudOutputDTO crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
@@ -26,16 +27,18 @@ public class SolicitudDeEliminacionControllerAdministrativo {
 
     @GetMapping
     public PaginaSolicitudesDTO mostrarSolicitudesPaginadas(@RequestParam(defaultValue="1") int pagina){
+
         List<MostrarSolicitudOutputDTO> todas = solicitudDeEliminacionService.findAll();
-        int tamanioPagina = 6;
+
         int totalSolicitudes = todas.size();
-        int totalPaginas = (int) Math.ceil((double) totalSolicitudes / tamanioPagina);
+        int totalPaginas = (int) Math.ceil((double) totalSolicitudes / tamanioPaginaSolicitudes);
         if(pagina<1)
             pagina = 1;
         if(pagina>totalPaginas)
             pagina = totalPaginas;
-        int desde = (pagina-1)*tamanioPagina;
-        int hasta = Math.min(desde+tamanioPagina, totalSolicitudes);
+        int desde = (pagina-1)*tamanioPaginaSolicitudes;
+        int hasta = Math.min(desde+tamanioPaginaSolicitudes, totalSolicitudes);
+
         List<MostrarSolicitudOutputDTO> solicitudesAEnviar= todas.subList(desde, hasta);
         return PaginaSolicitudesDTO.of(solicitudesAEnviar, pagina, totalPaginas);
     }

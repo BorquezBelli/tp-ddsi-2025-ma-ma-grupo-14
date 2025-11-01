@@ -13,17 +13,16 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 @Getter
-
-
 @Entity
-@Table(name = "localidades")
-public class Localidad {
+@Table(name = "ciudades")
+public class Ciudad {
     @Id
     private String clave;
     @Column(name="nombre",nullable = false)
     private String nombre;
-    public static Localidad of(String nombre, String clave) {
-        return Localidad.builder()
+
+    public static Ciudad of(String nombre, String clave) {
+        return Ciudad.builder()
                 .nombre(nombre)
                 .nombre(clave)
                 .build();

@@ -53,7 +53,7 @@ public class ColeccionControllerAdministrativo {
         return coleccionService.findById(id,idFuenteProxy); //para qué es este endpoint?
     }
 
-    @PostMapping()
+    @PostMapping("/new")
     public MostrarColeccionOutputDTO crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO) {
         return coleccionService.crear(coleccionInputDTO);
     }
@@ -72,7 +72,7 @@ public class ColeccionControllerAdministrativo {
     public PaginaHechosDTO navegarColeccion(
             @PathVariable String id,
             @RequestParam(required = false) String categoria,
-            @RequestParam(required = false) String localidad,
+            @RequestParam(required = false) String ciudad,
             @RequestParam(required = false) String municipio,
             @RequestParam(required = false) String provincia,
             @RequestParam(required = false) String fechaAcontecimientoDesde,
@@ -84,7 +84,7 @@ public class ColeccionControllerAdministrativo {
             @RequestParam String modoDeNavegacion,
             @RequestParam(defaultValue="1") int pagina
     ) {
-        CriteriosInputDTO criterios = coleccionService.obtenerCriteriosInputDTO(categoria, localidad, municipio, provincia,tipoDeOrigen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
+        CriteriosInputDTO criterios = coleccionService.obtenerCriteriosInputDTO(categoria, ciudad, municipio, provincia,tipoDeOrigen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
 
         List<HechoOutputDTO> hechos = coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
 

@@ -55,7 +55,7 @@ public class Fuente {
         return builder()
                 .url(url)
                 .tipo(tipo)
-                .webClient(WebClient.create(url))//todo -> no se si esto esta bien
+                .webClient(WebClient.create(url))
                 .build();
     }
 
@@ -111,6 +111,7 @@ public class Fuente {
                 : null;
 
         String nombreCiudad = hechoInputDTOExternal.getCiudad();
+
         Ciudad ciudad = nombreCiudad != null ?
                 Ciudad.of(normalizador.normalizar(nombreCiudad),nombreCiudad)
                 : null;

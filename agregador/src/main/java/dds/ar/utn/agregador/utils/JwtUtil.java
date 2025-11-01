@@ -4,12 +4,16 @@ import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import lombok.Getter;
 
-import java.security.Key;
+import javax.crypto.SecretKey;
+import java.util.Base64;
 import java.util.Date;
 
 public class JwtUtil {
+
+    private static final String SECRET_KEY = "3f2f4a3b0b9c1e8a7d6c5b4a3a2f1c9e0d7f6a5b4c3d2e1f0a9b8c7d6e5f4a3"; // Cambia esto por una clave segura
     @Getter
-    private static final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+    private static final SecretKey key = Keys.hmacShaKeyFor(Base64.getDecoder().decode(SECRET_KEY)); // FUNDAMENTAL QUE ESTE REPETIDO EN TODOS LOS SERVICIOS
+
 
     private static final long ACCESS_TOKEN_VALIDITY = 15 * 60 * 1000; // 15 min
     private static final long REFRESH_TOKEN_VALIDITY = 7 * 24 * 60 * 60 * 1000; // 7 días

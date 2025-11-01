@@ -44,9 +44,6 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     private IHechoRepository hechoRepository;
 
     @Autowired
-    private ICategoriaRepository categoriaRepository;
-
-    @Autowired
     private IFuenteRepository fuenteRepository;
 
     @Autowired

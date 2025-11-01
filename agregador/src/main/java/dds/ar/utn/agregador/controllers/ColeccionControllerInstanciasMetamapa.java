@@ -23,7 +23,7 @@ public class ColeccionControllerInstanciasMetamapa {
     public List<HechoOutputDTO> navegarColeccion(
             @PathVariable String id,
             @RequestParam(required = false) String categoria,
-            @RequestParam(required = false) String localidad,
+            @RequestParam(required = false) String ciudad,
             @RequestParam(required = false) String municipio,
             @RequestParam(required = false) String provincia,
             @RequestParam(required = false) String fechaAcontecimientoDesde,
@@ -35,7 +35,7 @@ public class ColeccionControllerInstanciasMetamapa {
             @RequestParam String modoDeNavegacion
             
     ) {
-        CriteriosInputDTO criterios = coleccionService.obtenerCriteriosInputDTO(categoria, localidad, municipio, provincia,tipoDeOrigen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
+        CriteriosInputDTO criterios = coleccionService.obtenerCriteriosInputDTO(categoria, ciudad, municipio, provincia,tipoDeOrigen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
 
         return coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
     }
