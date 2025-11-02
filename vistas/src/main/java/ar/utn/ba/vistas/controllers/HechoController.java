@@ -26,7 +26,7 @@ import java.util.Map;
 
 @Controller
 @RequestMapping("/hechos")
-@RequiredArgsConstructor
+//@RequiredArgsConstructor
 public class HechoController {
 
     private final ServicioAgregador servicioAgregador;
@@ -217,8 +217,20 @@ public class HechoController {
 
         if (page<1) page = 1;
 
-        /* TODO: VER QUE FALTA ACA */
+        // ---------- Filtros para el Agregador ----------
+        FiltrosHechosAux filtros = new FiltrosHechosAux();
+        filtros.setCategoria(categoria.isEmpty() ? null : categoria);
+        filtros.setProvincia(provincia.isEmpty() ? null : provincia);
+        filtros.setMunicipio(municipio.isEmpty() ? null : municipio);
+        filtros.setCiudad(ciudad.isEmpty() ? null : ciudad);
+        filtros.setFechaMinima((fechaMinima != null && !fechaMinima.isEmpty()) ? fechaMinima : null);
+        filtros.setFechaMaxima((fechaMaxima != null && !fechaMaxima.isEmpty()) ? fechaMaxima : null);
+        filtros.setFechaCargaMinima((fechaCargaMinima != null && !fechaCargaMinima.isEmpty()) ? fechaCargaMinima : null);
+        filtros.setFechaCargaMaxima((fechaCargaMaxima != null && !fechaCargaMaxima.isEmpty()) ? fechaCargaMaxima : null);
+        filtros.setOrigen(origen.isEmpty() ? null : origen);
+        filtros.setPage(page - 1); // backend 0-based
 
+        PaginaDeHechos pagina = servicioAgregador.pedirHechos(filtros);
 
         // ---------- Combos desde GEOREF (cascada obligatoria) ----------
         // Provincias: siempre
@@ -239,7 +251,10 @@ public class HechoController {
         model.addAttribute("idFuenteProxy", null);   // no es una navegación por proxy
 
 
-        // TODO obtener hechos del contribuyente logueado
+        /* TODO
+        - obtener hechos del contribuyente logueado
+        - Reciclar listarHechos, es casi un copypaste :p
+         */
         return "hecho/hechos_contribuyente";
     }
 
