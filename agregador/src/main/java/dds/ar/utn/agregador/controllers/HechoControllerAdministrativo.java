@@ -3,16 +3,11 @@ package dds.ar.utn.agregador.controllers;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
-import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
-import dds.ar.utn.agregador.models.dto.outputs.PaginaColeccionesDTO;
 import dds.ar.utn.agregador.models.dto.outputs.PaginaHechosDTO;
-import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import dds.ar.utn.agregador.services.hechos.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-import java.util.Set;
 
 @RestController
 @RequestMapping("/api/hechos")
