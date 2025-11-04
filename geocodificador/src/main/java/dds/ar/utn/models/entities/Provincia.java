@@ -11,23 +11,7 @@ import java.util.List;
 @Table(name = "provincias")
 @Getter
 @Setter
-public class Provincia {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Column(name = "georef_id", unique = true, nullable = false)
-    private String georefId;
-
-    @Column(nullable = false)
-    private String nombre;
-
-    @Column(name = "lat")
-    private Double lat;
-
-    @Column(name = "lon")
-    private Double lon;
-
+public class Provincia extends Persistente{
     @OneToMany(mappedBy = "provincia", cascade = CascadeType.ALL, orphanRemoval = false)
     private List<Municipio> municipios = new ArrayList<>();
 

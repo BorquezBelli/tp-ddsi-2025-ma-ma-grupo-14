@@ -21,7 +21,7 @@
         <module>proxy</module>
         <module>agregador</module>
 		<module>estadisticas</module>
-        <module>geoRef</module>
+        <module>geocodificador</module>
     </modules>
 	
 	<properties>
