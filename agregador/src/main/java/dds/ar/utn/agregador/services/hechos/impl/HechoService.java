@@ -1,17 +1,28 @@
 package dds.ar.utn.agregador.services.hechos.impl;
 
 import dds.ar.utn.agregador.models.dto.externals.outputs.HechoEstadisticasDTO;
+import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
+import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
 import dds.ar.utn.agregador.models.entities.colecciones.consensos.ProcesoDeConsenso;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
+import dds.ar.utn.agregador.models.entities.colecciones.criterios.CriterioFactory;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.Etiqueta;
 
+import dds.ar.utn.agregador.models.entities.hechos.TipoDeOrigen;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Ciudad;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Municipio;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Provincia;
 import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
+import dds.ar.utn.agregador.models.exceptions.SolicitudInvalidaException;
+import dds.ar.utn.agregador.models.exceptions.TipoDeOrigenInvalidoException;
 import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
 import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
 import dds.ar.utn.agregador.models.repositories.IHechoRepository;
@@ -28,10 +39,7 @@ import org.springframework.beans.factory.annotation.Value;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -135,26 +143,43 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
 
     @Override
-    public Set<HechoOutputDTO> buscarTodosLosHechosActuales() {
+    public List<HechoOutputDTO> buscarTodosLosHechosActuales(CriteriosInputDTO criteriosInputDTO, List<String> consensosNecesariosInput ) {
+
+        Set<Criterio> criterios = new HashSet<>(this.obtenerCriterios(criteriosInputDTO));
+
+        Set<Consenso> consensosNecesarios = consensosNecesariosInput.stream().map(consenso -> {
+            Consenso c = Consenso.valueOf(consenso);
+            if (c != Consenso.MAYORIASIMPLE && c != Consenso.ABSOLUTA && c != Consenso.MULTIPLESMENCIONES)
+                throw new SolicitudInvalidaException("Los consensos pasados no son válidos");
+            return c;
+        }).collect(Collectors.toSet());
 
         //BUSCAR TODOS LOS HECHOS DEL REPO Y PEDIR A TODAS LAS FUENTES PROXY LOS HECHOS METAMAPA
         Set<Hecho> hechosInternos = hechoRepository.findByEliminado(Boolean.FALSE);
+
+        List<Hecho> cumplenCriterios = hechosInternos.stream()
+                .filter(hecho -> criterios.stream().allMatch(criterio -> criterio.esCumplidoPor(hecho)))
+                .toList();
+
+
+        List<Hecho> cumplenCriteriosYConsensos = cumplenCriterios.stream()
+                .filter(hecho -> hecho.cumpleConsensos(consensosNecesarios))
+                .toList();
 
         List<Fuente> fuentesProxy = fuenteRepository.findByTipo(TipoDeFuente.PROXY);
 
         Set<Hecho> hechosExternos = fuentesProxy.stream()
                 .filter(Objects::nonNull) // Filtra fuentes nulas
                 .flatMap(fuente -> {
-                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(normalizador,null,null); // Llamar una sola vez
+                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(normalizador,consensosNecesarios, criterios); // Llamar una sola vez
                     return hechos != null ? hechos.stream() : Stream.empty();
                 })
                 .collect(Collectors.toSet());
 
-        Set<Hecho> todosLosHechos = new HashSet<>(hechosInternos); // Copia el primer set
+        Set<Hecho> todosLosHechos = new HashSet<>(cumplenCriteriosYConsensos); // Copia el primer set
         todosLosHechos.addAll(hechosExternos); // Agrega todos los elementos del segundo set
 
-
-        return todosLosHechos.stream().map(HechoOutputDTO::of).collect(Collectors.toSet());
+        return todosLosHechos.stream().map(HechoOutputDTO::of).collect(Collectors.toList());
 
     }
 
@@ -201,5 +226,89 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         return todosLosHechos.stream().map(HechoEstadisticasDTO::of).toList();
 
+    }
+
+
+    @Override
+    public CriteriosInputDTO obtenerCriteriosInputDTO(String categoria, String ciudad, String municipio, String provincia, String tipoDeOrigen, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta) {
+        CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO();
+
+        if(categoria!=null)
+            criteriosInputDTO.setCategoria(categoria);
+
+        if (ciudad != null)
+            criteriosInputDTO.setCiudad(ciudad);
+
+        if (municipio != null)
+            criteriosInputDTO.setMunicipio(municipio);
+        if (provincia != null)
+            criteriosInputDTO.setProvincia(provincia);
+        if (tipoDeOrigen != null)
+            criteriosInputDTO.setTipoDeOrigen(tipoDeOrigen);
+        if (fechaAcontecimientoDesde != null)
+            criteriosInputDTO.setFechaAcontecimientoDesde(fechaAcontecimientoDesde);
+        if (fechaAcontecimientoHasta != null)
+            criteriosInputDTO.setFechaAcontecimientoHasta(fechaAcontecimientoHasta);
+        if (fechaReporteDesde != null)
+            criteriosInputDTO.setFechaReporteDesde(fechaReporteDesde);
+        if (fechaReporteHasta != null)
+            criteriosInputDTO.setFechaReporteHasta(fechaReporteHasta);
+
+        return criteriosInputDTO;
+    }
+
+
+    private List<Criterio> obtenerCriterios(CriteriosInputDTO criteriosInputDTO){
+
+        List<Criterio> criterios = new ArrayList<Criterio>();
+
+        String nombreCategoria = criteriosInputDTO.getCategoria();
+        String nombreCiudad = criteriosInputDTO.getCiudad();
+        String nombreMunicipio = criteriosInputDTO.getMunicipio();
+        String nombreProvincia = criteriosInputDTO.getProvincia();
+        String fechaAcontecimientoDesde = criteriosInputDTO.getFechaAcontecimientoDesde();
+        String fechaAcontecimientoHasta = criteriosInputDTO.getFechaAcontecimientoHasta();
+        String fechaReporteDesde = criteriosInputDTO.getFechaReporteDesde();
+        String fechaReporteHasta = criteriosInputDTO.getFechaReporteHasta();
+        String tipoDeOrigen = criteriosInputDTO.getTipoDeOrigen();
+
+        if(nombreCategoria!=null){
+            Categoria categoria = Categoria.of(normalizador.normalizar(nombreCategoria), nombreCategoria);
+            criterios.add(CriterioFactory.crearCriterioCategoria(categoria));
+        }
+
+        if(nombreCiudad!=null){
+            Ciudad ciudad = Ciudad.of(nombreCiudad, normalizador.normalizar(nombreCiudad));
+            criterios.add(CriterioFactory.crearCriterioCiudad(ciudad));
+        }
+        if(nombreMunicipio!=null){
+            Municipio municipio = Municipio.of(nombreMunicipio, normalizador.normalizar(nombreMunicipio));
+            criterios.add(CriterioFactory.crearCriterioMunicipio(municipio));
+        }
+        if(nombreProvincia!=null){
+            Provincia provincia = Provincia.of(nombreProvincia, normalizador.normalizar(nombreProvincia));
+            criterios.add(CriterioFactory.crearCriterioProvincia(provincia));
+        }
+
+        if(fechaAcontecimientoDesde!=null)
+            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoDesde(LocalDateTime.parse(fechaAcontecimientoDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
+        if(fechaAcontecimientoHasta!=null)
+            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoHasta(LocalDateTime.parse(fechaAcontecimientoHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
+        if(fechaReporteDesde!=null)
+            criterios.add(CriterioFactory.crearCriterioFechaReporteDesde(LocalDateTime.parse(fechaReporteDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
+        if(fechaReporteHasta!=null)
+            criterios.add(CriterioFactory.crearCriterioFechaReporteHasta(LocalDateTime.parse(fechaReporteHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
+
+        if(tipoDeOrigen!=null){
+            TipoDeOrigen origen;
+            try {
+                origen = TipoDeOrigen.valueOf(tipoDeOrigen.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                throw new TipoDeOrigenInvalidoException("El TipoDeOrigen: " + tipoDeOrigen + " es invalido.");
+            }
+            criterios.add(CriterioFactory.crearCriterioTipoDeOrigen(origen));
+        }
+
+        return criterios;
     }
 }
