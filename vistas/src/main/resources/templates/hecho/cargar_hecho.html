@@ -228,6 +228,11 @@
                         o.value = nombre; o.textContent = nombre;
                         selProv.appendChild(o);
                     });
+                    // Autoselección cuando hay valor conocido o único
+                    const prefer = 'Ciudad Autónoma de Buenos Aires';
+                    const match = Array.from(selProv.options).find(o => o.textContent === prefer);
+                    if (match) { selProv.value = match.value; await cargarMunicipios(); }
+                    else if (selProv.options.length === 2) { selProv.selectedIndex = 1; await cargarMunicipios(); }
                 }catch(e){
                     console.error(e);
                     resetSelect(selProv, 'Error cargando provincias', true);
@@ -248,6 +253,10 @@
                         o.value = nombre; o.textContent = nombre;
                         selMun.appendChild(o);
                     });
+                    const prefer = 'Comuna 4';
+                    const match = Array.from(selMun.options).find(o => o.textContent === prefer);
+                    if (match) { selMun.value = match.value; await cargarCiudades(); }
+                    else if (selMun.options.length === 2) { selMun.selectedIndex = 1; await cargarCiudades(); }
                 }catch(e){
                     console.error(e);
                     resetSelect(selMun, 'Error cargando municipios', true);
@@ -267,6 +276,10 @@
                         o.value = nombre; o.textContent = nombre;
                         selCiu.appendChild(o);
                     });
+                    const prefer = 'Parque Patricios';
+                    const match = Array.from(selCiu.options).find(o => o.textContent === prefer);
+                    if (match) { selCiu.value = match.value; await geocodificar(); }
+                    else if (selCiu.options.length === 2) { selCiu.selectedIndex = 1; await geocodificar(); }
                 }catch(e){
                     console.error(e);
                     resetSelect(selCiu, 'Error cargando ciudades', true);
@@ -327,6 +340,12 @@
 
             inputFiles.addEventListener('change', (e) => addFiles(e.target.files));
 
+            function humanSize(bytes){
+                if (bytes < 1024) return bytes + ' B';
+                const kb = bytes/1024; if (kb < 1024) return kb.toFixed(1)+' KB';
+                const mb = kb/1024; return mb.toFixed(1)+' MB';
+            }
+
             function updateCountAndPreviews(files){
                 if (!fileCount || !previews) return;
                 fileCount.textContent = `${files.length} archivo${files.length!==1?'s':''} seleccionados`;
@@ -373,10 +392,10 @@
                     const body = document.createElement('div');
                     body.className = 'card-body p-2 d-flex justify-content-between align-items-center';
 
-                    const name = document.createElement('div');
-                    name.className = 'small text-truncate';
-                    name.title = file.name;
-                    name.textContent = file.name;
+                    const nameWrap = document.createElement('div');
+                    nameWrap.className = 'text-truncate';
+                    nameWrap.title = file.name + ' ('+humanSize(file.size)+')';
+                    nameWrap.textContent = file.name;
 
                     const btns = document.createElement('div');
 
@@ -395,7 +414,7 @@
                     btns.appendChild(viewBtn);
                     btns.appendChild(delBtn);
 
-                    body.appendChild(name);
+                    body.appendChild(nameWrap);
                     body.appendChild(btns);
 
                     card.appendChild(body);
@@ -425,6 +444,10 @@
                         el.textContent = file.name;
                     }
                     modalBody.appendChild(el);
+                    const caption = document.createElement('div');
+                    caption.className = 'mt-3 text-muted';
+                    caption.textContent = file.name;
+                    modalBody.appendChild(caption);
                     showModal();
                 };
                 reader.readAsDataURL(file);
