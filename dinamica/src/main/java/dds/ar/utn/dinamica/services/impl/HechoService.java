@@ -153,6 +153,24 @@ public class HechoService implements IHechoService {
 
         return this.hechoOutputDTO(hecho);
     }
+
+    public Boolean estaConsensuado(HechoInputDTO hechoInputDTO) {
+        Hecho hechoNuevo = hechoFromInputDTO(new Hecho(), hechoInputDTO);
+
+        List<Hecho> hechosSimilares = this.hechoRepository.findAll()
+                .stream()
+                .filter(h -> Boolean.TRUE.equals(h.getActivo()))
+                .filter(h -> h.getTitulo().equals(hechoNuevo.getTitulo()))
+                /* TODO: Comparo solo el titulo del hecho, esta bien? O son todos los atributos?
+                .filter(h -> h.getUbicacion().getLatitud().equals(hechoNuevo.getUbicacion().getLatitud()) &&
+                             h.getUbicacion().getLongitud().equals(hechoNuevo.getUbicacion().getLongitud()))
+                .filter(h -> h.getFechaAcontecimiento().toLocalDate().isEqual(hechoNuevo.getFechaAcontecimiento().toLocalDate()))
+                */
+                .toList();
+
+        return !hechosSimilares.isEmpty();
+    }
+
     /* AUXILIAR METHODS */
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
         HechoOutputDTO dto = new HechoOutputDTO();

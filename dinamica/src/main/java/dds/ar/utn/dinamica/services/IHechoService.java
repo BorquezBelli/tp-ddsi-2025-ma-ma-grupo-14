@@ -17,4 +17,5 @@ public interface IHechoService {
     void softDelete(Long id);
     void delete(Long id);
     HechoOutputDTO update(Long id, HechoInputDTO hechoInputDTO); //para modificar
+    Boolean estaConsensuado(HechoInputDTO hechoInputDTO);
 }

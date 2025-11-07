@@ -33,9 +33,9 @@ public class HechoController {
     }
 
     @PostMapping("/agregador/consensuado")
-    public boolean estaConsensuado(@RequestBody HechoInputDTO hechoInputDTO) {
-        return false;
-    } //TODO: Implementar la logica de comparacion de hechos
+    public Boolean estaConsensuado(@RequestBody HechoInputDTO hechoInputDTO) {
+        return hechoService.estaConsensuado(hechoInputDTO);
+    }
 
     @GetMapping("/agregador/{id}")
     public HechoOutputExternalDTO findByIdAgregador(@PathVariable Long id) {
