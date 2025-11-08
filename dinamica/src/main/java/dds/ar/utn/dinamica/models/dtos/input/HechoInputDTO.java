@@ -20,4 +20,7 @@ public class HechoInputDTO {
     private Long idContribuyente; //si es null, es anonimo
     private Boolean eliminado;
     private LocalDateTime fechaAcontecimiento;
+    private String provincia;
+    private String municipio;
+    private String ciudad;
 }

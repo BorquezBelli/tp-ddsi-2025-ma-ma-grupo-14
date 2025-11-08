@@ -25,4 +25,7 @@ public class HechoDetalladoDTO {
     private String autorVisible;  // “Anónimo” o nombre
     private Long idContribuyente; // puede ser null
     private List<HechoMultimediaDTO> multimedia;
+    private String provincia;
+    private String municipio;
+    private String ciudad;
 }

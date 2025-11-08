@@ -208,8 +208,13 @@ public class HechoService implements IHechoService {
         dto.setTitulo(hecho.getTitulo());
         dto.setDescripcion(hecho.getDescripcion());
         dto.setCategoria(hecho.getCategoria().getNombre());
+
         dto.setLatitud(hecho.getUbicacion().getLatitud());
         dto.setLongitud(hecho.getUbicacion().getLongitud());
+        dto.setProvincia(hecho.getUbicacion().getProvincia());
+        dto.setMunicipio(hecho.getUbicacion().getMunicipio());
+        dto.setCiudad(hecho.getUbicacion().getCiudad());
+
         dto.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
         dto.setFechaReporte(hecho.getFechaCreacion().toString());
 
@@ -231,9 +236,7 @@ public class HechoService implements IHechoService {
 
         dto.setTipoDeOrigen("CONTRIBUYENTE");
         dto.setContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getNombre() : null);
-        dto.setProvincia(hecho.getProvincia());
-        dto.setMunicipio(hecho.getMunicipio());
-        dto.setCiudad(hecho.getCiudad());
+
         return dto;
     }
 
@@ -258,6 +261,9 @@ public class HechoService implements IHechoService {
         Ubicacion ubicacion = new Ubicacion();
         ubicacion.setLatitud(hechoInputDTO.getLatitud());
         ubicacion.setLongitud(hechoInputDTO.getLongitud());
+        ubicacion.setProvincia(hechoInputDTO.getProvincia());
+        ubicacion.setMunicipio(hechoInputDTO.getMunicipio());
+        ubicacion.setCiudad(hechoInputDTO.getCiudad());
         hecho.setUbicacion(ubicacion);
 
         hecho.getContenidoMultimedia().clear();

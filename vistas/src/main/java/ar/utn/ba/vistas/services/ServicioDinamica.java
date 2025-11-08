@@ -48,6 +48,9 @@ public class ServicioDinamica {
         payload.put("categoria", dto.getCategoria());
         payload.put("latitud", dto.getLatitud());
         payload.put("longitud", dto.getLongitud());
+        payload.put("provincia", dto.getProvincia());
+        payload.put("municipio", dto.getMunicipio());
+        payload.put("ciudad", dto.getCiudad());
         payload.put("idContribuyente", dto.getIdContribuyente()); // puede ser null
         payload.put("eliminado", Boolean.FALSE);
         payload.put("fechaAcontecimiento", dto.getFechaAcontecimiento());

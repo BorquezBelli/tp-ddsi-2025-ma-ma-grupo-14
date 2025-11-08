@@ -21,4 +21,7 @@ public class HechoOutputDTO {
     private List<MultimediaDTO> contenidoMultimedia;
     private EstadoHecho estado;
     private Long idContribuyente;
+    private String provincia;
+    private String municipio;
+    private String ciudad;
 }
