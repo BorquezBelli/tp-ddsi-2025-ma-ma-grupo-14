@@ -125,7 +125,7 @@
                 </div>
 
             </div>
-            <p sec:athorize="hasRole('CONTRIBUYENTE')" class="text-center">Estás cargando un hecho como anónimo. <a th:href="@{/iniciar-sesion}">Inicia sesión</a> para que puedas modificarlo.</p>
+            <p sec:authorize="hasRole('CONTRIBUYENTE')" class="text-center">Estás cargando un hecho como anónimo. <a th:href="@{/iniciar-sesion}">Inicia sesión</a> para que puedas modificarlo.</p>
 
             <!-- Previsualización y botones-->
             <div class="mt-4 d-flex justify-content-center gap-2">
