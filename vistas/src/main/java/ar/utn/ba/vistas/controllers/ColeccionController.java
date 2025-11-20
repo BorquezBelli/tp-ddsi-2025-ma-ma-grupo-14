@@ -19,7 +19,7 @@ import java.util.List;
 
 @Controller
 @RequestMapping("/colecciones")
-@RequiredArgsConstructor
+//@RequiredArgsConstructor
 public class ColeccionController {
 
     private final ServicioAgregador servicioAgregador;

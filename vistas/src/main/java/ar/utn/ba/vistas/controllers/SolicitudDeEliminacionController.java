@@ -15,7 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/solicitudes")
-@RequiredArgsConstructor
+//@RequiredArgsConstructor
 public class SolicitudDeEliminacionController {
 
     private final ServicioAgregador servicioAgregador;
