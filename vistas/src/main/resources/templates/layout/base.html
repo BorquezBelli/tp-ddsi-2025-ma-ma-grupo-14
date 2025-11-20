@@ -32,9 +32,19 @@
           <li class="nav-item">
               <a class="nav-link" href="/estadisticas">Estadisticas</a>
           </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/hechos">Hechos</a>
-        </li>
+
+          <li class="nav-item dropdown">
+              <button class="nav-link dropdown-toggle btn btn-link" id="hechosDropdown"
+                      data-bs-toggle="dropdown" aria-expanded="false" type="button">
+                  Hechos
+              </button>
+
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="hechosDropdown">
+                  <li><a class="dropdown-item" href="/hechos">Ver todos los Hechos</a></li>
+                  <li><a class="dropdown-item" href="/hechos/cargar">Cargar un Hecho</a></li>
+              </ul>
+          </li>
+
         <li class="nav-item">
           <a class="nav-link" href="/colecciones">Colecciones</a>
         </li>
@@ -59,8 +69,10 @@
           </button>
 
           <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarUserDropdown">
+              <li><a class="dropdown-item" href="/contribuyente">Hechos cargados</a></li>
               <li><a class="dropdown-item" href="/logout">Cerrar sesión</a></li>
           </ul>
+
       </li>
 
       </ul>
