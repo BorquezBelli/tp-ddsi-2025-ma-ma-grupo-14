@@ -14,7 +14,7 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "provincias")
 public class Provincia {
-    @Id
+    @Id @Column(name="clave")
     private String clave;
     @Column(name="nombre",nullable = false)
     private String nombre;

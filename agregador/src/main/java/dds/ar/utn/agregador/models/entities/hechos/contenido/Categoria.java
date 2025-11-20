@@ -12,7 +12,8 @@ import lombok.*;
 @Entity
 @Table(name = "categorias")
 public class Categoria {
-    @Id
+
+    @Id @Column(name = "clave")
     private String clave;
     @Column(name="nombre",nullable = false)
     private String nombre;

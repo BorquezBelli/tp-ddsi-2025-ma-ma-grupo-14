@@ -15,7 +15,10 @@ import java.util.Objects;
 
 @Embeddable
 public class Coordenada {
+
+    @Column
     private Double latitud;
+    @Column
     private Double longitud;
 
     public static Coordenada of(Double latitud, Double longitud) {

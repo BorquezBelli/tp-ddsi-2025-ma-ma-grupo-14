@@ -17,7 +17,7 @@ import lombok.*;
 public class CriterioTipoDeOrigen extends Criterio {
 
     @Enumerated(EnumType.STRING)
-    @Column(name="tipo_de_origen")
+    @Column(name="tipo_de_origen", nullable = false)
     private TipoDeOrigen tipoDeOrigen;
 
     @Override

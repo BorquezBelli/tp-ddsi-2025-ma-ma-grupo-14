@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
 @Table(name="fuentes")
 public class Fuente {
 
-    @Id
+    @Id @Column(name="id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 

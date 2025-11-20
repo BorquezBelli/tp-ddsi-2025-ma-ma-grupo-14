@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "ciudades")
 public class Ciudad {
-    @Id
+    @Id @Column(name = "clave")
     private String clave;
     @Column(name="nombre",nullable = false)
     private String nombre;

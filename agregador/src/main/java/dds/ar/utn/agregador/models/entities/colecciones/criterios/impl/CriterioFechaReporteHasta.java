@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @Entity  @DiscriminatorValue("fecha_reporte_hasta")
 public class CriterioFechaReporteHasta extends Criterio {
 
-    @Column(name = "fecha_reporte")
+    @Column(name = "fecha_reporte_hasta")
     private LocalDateTime fechaReporte;
 
     @Override

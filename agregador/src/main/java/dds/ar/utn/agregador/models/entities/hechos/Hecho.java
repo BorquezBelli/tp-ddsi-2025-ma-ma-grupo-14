@@ -26,7 +26,7 @@ import java.util.Set;
 @Table(name="hechos")
 public class Hecho {
 
-    @Id
+    @Id @Column(name ="id")
     private String id;
 
     @Column(name = "titulo", nullable = false)
@@ -88,7 +88,7 @@ public class Hecho {
     private TipoDeOrigen tipoDeOrigen;
 
     @ManyToOne
-    @JoinColumn(name = "fuente_id", nullable = false)
+    @JoinColumn(name = "fuente_id", referencedColumnName = "id",nullable = false)
     private Fuente fuente;
 
     public static Hecho of(String titulo, String descripcion, Categoria categoria, Double latitud, Double longitud, LocalDateTime fechaAcontecimiento, Set<ContenidoMultimedia> multimedia, LocalDateTime fechaDeReporte, String contribuyente) {

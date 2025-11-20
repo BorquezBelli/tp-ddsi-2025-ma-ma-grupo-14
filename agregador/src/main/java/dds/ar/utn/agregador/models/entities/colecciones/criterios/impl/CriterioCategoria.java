@@ -15,7 +15,7 @@ import lombok.*;
 public class CriterioCategoria  extends Criterio {
 
     @ManyToOne
-    @JoinColumn(name = "categoria_id")
+    @JoinColumn(name = "categoria_id", referencedColumnName = "clave" )
     private Categoria categoria;
 
     @Override

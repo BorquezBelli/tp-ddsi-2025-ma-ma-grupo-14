@@ -16,7 +16,7 @@ import lombok.*;
 public class CriterioMunicipio extends Criterio {
 
     @ManyToOne
-    @JoinColumn(name = "municipio_id")
+    @JoinColumn(name = "municipio_id", referencedColumnName = "clave")
     private Municipio municipio;
 
     @Override
