@@ -4,7 +4,9 @@ import dds.ar.utn.agregador.services.hechos.IHechoServiceForConsensoScheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
+@Component
 public class ConsensoScheduler {
 
     private final IHechoServiceForConsensoScheduler hechoServiceForConsensoScheduler;

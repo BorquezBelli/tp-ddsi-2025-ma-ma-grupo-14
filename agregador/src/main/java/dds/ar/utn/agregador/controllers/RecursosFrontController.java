@@ -18,6 +18,7 @@ public class RecursosFrontController {
         return recursosService.getCategorias();
     }
 
+    /*
     @GetMapping("/provincias")
     public ProvinciasDTO pedirProvincias() {
         return recursosService.getProvincias();
@@ -32,7 +33,7 @@ public class RecursosFrontController {
     public CiudadesDTO pedirCiudades() {
         return recursosService.getCiudades();
     }
-
+    */
     @GetMapping("/fuentes")
     public ListaFuentesDTO pedirFuentes() {
         return recursosService.getFuentes();

@@ -28,9 +28,6 @@ public class SecurityConfig {
                             "/api/colecciones", // SOLO PONE COMO PÚBLICO LA EXPOSICION DE LAS COLECCIONES VACÍAS
                             "/api/colecciones/{id}/hechos", //NAVEGAR COLECCION ES PUBLICO
                             "/api/categorias",
-                            "/api/provincias",
-                            "/api/municipios",
-                            "/api/ciudades",
                             "/api/origenes",
                             "/api/fuentes",
                             "/api/metamapa/**"
