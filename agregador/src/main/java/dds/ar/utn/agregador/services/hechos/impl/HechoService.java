@@ -23,14 +23,13 @@ import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.HechoInvalidoException;
 import dds.ar.utn.agregador.models.exceptions.SolicitudInvalidaException;
 import dds.ar.utn.agregador.models.exceptions.TipoDeOrigenInvalidoException;
-import dds.ar.utn.agregador.models.repositories.ICategoriaRepository;
-import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
-import dds.ar.utn.agregador.models.repositories.IHechoRepository;
+import dds.ar.utn.agregador.models.repositories.*;
 import dds.ar.utn.agregador.services.hechos.IHechoService;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForConsensoScheduler;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForEstadisticasController;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForHechoScheduler;
 import dds.ar.utn.agregador.utils.INormalizador;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -57,13 +56,33 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     @Autowired
     private INormalizador normalizador;
 
+    @Autowired
+    private ICategoriaRepository categoriaRepository;
+
+
+    @Autowired
+    private IProvinciaRepository provinciaRepository;
+
+    @Autowired
+    private IMunicipioRepository municipioRepository;
+
+    @Autowired
+    private ICiudadRepository ciudadRepository;
 
     private final ProcesoDeConsenso procesoDeConsenso;
 
     public HechoService(
                         @Value("${fuenteEstatica.url}") String fuenteEstaticaUrl,
                         @Value("${fuenteDinamica.url}") String fuenteDinamicaUrl,
-                        @Value("${fuenteProxy.url}") String fuenteProxyUrl) {
+                        @Value("${fuenteProxy.url}") String fuenteProxyUrl,
+                        IHechoRepository hechoRepository,
+                        IFuenteRepository fuenteRepository,
+                        INormalizador normalizador
+                        ) {
+        this.hechoRepository = hechoRepository;
+        this.fuenteRepository = fuenteRepository;
+        this.normalizador = normalizador;
+
         procesoDeConsenso = new ProcesoDeConsenso();
 
         Fuente fuenteEstatica = Fuente.of(fuenteEstaticaUrl,TipoDeFuente.ESTATICA);
@@ -112,9 +131,42 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
                     hecho.setConsensos(new HashSet<>());
                     hecho.setUltimaFechaActualizacion(LocalDateTime.now());
                 }
-            });
-            hechoRepository.saveAll(hechos);
 
+                if(hecho.getCategoria() != null){
+                    Optional<Categoria> categoria = categoriaRepository.findByClave(hecho.getCategoria().getClave());
+                    if(categoria.isEmpty()){
+                        categoriaRepository.save(hecho.getCategoria());
+                    }
+                }
+
+                if(hecho.getProvincia() != null){
+                    Optional<Provincia> provincia = provinciaRepository.findByClave(hecho.getProvincia().getClave());
+                    if(provincia.isEmpty()){
+                        provinciaRepository.save(hecho.getProvincia());
+                    }
+                }
+
+                if(hecho.getMunicipio() != null){
+                    Optional<Municipio> municipio = municipioRepository.findByClave(hecho.getMunicipio().getClave());
+                    if(municipio.isEmpty()){
+                        municipioRepository.save(hecho.getMunicipio());
+                    }
+                }
+                if(hecho.getCiudad() != null){
+                    Optional<Ciudad> ciudad = ciudadRepository.findByClave(hecho.getCiudad().getClave());
+                    if(ciudad.isEmpty()){
+                        ciudadRepository.save(hecho.getCiudad());
+                    }
+                }
+
+                try{
+                    hechoRepository.save(hecho);
+                }catch(Exception e){
+                    throw new HechoInvalidoException(e.getMessage());
+                }
+
+
+            });
         });
 
         return null;

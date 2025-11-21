@@ -19,39 +19,11 @@ public class RecursosService implements IRecursosService {
     private ICategoriaRepository categoriaRepository;
 
     @Autowired
-    private IProvinciaRepository provinciaRepository;
-
-    @Autowired
-    private IMunicipioRepository municipioRepository;
-
-    @Autowired
-    private ICiudadRepository ciudadRepository;
-
-    @Autowired
     private IFuenteRepository fuenteRepository;
-
-    public RecursosService() {
-        //todo integracion a GEOREF
-    }
 
     @Override
     public CategoriasDTO getCategorias() {
         return new CategoriasDTO(categoriaRepository.findAll().stream().map(Categoria::getNombre).toList());
-    }
-
-    @Override
-    public ProvinciasDTO getProvincias() {
-        return new ProvinciasDTO(provinciaRepository.findAll().stream().map(Provincia::getNombre).toList());
-    }
-
-    @Override
-    public MunicipiosDTO getMunicipios() {
-        return new MunicipiosDTO(municipioRepository.findAll().stream().map(Municipio::getNombre).toList());
-    }
-
-    @Override
-    public CiudadesDTO getCiudades() {
-        return new CiudadesDTO(ciudadRepository.findAll().stream().map(Ciudad::getNombre).toList());
     }
 
     @Override

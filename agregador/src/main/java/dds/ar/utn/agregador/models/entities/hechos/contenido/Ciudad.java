@@ -24,7 +24,7 @@ public class Ciudad {
     public static Ciudad of(String nombre, String clave) {
         return Ciudad.builder()
                 .nombre(nombre)
-                .nombre(clave)
+                .clave(clave)
                 .build();
     }
 }

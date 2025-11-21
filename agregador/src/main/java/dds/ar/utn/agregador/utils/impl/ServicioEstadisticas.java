@@ -8,7 +8,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 @Component
 public class ServicioEstadisticas implements IServicioEstadisticas {
 
-    public ServicioEstadisticas(@Value("${estadisticas.url.url}") String estadisticasUrl) {
+    public ServicioEstadisticas(@Value("${estadisticas.url}") String estadisticasUrl) {
         webClient = WebClient.create(estadisticasUrl);
     }
 

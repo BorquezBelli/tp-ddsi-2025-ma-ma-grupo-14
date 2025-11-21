@@ -20,7 +20,8 @@ public class HechoScheduler {
 
     @Scheduled(fixedRate = 3600000)//el periodo debe ser de mas o menos de una hora?
     public Void actualizarRepositorioDeHechos() {
-        return hechoService.actualizarRepositorio();
+         hechoService.actualizarRepositorio();
+         return null;
     }
 
 

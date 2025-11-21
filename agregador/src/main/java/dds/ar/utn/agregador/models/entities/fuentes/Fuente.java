@@ -19,9 +19,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @NoArgsConstructor
@@ -44,8 +42,6 @@ public class Fuente {
     @Column(name="tipo_de_fuente",nullable = false)
     private TipoDeFuente tipo;
 
-    @Transient
-    private WebClient webClient; //no hace falta persistir, se puede generar con el path cada vez que se el ORM lo instancie con el constructor
 
     // hace falta persistir las fuentes si o si ya que son conocidas por otras clases modulos
     // cuando levanto el service por primera vez, busco las url, instancio fuentes y las guardo
@@ -55,13 +51,18 @@ public class Fuente {
         return builder()
                 .url(url)
                 .tipo(tipo)
-                .webClient(WebClient.create(url))
+                .build();
+    }
+
+    private WebClient getWebClient() {
+        return WebClient.builder()
+                .baseUrl(this.url)
                 .build();
     }
 
 
     public void eliminarHecho(String id) {
-        webClient.delete()
+        this.getWebClient().delete()
                 .uri("hechos/{id}",id)
                 .retrieve()
                 .bodyToMono(Void.class) // Usar Void.class ya que no te interesa el cuerpo de la respuesta
@@ -69,11 +70,11 @@ public class Fuente {
     }
 
     public Set<Hecho> pedirHechosActualizables(INormalizador normalizador) {
-        return webClient.get()
+        return this.getWebClient().get()
                     .uri("hechos/actualizables")
                     .retrieve()
-                    .bodyToMono(ListaDeHechosInputDTO.class)
-                    .map(ListaDeHechosInputDTO::getHechos)
+                    .bodyToFlux(HechoInputDTOExternal.class)
+                    .collectList()
                     .map(listHDTOExt -> listHDTOExt.stream().map(hInDTOExt-> this.generarHecho(hInDTOExt,normalizador)).collect(Collectors.toSet()))
                     .block();
     }
@@ -81,7 +82,7 @@ public class Fuente {
     public Boolean esConsensuado(Hecho hecho) {
         HechoAEvaluarConsenso hechoAEvaluarConsenso = HechoAEvaluarConsenso.of(hecho);
         return Boolean.TRUE.equals(
-                webClient.post()
+                this.getWebClient().post()
                 .uri("hechos/consenso")
                         .bodyValue(hechoAEvaluarConsenso)
                         .retrieve()
@@ -111,7 +112,6 @@ public class Fuente {
                 : null;
 
         String nombreCiudad = hechoInputDTOExternal.getCiudad();
-
         Ciudad ciudad = nombreCiudad != null ?
                 Ciudad.of(normalizador.normalizar(nombreCiudad),nombreCiudad)
                 : null;
@@ -122,28 +122,19 @@ public class Fuente {
         hecho.setDescripcion(hechoInputDTOExternal.getDescripcion());
         hecho.setCategoria(categoria);
         hecho.setCoordenada(Coordenada.of(hechoInputDTOExternal.getLatitud(),hechoInputDTOExternal.getLongitud()));
-        hecho.setFechaAcontecimiento(
-                LocalDateTime.parse(
-                        hechoInputDTOExternal.getFechaAcontecimiento(),
-                        DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss")
-                )
-        );
-        hecho.setFechaReporte(
-                LocalDateTime.parse(
-                        hechoInputDTOExternal.getFechaAcontecimiento(),
-                        DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss")
-                )
-        );
+        hecho.setFechaAcontecimiento(normalizador.normalizarFecha(hechoInputDTOExternal.getFechaAcontecimiento()));
+        hecho.setFechaReporte(normalizador.normalizarFecha(hechoInputDTOExternal.getFechaReporte()));
 
         hecho.setMultimedia(
-                hechoInputDTOExternal.getContenidoMultimediaDTOExternalList().stream().map(
-                        contMultiExt ->{
-                            return ContenidoMultimedia.of(
-                                    tipoContenidoMultimedia.valueOf(contMultiExt.getTipoContenidoMultimedia()),
-                                    contMultiExt.getPath()
-                            );
-                        }
-                ).collect(Collectors.toSet())
+                Optional.ofNullable(hechoInputDTOExternal.getContenidoMultimediaDTOExternalList())
+                        .orElse(Collections.emptyList())  // ← si es null → lista vacía
+                        .stream()
+                        .filter(Objects::nonNull)         // ← por si hay elementos null dentro
+                        .map(contMultiExt -> ContenidoMultimedia.of(
+                                tipoContenidoMultimedia.valueOf(contMultiExt.getTipoContenidoMultimedia()),
+                                contMultiExt.getPath()
+                        ))
+                        .collect(Collectors.toSet())
         );
 
         hecho.setTipoDeOrigen(TipoDeOrigen.valueOf(hechoInputDTOExternal.getTipoDeOrigen()));
@@ -167,7 +158,7 @@ public class Fuente {
 
     public List<Coleccion> pedirColeccionesMetamapaVacias(){
         if(tipo == TipoDeFuente.PROXY){
-            return webClient.get()
+            return this.getWebClient().get()
                     .uri("/coleccionesVacias")
                     .retrieve()
                     .bodyToMono(ListaDeColeccionesMetamapaVaciasInputDTOExt.class)
@@ -193,7 +184,7 @@ public class Fuente {
 
     public List<Coleccion> informarColeccionesMetamapa(INormalizador normalizador, String fecha){
         if(tipo == TipoDeFuente.PROXY){
-            return webClient.get()
+            return this.getWebClient().get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/colecciones/cambioDeContenido")
                             .queryParam("fecha",fecha)
@@ -230,7 +221,7 @@ public class Fuente {
 
     public void eliminarColeccionMetamapa(String id){
         if(tipo == TipoDeFuente.PROXY){
-            webClient.delete()
+            this.getWebClient().delete()
                     .uri("colecciones/{id}",id)
                     .retrieve()
                     .bodyToMono(Void.class) // Usar Void.class ya que no te interesa el cuerpo de la respuesta
@@ -240,7 +231,7 @@ public class Fuente {
 
     public List<Hecho> navegarColeccionMetamapa(String id, IModoDeNavegacion modoDeNavegacion, List<Criterio> criteriosFiltro,INormalizador normalizador) {
         if(tipo == TipoDeFuente.PROXY){
-            return webClient.get()
+            return this.getWebClient().get()
                     .uri( this.construirUriColeccionMetamapa(id,modoDeNavegacion,criteriosFiltro) )
                     .retrieve()
                     .bodyToMono(ListaDeHechosInputDTO.class)
@@ -253,7 +244,7 @@ public class Fuente {
 
     public Hecho pedirHechoMetamapa(String id,INormalizador normalizador){
         if(tipo == TipoDeFuente.PROXY){
-            return webClient.get()
+            return this.getWebClient().get()
                     .uri("/hechos/{id}")
                     .retrieve()
                     .bodyToMono(HechoInputDTOExternal.class)
@@ -265,7 +256,7 @@ public class Fuente {
 
     public Set<Hecho> pedirHechosMetamapa(INormalizador normalizador,Set<Consenso> consensosNecesarios,Set<Criterio> criterios){
         if(tipo == TipoDeFuente.PROXY){
-            return webClient.get()
+            return this.getWebClient().get()
                     .uri(this.construirUriHechosMetamapa(consensosNecesarios,criterios))
                     .retrieve()
                     .bodyToMono(ListaDeHechosInputDTO.class)
@@ -278,7 +269,7 @@ public class Fuente {
 
     public Set<Hecho> pedirHechosMetamapaActualizados(String fecha, INormalizador normalizador){
         if(tipo == TipoDeFuente.PROXY){
-            return webClient.get()
+            return this.getWebClient().get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/hechos/actualizados")
                             .queryParam("fecha",fecha)

@@ -18,22 +18,6 @@ public class RecursosFrontController {
         return recursosService.getCategorias();
     }
 
-    /*
-    @GetMapping("/provincias")
-    public ProvinciasDTO pedirProvincias() {
-        return recursosService.getProvincias();
-    }
-
-    @GetMapping("/municipios")
-    public MunicipiosDTO pedirMunicipios() {
-        return recursosService.getMunicipios();
-    }
-
-    @GetMapping("/ciudades")
-    public CiudadesDTO pedirCiudades() {
-        return recursosService.getCiudades();
-    }
-    */
     @GetMapping("/fuentes")
     public ListaFuentesDTO pedirFuentes() {
         return recursosService.getFuentes();

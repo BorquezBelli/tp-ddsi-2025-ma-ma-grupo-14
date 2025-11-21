@@ -21,7 +21,7 @@ public class Provincia {
     public static Provincia of(String nombre, String clave) {
         return Provincia.builder()
                 .nombre(nombre)
-                .nombre(clave)
+                .clave(clave)
                 .build();
     }
     public Boolean esLaMismaProvinciaQue(String otraClave) {

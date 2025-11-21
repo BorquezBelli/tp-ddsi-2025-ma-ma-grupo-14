@@ -21,7 +21,7 @@ public class Municipio {
     public static Municipio of(String nombre, String clave) {
         return Municipio.builder()
                 .nombre(nombre)
-                .nombre(clave)
+                .clave(clave)
                 .build();
     }
     public Boolean esElMismoMunicipioQue(String otraClave) {
