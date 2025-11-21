@@ -2,11 +2,9 @@ package dds.ar.utn.estatica.models.entities.lector;
 
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
-
 public class FactoryLector {
     public static ILector crearLector(MultipartFile archivo) {
-        ILector lector = null;
+        ILector lector;
         String nombreArchivo = archivo.getOriginalFilename();
         if (nombreArchivo != null) {
             String extension = nombreArchivo.substring(nombreArchivo.lastIndexOf('.'));

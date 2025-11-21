@@ -39,9 +39,6 @@ public class Hecho {
     @Enumerated(EnumType.STRING)
     private TipoContenidoMultimedia tipoContenidoMultimedia;
 
-    @Column(name = "ruta_archivo")
-    private String path;
-
     public double getLatitud(){return ubicacion.getLatitud();}
     public double getLongitud(){
         return ubicacion.getLongitud();
