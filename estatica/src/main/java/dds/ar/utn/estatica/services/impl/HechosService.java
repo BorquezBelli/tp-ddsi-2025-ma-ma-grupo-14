@@ -4,16 +4,14 @@ import dds.ar.utn.estatica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.estatica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.estatica.models.entities.Hecho;
 import dds.ar.utn.estatica.models.entities.Ubicacion;
+import dds.ar.utn.estatica.models.entities.fuente.EstrategiaDeLecturaCSV;
+import dds.ar.utn.estatica.models.entities.fuente.Fuente;
 import dds.ar.utn.estatica.models.repositories.IHechosRepository;
 import dds.ar.utn.estatica.services.IHechosService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.DefaultResourceLoader;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
@@ -41,7 +39,8 @@ public class HechosService implements IHechosService {
     @Override
     public Integer cargarArchivoCSV(MultipartFile archivo) {
         Integer cuenta = 0;
-        String extension = archivo.getOriginalFilename().substring(archivo.getOriginalFilename().lastIndexOf('.'));
+        String nombreArchivo =  archivo.getOriginalFilename();
+        String extension = nombreArchivo.substring(archivo.getOriginalFilename().lastIndexOf('.'));
         try (Scanner scanner = new Scanner(archivo.getInputStream())) {
             scanner.nextLine();
             while (scanner.hasNextLine()) {
@@ -50,14 +49,15 @@ public class HechosService implements IHechosService {
             }
         } catch (IOException e) { e.printStackTrace(); }
         if (cuenta >= 10000 && extension.equalsIgnoreCase(".csv")) {
-            try {
-                ResourceLoader resourceLoader = new DefaultResourceLoader();
-                Resource classPathResource = resourceLoader.getResource("static.csvs");
-                File file = classPathResource.getFile();
-                String rutaCsvs = file.toPath().toString();
-                archivo.transferTo(new File(rutaCsvs));
-                return 0;
-            } catch (IOException e) { e.printStackTrace(); }
+            Fuente fuente = new Fuente();
+            fuente.setNombre(nombreArchivo.substring(0, nombreArchivo.lastIndexOf('.')));
+            fuente.setArchivo(archivo);
+            fuente.cambiarEstrategia(new EstrategiaDeLecturaCSV());
+            List<Hecho> leidos = fuente.leerArchivo();
+            for (Hecho h : leidos) {
+                hechosRepository.save(h);
+            }
+            return 0;
         }
         return 1;
     }
@@ -95,10 +95,8 @@ public class HechosService implements IHechosService {
                 .categoria(hecho.getCategoria())
                 .latitud(hecho.getLatitud())
                 .longitud(hecho.getLongitud())
-                .fecha(hecho.getFecha().toString())
-                .id(hecho.getId())
-                .tipoContenidoMultimedia(hecho.getTipoContenidoMultimedia().toString())
-                .path(hecho.getPath())
+                .fechaAcontecimiento(hecho.getFecha().toString())
+                .id(String.valueOf(hecho.getId()))
                 .build();
     }
 }
