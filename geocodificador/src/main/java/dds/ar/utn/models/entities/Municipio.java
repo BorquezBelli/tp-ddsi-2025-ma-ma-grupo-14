@@ -1,7 +1,9 @@
 package dds.ar.utn.models.entities;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -11,13 +13,14 @@ import java.util.List;
 @Table(name = "municipios")
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Municipio extends Persistente{
+
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "provincia_id", nullable = false)
+    @JoinColumn(name = "provincia_id", referencedColumnName = "id", nullable = false)
     private Provincia provincia;
 
-    @OneToMany(mappedBy = "provincia", cascade = CascadeType.ALL, orphanRemoval = false)
-    private List<Localidad> localidades = new ArrayList<>();
 
 }
 

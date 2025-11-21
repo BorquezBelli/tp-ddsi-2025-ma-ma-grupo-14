@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface IProvinciaRepository extends JpaRepository<Provincia, Long> {
-    Optional<Provincia> findByGeorefId(String georefId);
+
 }
