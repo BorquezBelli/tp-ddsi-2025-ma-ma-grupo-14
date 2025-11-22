@@ -17,11 +17,23 @@ public class MostrarSolicitudOutputDTO {
     private String estado;
 
     public static MostrarSolicitudOutputDTO of(SolicitudDeEliminacion solicitud) {
+
+        if(solicitud.getFuenteProxy() != null){
+            return builder()
+                    .idDeHecho(solicitud.getIdDeHecho())
+                    .idFuenteProxy(solicitud.getFuenteProxy().getId())
+                    .idDeSolicitud(solicitud.getId())
+                    .estado(solicitud.getEstado().toString())
+                    .build();
+        }
+
         return builder()
                 .idDeHecho(solicitud.getIdDeHecho())
-                .idFuenteProxy(solicitud.getFuenteProxy().getId())
+                .idFuenteProxy(null)
                 .idDeSolicitud(solicitud.getId())
                 .estado(solicitud.getEstado().toString())
                 .build();
+
+
     }
 }
