@@ -157,29 +157,24 @@ public class Fuente {
 
 
     public List<Coleccion> pedirColeccionesMetamapaVacias(){
-        if(tipo == TipoDeFuente.PROXY){
+        if (tipo == TipoDeFuente.PROXY) {
             return this.getWebClient().get()
-                    .uri("/coleccionesVacias")
+                    .uri("/colecciones/coleccionesVacias")
                     .retrieve()
-                    .bodyToMono(ListaDeColeccionesMetamapaVaciasInputDTOExt.class)
-                    .map(
-                            coleccionMetamapaVaciaInputDTOExt->{
-                        return coleccionMetamapaVaciaInputDTOExt.getColeccionesMetamapa().stream().map(
-                               coleccionMetamapa->{
-                                   Coleccion coleccion = Coleccion.of(
-                                           coleccionMetamapa.getTitulo(),
-                                           coleccionMetamapa.getDescripcion()
-                                   );
-                                   coleccion.setId(coleccionMetamapa.getId());
-                                   coleccion.setFuenteProxyDeOrigen(this);
-                                   return coleccion;
-                               }
-                        ).toList();
-                        }
-                    )
-                    .block();
+                    .bodyToFlux(ColeccionMetamapaInputDTOExt.class)  // ← directo al elemento!
+                    .map(coleccionMetamapa -> {
+                        Coleccion coleccion = Coleccion.of(
+                                coleccionMetamapa.getTitulo(),
+                                coleccionMetamapa.getDescripcion()
+                        );
+                        coleccion.setId(coleccionMetamapa.getHandle());
+                        coleccion.setFuenteProxyDeOrigen(this);
+                        return coleccion;
+                    })
+                    .collectList()           // ← convierte Flux → List
+                    .block();                // ← bloqueante (está bien en este contexto)
         }
-        return new ArrayList<>();// ESTA VACIA
+        return new ArrayList<>();
     }
 
     public List<Coleccion> informarColeccionesMetamapa(INormalizador normalizador, String fecha){
@@ -200,7 +195,7 @@ public class Fuente {
                                                     coleccionMetamapa.getTitulo(),
                                                     coleccionMetamapa.getDescripcion()
                                             );
-                                            coleccion.setId(coleccionMetamapa.getId());
+                                            coleccion.setId(coleccionMetamapa.getHandle());
                                             coleccion.setEliminada(Boolean.FALSE);
 
                                             coleccion.setHechos(

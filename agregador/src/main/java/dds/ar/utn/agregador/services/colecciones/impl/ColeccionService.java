@@ -69,7 +69,6 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     @Autowired
     private ICiudadRepository ciudadRepository;
 
-
     @Autowired
     private IServicioEstadisticas servicioEstadisticas;
 
@@ -142,6 +141,8 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
 
         coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
+        coleccion.setEliminada(Boolean.FALSE);
+
 
         coleccionRepository.save(coleccion);
 

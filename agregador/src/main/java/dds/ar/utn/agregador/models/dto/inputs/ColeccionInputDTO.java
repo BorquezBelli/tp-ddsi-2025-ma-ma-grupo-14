@@ -23,5 +23,5 @@ public class ColeccionInputDTO {
     private String fechaCargaMaxima; // para el criterio
     private String tipoDeOrigen; // para el criterio
     private List<Long> fuentes; //fuentes de las que se puede pedir hechos
-    private List<String> consensos; //consensos aceptados
+    private List<String> consensos; //consensos a tener en cuenta al navegar
 }
