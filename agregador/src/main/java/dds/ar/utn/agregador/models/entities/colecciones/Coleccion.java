@@ -167,7 +167,7 @@ public class Coleccion {
 
     public void agregarHechoSiCumpleCriterios(Hecho hecho){
         if(criteriosDePertenencia != null){
-            if(criteriosDePertenencia.stream().allMatch(hecho::cumple))
+            if(hecho.cumpleCriterios(this.criteriosDePertenencia))
                 hechos.add(hecho);
         }else{
                 hechos.add(hecho);

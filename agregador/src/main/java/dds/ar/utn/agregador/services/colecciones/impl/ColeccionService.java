@@ -24,11 +24,10 @@ import dds.ar.utn.agregador.models.exceptions.ColeccionNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.FuenteNoExisteException;
 import dds.ar.utn.agregador.models.exceptions.ModoDeNavegacionNoEspecificadoException;
 import dds.ar.utn.agregador.models.exceptions.TipoDeOrigenInvalidoException;
-import dds.ar.utn.agregador.models.repositories.IColeccionRepository;
+import dds.ar.utn.agregador.models.repositories.*;
+
 import java.time.LocalDateTime;
 
-import dds.ar.utn.agregador.models.repositories.IFuenteRepository;
-import dds.ar.utn.agregador.models.repositories.IHechoRepository;
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForColeccionScheduler;
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForEstadisticasController;
@@ -59,7 +58,23 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     private INormalizador normalizador;
 
     @Autowired
+    private ICategoriaRepository categoriaRepository;
+
+    @Autowired
+    private IProvinciaRepository provinciaRepository;
+
+    @Autowired
+    private IMunicipioRepository municipioRepository;
+
+    @Autowired
+    private ICiudadRepository ciudadRepository;
+
+
+    @Autowired
     private IServicioEstadisticas servicioEstadisticas;
+
+    @Autowired
+    private ICriterioRepository criterioRepository;
 
     @Override
     public List<MostrarColeccionOutputDTO> findAll() {
@@ -99,22 +114,32 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         List<Criterio> criteriosDePertenencia = this.obtenerCriterios(criteriosInputDTO);
 
+        criterioRepository.saveAll(criteriosDePertenencia);
+
         final Coleccion coleccion = Coleccion.of(
                 coleccionInputDTO.getTitulo(),
                 coleccionInputDTO.getDescripcion()
         );
 
-        coleccion.agregarCriterios(criteriosDePertenencia);
+        if (criteriosDePertenencia != null && !criteriosDePertenencia.isEmpty()) {
+            coleccion.agregarCriterios(criteriosDePertenencia);
+        }
 
-        coleccionInputDTO.getFuentes().forEach(id->{
-            coleccion.agregarFuente(fuenteRepository.findFuenteById(id));
-        });
+        if(coleccionInputDTO.getFuentes() != null && !coleccionInputDTO.getFuentes().isEmpty()) {
+            coleccionInputDTO.getFuentes().forEach(id->{
+                coleccion.agregarFuente(fuenteRepository.findFuenteById(id));
+            });
+        }
 
-        coleccionInputDTO.getConsensos().forEach(consenso->{
-            coleccion.agregarConsenso(Consenso.valueOf(consenso));
-        });
+        if(coleccionInputDTO.getConsensos() != null && !coleccionInputDTO.getConsensos().isEmpty()) {
+            coleccionInputDTO.getConsensos().forEach(consensoStr->{
+                Consenso consenso = Consenso.valueOf(consensoStr);
+                coleccion.agregarConsenso(consenso);
+            });
+        }
 
         coleccion.calcularHechos(hechoRepository.findByEliminado(Boolean.FALSE)); //debemos calcular todos los hechos
+
 
         coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
 
@@ -278,32 +303,55 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         String fechaReporteHasta = criteriosInputDTO.getFechaReporteHasta();
         String tipoDeOrigen = criteriosInputDTO.getTipoDeOrigen();
 
-        if(nombreCategoria!=null){
-            Categoria categoria = Categoria.of(normalizador.normalizar(nombreCategoria), nombreCategoria);
-            criterios.add(CriterioFactory.crearCriterioCategoria(categoria));
+        if (nombreCategoria != null) {
+            String claveNormalizada = normalizador.normalizar(nombreCategoria);
+            Categoria categoria = Categoria.of(claveNormalizada, nombreCategoria);
+
+            Categoria categoriaPersistida = this.categoriaRepository.findByClave(claveNormalizada)
+                    .orElseGet(() -> categoriaRepository.save(categoria));
+
+
+            criterios.add(CriterioFactory.crearCriterioCategoria(categoriaPersistida));
         }
 
-        if(nombreCiudad!=null){
-            Ciudad ciudad = Ciudad.of(nombreCiudad, normalizador.normalizar(nombreCiudad));
-            criterios.add(CriterioFactory.crearCriterioCiudad(ciudad));
+        if (nombreCiudad != null) {
+            String clave = normalizador.normalizar(nombreCiudad);
+            Ciudad ciudad = Ciudad.of(nombreCiudad, clave);
+
+            Ciudad ciudadPersistida = ciudadRepository.findByClave(clave)
+                    .orElseGet(() -> ciudadRepository.save(ciudad));
+
+            criterios.add(CriterioFactory.crearCriterioCiudad(ciudadPersistida));
         }
-        if(nombreMunicipio!=null){
-            Municipio municipio = Municipio.of(nombreMunicipio, normalizador.normalizar(nombreMunicipio));
-            criterios.add(CriterioFactory.crearCriterioMunicipio(municipio));
+
+        if (nombreMunicipio != null) {
+            String clave = normalizador.normalizar(nombreMunicipio);
+            Municipio municipio = Municipio.of(nombreMunicipio, clave);
+
+            Municipio municipioPersistido = municipioRepository.findByClave(clave)
+                    .orElseGet(() -> municipioRepository.save(municipio));
+
+            criterios.add(CriterioFactory.crearCriterioMunicipio(municipioPersistido));
         }
-        if(nombreProvincia!=null){
-            Provincia provincia = Provincia.of(nombreProvincia, normalizador.normalizar(nombreProvincia));
-            criterios.add(CriterioFactory.crearCriterioProvincia(provincia));
+
+        if (nombreProvincia != null) {
+            String clave = normalizador.normalizar(nombreProvincia);
+            Provincia provincia = Provincia.of(nombreProvincia, clave);
+
+            Provincia provinciaPersistida = provinciaRepository.findByClave(clave)
+                    .orElseGet(() -> provinciaRepository.save(provincia));
+
+            criterios.add(CriterioFactory.crearCriterioProvincia(provinciaPersistida));
         }
 
         if(fechaAcontecimientoDesde!=null)
-            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoDesde(LocalDateTime.parse(fechaAcontecimientoDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
+            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoDesde(normalizador.normalizarFecha(fechaAcontecimientoDesde)));
         if(fechaAcontecimientoHasta!=null)
-            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoHasta(LocalDateTime.parse(fechaAcontecimientoHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
+            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoHasta(normalizador.normalizarFecha(fechaAcontecimientoHasta)));
         if(fechaReporteDesde!=null)
-            criterios.add(CriterioFactory.crearCriterioFechaReporteDesde(LocalDateTime.parse(fechaReporteDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
+            criterios.add(CriterioFactory.crearCriterioFechaReporteDesde(normalizador.normalizarFecha(fechaReporteDesde)));
         if(fechaReporteHasta!=null)
-            criterios.add(CriterioFactory.crearCriterioFechaReporteHasta(LocalDateTime.parse(fechaReporteHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
+            criterios.add(CriterioFactory.crearCriterioFechaReporteHasta(normalizador.normalizarFecha(fechaReporteHasta)));
 
         if(tipoDeOrigen!=null){
             TipoDeOrigen origen;

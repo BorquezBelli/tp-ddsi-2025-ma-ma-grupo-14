@@ -13,15 +13,15 @@ public class ColeccionInputDTO {
     private String idDeColeccion;
     private String titulo;
     private String descripcion;
-    private String categoria;
-    private String provincia;
-    private String municipio;
-    private String ciudad;
-    private String fechaAcontecimientoMinima;
-    private String fechaAcontecimientoMaxima;
-    private String fechaCargaMinima;
-    private String fechaCargaMaxima;
-    private String tipoDeOrigen;
-    private List<Long> fuentes;
-    private List<String> consensos;
+    private String categoria; //para el criterio
+    private String provincia; // para el criterio
+    private String municipio; // para el criteiro
+    private String ciudad; // para el criterio
+    private String fechaAcontecimientoMinima; // para el criterio
+    private String fechaAcontecimientoMaxima; // para el criterio
+    private String fechaCargaMinima; // para el criterio
+    private String fechaCargaMaxima; // para el criterio
+    private String tipoDeOrigen; // para el criterio
+    private List<Long> fuentes; //fuentes de las que se puede pedir hechos
+    private List<String> consensos; //consensos aceptados
 }

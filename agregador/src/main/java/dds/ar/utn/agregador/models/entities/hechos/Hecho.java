@@ -120,7 +120,8 @@ public class Hecho {
 
 
     public Boolean cumple(Criterio criterio) {
-        return criterio.esCumplidoPor(this);
+        Boolean respuesta = criterio.esCumplidoPor(this);
+        return respuesta;
     }
 
     public Boolean cumpleConsensos(Set<Consenso> consensosNecesarios){
@@ -129,5 +130,9 @@ public class Hecho {
         return consensos.containsAll(consensosNecesarios);
     }
 
+    public Boolean cumpleCriterios(List<Criterio> criterios) {
+        Boolean respuesta = criterios.stream().allMatch(this::cumple);
+        return respuesta;
+    }
 
 }

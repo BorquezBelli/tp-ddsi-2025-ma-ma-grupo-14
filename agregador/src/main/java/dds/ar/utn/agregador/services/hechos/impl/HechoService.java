@@ -72,26 +72,26 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     private final ProcesoDeConsenso procesoDeConsenso;
 
     public HechoService(
-                        @Value("${fuenteEstatica.url}") String fuenteEstaticaUrl,
-                        @Value("${fuenteDinamica.url}") String fuenteDinamicaUrl,
-                        @Value("${fuenteProxy.url}") String fuenteProxyUrl,
-                        IHechoRepository hechoRepository,
-                        IFuenteRepository fuenteRepository,
-                        INormalizador normalizador
-                        ) {
+            @Value("${fuenteEstatica.url}") String fuenteEstaticaUrl,
+            @Value("${fuenteDinamica.url}") String fuenteDinamicaUrl,
+            @Value("${fuenteProxy.url}") String fuenteProxyUrl,
+            IHechoRepository hechoRepository,
+            IFuenteRepository fuenteRepository,
+            INormalizador normalizador
+    ) {
         this.hechoRepository = hechoRepository;
         this.fuenteRepository = fuenteRepository;
         this.normalizador = normalizador;
 
         procesoDeConsenso = new ProcesoDeConsenso();
 
-        Fuente fuenteEstatica = Fuente.of(fuenteEstaticaUrl,TipoDeFuente.ESTATICA);
+        Fuente fuenteEstatica = Fuente.of(fuenteEstaticaUrl, TipoDeFuente.ESTATICA);
         fuenteRepository.save(fuenteEstatica);
 
-        Fuente fuenteDinamica = Fuente.of(fuenteDinamicaUrl,TipoDeFuente.DINAMICA);
+        Fuente fuenteDinamica = Fuente.of(fuenteDinamicaUrl, TipoDeFuente.DINAMICA);
         fuenteRepository.save(fuenteDinamica);
 
-        Fuente fuenteProxy = Fuente.of(fuenteProxyUrl,TipoDeFuente.PROXY);
+        Fuente fuenteProxy = Fuente.of(fuenteProxyUrl, TipoDeFuente.PROXY);
         fuenteRepository.save(fuenteProxy);
 
     }
@@ -111,57 +111,57 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     @Override
     public Void actualizarRepositorio() {
 
-        List <Fuente> fuentes = fuenteRepository.findAll();
+        List<Fuente> fuentes = fuenteRepository.findAll();
         //Pedir los hechos actualizables a las fuentes, por cada uno hacer un save
 
         fuentes.forEach(fuente -> {
-            Set<Hecho> hechos =  fuente.pedirHechosActualizables(normalizador);
+            Set<Hecho> hechos = fuente.pedirHechosActualizables(normalizador);
 
             hechos.forEach(hecho -> {
                 Hecho hechoOriginal = hechoRepository.findHechoById(hecho.getId());
-                if(hechoOriginal!=null){
+                if (hechoOriginal != null) {
                     //EL HECHO YA EXISTE, COPIO SU INFORMACION
                     hecho.setEliminado(hechoOriginal.getEliminado());
                     hecho.setEtiquetas(hechoOriginal.getEtiquetas());
                     hecho.setConsensos(hechoOriginal.getConsensos());
                     hecho.setUltimaFechaActualizacion(LocalDateTime.now());
-                }else{
+                } else {
                     hecho.setEliminado(Boolean.FALSE);
                     hecho.setEtiquetas(new HashSet<>());
                     hecho.setConsensos(new HashSet<>());
                     hecho.setUltimaFechaActualizacion(LocalDateTime.now());
                 }
 
-                if(hecho.getCategoria() != null){
+                if (hecho.getCategoria() != null) {
                     Optional<Categoria> categoria = categoriaRepository.findByClave(hecho.getCategoria().getClave());
-                    if(categoria.isEmpty()){
+                    if (categoria.isEmpty()) {
                         categoriaRepository.save(hecho.getCategoria());
                     }
                 }
 
-                if(hecho.getProvincia() != null){
+                if (hecho.getProvincia() != null) {
                     Optional<Provincia> provincia = provinciaRepository.findByClave(hecho.getProvincia().getClave());
-                    if(provincia.isEmpty()){
+                    if (provincia.isEmpty()) {
                         provinciaRepository.save(hecho.getProvincia());
                     }
                 }
 
-                if(hecho.getMunicipio() != null){
+                if (hecho.getMunicipio() != null) {
                     Optional<Municipio> municipio = municipioRepository.findByClave(hecho.getMunicipio().getClave());
-                    if(municipio.isEmpty()){
+                    if (municipio.isEmpty()) {
                         municipioRepository.save(hecho.getMunicipio());
                     }
                 }
-                if(hecho.getCiudad() != null){
+                if (hecho.getCiudad() != null) {
                     Optional<Ciudad> ciudad = ciudadRepository.findByClave(hecho.getCiudad().getClave());
-                    if(ciudad.isEmpty()){
+                    if (ciudad.isEmpty()) {
                         ciudadRepository.save(hecho.getCiudad());
                     }
                 }
 
-                try{
+                try {
                     hechoRepository.save(hecho);
-                }catch(Exception e){
+                } catch (Exception e) {
                     throw new HechoInvalidoException(e.getMessage());
                 }
 
@@ -173,20 +173,20 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     }
 
     @Override
-    public HechoOutputDTO buscarHechoDTOPorId(String id,Long idFuenteProxy) {
+    public HechoOutputDTO buscarHechoDTOPorId(String id, Long idFuenteProxy) {
 
         Hecho hecho = null;
-        if(idFuenteProxy != null){
+        if (idFuenteProxy != null) {
             Fuente fuente = fuenteRepository.findFuenteById(idFuenteProxy);
-            if(fuente == null)
+            if (fuente == null)
                 throw new FuenteNoExisteException(String.format("No existe la fuente de id %d ", idFuenteProxy));
-            hecho = fuente.pedirHechoMetamapa(id,normalizador);
-            if(hecho == null)
-                throw new HechoInvalidoException(String.format("No existe el hecho de id %s en la fuente %d ",id,idFuenteProxy));
-        }else{
+            hecho = fuente.pedirHechoMetamapa(id, normalizador);
+            if (hecho == null)
+                throw new HechoInvalidoException(String.format("No existe el hecho de id %s en la fuente %d ", id, idFuenteProxy));
+        } else {
             hecho = hechoRepository.findHechoById(id);
-            if(hecho == null)
-                throw new HechoInvalidoException(String.format("No existe el hecho de id %s",id));
+            if (hecho == null)
+                throw new HechoInvalidoException(String.format("No existe el hecho de id %s", id));
         }
         return HechoOutputDTO.of(hecho);
 
@@ -195,7 +195,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
 
     @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosActuales(CriteriosInputDTO criteriosInputDTO, List<String> consensosNecesariosInput ) {
+    public List<HechoOutputDTO> buscarTodosLosHechosActuales(CriteriosInputDTO criteriosInputDTO, List<String> consensosNecesariosInput) {
 
         Set<Criterio> criterios = new HashSet<>(this.obtenerCriterios(criteriosInputDTO));
 
@@ -223,7 +223,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         Set<Hecho> hechosExternos = fuentesProxy.stream()
                 .filter(Objects::nonNull) // Filtra fuentes nulas
                 .flatMap(fuente -> {
-                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(normalizador,consensosNecesarios, criterios); // Llamar una sola vez
+                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(normalizador, consensosNecesarios, criterios); // Llamar una sola vez
                     return hechos != null ? hechos.stream() : Stream.empty();
                 })
                 .collect(Collectors.toSet());
@@ -242,7 +242,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         Set<Hecho> hechos = hechoRepository.findByEliminado(Boolean.FALSE);
 
-        hechos = hechos.stream().filter(hecho -> Duration.between(hecho.getUltimaFechaActualizacion(),LocalDateTime.now()).toHours()<1).collect(Collectors.toSet());
+        hechos = hechos.stream().filter(hecho -> Duration.between(hecho.getUltimaFechaActualizacion(), LocalDateTime.now()).toHours() < 1).collect(Collectors.toSet());
         //chequea si para cada hecho se debe aplicar el algoritmo de consenso
 
         hechos.forEach(hecho -> {
@@ -267,7 +267,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         Set<Hecho> hechosExternos = fuentesProxy.stream()
                 .filter(Objects::nonNull) // Filtra fuentes nulas
                 .flatMap(fuente -> {
-                    Set<Hecho> hechos = fuente.pedirHechosMetamapaActualizados(fechaLimiteActualizacion,normalizador); // Llamar una sola vez
+                    Set<Hecho> hechos = fuente.pedirHechosMetamapaActualizados(fechaLimiteActualizacion, normalizador); // Llamar una sola vez
                     return hechos != null ? hechos.stream() : Stream.empty();
                 })
                 .collect(Collectors.toSet());
@@ -285,7 +285,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     public CriteriosInputDTO obtenerCriteriosInputDTO(String categoria, String ciudad, String municipio, String provincia, String tipoDeOrigen, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta) {
         CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO();
 
-        if(categoria!=null)
+        if (categoria != null)
             criteriosInputDTO.setCategoria(categoria);
 
         if (ciudad != null)
@@ -310,7 +310,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     }
 
 
-    private List<Criterio> obtenerCriterios(CriteriosInputDTO criteriosInputDTO){
+    private List<Criterio> obtenerCriterios(CriteriosInputDTO criteriosInputDTO) {
 
         List<Criterio> criterios = new ArrayList<Criterio>();
 
@@ -324,34 +324,58 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         String fechaReporteHasta = criteriosInputDTO.getFechaReporteHasta();
         String tipoDeOrigen = criteriosInputDTO.getTipoDeOrigen();
 
-        if(nombreCategoria!=null){
-            Categoria categoria = Categoria.of(normalizador.normalizar(nombreCategoria), nombreCategoria);
-            criterios.add(CriterioFactory.crearCriterioCategoria(categoria));
+        if (nombreCategoria != null) {
+            String claveNormalizada = normalizador.normalizar(nombreCategoria);
+            Categoria categoria = Categoria.of(claveNormalizada, nombreCategoria);
+
+            Categoria categoriaPersistida = this.categoriaRepository.findByClave(claveNormalizada)
+                    .orElseGet(() -> {
+                        return this.categoriaRepository.save(categoria);
+                    });
+
+            criterios.add(CriterioFactory.crearCriterioCategoria(categoriaPersistida));
         }
 
-        if(nombreCiudad!=null){
-            Ciudad ciudad = Ciudad.of(nombreCiudad, normalizador.normalizar(nombreCiudad));
-            criterios.add(CriterioFactory.crearCriterioCiudad(ciudad));
-        }
-        if(nombreMunicipio!=null){
-            Municipio municipio = Municipio.of(nombreMunicipio, normalizador.normalizar(nombreMunicipio));
-            criterios.add(CriterioFactory.crearCriterioMunicipio(municipio));
-        }
-        if(nombreProvincia!=null){
-            Provincia provincia = Provincia.of(nombreProvincia, normalizador.normalizar(nombreProvincia));
-            criterios.add(CriterioFactory.crearCriterioProvincia(provincia));
+        if (nombreCiudad != null) {
+            String clave = normalizador.normalizar(nombreCiudad);
+            Ciudad ciudad = Ciudad.of(nombreCiudad, clave);
+
+            Ciudad ciudadPersistida = ciudadRepository.findByClave(clave)
+                    .orElseGet(() -> ciudadRepository.save(ciudad));
+
+            criterios.add(CriterioFactory.crearCriterioCiudad(ciudadPersistida));
         }
 
-        if(fechaAcontecimientoDesde!=null)
-            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoDesde(LocalDateTime.parse(fechaAcontecimientoDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
-        if(fechaAcontecimientoHasta!=null)
-            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoHasta(LocalDateTime.parse(fechaAcontecimientoHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
-        if(fechaReporteDesde!=null)
-            criterios.add(CriterioFactory.crearCriterioFechaReporteDesde(LocalDateTime.parse(fechaReporteDesde, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
-        if(fechaReporteHasta!=null)
-            criterios.add(CriterioFactory.crearCriterioFechaReporteHasta(LocalDateTime.parse(fechaReporteHasta, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"))));
+        if (nombreMunicipio != null) {
+            String clave = normalizador.normalizar(nombreMunicipio);
+            Municipio municipio = Municipio.of(nombreMunicipio, clave);
 
-        if(tipoDeOrigen!=null){
+            Municipio municipioPersistido = municipioRepository.findByClave(clave)
+                    .orElseGet(() -> municipioRepository.save(municipio));
+
+            criterios.add(CriterioFactory.crearCriterioMunicipio(municipioPersistido));
+        }
+
+        if (nombreProvincia != null) {
+            String clave = normalizador.normalizar(nombreProvincia);
+            Provincia provincia = Provincia.of(nombreProvincia, clave);
+
+            Provincia provinciaPersistida = provinciaRepository.findByClave(clave)
+                    .orElseGet(() -> provinciaRepository.save(provincia));
+
+            criterios.add(CriterioFactory.crearCriterioProvincia(provinciaPersistida));
+        }
+
+        if (fechaAcontecimientoDesde != null)
+            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoDesde(normalizador.normalizarFecha(fechaAcontecimientoDesde)));
+        if (fechaAcontecimientoHasta != null)
+            criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoHasta(normalizador.normalizarFecha(fechaAcontecimientoHasta)));
+        if (fechaReporteDesde != null)
+            criterios.add(CriterioFactory.crearCriterioFechaReporteDesde(normalizador.normalizarFecha(fechaReporteDesde)));
+        if (fechaReporteHasta != null)
+            criterios.add(CriterioFactory.crearCriterioFechaReporteHasta(normalizador.normalizarFecha(fechaReporteHasta)));
+
+        if (tipoDeOrigen != null) {
             TipoDeOrigen origen;
             try {
                 origen = TipoDeOrigen.valueOf(tipoDeOrigen.toUpperCase());
@@ -363,4 +387,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         return criterios;
     }
+
+
+
 }
