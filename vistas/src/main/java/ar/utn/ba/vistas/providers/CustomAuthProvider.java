@@ -79,6 +79,16 @@ public class CustomAuthProvider implements AuthenticationProvider {
             log.info("Cargando roles del usuario en sesión");
             request.getSession().setAttribute("roles", roles);
 
+            // Guardar userId si existe en el token
+            Number uid = claims.get("userId", Number.class);
+            if (uid != null) {
+                Long userId = uid.longValue();
+                request.getSession().setAttribute("userId", userId);
+                log.info("userId={} guardado en sesión", userId);
+            } else {
+                log.warn("Token sin userId en claims");
+            }
+
             List<GrantedAuthority> authorities = new ArrayList<>();
 
             roles.forEach(rol -> {

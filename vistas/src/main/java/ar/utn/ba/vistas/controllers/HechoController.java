@@ -10,9 +10,11 @@ import ar.utn.ba.vistas.services.ServicioDinamica;
 import ar.utn.ba.vistas.services.ServicioEstatico;
 import ar.utn.ba.vistas.services.storage.FileStorageService;
 import ar.utn.ba.vistas.services.storage.StoredMedia;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -157,8 +159,13 @@ public class HechoController {
 
     @PreAuthorize("hasRole('CONTRIBUYENTE') or isAnonymous()")
     @GetMapping("/cargar")
-    public String cargarHecho(Model model){
-        model.addAttribute("hecho", new HechoDetalladoDTO());
+    public String cargarHecho(Model model, HttpSession session, Authentication authentication){
+        HechoDetalladoDTO dto = new HechoDetalladoDTO();
+        Object uid = session != null ? session.getAttribute("userId") : null;
+        if (uid instanceof Long) {
+            dto.setIdContribuyente((Long) uid);
+        }
+        model.addAttribute("hecho", dto);
         model.addAttribute("titulo", "Cargar Hecho");
         //model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
         return "hecho/cargar_hecho";
@@ -173,8 +180,14 @@ public class HechoController {
                              @RequestParam(name = "archivos", required = false) MultipartFile[] archivos,
                              BindingResult bindingResult,
                              Model model,
-                             RedirectAttributes redirectAttributes){
+                             RedirectAttributes redirectAttributes,
+                             HttpSession session){
         try {
+            // Reforzar idContribuyente desde sesión (ignorar lo que venga del form si hay sesión)
+            Object uid = session != null ? session.getAttribute("userId") : null;
+            if (uid instanceof Long) {
+                dto.setIdContribuyente((Long) uid);
+            }
             // Geocodificación server-side
             geoRefService.punto(provincia, municipio, localidad)
                     .ifPresent(p -> {

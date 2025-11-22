@@ -17,7 +17,7 @@ public class HechoOutputExternalDTO {
     private String fechaReporte; //fecha de creacion
     private List<MultimediaDTO> contenidoMultimedia;
     private String tipoDeOrigen;
-    private String contribuyente;
+    private Long contribuyente;
     private String provincia;
     private String municipio;
     private String ciudad;

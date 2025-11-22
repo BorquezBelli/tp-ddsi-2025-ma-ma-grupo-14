@@ -49,9 +49,9 @@ public class UsuariosService {
 
         List<Rol> roles = new ArrayList<>(usuario.getRoles());
 
-        // Generar tokens
-        String accessToken = JwtUtil.generarAccessToken(username,roles); //los roles deberian estar en el token
-        String refreshToken = JwtUtil.generarRefreshToken(username,roles); //los roles deberian estar en el token
+        // Generar tokens con userId en claims
+        String accessToken = JwtUtil.generarAccessToken(username,roles, usuario.getId());
+        String refreshToken = JwtUtil.generarRefreshToken(username,roles, usuario.getId());
 
         return LogInResponse.builder()
                 .accessToken(accessToken)
@@ -101,7 +101,11 @@ public class UsuariosService {
 
         List<Rol> roles = JwtUtil.obtenerRoles(claims);//obtengo claims del refresh token para volver a generar el token
 
-        String newAccessToken = JwtUtil.generarAccessToken(username,roles);
+        // preservar el mismo userId del refresh
+        Number uid = claims.get("userId", Number.class);
+        Long userId = uid != null ? uid.longValue() : null;
+
+        String newAccessToken = JwtUtil.generarAccessToken(username,roles, userId);
 
         return new RefreshResponse(newAccessToken, refreshRequest.getRefreshToken());
     }

@@ -23,7 +23,7 @@ public class JwtUtil {
     private static final long ACCESS_TOKEN_VALIDITY = 15 * 60 * 1000; // 15 min
     private static final long REFRESH_TOKEN_VALIDITY = 7 * 24 * 60 * 60 * 1000; // 7 días
 
-    public static String generarAccessToken(String username, List<Rol> roles) {
+    public static String generarAccessToken(String username, List<Rol> roles, Long userId) {
 
         List<String> nombresDeRoles = roles.stream()
                 .map(Rol::name)
@@ -34,11 +34,12 @@ public class JwtUtil {
                 .setIssuer("usuarios")
                 .setExpiration(new Date(System.currentTimeMillis() + ACCESS_TOKEN_VALIDITY))
                 .claim("roles", nombresDeRoles)
+                .claim("userId", userId)
                 .signWith(key)
                 .compact();
     }
 
-    public static String generarRefreshToken(String username, List<Rol> roles) {
+    public static String generarRefreshToken(String username, List<Rol> roles, Long userId) {
 
         List<String> nombresDeRoles = roles.stream()
                 .map(Rol::name)
@@ -50,6 +51,7 @@ public class JwtUtil {
                 .setExpiration(new Date(System.currentTimeMillis() + REFRESH_TOKEN_VALIDITY))
                 .claim("type", "refresh") // diferenciamos refresh del access
                 .claim("roles", nombresDeRoles)
+                .claim("userId", userId)
                 .signWith(key)
                 .compact();
     }
