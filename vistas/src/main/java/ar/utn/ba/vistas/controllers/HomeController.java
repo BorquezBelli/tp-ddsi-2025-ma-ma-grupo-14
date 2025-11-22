@@ -11,7 +11,10 @@ import ar.utn.ba.vistas.services.ServicioAgregador;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -35,11 +38,22 @@ public class HomeController {
 
     @GetMapping("/home")
     public String home(Model model, Authentication authentication) {
+
         List<HechoListadoDTO> hechosDestacados = servicioAgregador.obtenerHechosDestacados();
         List<ColeccionListadaDTO> coleccionesDestacadas = servicioAgregador.obtenerColeccionesDestacadas();
 
         model.addAttribute("hechosDestacados", hechosDestacados);
         model.addAttribute("coleccionesDestacadas", coleccionesDestacadas);
+
+
+        //CREO USUARIO FAKE PARA TESTEO
+        UsernamePasswordAuthenticationToken auth =
+                new UsernamePasswordAuthenticationToken(
+                        "usuarioDev",
+                        "passwordDummy",
+                        List.of(new SimpleGrantedAuthority("ADMIN"))
+                );
+        SecurityContextHolder.getContext().setAuthentication(auth);
 
         return "landing";
     }

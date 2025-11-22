@@ -240,10 +240,10 @@ public class Fuente {
     public Hecho pedirHechoMetamapa(String id,INormalizador normalizador){
         if(tipo == TipoDeFuente.PROXY){
             return this.getWebClient().get()
-                    .uri("/hechos/{id}")
+                    .uri("/hechos/" + id)  // ← concatenación simple, nunca falla
                     .retrieve()
                     .bodyToMono(HechoInputDTOExternal.class)
-                    .map(hechoInputDTOExternal -> this.generarHecho(hechoInputDTOExternal,normalizador))
+                    .map(hechoInputDTOExternal -> this.generarHecho(hechoInputDTOExternal, normalizador))
                     .block();
         }
         return null;// ESTA VACIA

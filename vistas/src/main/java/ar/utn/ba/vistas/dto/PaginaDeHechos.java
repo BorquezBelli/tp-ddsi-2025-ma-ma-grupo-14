@@ -14,5 +14,6 @@ import java.util.List;
 @AllArgsConstructor
 public class PaginaDeHechos {
     private List<HechoListadoDTO> hechos = new ArrayList<>();
-    private int totalDePaginas;
+    private Integer pagina;
+    private Integer totalDePaginas;
 }

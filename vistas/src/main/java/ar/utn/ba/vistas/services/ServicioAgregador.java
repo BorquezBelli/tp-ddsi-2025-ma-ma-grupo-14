@@ -103,30 +103,6 @@ public class ServicioAgregador {
                 .block();
     }
 
-    public ProvinciasDTO pedirProvincias() {
-        return agregador.get()
-                .uri("/api/provincias")
-                .retrieve()
-                .bodyToMono(ProvinciasDTO.class)
-                .block();
-    }
-
-    public MunicipiosDTO pedirMunicipios() {
-        return agregador.get()
-                .uri("/api/municipios")
-                .retrieve()
-                .bodyToMono(MunicipiosDTO.class)
-                .block();
-    }
-
-    public CiudadesDTO pedirCiudades() {
-        return agregador.get()
-                .uri("/api/ciudades")
-                .retrieve()
-                .bodyToMono(CiudadesDTO.class)
-                .block();
-    }
-
     public OrigenesDTO pedirOrigenes() {
         return agregador.get()
                 .uri("/api/origenes")
