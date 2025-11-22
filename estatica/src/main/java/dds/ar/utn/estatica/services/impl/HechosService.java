@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Scanner;
 
 @Service
@@ -86,6 +87,23 @@ public class HechosService implements IHechosService {
         Hecho hecho = this.hechosRepository.findById(id).get();
             hecho.setEliminado(true);
             this.hechosRepository.save(hecho);
+    }
+
+    @Override
+    public Boolean evaluarConsenso(HechoInputDTO hechoConsenso) {
+        List<Hecho> hechos;
+        hechos = this.hechosRepository.findAll();
+        for (Hecho h : hechos) {
+            if (Objects.equals(h.getTitulo(), hechoConsenso.getTitulo()) &&
+                    Objects.equals(h.getDescripcion(), hechoConsenso.getDescripcion()) &&
+                    Objects.equals(h.getCategoria(), hechoConsenso.getCategoria()) &&
+                    h.getLatitud() == hechoConsenso.getLatitud() &&
+                    h.getLongitud() == hechoConsenso.getLongitud() &&
+                    h.getFecha().toString().equals(hechoConsenso.getFecha())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {

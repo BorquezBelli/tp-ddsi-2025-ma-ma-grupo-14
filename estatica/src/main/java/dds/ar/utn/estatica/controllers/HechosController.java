@@ -1,5 +1,6 @@
 package dds.ar.utn.estatica.controllers;
 
+import dds.ar.utn.estatica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.estatica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.estatica.services.IHechosService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -40,6 +40,11 @@ public class HechosController {
         else {
             return ResponseEntity.status(500).body("Error de lectura del archivo.");
         }
+    }
+
+    @PostMapping("/consenso")
+    public Boolean consensuarHecho(@RequestBody HechoInputDTO hechoConsenso){
+        return this.hechosService.evaluarConsenso(hechoConsenso);
     }
 
 }
