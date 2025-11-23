@@ -50,7 +50,7 @@ public class ColeccionControllerAdministrativo {
 
     @GetMapping("/{id}")
     public ColeccionOutputDTO findById(@PathVariable String id, @RequestParam(required = false) Long idFuenteProxy) {
-        return coleccionService.findById(id,idFuenteProxy); //para qué es este endpoint?
+        return coleccionService.findById(id); // hecho para mostrar datos de la coleccion al formulario
     }
 
     @PostMapping("/new")

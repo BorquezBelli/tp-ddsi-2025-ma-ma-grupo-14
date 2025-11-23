@@ -92,8 +92,9 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public ColeccionOutputDTO findById(String id, Long idFuenteProxy) {
+    public ColeccionOutputDTO findById(String id) {
         return ColeccionOutputDTO.of(coleccionRepository.findColeccionById(id));
+        // no tiene sentido ver los datos de una coleccion que sea de una fuente proxy, ya que no podemos editarla
     }
 
     @Override

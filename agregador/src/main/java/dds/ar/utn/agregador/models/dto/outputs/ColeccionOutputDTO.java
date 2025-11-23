@@ -22,7 +22,7 @@ public class ColeccionOutputDTO {
     private String categoria;
     private String provincia;
     private String municipio;
-    private String localidad;
+    private String ciudad;
     private String fechaAcontecimientoMinima;
     private String fechaAcontecimientoMaxima;
     private String fechaCargaMinima;
@@ -48,10 +48,10 @@ public class ColeccionOutputDTO {
                 .id(coleccion.getId())
                 .titulo(coleccion.getTitulo())
                 .descripcion(coleccion.getDescripcion())
-                .categoria(criterioCategoria != null ? criterioCategoria.getQueryParamName() : null)
-                .provincia(criterioProvincia != null ? criterioProvincia.getQueryParamName() : null)
-                .municipio(criterioMunicipio != null ? criterioMunicipio.getQueryParamName() : null)
-                .localidad(criterioCiudad != null ? criterioCiudad.getQueryParamName(): null)
+                .categoria(criterioCategoria != null ? criterioCategoria.getQueryParamValue() : null)
+                .provincia(criterioProvincia != null ? criterioProvincia.getQueryParamValue() : null)
+                .municipio(criterioMunicipio != null ? criterioMunicipio.getQueryParamValue() : null)
+                .ciudad(criterioCiudad != null ? criterioCiudad.getQueryParamValue(): null)
                 .fechaAcontecimientoMinima(criterioFechaAcontecimientoDesde != null ? criterioFechaAcontecimientoDesde.getQueryParamValue() : null)
                 .fechaAcontecimientoMaxima(criterioFechaAcontecimientoHasta != null ? criterioFechaAcontecimientoHasta.getQueryParamValue(): null)
                 .fechaCargaMinima(criterioFechaReporteDesde != null ? criterioFechaReporteDesde.getQueryParamValue() : null)

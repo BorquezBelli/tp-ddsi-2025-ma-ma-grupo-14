@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -20,7 +21,7 @@ public class HechoOutputDTO {
     private String categoria; //es el string normalizado
     private String ubicacion;
     private String fecha;
-    private List<String> contenidoMultimedia;
+    private List<MultimediaOutputDTO> contenidoMultimedia;
     private String provincia;
     private String municipio;
     private String ciudad;
@@ -28,6 +29,13 @@ public class HechoOutputDTO {
     private String contribuyente;
 
     public static HechoOutputDTO of(Hecho hecho){
+
+        List<MultimediaOutputDTO> multimedia = null;
+
+        if(hecho.getMultimedia()!=null){
+            multimedia = new ArrayList<>(hecho.getMultimedia().stream().map(MultimediaOutputDTO::of).toList());
+        }
+
         return HechoOutputDTO
                 .builder()
                 .titulo(hecho.getTitulo())
@@ -35,7 +43,7 @@ public class HechoOutputDTO {
                 .categoria(hecho.getCategoria().getNombre())
                 .ubicacion(String.format("(%s;%s)",hecho.getCoordenada().getLatitud().toString(),hecho.getCoordenada().getLongitud().toString()))
                 .fecha(hecho.getFechaAcontecimiento().toString())
-                .contenidoMultimedia(null) //todo agregar el contenido multimedia
+                .contenidoMultimedia(multimedia)
                 .id(hecho.getId())
                 .contribuyente(hecho.getContribuyente())
                 .provincia(hecho.getProvincia().getNombre())

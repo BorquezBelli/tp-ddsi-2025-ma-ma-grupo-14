@@ -12,7 +12,7 @@ import java.util.List;
 public interface IColeccionService {
 
     List<MostrarColeccionOutputDTO> findAll();
-    ColeccionOutputDTO findById(String id, Long idFuenteProxy);
+    ColeccionOutputDTO findById(String id);
     MostrarColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO);
     void eliminar(String id, Long idFuenteProxy);
     List<HechoOutputDTO> navegarColeccion(String id, Long idFuenteProxy , String modoDeNavegacion, CriteriosInputDTO filtros);
