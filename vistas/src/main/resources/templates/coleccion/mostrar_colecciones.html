@@ -37,7 +37,7 @@
                         </div>
 
                         <!-- Acciones para ADMIN -->
-                        <div sec:authorize="hasAuthority('ADMIN')" th:if="${coleccion.idDeProxy} == null"
+                        <div sec:authorize="hasAuthority('ADMIN')" th:if="${coleccion.idFuenteProxy} == null"
                              class="d-flex justify-content-center gap-2 mt-3">
                             <a th:href="@{/colecciones/editar/{id}(id=${coleccion.id})}" class="btn btn-warning btn-sm">
                                 <i class="fas fa-edit me-1">🖉</i>
@@ -61,7 +61,7 @@
         </div>
 
         <!-- Paginación -->
-        <ul th:if="${totalPages > 1}" class="pagination justify-content-center mt-4">
+        <ul th:if="${totalPages >= 1}" class="pagination justify-content-center mt-4">
 
             <!-- Primera -->
             <li class="page-item" th:classappend="${currentPage == 0} ? ' active'">
