@@ -143,11 +143,11 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     @Override
     public List<SolicitudEstadisticasDTO> informarSolicitudesDeEliminacion(String fechaLimiteActualizacion) {
 
-        LocalDateTime fecha = LocalDateTime.parse(fechaLimiteActualizacion, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"));
+        LocalDateTime fecha = normalizador.normalizarFecha(fechaLimiteActualizacion);
 
         List<SolicitudDeEliminacion> solicitudes = solicitudDeEliminacionRepository.findByFechaYHoraDeCreacionAfter(fecha);
 
-        return solicitudes.stream().map(SolicitudEstadisticasDTO::of).collect(Collectors.toList());
+        return solicitudes.stream().map(SolicitudEstadisticasDTO::of).toList();
     }
 
 }

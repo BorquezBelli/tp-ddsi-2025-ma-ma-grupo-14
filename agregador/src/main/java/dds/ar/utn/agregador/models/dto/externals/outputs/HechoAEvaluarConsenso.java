@@ -3,11 +3,13 @@ package dds.ar.utn.agregador.models.dto.externals.outputs;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@Data
 public class HechoAEvaluarConsenso {
     String titulo;
     String descripcion;

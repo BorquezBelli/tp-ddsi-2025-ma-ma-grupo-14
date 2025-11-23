@@ -7,10 +7,9 @@ import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForColeccionSc
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForEstadisticasController;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForEstadisticasController;
 import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionServiceForEstadisticasController;
+import jakarta.websocket.server.PathParam;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -27,18 +26,18 @@ public class EstadisticasController {
     @Autowired
     private ISolicitudDeEliminacionServiceForEstadisticasController solicitudDeEliminacionServiceForEstadisticasController;
 
-    @PostMapping("/hechos")
-    public List<HechoEstadisticasDTO> informarHechos(String fechaLimiteActualizacion){
+    @GetMapping("/hechos")
+    public List<HechoEstadisticasDTO> informarHechos(@RequestParam String fechaLimiteActualizacion){
         return hechoServiceForEstadisticasController.informarHechos(fechaLimiteActualizacion);
     }
 
-    @PostMapping("/solicitudesDeEliminacion")
-    public List<SolicitudEstadisticasDTO> informarSolicitudes(String fechaLimiteActualizacion ){
+    @GetMapping("/solicitudesDeEliminacion")
+    public List<SolicitudEstadisticasDTO> informarSolicitudes(@RequestParam String fechaLimiteActualizacion ){
         return solicitudDeEliminacionServiceForEstadisticasController.informarSolicitudesDeEliminacion(fechaLimiteActualizacion);
     }
 
-    @PostMapping("/colecciones")
-    public List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteCambioDeContenido){
+    @GetMapping("/colecciones")
+    public List<ColeccionEstadisticasDTO> informarColecciones(@RequestParam String fechaLimiteCambioDeContenido){
         return coleccionServiceForEstadisticasController.informarColecciones(fechaLimiteCambioDeContenido);
     }
 }
