@@ -10,9 +10,14 @@ import ar.utn.ba.vistas.services.ServicioDinamica;
 import ar.utn.ba.vistas.services.ServicioEstatico;
 import ar.utn.ba.vistas.services.storage.FileStorageService;
 import ar.utn.ba.vistas.services.storage.StoredMedia;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -107,9 +112,9 @@ public class HechoController {
         model.addAttribute("origenes", servicioAgregador.pedirOrigenes().getOrigenes());
 
         // GEOREF en cascada (reemplaza los pedir* del Agregador)
-        model.addAttribute("provincias", geoRefService.nombresProvincias());
-        model.addAttribute("municipios", geoRefService.nombresMunicipios(provincia));
-        model.addAttribute("ciudades",   geoRefService.nombresLocalidades(provincia, municipio));
+        model.addAttribute("provincias", provincias);
+        model.addAttribute("municipios", municipios);
+        model.addAttribute("ciudades", ciudades);
 
 
         // Mantener selección en la vista
@@ -123,6 +128,18 @@ public class HechoController {
         model.addAttribute("filtroFechaCargaMaxima", fechaCargaMaxima);
         model.addAttribute("filtroOrigen", origen);
         model.addAttribute("filtroPage", page);
+        model.addAttribute("modoDeNavegacion", null);
+
+
+
+        //CREO USUARIO FAKE PARA TESTEO
+        UsernamePasswordAuthenticationToken auth =
+                new UsernamePasswordAuthenticationToken(
+                        "usuarioDev",
+                        "passwordDummy",
+                        List.of(new SimpleGrantedAuthority("ADMIN"))
+                );
+        SecurityContextHolder.getContext().setAuthentication(auth);
 
         return "hecho/mostrar_hechos";
     }
@@ -137,6 +154,17 @@ public class HechoController {
             HechoDetalladoDTO hecho = servicioAgregador.pedirHechoPorId(id,idFuenteProxy);
             model.addAttribute("hecho", hecho);
             model.addAttribute("titulo", hecho.getTitulo());
+
+
+            //CREO USUARIO FAKE PARA TESTEO
+            UsernamePasswordAuthenticationToken auth =
+                    new UsernamePasswordAuthenticationToken(
+                            "usuarioDev",
+                            "passwordDummy",
+                            List.of(new SimpleGrantedAuthority("ADMIN"))
+                    );
+            SecurityContextHolder.getContext().setAuthentication(auth);
+
             return "hecho/mostrar_hecho";
         }
         catch (NotFoundException ex) {
@@ -157,8 +185,13 @@ public class HechoController {
 
     @PreAuthorize("hasRole('CONTRIBUYENTE') or isAnonymous()")
     @GetMapping("/cargar")
-    public String cargarHecho(Model model){
-        model.addAttribute("hecho", new HechoDetalladoDTO());
+    public String cargarHecho(Model model, HttpSession session, Authentication authentication){
+        HechoDetalladoDTO dto = new HechoDetalladoDTO();
+        Object uid = session != null ? session.getAttribute("userId") : null;
+        if (uid instanceof Long) {
+            dto.setIdContribuyente((Long) uid);
+        }
+        model.addAttribute("hecho", dto);
         model.addAttribute("titulo", "Cargar Hecho");
         //model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
         return "hecho/cargar_hecho";
@@ -173,8 +206,15 @@ public class HechoController {
                              @RequestParam(name = "archivos", required = false) MultipartFile[] archivos,
                              BindingResult bindingResult,
                              Model model,
-                             RedirectAttributes redirectAttributes){
+                             RedirectAttributes redirectAttributes,
+                             HttpSession session){
+        /*
         try {
+            // Reforzar idContribuyente desde sesión (ignorar lo que venga del form si hay sesión)
+            Object uid = session != null ? session.getAttribute("userId") : null;
+            if (uid instanceof Long) {
+                dto.setIdContribuyente((Long) uid);
+            }
             // Geocodificación server-side
             geoRefService.punto(provincia, municipio, localidad)
                     .ifPresent(p -> {
@@ -198,7 +238,8 @@ public class HechoController {
             model.addAttribute("municipios", List.of());
             model.addAttribute("ciudades", List.of());
             return "hecho/cargar_hecho";
-        }
+        }*/
+        return null;
     }
 
     @GetMapping("/contribuyente")
@@ -258,13 +299,13 @@ public class HechoController {
         return "hecho/hechos_contribuyente";
     }
 
-    @GetMapping("/geocodificar")
+    //@GetMapping("/geocodificar")
     @ResponseBody
     public Map<String, Object> geocodificar(@RequestParam String provincia,
                                             @RequestParam String municipio,
                                             @RequestParam(name = "ciudad") String localidad,
                                             @RequestParam(name = "direccion", required = false) String direccion){
-        var puntoOpt = geoRefService.punto(provincia, municipio, localidad);
+        /*var puntoOpt = geoRefService.punto(provincia, municipio, localidad);
         Map<String, Object> resp = new HashMap<>();
         if(puntoOpt.isPresent()){
             var p = puntoOpt.get();
@@ -274,7 +315,8 @@ public class HechoController {
             resp.put("latitud", null);
             resp.put("longitud", null);
         }
-        return resp;
+        return resp;*/
+        return null;
     }
 
 

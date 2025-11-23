@@ -87,6 +87,10 @@ public class HechoService implements IHechoService {
         //Si la persona es anonima lleva estado EN_REVISION y si esta registrada se aprueba directamente?
         hecho.setEstado(EstadoHecho.EN_REVISION);
 
+        //El id del contribuyente ya me llega verificado
+        hecho.setContribuyenteId((dto.getIdContribuyente()));
+
+        /*
         if (dto.getIdContribuyente() != null) {
             Contribuyente c = contribuyenteRepository.findById(dto.getIdContribuyente())
                     .orElseThrow(() -> new IllegalArgumentException("Contribuyente con ID: " + dto.getIdContribuyente() + " no encontrado"));
@@ -95,6 +99,7 @@ public class HechoService implements IHechoService {
             // anónimo: no hay contribuyente asociado
             hecho.setContribuyente(null);
         }
+        */
 
         //Seteo de atributos persistentes
         hecho.setActivo(true);
@@ -133,11 +138,11 @@ public class HechoService implements IHechoService {
             throw new IllegalArgumentException("Contribuyente ANONIMO no puede editar un hecho");
         }
 
-        if (hecho.getContribuyente() == null) {
+        if (hecho.getContribuyenteId() == null) {
             throw new IllegalArgumentException("Un hecho anónimo no puede ser editado");
         }
 
-        if (!hecho.getContribuyente().getId().equals(dto.getIdContribuyente())) {
+        if (!hecho.getContribuyenteId().equals(dto.getIdContribuyente())) {
             throw new IllegalArgumentException("Son distintos contribuyentes");
         }
 
@@ -183,7 +188,7 @@ public class HechoService implements IHechoService {
         dto.setFechaCreacion(hecho.getFechaCreacion());
         dto.setFechaUltimoCambio(hecho.getFechaModificacion());
         dto.setEstado(hecho.getEstado());
-        dto.setIdContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getId() : null);
+        dto.setIdContribuyente(hecho.getContribuyenteId() != null ? hecho.getContribuyenteId() : null);
         if(hecho.getContenidoMultimedia() != null) {
             dto.setContenidoMultimedia(
                     hecho.getContenidoMultimedia().stream()
@@ -235,7 +240,7 @@ public class HechoService implements IHechoService {
         }
 
         dto.setTipoDeOrigen("CONTRIBUYENTE");
-        dto.setContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getNombre() : null);
+        dto.setContribuyente(hecho.getContribuyenteId() != null ? hecho.getContribuyenteId() : null);
 
         return dto;
     }

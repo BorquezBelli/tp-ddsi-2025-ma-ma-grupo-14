@@ -14,6 +14,6 @@ public class HechoReducidoMapaDTO {
     private String id;
     private String titulo;
     private String descripcion;
-    private double latitud;
-    private double longitud;
+    private Double latitud;
+    private Double longitud;
 }

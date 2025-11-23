@@ -44,7 +44,10 @@ public class Hecho extends Persistente{
     @Column(name = "modificado", nullable = false)
     private Boolean modificado;
 
+    @Column(name = "contribuyenteId")
+    private Long contribuyenteId;
+/*
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contribuyente_id", nullable = true)
-    private Contribuyente contribuyente;
+    private Contribuyente contribuyente;*/
 }
