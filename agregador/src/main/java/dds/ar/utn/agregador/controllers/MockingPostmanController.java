@@ -3,6 +3,7 @@ package dds.ar.utn.agregador.controllers;
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForColeccionScheduler;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForConsensoScheduler;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForHechoScheduler;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,18 +23,21 @@ public class MockingPostmanController {
     }
 
     @PostMapping("/actualizar_colecciones")
-    public void actualizarColecciones() {
+    public ResponseEntity<Void> actualizarColecciones() {
         coleccionForSchedulerService.actualizarColecciones();
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/actualizar_consensos")
-    public Void  actualizarConsensos() {
-        return hechoServiceForConsensoScheduler.actualizarConsensos();
+    public ResponseEntity<Void>  actualizarConsensos() {
+        hechoServiceForConsensoScheduler.actualizarConsensos();
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/actualizar_hechos")
-    public Void actualizarRepositorioDeHechos() {
-        return hechoService.actualizarRepositorio();
+    public ResponseEntity<Void> actualizarRepositorioDeHechos() {
+        hechoService.actualizarRepositorio();
+        return ResponseEntity.ok().build();
     }
 
 

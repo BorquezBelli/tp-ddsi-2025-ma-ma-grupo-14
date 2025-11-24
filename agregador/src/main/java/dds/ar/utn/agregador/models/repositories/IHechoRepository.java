@@ -12,6 +12,6 @@ public interface IHechoRepository extends JpaRepository<Hecho, String> {
 
     Hecho findHechoById(String id);
 
-    Set<Hecho> findByUltimaFechaActualizacionAfter(LocalDateTime fechaActualizacion);
+    Set<Hecho> findHechoByUltimaFechaActualizacionAfter(LocalDateTime param);
 
 }

@@ -29,15 +29,12 @@ import dds.ar.utn.agregador.services.hechos.IHechoServiceForConsensoScheduler;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForEstadisticasController;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForHechoScheduler;
 import dds.ar.utn.agregador.utils.INormalizador;
-import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -248,7 +245,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         Set<Hecho> hechos = hechoRepository.findByEliminado(Boolean.FALSE);
 
-        hechos = hechos.stream().filter(hecho -> Duration.between(hecho.getUltimaFechaActualizacion(), LocalDateTime.now()).toHours() < 1).collect(Collectors.toSet());
+        hechos = hechos.stream().filter(hecho -> Duration.between(hecho.getUltimaFechaActualizacion(), LocalDateTime.now()).toDays() < 1).collect(Collectors.toSet());
         //chequea si para cada hecho se debe aplicar el algoritmo de consenso
 
         hechos.forEach(hecho -> {
@@ -264,9 +261,9 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     @Override
     public List<HechoEstadisticasDTO> informarHechos(String fechaLimiteActualizacion) {
 
-        LocalDateTime fecha = LocalDateTime.parse(fechaLimiteActualizacion, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"));
+        LocalDateTime fecha = normalizador.normalizarFecha(fechaLimiteActualizacion);
 
-        Set<Hecho> hechosInternos = hechoRepository.findByUltimaFechaActualizacionAfter(fecha);
+        Set<Hecho> hechosInternos = hechoRepository.findHechoByUltimaFechaActualizacionAfter(fecha);
 
         List<Fuente> fuentesProxy = fuenteRepository.findByTipo(TipoDeFuente.PROXY);
 
@@ -280,7 +277,6 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         Set<Hecho> todosLosHechos = new HashSet<>(hechosInternos); // Copia el primer set
         todosLosHechos.addAll(hechosExternos); // Agrega todos los elementos del segundo set
-
 
         return todosLosHechos.stream().map(HechoEstadisticasDTO::of).toList();
 

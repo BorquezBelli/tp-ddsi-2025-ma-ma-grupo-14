@@ -143,7 +143,7 @@ public class Fuente {
         hecho.setMunicipio(municipio);
         hecho.setCiudad(ciudad);
         hecho.setFuente(this);
-
+        hecho.setEliminado(false);
         //LOS METADATOS NO SE MANEJAN ACA
         //LOS MANEJA EL SERVICE, YA QUE SON RESPONSABILIDAD DE ÉL
         //ESTOS SON
@@ -267,13 +267,12 @@ public class Fuente {
             return this.getWebClient().get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/hechos/actualizados")
-                            .queryParam("fecha",fecha)
-                            .build()
-                    )
+                            .queryParam("fecha", fecha)
+                            .build())
                     .retrieve()
-                    .bodyToMono(ListaDeHechosInputDTO.class)
-                    .map(ListaDeHechosInputDTO::getHechos)
-                    .map(listHDTOExt -> listHDTOExt.stream().map(hInDTOExt-> this.generarHecho(hInDTOExt,normalizador)).collect(Collectors.toSet()))
+                    .bodyToFlux(HechoInputDTOExternal.class)  // directo al elemento!
+                    .map(hechoDto -> this.generarHecho(hechoDto, normalizador))
+                    .collect(Collectors.toSet())
                     .block();
         }
         return null;// ESTA VACIA

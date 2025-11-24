@@ -8,7 +8,7 @@ public class CriterioMayoriaSimple implements ICriterioConsenso {
     @Override
     public void aplicarCriterio(int cantidadFuentesQueContienenAlHecho, int cantidadFuentesTotales, Hecho hecho){
         double mitadDeFuentes= cantidadFuentesTotales / 2.0;
-        if(cantidadFuentesTotales >= mitadDeFuentes){
+        if(cantidadFuentesQueContienenAlHecho >= mitadDeFuentes){
             hecho.agregarConsenso(Consenso.MAYORIASIMPLE);
         }
     };
