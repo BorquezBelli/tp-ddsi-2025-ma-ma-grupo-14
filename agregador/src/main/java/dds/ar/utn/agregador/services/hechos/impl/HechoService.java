@@ -199,14 +199,9 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         Set<Criterio> criterios = new HashSet<>(this.obtenerCriterios(criteriosInputDTO));
 
-        Set<Consenso> consensosNecesarios = consensosNecesariosInput.stream().map(consenso -> {
-            Consenso c = Consenso.valueOf(consenso);
-            if (c != Consenso.MAYORIASIMPLE && c != Consenso.ABSOLUTA && c != Consenso.MULTIPLESMENCIONES)
-                throw new SolicitudInvalidaException("Los consensos pasados no son válidos");
-            return c;
-        }).collect(Collectors.toSet());
+        Set <Consenso> consensosNecesarios = this.obtenerConsensos(consensosNecesariosInput);
 
-        //BUSCAR TODOS LOS HECHOS DEL REPO Y PEDIR A TODAS LAS FUENTES PROXY LOS HECHOS METAMAPA
+        //BUSCAR TODOS LOS HECHOS DEL REPO
         Set<Hecho> hechosInternos = hechoRepository.findByEliminado(Boolean.FALSE);
 
         List<Hecho> cumplenCriterios = hechosInternos.stream()
@@ -218,20 +213,31 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
                 .filter(hecho -> hecho.cumpleConsensos(consensosNecesarios))
                 .toList();
 
+        // PEDIR A TODAS LAS FUENTES PROXY LOS HECHOS METAMAPA
         List<Fuente> fuentesProxy = fuenteRepository.findByTipo(TipoDeFuente.PROXY);
 
-        Set<Hecho> hechosExternos = fuentesProxy.stream()
-                .filter(Objects::nonNull) // Filtra fuentes nulas
-                .flatMap(fuente -> {
-                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(normalizador, consensosNecesarios, criterios); // Llamar una sola vez
-                    return hechos != null ? hechos.stream() : Stream.empty();
-                })
-                .collect(Collectors.toSet());
+        Set<Hecho> hechosExternos = new HashSet<>();
+
+        if( criteriosInputDTO.getTipoDeOrigen() == null || TipoDeOrigen.valueOf(criteriosInputDTO.getTipoDeOrigen()).equals(TipoDeOrigen.METAMAPA)){ //FUNDAMENTAL
+            hechosExternos.addAll(
+                    fuentesProxy.stream()
+                        .filter(Objects::nonNull) // Filtra fuentes nulas
+                        .flatMap(fuente -> {
+                            Set<Hecho> hechos = fuente.pedirHechosMetamapa(normalizador, consensosNecesarios, criterios); // Llamar una sola vez
+                            return hechos != null ? hechos.stream() : Stream.empty();
+                    })
+                    .collect(Collectors.toSet())
+            );
+        }
 
         Set<Hecho> todosLosHechos = new HashSet<>(cumplenCriteriosYConsensos); // Copia el primer set
+
         todosLosHechos.addAll(hechosExternos); // Agrega todos los elementos del segundo set
 
-        return todosLosHechos.stream().map(HechoOutputDTO::of).collect(Collectors.toList());
+        return todosLosHechos.stream()
+                .sorted(Comparator.comparing(Hecho::getFechaReporte).reversed()) // ordeno por fecha de reporte para que sea más deterministico
+                .map(HechoOutputDTO::of)
+                .toList();
 
     }
 
@@ -388,6 +394,22 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         return criterios;
     }
 
+    private Set<Consenso> obtenerConsensos(List<String> consensosNecesariosInput){
+
+        Set<Consenso> consensos = new HashSet<>();
+
+
+        if(consensosNecesariosInput!=null && !consensosNecesariosInput.isEmpty()){
+            consensos.addAll(consensosNecesariosInput.stream().map(consenso -> {
+                Consenso c = Consenso.valueOf(consenso);
+                if (c != Consenso.MAYORIASIMPLE && c != Consenso.ABSOLUTA && c != Consenso.MULTIPLESMENCIONES)
+                    throw new SolicitudInvalidaException("Los consensos pasados no son válidos");
+                return c;
+            }).collect(Collectors.toSet()));
+        }
+
+        return consensos;
+    }
 
 
 }

@@ -250,16 +250,16 @@ public class Fuente {
     }
 
     public Set<Hecho> pedirHechosMetamapa(INormalizador normalizador,Set<Consenso> consensosNecesarios,Set<Criterio> criterios){
-        if(tipo == TipoDeFuente.PROXY){
+        if (tipo == TipoDeFuente.PROXY) {
             return this.getWebClient().get()
-                    .uri(this.construirUriHechosMetamapa(consensosNecesarios,criterios))
+                    .uri(this.construirUriHechosMetamapa(consensosNecesarios, criterios))
                     .retrieve()
-                    .bodyToMono(ListaDeHechosInputDTO.class)
-                    .map(ListaDeHechosInputDTO::getHechos)
-                    .map(listHDTOExt -> listHDTOExt.stream().map(hInDTOExt-> this.generarHecho(hInDTOExt,normalizador)).collect(Collectors.toSet()))
+                    .bodyToFlux(HechoInputDTOExternal.class)  // directo al elemento!
+                    .map(hInDTOExt -> this.generarHecho(hInDTOExt, normalizador))
+                    .collect(Collectors.toSet())
                     .block();
         }
-        return null;// ESTA VACIA
+        return null;
     }
 
     public Set<Hecho> pedirHechosMetamapaActualizados(String fecha, INormalizador normalizador){
@@ -295,7 +295,7 @@ public class Fuente {
 
     private String construirUriHechosMetamapa(Set<Consenso> consensosNecesarios, Set<Criterio>criteriosFiltro) {
 
-        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("/hechos/metamapa");
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("/hechos/activos");
 
         for (Criterio criterio : criteriosFiltro) {
             builder.queryParam(criterio.getQueryParamName(),criterio.getQueryParamValue());
@@ -305,7 +305,11 @@ public class Fuente {
             builder.queryParam("consenso",consenso.toString());
         }
 
-        return builder.buildAndExpand().toUriString();
+        //builder.queryParam("tipoDeOrigen","METAMAPA");
+
+        String uri = builder.buildAndExpand().toUriString();
+
+        return uri;
 
     }
 
