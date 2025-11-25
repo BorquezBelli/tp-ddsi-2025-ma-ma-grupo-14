@@ -1,24 +1,22 @@
 package ar.utn.ba.vistas.controllers;
 
 import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
-import ar.utn.ba.vistas.dto.ColeccionNavegadaDTO;
-import ar.utn.ba.vistas.dto.FormularioColeccionDTO;
-import ar.utn.ba.vistas.dto.PaginaDeColeccionesDTO;
+import ar.utn.ba.vistas.dto.*;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
 import ar.utn.ba.vistas.services.GeoRefService;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
+
 
 
 @Controller
@@ -28,11 +26,13 @@ public class ColeccionController {
 
     private final ServicioAgregador servicioAgregador;
     private final GeoRefService geoRefService;
+    private final ObjectMapper mapper;
 
     @Autowired
     public ColeccionController(ServicioAgregador servicioAgregador, GeoRefService geoRefService){
         this.servicioAgregador = servicioAgregador;
         this.geoRefService = geoRefService;
+        this.mapper = new ObjectMapper();
     }
 
     @GetMapping
@@ -43,15 +43,6 @@ public class ColeccionController {
         model.addAttribute("titulo", "Colecciones");
         model.addAttribute("currentPage", paginaDeColecciones.getPagina());
         model.addAttribute("totalPages", paginaDeColecciones.getTotalPaginas());
-
-        //CREO USUARIO FAKE PARA TESTEO
-        UsernamePasswordAuthenticationToken auth =
-                new UsernamePasswordAuthenticationToken(
-                        "usuarioDev",
-                        "passwordDummy",
-                        List.of(new SimpleGrantedAuthority("ADMIN"))
-                );
-        SecurityContextHolder.getContext().setAuthentication(auth);
 
         return "coleccion/mostrar_colecciones";
     }
@@ -71,7 +62,7 @@ public class ColeccionController {
             @RequestParam(name = "fechaCargaMaxima", required = false) String fechaCargaMaxima,
             @RequestParam(name = "origen", required = false, defaultValue = "") String origen,
             @RequestParam(name = "page", required = false, defaultValue = "1") int page,
-            Model model) {
+            Model model) throws JsonProcessingException {
 
         if (page < 1)
             page = 1;
@@ -86,25 +77,9 @@ public class ColeccionController {
         filtros.setFechaCargaMinima(fechaCargaMinima != null && !fechaCargaMinima.isEmpty() ? fechaCargaMinima : null);
         filtros.setFechaCargaMaxima(fechaCargaMaxima != null && !fechaCargaMaxima.isEmpty() ? fechaCargaMaxima : null);
         filtros.setOrigen(origen.isEmpty() ? null : origen);
-        filtros.setPage(page); // Restar 1 para el servicio (índice basado en 0)
+        filtros.setPage(page-1);
 
         ColeccionNavegadaDTO coleccionNavegada = servicioAgregador.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, filtros);
-
-
-        // ---------- Combos desde GEOREF (cascada obligatoria) ----------
-        // Provincias: siempre
-        List<String> provincias = geoRefService.nombresProvincias();
-
-        // Municipios: solo si hay provincia seleccionada
-        List<String> municipios = (provincia != null && !provincia.isEmpty())
-                ? geoRefService.nombresMunicipios(provincia)
-                : List.of();
-
-        // Ciudades/Localidades: solo si hay provincia + municipio
-        List<String> ciudades = (provincia != null && !provincia.isEmpty()
-                && municipio != null && !municipio.isEmpty())
-                ? geoRefService.nombresLocalidades(provincia, municipio)
-                : List.of();
 
 
         model.addAttribute("coleccionId", id);
@@ -119,15 +94,11 @@ public class ColeccionController {
         model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
         model.addAttribute("origenes", servicioAgregador.pedirOrigenes().getOrigenes());
 
-
-        // GEOREF en cascada (reemplaza los pedir* del Agregador)
-        model.addAttribute("provincias", provincias);
-        model.addAttribute("municipios", municipios);
-        model.addAttribute("ciudades", ciudades);
-
+        model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
+        model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
+        model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
 
         // Agregar los filtros seleccionados al modelo para mantenerlos en la vista
-        model.addAttribute("filtroCategoria", categoria);
         model.addAttribute("filtroProvincia", provincia);
         model.addAttribute("filtroMunicipio", municipio);
         model.addAttribute("filtroCiudad", ciudad);
@@ -138,56 +109,37 @@ public class ColeccionController {
         model.addAttribute("filtroOrigen", origen);
         model.addAttribute("filtroPage", page);
 
-
-
-        //CREO USUARIO FAKE PARA TESTEO
-        UsernamePasswordAuthenticationToken auth =
-                new UsernamePasswordAuthenticationToken(
-                        "usuarioDev",
-                        "passwordDummy",
-                        List.of(new SimpleGrantedAuthority("ADMIN"))
-                );
-        SecurityContextHolder.getContext().setAuthentication(auth);
-
         return "coleccion/navegar_coleccion";
     }
 
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/crear")
-    public String mostrarFormularioCreacion(Model model) {
+    public String mostrarFormularioCreacion(Model model) throws JsonProcessingException {
         FormularioColeccionDTO formularioColeccion = new FormularioColeccionDTO();
         this.prepararFormulario(model, formularioColeccion);
         model.addAttribute("titulo", "Crear Nueva Coleccion");
         return "coleccion/formularioColeccion";
     }
 
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/editar/{id}")
     public String mostrarFormularioEdicion(@PathVariable String id, Model model,RedirectAttributes redirectAttributes) {
         try{
             FormularioColeccionDTO formularioColeccion = servicioAgregador.obtenerColeccion(id);
             prepararFormulario(model, formularioColeccion);
-
-            //CREO USUARIO FAKE PARA TESTEO
-            UsernamePasswordAuthenticationToken auth =
-                    new UsernamePasswordAuthenticationToken(
-                            "usuarioDev",
-                            "passwordDummy",
-                            List.of(new SimpleGrantedAuthority("ADMIN"))
-                    );
-            SecurityContextHolder.getContext().setAuthentication(auth);
-
             return "coleccion/formularioColeccion";
         } catch (NotFoundException e) {
             redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
             return "redirect:/404";
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
         }
     }
 
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/editar")
     public String procesarFormulario(@ModelAttribute FormularioColeccionDTO formularioColeccionDTO, RedirectAttributes redirectAttributes) {
-        if (formularioColeccionDTO.getIdDeColeccion() == null) {
+        if (formularioColeccionDTO.getIdDeColeccion() == null || formularioColeccionDTO.getIdDeColeccion().isBlank()) {
             try {
                 servicioAgregador.crearColeccion(formularioColeccionDTO);
                 redirectAttributes.addFlashAttribute("mensaje", "Colección creada exitosamente.");
@@ -216,7 +168,7 @@ public class ColeccionController {
         }
     }
 
-    //@PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/eliminar/{id}")
     public String eliminarColeccion(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         try {
@@ -235,22 +187,14 @@ public class ColeccionController {
         }
     }
 
-    private void prepararFormulario(Model model, FormularioColeccionDTO coleccion) {
+    private void prepararFormulario(Model model, FormularioColeccionDTO coleccion) throws JsonProcessingException {
         model.addAttribute("coleccion", coleccion);
-        model.addAttribute("categorias", servicioAgregador.pedirCategorias());
-        model.addAttribute("provincias", geoRefService.nombresProvincias());
-        model.addAttribute("municipios", geoRefService.nombresMunicipios(null));
-        model.addAttribute("ciudades", geoRefService.nombresLocalidades(null,null));
-        model.addAttribute("origenes", servicioAgregador.pedirOrigenes());
-        model.addAttribute("fuentes", servicioAgregador.pedirFuentes());
+        model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
+        model.addAttribute("origenes", servicioAgregador.pedirOrigenes().getOrigenes());
+        model.addAttribute("fuentes", servicioAgregador.pedirFuentes().getFuentes());
         model.addAttribute("consensosPosibles", List.of("MULTIPLESMENCIONES", "MAYORIASIMPLE", "ABSOLUTA"));
-        //CREO USUARIO FAKE PARA TESTEO
-        UsernamePasswordAuthenticationToken auth =
-                new UsernamePasswordAuthenticationToken(
-                        "usuarioDev",
-                        "passwordDummy",
-                        List.of(new SimpleGrantedAuthority("ADMIN"))
-                );
-        SecurityContextHolder.getContext().setAuthentication(auth);
+        model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
+        model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
+        model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
     }
 }

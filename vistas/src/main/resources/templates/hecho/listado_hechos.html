@@ -12,6 +12,7 @@
                     <!-- Definimos la URL del formulario con th:with -->
                     <div th:with="formAction=${coleccionId == null} ? '/hechos' : '/navegar/${coleccionId}'">
                         <form th:action="@{${formAction}}" method="GET">
+
                             <!-- Categoría -->
                             <div class="mb-2">
                                 <label for="categoria" class="form-label">
@@ -30,7 +31,7 @@
                                 </label>
                                 <select class="form-control" id="provincia" name="provincia">
                                     <option value="">Todas</option>
-                                    <option th:each="provincia : ${provincias}" th:value="${provincia}" th:text="${provincia}" th:selected="${filtroProvincia == provincia}"></option>
+                                    <option th:each="prov : ${provincias}" th:value="${prov.id}" th:text="${prov.nombre}" th:selected="${filtroProvincia == prov.nombre}"> </option>
                                 </select>
                             </div>
 
@@ -41,7 +42,9 @@
                                 </label>
                                 <select class="form-control" id="municipio" name="municipio" th:disabled="${#strings.isEmpty(filtroProvincia)}">
                                     <option value="">Todas</option>
-                                    <option th:each="municipio : ${municipios}" th:value="${municipio}" th:text="${municipio}" th:selected="${filtroMunicipio == municipio}"></option>
+                                    <option th:each="mun : ${municipios}" th:value="${mun.id}" th:text="${mun.nombre}" th:selected="${filtroMunicipio == mun.nombre}">
+                                    </option>
+
                                 </select>
                             </div>
 
@@ -52,7 +55,9 @@
                                 </label>
                                 <select class="form-control" id="ciudad" name="ciudad" th:disabled="${#strings.isEmpty(filtroMunicipio)}">
                                     <option value="">Todas</option>
-                                    <option th:each="ciudad : ${ciudades}" th:value="${ciudad}" th:text="${ciudad}" th:selected="${filtroCiudad == ciudad}"></option>
+                                    <option th:each="ciu : ${ciudades}" th:value="${ciu.id}" th:text="${ciu.nombre}" th:selected="${filtroCiudad == ciu.nombre}">
+                                    </option>
+
                                 </select>
                             </div>
 
@@ -143,7 +148,7 @@
                 <!-- Cajita de cada hecho -->
                 <div class="col" th:each="hecho : ${hechos}">
                     <!-- Enlace envolviendo la card -->
-                    <a th:href="@{'/hechos/' + ${hecho.id} + (hecho.idFuenteProxy != null ? '?idFuenteProxy=' + ${hecho.idFuenteProxy} : '')}" class="text-decoration-none text-dark">
+                    <a th:href="@{/hechos/{id}(id=${hecho.id}, idFuenteProxy=${hecho.idFuenteProxy})}" class="text-decoration-none text-dark">
                         <div class="card mb-3 hover-shadow" style="max-width: 560px; max-height: 700px; cursor: pointer;">
                             <div class="card-title rounded-1">
                                 <h5 class="tituloHecho pt-1 ps-2" th:text="${hecho.titulo}"></h5>
@@ -226,88 +231,120 @@
 
     </div>
 
-    <!-- === JS: Cascada GEOREF (Provincia -> Municipio -> Ciudad) === -->
+
+    <script type="application/json" id="json-provincias" th:utext="${provinciasJson}"></script>
+
+    <script type="application/json" id="json-municipios" th:utext="${municipiosJson}"></script>
+
+    <script type="application/json" id="json-ciudades" th:utext="${ciudadesJson}"></script>
+
+
     <script>
         document.addEventListener("DOMContentLoaded", () => {
+
             const selProvincia = document.getElementById("provincia");
             const selMunicipio = document.getElementById("municipio");
             const selCiudad    = document.getElementById("ciudad");
+            const form         = document.getElementById("form-filtros");
 
-            const reset = (el, placeholder) => { el.innerHTML = `<option value="">${placeholder}</option>`; };
+            const provincias = JSON.parse(document.getElementById("json-provincias").textContent);
+            const municipios = JSON.parse(document.getElementById("json-municipios").textContent);
+            const ciudades   = JSON.parse(document.getElementById("json-ciudades").textContent);
 
-            // Estado inicial (por si la vista se renderiza sin provincia/municipio)
+            const reset = (el, placeholder) => {
+                el.innerHTML = `<option value="">${placeholder}</option>`;
+            };
+
             const init = () => {
-                if (!selProvincia.value) {
-                    reset(selMunicipio, "Todas");
-                    reset(selCiudad, "Todas");
-                    selMunicipio.disabled = true;
-                    selCiudad.disabled = true;
-                } else {
+
+                if (selProvincia.value) {
+                    cargarMunicipios(selProvincia.value);
                     selMunicipio.disabled = false;
-                    if (!selMunicipio.value) {
-                        reset(selCiudad, "Todas");
-                        selCiudad.disabled = true;
-                    } else {
-                        selCiudad.disabled = false;
-                    }
+                } else {
+                    selMunicipio.disabled = true;
+                    selCiudad.disabled    = true;
+                    return;
+                }
+
+                if (selMunicipio.value) {
+                    cargarCiudades(selMunicipio.value);
+                    selCiudad.disabled = false;
+                } else {
+                    selCiudad.disabled = true;
                 }
             };
-            init();
 
-            selProvincia?.addEventListener("change", async () => {
-                const provincia = selProvincia.value;
-                reset(selMunicipio, "Todas");
-                reset(selCiudad, "Todas");
+            const cargarMunicipios = (idProvincia) => {
+                reset(selMunicipio, "Todos");
+                reset(selCiudad, "Todos");
                 selCiudad.disabled = true;
 
-                if (!provincia) {
+                municipios
+                    .filter(m => m.idProvincia == idProvincia)
+                    .forEach(m => {
+                        const opt = document.createElement("option");
+                        opt.value = m.id;
+                        opt.textContent = m.nombre;
+                        selMunicipio.appendChild(opt);
+                    });
+            };
+
+            const cargarCiudades = (idMunicipio) => {
+                reset(selCiudad, "Todas");
+
+                ciudades
+                    .filter(c => c.idMunicipio == idMunicipio)
+                    .forEach(c => {
+                        const opt = document.createElement("option");
+                        opt.value = c.id;
+                        opt.textContent = c.nombre;
+                        selCiudad.appendChild(opt);
+                    });
+            };
+
+            selProvincia.addEventListener("change", () => {
+                const idProvincia = selProvincia.value;
+
+                if (!idProvincia) {
+                    reset(selMunicipio, "Todos");
+                    reset(selCiudad, "Todos");
                     selMunicipio.disabled = true;
+                    selCiudad.disabled    = true;
                     return;
                 }
 
-                selMunicipio.disabled = true;
-                try {
-                    const r = await fetch(`/georef/municipios?provincia=${encodeURIComponent(provincia)}`);
-                    if (!r.ok) throw new Error("Error HTTP " + r.status);
-                    const data = await r.json(); // List<String>
-                    data.forEach(m => {
-                        const opt = document.createElement("option");
-                        opt.value = m; opt.textContent = m;
-                        selMunicipio.appendChild(opt);
-                    });
-                } catch (e) {
-                    console.error("Error cargando municipios:", e);
-                } finally {
-                    selMunicipio.disabled = false;
-                }
+                cargarMunicipios(idProvincia);
+                selMunicipio.disabled = false;
             });
 
-            selMunicipio?.addEventListener("change", async () => {
-                const provincia = selProvincia.value;
-                const municipio = selMunicipio.value;
-                reset(selCiudad, "Todas");
+            selMunicipio.addEventListener("change", () => {
+                const idMunicipio = selMunicipio.value;
 
-                if (!municipio) {
+                if (!idMunicipio) {
+                    reset(selCiudad, "Todas");
                     selCiudad.disabled = true;
                     return;
                 }
 
-                selCiudad.disabled = true;
-                try {
-                    const r = await fetch(`/georef/ciudades?provincia=${encodeURIComponent(provincia)}&municipio=${encodeURIComponent(municipio)}`);
-                    if (!r.ok) throw new Error("Error HTTP " + r.status);
-                    const data = await r.json(); // List<String>
-                    data.forEach(c => {
-                        const opt = document.createElement("option");
-                        opt.value = c; opt.textContent = c;
-                        selCiudad.appendChild(opt);
-                    });
-                } catch (e) {
-                    console.error("Error cargando ciudades:", e);
-                } finally {
-                    selCiudad.disabled = false;
-                }
+                cargarCiudades(idMunicipio);
+                selCiudad.disabled = false;
             });
+
+            form.addEventListener("submit", () => {
+
+                const idProv = selProvincia.value;
+                const idMun  = selMunicipio.value;
+                const idCiu  = selCiudad.value;
+
+                const provinciaNombre = provincias.find(p => p.id == idProv)?.nombre || "";
+                const municipioNombre = municipios.find(m => m.id == idMun)?.nombre || "";
+                const ciudadNombre    = ciudades.find(c => c.id == idCiu)?.nombre || "";
+
+                if (provinciaNombre) selProvincia.value = provinciaNombre;
+                if (municipioNombre) selMunicipio.value = municipioNombre;
+                if (ciudadNombre)    selCiudad.value    = ciudadNombre;
+            });
+            init();
         });
     </script>
 </div>

@@ -21,6 +21,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
@@ -36,6 +37,14 @@ public class HomeController {
     @Autowired
     private AuthenticationService externalAuthService;
 
+
+
+    @GetMapping("/debug-auth")
+    @ResponseBody
+    public Object debugAuth() {
+        return SecurityContextHolder.getContext().getAuthentication();
+    }
+
     @GetMapping("/home")
     public String home(Model model, Authentication authentication) {
 
@@ -44,16 +53,6 @@ public class HomeController {
 
         model.addAttribute("hechosDestacados", hechosDestacados);
         model.addAttribute("coleccionesDestacadas", coleccionesDestacadas);
-
-
-        //CREO USUARIO FAKE PARA TESTEO
-        UsernamePasswordAuthenticationToken auth =
-                new UsernamePasswordAuthenticationToken(
-                        "usuarioDev",
-                        "passwordDummy",
-                        List.of(new SimpleGrantedAuthority("ADMIN"))
-                );
-        SecurityContextHolder.getContext().setAuthentication(auth);
 
         return "landing";
     }

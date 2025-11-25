@@ -204,6 +204,7 @@ public class GeoRefService implements IGeoRefService {
         MunicipioDTO dto = new MunicipioDTO();
         dto.setNombre(municipio.getNombre());
         dto.setGeorefId(municipio.getId());
+        dto.setGeorefIdProvincia(municipio.getProvincia().getId());
         return dto;
     }
 
@@ -211,6 +212,7 @@ public class GeoRefService implements IGeoRefService {
         CiudadDTO dto = new CiudadDTO();
         dto.setNombre(ciudad.getNombre());
         dto.setGeorefId(ciudad.getId());
+        dto.setGeorefMunicipio(ciudad.getMunicipio().getId());
         return dto;
     }
 }

@@ -2,9 +2,29 @@
 <body class="container mt-5">
 <main th:fragment="contenido">
 
+    <style>
+        .fuente-card {
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .fuente-card:hover {
+            border-color: #666;
+            background-color: #f8f9fa;
+            transform: scale(1.02);
+        }
+        .fuente-card.seleccionada {
+            border-color: #28a745;
+            background-color: #d4edda;
+            box-shadow: 0 0 10px rgba(40, 167, 69, 0.5);
+            transform: scale(1.03);
+        }
+    </style>
+
     <div class="container mt-5">
         <h1 class="display-4 fw-bold text-center mb-5"
-            th:text="${coleccion.idDeColeccion == null} ? 'Crear una coleccion' : 'Editar coleccion: ' + ${coleccion.idDeColeccion}">
+            th:text="${coleccion.idDeColeccion == null} ? 'Crear una coleccion' : ('Editar coleccion: ' + coleccion.idDeColeccion)"
         </h1>
     </div>
 
@@ -33,52 +53,30 @@
                 <div class="col-md-4 criterio-select mb-3">
                     <label for="categoria">Categoría</label>
                     <select class="form-control" id="categoria" name="categoria">
-                        <option th:each="x : ${categorias}" th:value="${x}" th:text="${x}"
-                                th:selected="${x == coleccion.categoriaSeleccionada}"></option>
-                        <!--
-                        <option value="">Ninguno</option>
-                        <option selected>Incendio forestal</option>
-                        <option>Inundación</option>
-                        -->
+                        <option value="" th:selected="${coleccion.categoria == null or coleccion.categoria == ''}"> Ninguno </option>
+                        <option th:each="x : ${categorias}" th:value="${x}" th:text="${x}" th:selected="${x == coleccion.categoria}">
+                        </option>
                     </select>
                 </div>
 
                 <div class="col-md-4 criterio-select mb-3">
                     <label for="provincia">Provincia</label>
                     <select class="form-control" id="provincia" name="provincia">
-                        <option th:each="x : ${provincias}" th:value="${x}" th:text="${x}"
-                                th:selected="${x == coleccion.provinciaSeleccionada}"></option>
-                        <!--
-                        <option value="">Ninguno</option>
-                        <option selected>Chubut</option>
-                        <option>Buenos Aires</option>
-                        -->
+                        <option value=""></option>
                     </select>
                 </div>
 
                 <div class="col-md-4 criterio-select mb-3">
                     <label for="municipio">Municipio</label>
                     <select class="form-control" id="municipio" name="municipio">
-                        <option th:each="x : ${municipios}" th:value="${x}" th:text="${x}"
-                                th:selected="${x == coleccion.municipioSeleccionado}"></option>
-                        <!--
-                        <option value="">Ninguno</option>
-                        <option>Municipio A</option>
-                        <option selected>Municipio B</option>
-                        -->
+                        <option value=""></option>
                     </select>
                 </div>
 
                 <div class="col-md-4 criterio-select mb-3">
                     <label for="ciudad">Ciudad</label>
                     <select class="form-control" id="ciudad" name="ciudad">
-                        <option th:each="x : ${ciudades}" th:value="${x}" th:text="${x}"
-                                th:selected="${x == coleccion.ciudadSeleccionada}"></option>
-                        <!--
-                        <option value="">Ninguno</option
-                        <option selected>Bahía Blanca</option>
-                        <option>Rosario</option>
-                        -->
+                        <option value=""></option>
                     </select>
                 </div>
 
@@ -111,7 +109,7 @@
                     <select class="form-control" id="origen" name="origen">
                         <option value="">Ninguno</option>
                         <option th:each="o : ${origenes}" th:value="${o}" th:text="${o}"
-                                th:selected="${o == coleccion.origenSeleccionado}"></option>
+                                th:selected="${o == coleccion.tipoDeOrigen}"></option>
                     </select>
                 </div>
             </div>
@@ -122,12 +120,12 @@
             <div class="row">
                 <div class="col-md-4" th:each="fuente : ${fuentes}">
                     <div class="fuente-card p-3 m-2" th:data-id="${fuente.id}"
-                         th:classappend="${#lists.contains(coleccion.fuentesSeleccionadas, fuente.id)} ? 'seleccionada'">
+                         th:classappend="${#lists.contains(coleccion.fuentes, fuente.id)} ? 'seleccionada'">
                         <input type="checkbox" name="fuentes" th:value="${fuente.id}" style="display: none;"
-                               th:checked="${#lists.contains(coleccion.fuentesSeleccionadas, fuente.id)}"/>
+                               th:checked="${#lists.contains(coleccion.fuentes, fuente.id)}"/>
                         <p><strong>ID:</strong> <span th:text="${fuente.id}"></span></p>
                         <p><strong>URL:</strong> <span th:text="${fuente.url}"></span></p>
-                        <p><strong>Tipo:</strong> <span th:text="${fuente.tipo}"></span></p>
+                        <p><strong>Tipo:</strong> <span th:text="${fuente.tipoDeFuente}"></span></p>
                     </div>
                 </div>
             </div>
@@ -149,55 +147,153 @@
             <a href="/colecciones" class="btn btn-danger" onclick="return confirmarSalida()">Cancelar</a>
         </div>
     </form>
-</main>
 
-<script>
-    document.querySelectorAll('.fuente-card').forEach(card => {
-        card.addEventListener('click', () => {
-            const checkbox = card.querySelector('input[type="checkbox"]');
-            checkbox.checked = !checkbox.checked;
-            card.classList.toggle('seleccionada', checkbox.checked);
+    <script type="application/json" id="json-provincias" th:utext="${provinciasJson}"></script>
+
+    <script type="application/json" id="json-municipios" th:utext="${municipiosJson}"></script>
+
+    <script type="application/json" id="json-ciudades" th:utext="${ciudadesJson}"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+
+            const provincias = JSON.parse(document.getElementById("json-provincias").textContent);
+            const municipios = JSON.parse(document.getElementById("json-municipios").textContent);
+            const ciudades = JSON.parse(document.getElementById("json-ciudades").textContent);
+
+            const selProv = document.getElementById("provincia");
+            const selMuni = document.getElementById("municipio");
+            const selCiu = document.getElementById("ciudad");
+
+            const selectedProvincia = /*[[${coleccion.provincia}]]*/ "";
+            const selectedMunicipio = /*[[${coleccion.municipio}]]*/ "";
+            const selectedCiudad = /*[[${coleccion.ciudad}]]*/ "";
+
+            provincias.forEach(p => {
+                const opt = document.createElement("option");
+                opt.value = p.nombre;     // Se envía el nombre
+                opt.textContent = p.nombre;
+
+                if (p.nombre === selectedProvincia) {
+                    opt.selected = true;
+                }
+
+                selProv.appendChild(opt);
+            });
+
+            function cargarMunicipios() {
+                selMuni.innerHTML = '<option value="">Seleccione un municipio</option>';
+                selCiu.innerHTML = '<option value="">Seleccione una ciudad</option>';
+
+                const provSel = selProv.value;
+                if (!provSel) return;
+
+                const provObj = provincias.find(p => p.nombre === provSel);
+                if (!provObj) return;
+
+                const muniFiltrados = municipios.filter(m => m.idProvincia === provObj.id);
+
+                muniFiltrados.forEach(m => {
+                    const opt = document.createElement("option");
+                    opt.value = m.nombre;
+                    opt.textContent = m.nombre;
+
+                    if (m.nombre === selectedMunicipio) {
+                        opt.selected = true;
+                    }
+
+                    selMuni.appendChild(opt);
+                });
+            }
+
+            selProv.addEventListener("change", cargarMunicipios);
+
+            function cargarCiudades() {
+                selCiu.innerHTML = '<option value="">Seleccione una ciudad</option>';
+
+                const muniSel = selMuni.value;
+                if (!muniSel) return;
+
+                const muniObj = municipios.find(m => m.nombre === muniSel);
+                if (!muniObj) return;
+
+                const ciuFiltradas = ciudades.filter(c => c.idMunicipio === muniObj.id);
+
+                ciuFiltradas.forEach(c => {
+                    const opt = document.createElement("option");
+                    opt.value = c.nombre;
+                    opt.textContent = c.nombre;
+
+                    if (c.nombre === selectedCiudad) {
+                        opt.selected = true;
+                    }
+
+                    selCiu.appendChild(opt);
+                });
+            }
+
+            selMuni.addEventListener("change", cargarCiudades);
+
+            if (selectedProvincia) {
+                cargarMunicipios();
+            }
+            if (selectedMunicipio) {
+                cargarCiudades();
+            }
         });
-    });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
 
-    function validarFormulario() {
-        let valido = true;
+            document.querySelectorAll('.fuente-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const checkbox = card.querySelector('input[type="checkbox"]');
+                    checkbox.checked = !checkbox.checked;
+                    card.classList.toggle('seleccionada', checkbox.checked);
+                });
+            });
 
-        const titulo = document.getElementById('titulo').value.trim();
-        const descripcion = document.getElementById('descripcion').value.trim();
-        const fuentesSeleccionadas = document.querySelectorAll('.fuente-card input:checked');
+            window.validarFormulario = function() {
+                let valido = true;
 
-        if (titulo === "") {
-            document.getElementById('error-titulo').classList.remove('d-none');
-            valido = false;
-        } else {
-            document.getElementById('error-titulo').classList.add('d-none');
-        }
+                const titulo = document.getElementById('titulo').value.trim();
+                const descripcion = document.getElementById('descripcion').value.trim();
+                const fuentesSeleccionadas = document.querySelectorAll('.fuente-card input:checked');
 
-        if (descripcion === "") {
-            document.getElementById('error-descripcion').classList.remove('d-none');
-            valido = false;
-        } else {
-            document.getElementById('error-descripcion').classList.add('d-none');
-        }
+                if (titulo === "") {
+                    document.getElementById('error-titulo').classList.remove('d-none');
+                    valido = false;
+                } else {
+                    document.getElementById('error-titulo').classList.add('d-none');
+                }
 
-        if (fuentesSeleccionadas.length === 0) {
-            document.getElementById('error-fuentes').classList.remove('d-none');
-            valido = false;
-        } else {
-            document.getElementById('error-fuentes').classList.add('d-none');
-        }
+                if (descripcion === "") {
+                    document.getElementById('error-descripcion').classList.remove('d-none');
+                    valido = false;
+                } else {
+                    document.getElementById('error-descripcion').classList.add('d-none');
+                }
 
-        if (valido) {
-            return confirm("¿Está seguro que desea guardar los cambios?");
-        }
+                if (fuentesSeleccionadas.length === 0) {
+                    document.getElementById('error-fuentes').classList.remove('d-none');
+                    valido = false;
+                } else {
+                    document.getElementById('error-fuentes').classList.add('d-none');
+                }
 
-        return valido;
-    }
+                if (valido) {
+                    return confirm("¿Está seguro que desea guardar los cambios?");
+                }
 
-    function confirmarSalida() {
-        return confirm("¿Está seguro que desea cancelar la operación?");
-    }
-</script>
+                return false;
+            };
+
+            window.confirmarSalida = function() {
+                return confirm("¿Está seguro que desea cancelar la operación?");
+            };
+
+        });
+    </script>
+</main>
 </body>
-</html>
+</html> 
