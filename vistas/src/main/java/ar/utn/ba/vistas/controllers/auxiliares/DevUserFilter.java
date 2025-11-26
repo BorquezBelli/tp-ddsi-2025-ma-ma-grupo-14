@@ -30,6 +30,7 @@ public class DevUserFilter extends OncePerRequestFilter {
             UserDetails mockUser = User.withUsername("developer")
                     .password("password123")
                     .authorities("ADMIN")
+                    .roles("CONTRIBUYENTE")
                     .build();
 
             UsernamePasswordAuthenticationToken auth =
@@ -51,10 +52,12 @@ public class DevUserFilter extends OncePerRequestFilter {
                 session.setAttribute("refreshToken", "dev-refresh-token-123");
             }
 
+            // Asignar un id al usuario mockeado en la sesión
+            if (session.getAttribute("userId") == null) {
+                session.setAttribute("userId", 488L);
+            }
         }
 
         filterChain.doFilter(request, response);
     }
 }
-
-

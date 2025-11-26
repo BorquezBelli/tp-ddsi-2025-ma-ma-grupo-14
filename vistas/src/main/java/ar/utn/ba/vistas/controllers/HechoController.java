@@ -150,10 +150,15 @@ public class HechoController {
         return "hecho/importar_hechos";
     }
 
-    @PreAuthorize("hasAuthority('CONTRIBUYENTE') or isAnonymous()")
+    @PreAuthorize("hasRole('CONTRIBUYENTE') or isAnonymous()")
     @GetMapping("/cargar")
-    public String cargarHecho(Model model){
-        model.addAttribute("hecho", new HechoDetalladoDTO());
+    public String cargarHecho(Model model, HttpSession session, Authentication authentication){
+        HechoDetalladoDTO dto = new HechoDetalladoDTO();
+        Object uid = session != null ? session.getAttribute("userId") : null;
+        if (uid instanceof Long) {
+            dto.setIdContribuyente((Long) uid);
+        }
+        model.addAttribute("hecho", dto);
         model.addAttribute("titulo", "Cargar Hecho");
         //model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
         return "hecho/cargar_hecho";
@@ -161,22 +166,29 @@ public class HechoController {
 
     @PostMapping("/crear")
     public String crearHecho(@ModelAttribute("hecho") HechoDetalladoDTO dto,
-                             @RequestParam String provincia,
-                             @RequestParam String municipio,
-                             @RequestParam(name = "ciudad") String localidad,
+                             @RequestParam(name = "categoria", required = false, defaultValue = "") String categoria,
+                             @RequestParam(name = "provincia", required = false, defaultValue = "Buenos Aires") String provincia,
+                             @RequestParam(name = "municipio", required = false, defaultValue = "") String municipio,
+                             @RequestParam(name = "ciudad", required = false, defaultValue = "") String ciudad,
                              @RequestParam(name = "direccionExacta", required = false) String direccionExacta,
                              @RequestParam(name = "archivos", required = false) MultipartFile[] archivos,
                              BindingResult bindingResult,
                              Model model,
-                             RedirectAttributes redirectAttributes){
-        /*try {
+                             RedirectAttributes redirectAttributes,
+                             HttpSession session){
+        try {
+            // Reforzar idContribuyente desde sesión (ignorar lo que venga del form si hay sesión)
+            Object uid = session != null ? session.getAttribute("userId") : null;
+            if (uid instanceof Long) {
+                dto.setIdContribuyente((Long) uid);
+            }
             // Geocodificación server-side
-            geoRefService.punto(provincia, municipio, localidad)
+            /*geoRefService.punto(provincia, municipio, localidad)
                     .ifPresent(p -> {
                         dto.setLatitud(p.lat());
                         dto.setLongitud(p.lon());
                     });
-
+            */
             List<StoredMedia> media = java.util.Collections.emptyList();
             if (archivos != null && archivos.length > 0) {
                 media = fileStorageService.storeAll(archivos);
@@ -189,13 +201,13 @@ public class HechoController {
             model.addAttribute("titulo", "Cargar Hecho");
             // Recargar combos mínimos para reintento
             model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
-            model.addAttribute("provincias", geoRefService.nombresProvincias());
-            model.addAttribute("municipios", List.of());
-            model.addAttribute("ciudades", List.of());
+            /*model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
+            model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
+            model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));*/
             return "hecho/cargar_hecho";
-        }*/
-        return null;
+        }
     }
+
 
     @GetMapping("/contribuyente")
     public String hechosDelContribuyente(
@@ -212,7 +224,13 @@ public class HechoController {
             Model model) throws JsonProcessingException {
 
         if (page<1) page = 1;
+/*
+        var auth = SecurityContextHolder.getContext().getAuthentication();
 
+        if (auth != null && auth.isAuthenticated()) {
+            String contribuyenteId;
+        }
+*/
         // ---------- Filtros para el Agregador ----------
         FiltrosHechosAux filtros = new FiltrosHechosAux();
         filtros.setCategoria(categoria.isEmpty() ? null : categoria);
