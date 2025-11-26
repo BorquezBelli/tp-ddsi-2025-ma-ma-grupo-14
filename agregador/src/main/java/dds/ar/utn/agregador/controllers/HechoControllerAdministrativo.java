@@ -36,7 +36,7 @@ public class HechoControllerAdministrativo {
 
         CriteriosInputDTO criterios = hechoService.obtenerCriteriosInputDTO(categoria, ciudad, municipio, provincia,origen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
 
-        List<HechoOutputDTO> hechos =  hechoService.buscarTodosLosHechosActuales(criterios,null);
+        List<HechoOutputDTO> hechos =  hechoService.buscarTodosLosHechosActuales(criterios,new ArrayList<>());
 
         if( hechos != null && !hechos.isEmpty()){
             int cantidadDeHechos = hechos.size();
