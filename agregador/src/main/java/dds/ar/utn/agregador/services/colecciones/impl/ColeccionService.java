@@ -434,7 +434,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
             coleccionEstadisticasDTO.setId(coleccion.getId());
             coleccionEstadisticasDTO.setTitulo(coleccion.getTitulo());
             coleccionEstadisticasDTO.setHechos(
-                    coleccion.obtenerHechosSinCurar(null,normalizador).stream().map(HechoEstadisticasDTO::of).toList()
+                    coleccion.obtenerHechosSinCurar(new ArrayList<>(),normalizador).stream().map(HechoEstadisticasDTO::of).toList()
                     //SI ES EXTERNA DEVUELVE LOS HECHOS DE SOLO LA LISTA YA QUE NO TIENE FUENTES PROXY ASOCIADAS
                     //SI ES INTERNA, CONSULTA A FUENTES PROXY ASOCIADAS.
             );
