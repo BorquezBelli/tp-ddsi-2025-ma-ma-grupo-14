@@ -125,8 +125,13 @@ public class Hecho {
     }
 
     public Boolean cumpleConsensos(Set<Consenso> consensosNecesarios){
-        if(consensos == null || consensos.isEmpty())
+
+        if(consensosNecesarios == null || consensosNecesarios.isEmpty())
             return Boolean.TRUE;
+
+        if(consensos == null || consensos.isEmpty())
+            return Boolean.FALSE;
+
         return consensos.containsAll(consensosNecesarios);
     }
 

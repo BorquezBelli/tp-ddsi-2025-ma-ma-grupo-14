@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -24,27 +25,33 @@ public class ColeccionControllerAdministrativo {
     @GetMapping
     public PaginaColeccionesDTO mostrarColeccionesPaginadas(@RequestParam(defaultValue="1") int pagina) {
 
+
         List<MostrarColeccionOutputDTO> todas = coleccionService.findAll();
 
-        int totalColecciones = todas.size();
+        if (todas != null &&  !todas.isEmpty()) {
+            int totalColecciones = todas.size();
 
-        int totalPaginas = (int) Math.ceil((double) totalColecciones / tamanioPaginaColeccion);
+            int totalPaginas = (int) Math.ceil((double) totalColecciones / tamanioPaginaColeccion);
 
-        if(pagina<1){//si envian un nro negativo, devolvemos 1era pagina
-            pagina = 1;
+            if(pagina<1){//si envian un nro negativo, devolvemos 1era pagina
+                pagina = 1;
+            }
+
+            if(pagina>totalPaginas){//si envian un nro enorme, devolvemos ultima pagina
+                pagina = totalPaginas;
+            }
+
+            int desde = (pagina-1)*tamanioPaginaColeccion;
+
+            int hasta = Math.min(desde+tamanioPaginaColeccion, totalColecciones);
+
+            List <MostrarColeccionOutputDTO> coleccionesAEnviar= todas.subList(desde, hasta);
+
+            return PaginaColeccionesDTO.of(coleccionesAEnviar, pagina, totalPaginas);
         }
 
-        if(pagina>totalPaginas){//si envian un nro enorme, devolvemos ultima pagina
-            pagina = totalPaginas;
-        }
+        return PaginaColeccionesDTO.of(new ArrayList<>(), 0, 0);
 
-        int desde = (pagina-1)*tamanioPaginaColeccion;
-
-        int hasta = Math.min(desde+tamanioPaginaColeccion, totalColecciones);
-
-        List <MostrarColeccionOutputDTO> coleccionesAEnviar= todas.subList(desde, hasta);
-
-        return PaginaColeccionesDTO.of(coleccionesAEnviar, pagina, totalPaginas);
     }
 
 
@@ -88,25 +95,30 @@ public class ColeccionControllerAdministrativo {
 
         List<HechoOutputDTO> hechos = coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
 
-        int cantidadDeHechos = hechos.size();
+        if(hechos != null && !hechos.isEmpty()){
+            int cantidadDeHechos = hechos.size();
 
-        int totalPaginas = (int) Math.ceil((double) cantidadDeHechos / tamanioPaginaHechos);
+            int totalPaginas = (int) Math.ceil((double) cantidadDeHechos / tamanioPaginaHechos);
 
-        if(pagina<1){//si envian un nro negativo, devolvemos 1era pagina
-            pagina = 1;
+            if(pagina<1){//si envian un nro negativo, devolvemos 1era pagina
+                pagina = 1;
+            }
+
+            if(pagina>totalPaginas){//si envian un nro enorme, devolvemos ultima pagina
+                pagina = totalPaginas;
+            }
+
+            int desde = (pagina-1)*tamanioPaginaColeccion;
+
+            int hasta = Math.min(desde+tamanioPaginaColeccion, cantidadDeHechos);
+
+            List <HechoOutputDTO> hechosAEnviar= hechos.subList(desde, hasta);
+
+            return PaginaHechosDTO.of(hechosAEnviar, pagina, totalPaginas);
         }
 
-        if(pagina>totalPaginas){//si envian un nro enorme, devolvemos ultima pagina
-            pagina = totalPaginas;
-        }
+        return PaginaHechosDTO.of(new ArrayList<>(),0,0);
 
-        int desde = (pagina-1)*tamanioPaginaColeccion;
-
-        int hasta = Math.min(desde+tamanioPaginaColeccion, cantidadDeHechos);
-
-        List <HechoOutputDTO> hechosAEnviar= hechos.subList(desde, hasta);
-
-        return PaginaHechosDTO.of(hechosAEnviar, pagina, totalPaginas);
 
     }
 

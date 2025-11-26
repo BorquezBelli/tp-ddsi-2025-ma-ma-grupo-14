@@ -18,7 +18,7 @@ public class Provincia {
     private String clave;
     @Column(name="nombre",nullable = false)
     private String nombre;
-    public static Provincia of(String nombre, String clave) {
+    public static Provincia of(String clave, String nombre) {
         return Provincia.builder()
                 .nombre(nombre)
                 .clave(clave)

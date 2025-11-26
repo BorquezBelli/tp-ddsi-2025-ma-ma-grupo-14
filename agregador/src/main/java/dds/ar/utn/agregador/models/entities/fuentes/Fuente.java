@@ -178,39 +178,34 @@ public class Fuente {
     }
 
     public List<Coleccion> informarColeccionesMetamapa(INormalizador normalizador, String fecha){
-        if(tipo == TipoDeFuente.PROXY){
+        if (tipo == TipoDeFuente.PROXY) {
             return this.getWebClient().get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/colecciones/cambioDeContenido")
-                            .queryParam("fecha",fecha)
+                            .queryParam("fecha", fecha)
                             .build())
                     .retrieve()
-                    .bodyToMono(ListaDeColeccionesMetamapaInputDTOExt.class)
-                    .map(
-                            listaDeColeccionesMetamapaInputDTOExt->{
-                                return listaDeColeccionesMetamapaInputDTOExt.getColeccionesMetamapa().stream().map(
-                                        coleccionMetamapa->{
+                    .bodyToFlux(ColeccionMetamapaInputDTOExt.class)  // ← directo al elemento!
+                    .map(coleccionMetamapa -> {
+                        Coleccion coleccion = Coleccion.of(
+                                coleccionMetamapa.getTitulo(),
+                                coleccionMetamapa.getDescripcion()
+                        );
+                        coleccion.setId(coleccionMetamapa.getHandle());
+                        coleccion.setEliminada(Boolean.FALSE);
 
-                                            Coleccion coleccion = Coleccion.of(
-                                                    coleccionMetamapa.getTitulo(),
-                                                    coleccionMetamapa.getDescripcion()
-                                            );
-                                            coleccion.setId(coleccionMetamapa.getHandle());
-                                            coleccion.setEliminada(Boolean.FALSE);
-
-                                            coleccion.setHechos(
-                                                    coleccionMetamapa.getHechos().stream().map(
-                                                            hInputDTOExt-> this.generarHecho(hInputDTOExt,normalizador)
-                                                    ).collect(Collectors.toSet())
-                                            );
-                                            return coleccion;
-                                        }
-                                ).toList();
-                            }
-                    )
+                        coleccion.setHechos(
+                                coleccionMetamapa.getHechos().stream().map(
+                                        hInputDTOExt -> this.generarHecho(hInputDTOExt, normalizador)
+                                ).collect(Collectors.toSet())
+                        );
+                        return coleccion;
+                    })
+                    .collectList()  // ← convierte Flux<Coleccion> → Mono<List<Coleccion>>
                     .block();
         }
-        return new ArrayList<>();// ESTA VACIA
+
+        return new ArrayList<>();
     }
 
 
@@ -225,16 +220,17 @@ public class Fuente {
     }
 
     public List<Hecho> navegarColeccionMetamapa(String id, IModoDeNavegacion modoDeNavegacion, List<Criterio> criteriosFiltro,INormalizador normalizador) {
-        if(tipo == TipoDeFuente.PROXY){
+        if (tipo == TipoDeFuente.PROXY) {
             return this.getWebClient().get()
-                    .uri( this.construirUriColeccionMetamapa(id,modoDeNavegacion,criteriosFiltro) )
+                    .uri(this.construirUriColeccionMetamapa(id, modoDeNavegacion, criteriosFiltro))
                     .retrieve()
-                    .bodyToMono(ListaDeHechosInputDTO.class)
-                    .map(ListaDeHechosInputDTO::getHechos)
-                    .map(listHDTOExt -> listHDTOExt.stream().map(hInDTOExt-> this.generarHecho(hInDTOExt,normalizador)).toList())
+                    .bodyToFlux(HechoInputDTOExternal.class)  // directo al hecho!
+                    .map(dto -> this.generarHecho(dto, normalizador))
+                    .collectList()  // devuelve List<Hecho>
                     .block();
         }
-        return new ArrayList<>();// ESTA VACIA
+
+        return new ArrayList<>(); // o Collections.emptyList()
     }
 
     public Hecho pedirHechoMetamapa(String id,INormalizador normalizador){
@@ -266,7 +262,7 @@ public class Fuente {
         if(tipo == TipoDeFuente.PROXY){
             return this.getWebClient().get()
                     .uri(uriBuilder -> uriBuilder
-                            .path("/hechos/actualizados")
+                            .path("/hechos/cambioDeContenido")
                             .queryParam("fecha", fecha)
                             .build())
                     .retrieve()
@@ -284,11 +280,17 @@ public class Fuente {
 
         builder.queryParam("modoDeNavegacion",modoDeNavegacion.getQueryParamValue());
         // Iterar sobre los criterios y agregar los query params
-        for (Criterio criterio : criteriosFiltro) {
-            builder.queryParam(criterio.getQueryParamName(),criterio.getQueryParamValue());
+
+        if(criteriosFiltro != null){
+            for (Criterio criterio : criteriosFiltro) {
+                builder.queryParam(criterio.getQueryParamName(),criterio.getQueryParamValue());
+            }
+
         }
 
-        return builder.buildAndExpand(id).toUriString();
+        String uri = builder.buildAndExpand(id).toUriString();
+
+        return uri;
 
     }
 
@@ -296,15 +298,20 @@ public class Fuente {
 
         UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("/hechos/activos");
 
-        for (Criterio criterio : criteriosFiltro) {
-            builder.queryParam(criterio.getQueryParamName(),criterio.getQueryParamValue());
+        if(criteriosFiltro!= null && !criteriosFiltro.isEmpty()){
+            for (Criterio criterio : criteriosFiltro) {
+                builder.queryParam(criterio.getQueryParamName(),criterio.getQueryParamValue());
+            }
         }
 
-        for (Consenso consenso : consensosNecesarios) {
-            builder.queryParam("consenso",consenso.toString());
+        if(consensosNecesarios!=null && !consensosNecesarios.isEmpty()){
+            for (Consenso consenso : consensosNecesarios) {
+                builder.queryParam("consenso",consenso.toString());
+            }
         }
 
-        //builder.queryParam("tipoDeOrigen","METAMAPA");
+
+        builder.queryParam("tipoDeOrigen","METAMAPA"); // puede ser que se agregue por segunda vez
 
         String uri = builder.buildAndExpand().toUriString();
 

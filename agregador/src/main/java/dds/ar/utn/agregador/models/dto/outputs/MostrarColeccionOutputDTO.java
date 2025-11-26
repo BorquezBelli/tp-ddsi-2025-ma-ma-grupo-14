@@ -16,6 +16,7 @@ public class MostrarColeccionOutputDTO {
     private String titulo;
     private String descripcion;
     private Long idFuenteProxy;
+    private int cantidadDeHechos;
 
     public static MostrarColeccionOutputDTO of(Coleccion coleccion) {
 
@@ -23,6 +24,7 @@ public class MostrarColeccionOutputDTO {
             .id(coleccion.getId())
             .titulo(coleccion.getTitulo())
             .descripcion(coleccion.getDescripcion())
+            .cantidadDeHechos(coleccion.getHechos().size())
             .build();
 
         if(coleccion.getFuenteProxyDeOrigen() != null ){

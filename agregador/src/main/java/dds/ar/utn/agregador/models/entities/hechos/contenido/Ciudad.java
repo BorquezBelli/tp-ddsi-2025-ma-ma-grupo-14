@@ -21,7 +21,7 @@ public class Ciudad {
     @Column(name="nombre",nullable = false)
     private String nombre;
 
-    public static Ciudad of(String nombre, String clave) {
+    public static Ciudad of(String clave, String nombre) {
         return Ciudad.builder()
                 .nombre(nombre)
                 .clave(clave)

@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -35,13 +36,24 @@ public class HechoControllerInstanciasMetamapa {
 
         CriteriosInputDTO criterios = hechoService.obtenerCriteriosInputDTO(categoria, ciudad, municipio, provincia,origen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
 
-        return hechoService.buscarTodosLosHechosActuales(criterios,consensosNecesarios);
+        List<HechoOutputDTO> hechos=  hechoService.buscarTodosLosHechosActuales(criterios,consensosNecesarios);
+
+        if(hechos!=null && !hechos.isEmpty()){
+            return hechos;
+        }
+        return new ArrayList<>();
 
     }
 
     @PostMapping("/informar")
     public List<HechoEstadisticasDTO> informarHechos(String fechaLimiteActualizacion){
-        return hechoService.informarHechos(fechaLimiteActualizacion);
+
+        List<HechoEstadisticasDTO> hechos = hechoService.informarHechos(fechaLimiteActualizacion);
+
+        if(hechos!=null && !hechos.isEmpty()){
+            return hechos;
+        }
+        return new ArrayList<>();
     }
 
     @GetMapping("/{id}")

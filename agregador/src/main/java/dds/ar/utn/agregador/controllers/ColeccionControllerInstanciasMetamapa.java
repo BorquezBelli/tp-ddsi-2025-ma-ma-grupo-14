@@ -9,6 +9,7 @@ import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -37,17 +38,33 @@ public class ColeccionControllerInstanciasMetamapa {
     ) {
         CriteriosInputDTO criterios = coleccionService.obtenerCriteriosInputDTO(categoria, ciudad, municipio, provincia,tipoDeOrigen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
 
-        return coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
+        List<HechoOutputDTO> hechos = coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
+
+        if(hechos!=null && !hechos.isEmpty()){
+            return hechos;
+        }
+
+        return new ArrayList<>();
     }
 
     @GetMapping
     public List<MostrarColeccionOutputDTO> mostrarColecciones() {
-        return coleccionService.findAll();
+        List<MostrarColeccionOutputDTO> colecciones = coleccionService.findAll();
+
+        if(colecciones!=null && !colecciones.isEmpty()){
+            return colecciones;
+        }
+        return new ArrayList<>();
     }
 
     @PostMapping("/colecciones")
     public List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteCambioDeContenido){
-        return coleccionService.informarColecciones(fechaLimiteCambioDeContenido);
+        List<ColeccionEstadisticasDTO> colecciones = coleccionService.informarColecciones(fechaLimiteCambioDeContenido);
+
+        if(colecciones!=null && !colecciones.isEmpty()){
+            return colecciones;
+        }
+        return new ArrayList<>();
     }
 
 }

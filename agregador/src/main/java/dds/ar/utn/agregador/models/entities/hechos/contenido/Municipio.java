@@ -18,13 +18,10 @@ public class Municipio {
     private String clave;
     @Column(name="nombre",nullable = false)
     private String nombre;
-    public static Municipio of(String nombre, String clave) {
+    public static Municipio of(String clave, String nombre) {
         return Municipio.builder()
                 .nombre(nombre)
                 .clave(clave)
                 .build();
-    }
-    public Boolean esElMismoMunicipioQue(String otraClave) {
-        return this.clave.equals(otraClave);
     }
 }

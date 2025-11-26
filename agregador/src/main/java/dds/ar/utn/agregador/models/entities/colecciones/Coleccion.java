@@ -94,13 +94,12 @@ public class Coleccion {
 
     public List<Hecho> obtenerHechosSinCurar(List<Criterio> criteriosFiltro, INormalizador normalizador){
 
-        Set<Hecho> hechos = new HashSet<>(this.hechos);
+        Set<Hecho> hechos = new HashSet<>(this.hechos.stream().filter(hecho -> hecho.cumpleCriterios(criteriosFiltro)).toList());
         //primero obtener los hechos de la coleccion
         Set<Fuente> fuentesProxy = this.fuentes.stream().filter(f-> f.getTipo() == TipoDeFuente.PROXY).collect(Collectors.toSet());
 
         //si la coleccion es interna, puede tener fuentes proxy asociadas
         //si la coleccion es externa, no tendra fuentes
-
         if(!fuentesProxy.isEmpty()){
 
             Set<Criterio> criterios = new HashSet<>();
@@ -111,16 +110,19 @@ public class Coleccion {
             if(this.criteriosDePertenencia != null)
                 criterios.addAll(this.criteriosDePertenencia);
 
-            fuentesProxy.forEach(f->{
-                // debemos, por cada fuente proxy
+            if(criterios.stream().noneMatch(criterio -> criterio.getQueryParamName().equals("tipo_de_origen") && !criterio.getQueryParamValue().equals("METAMAPA"))){
+
+                fuentesProxy.forEach(f->{
+                    // debemos, por cada fuente proxy
                     // debemos pasar los criterios de la coleccion como query params
                     // debemos pasar los criterios filtro como query params
                     // debemos agregar consensos como query params
-                hechos.addAll(f.pedirHechosMetamapa(normalizador, null,criterios));
+                    hechos.addAll(f.pedirHechosMetamapa(normalizador, null,criterios));
 
-                //si la coleccion tiene fuentes proxy asociadas, pedir hechos
-            });
+                    //si la coleccion tiene fuentes proxy asociadas, pedir hechos
+                });
 
+            }
 
         }
 
@@ -130,7 +132,7 @@ public class Coleccion {
 
     public List<Hecho> obtenerHechosCurados(List<Criterio> criteriosFiltro, INormalizador normalizador){
 
-        Set<Hecho> hechos = new HashSet<>(this.hechos);
+        Set<Hecho> hechos = new HashSet<>(this.hechos.stream().filter(hecho -> hecho.cumpleConsensos(this.consensosNecesarios) && hecho.cumpleCriterios(criteriosFiltro)).toList());
         //primero obtener los hechos de la coleccion
         Set<Fuente> fuentesProxy = this.fuentes.stream().filter(f-> f.getTipo() == TipoDeFuente.PROXY).collect(Collectors.toSet());
 
@@ -147,16 +149,19 @@ public class Coleccion {
             if(this.criteriosDePertenencia != null)
                 criterios.addAll(this.criteriosDePertenencia);
 
-            fuentesProxy.forEach(f->{
-                // debemos, por cada fuente proxy
-                // debemos pasar los criterios de la coleccion como query params
-                // debemos pasar los criterios filtro como query params
-                // debemos agregar consensos como query params
-                hechos.addAll(f.pedirHechosMetamapa(normalizador, this.consensosNecesarios,criterios));
+            if(criterios.stream().noneMatch(criterio -> criterio.getQueryParamName().equals("tipo_de_origen") && !criterio.getQueryParamValue().equals("METAMAPA"))){
 
-                //si la coleccion tiene fuentes proxy asociadas, pedir hechos
-            });
+                fuentesProxy.forEach(f->{
+                    // debemos, por cada fuente proxy
+                    // debemos pasar los criterios de la coleccion como query params
+                    // debemos pasar los criterios filtro como query params
+                    // debemos agregar consensos como query params
+                    hechos.addAll(f.pedirHechosMetamapa(normalizador, this.consensosNecesarios,criterios));
 
+                    //si la coleccion tiene fuentes proxy asociadas, pedir hechos
+                });
+
+            }
 
         }
 

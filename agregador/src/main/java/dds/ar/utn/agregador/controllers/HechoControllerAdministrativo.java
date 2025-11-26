@@ -7,6 +7,8 @@ import dds.ar.utn.agregador.models.dto.outputs.PaginaHechosDTO;
 import dds.ar.utn.agregador.services.hechos.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -36,25 +38,31 @@ public class HechoControllerAdministrativo {
 
         List<HechoOutputDTO> hechos =  hechoService.buscarTodosLosHechosActuales(criterios,null);
 
-        int cantidadDeHechos = hechos.size();
+        if( hechos != null && !hechos.isEmpty()){
+            int cantidadDeHechos = hechos.size();
 
-        int totalPaginas = (int) Math.ceil((double) cantidadDeHechos / tamanioPaginaHechos);
+            int totalPaginas = (int) Math.ceil((double) cantidadDeHechos / tamanioPaginaHechos);
 
-        if(page<1){//si envian un nro negativo, devolvemos 1era pagina
-            page = 1;
+            if(page<1){//si envian un nro negativo, devolvemos 1era pagina
+                page = 1;
+            }
+
+            if(page>totalPaginas){//si envian un nro enorme, devolvemos ultima pagina
+                page = totalPaginas;
+            }
+
+            int desde = (page-1)*tamanioPaginaHechos;
+
+            int hasta = Math.min(desde+tamanioPaginaHechos, cantidadDeHechos);
+
+            List <HechoOutputDTO> hechosAEnviar= hechos.subList(desde, hasta);
+
+            return PaginaHechosDTO.of(hechosAEnviar, page, totalPaginas);
         }
 
-        if(page>totalPaginas){//si envian un nro enorme, devolvemos ultima pagina
-            page = totalPaginas;
-        }
+        return PaginaHechosDTO.of(new ArrayList<>(),0,0);
 
-        int desde = (page-1)*tamanioPaginaHechos;
 
-        int hasta = Math.min(desde+tamanioPaginaHechos, cantidadDeHechos);
-
-        List <HechoOutputDTO> hechosAEnviar= hechos.subList(desde, hasta);
-
-        return PaginaHechosDTO.of(hechosAEnviar, page, totalPaginas);
 
     }
 

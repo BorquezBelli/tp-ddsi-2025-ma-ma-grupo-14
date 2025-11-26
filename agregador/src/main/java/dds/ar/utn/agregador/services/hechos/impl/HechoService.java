@@ -278,7 +278,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         Set<Hecho> todosLosHechos = new HashSet<>(hechosInternos); // Copia el primer set
         todosLosHechos.addAll(hechosExternos); // Agrega todos los elementos del segundo set
 
-        return todosLosHechos.stream().map(HechoEstadisticasDTO::of).toList();
+        return todosLosHechos.stream().sorted(Comparator.comparing(Hecho::getFechaReporte).reversed()).map(HechoEstadisticasDTO::of).toList();
 
     }
 
@@ -340,7 +340,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         if (nombreCiudad != null) {
             String clave = normalizador.normalizar(nombreCiudad);
-            Ciudad ciudad = Ciudad.of(nombreCiudad, clave);
+            Ciudad ciudad = Ciudad.of(clave, nombreCiudad);
 
             Ciudad ciudadPersistida = ciudadRepository.findByClave(clave)
                     .orElseGet(() -> ciudadRepository.save(ciudad));
@@ -350,7 +350,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         if (nombreMunicipio != null) {
             String clave = normalizador.normalizar(nombreMunicipio);
-            Municipio municipio = Municipio.of(nombreMunicipio, clave);
+            Municipio municipio = Municipio.of(clave, nombreMunicipio);
 
             Municipio municipioPersistido = municipioRepository.findByClave(clave)
                     .orElseGet(() -> municipioRepository.save(municipio));
@@ -360,7 +360,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         if (nombreProvincia != null) {
             String clave = normalizador.normalizar(nombreProvincia);
-            Provincia provincia = Provincia.of(nombreProvincia, clave);
+            Provincia provincia = Provincia.of(clave, nombreProvincia);
 
             Provincia provinciaPersistida = provinciaRepository.findByClave(clave)
                     .orElseGet(() -> provinciaRepository.save(provincia));

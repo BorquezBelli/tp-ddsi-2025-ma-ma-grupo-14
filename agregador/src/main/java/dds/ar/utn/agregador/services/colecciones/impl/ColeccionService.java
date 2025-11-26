@@ -142,6 +142,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
 
         coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
+        coleccion.setUltimaFechaCambioDeContenido(LocalDateTime.now());
         coleccion.setEliminada(Boolean.FALSE);
 
 
@@ -182,7 +183,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         if (!idModoDeNavegacion.matches("(?i)curada") && !idModoDeNavegacion.matches("(?i)irrestricta"))
             throw new ModoDeNavegacionNoEspecificadoException("El modo de navegación no fue especificado correctamente.");
 
-        ModoDeNavegacion tipoDeModoDeNavegacion = ModoDeNavegacion.valueOf(idModoDeNavegacion);
+        ModoDeNavegacion tipoDeModoDeNavegacion = ModoDeNavegacion.valueOf(idModoDeNavegacion.toUpperCase());
 
         IModoDeNavegacion modoDeNavegacion = ModoDeNavegacionConverter.obtenerModoDeNavegacion(tipoDeModoDeNavegacion);
 
@@ -192,14 +193,14 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
                 throw new FuenteNoExisteException(String.format("No existe la fuente de id %d",idFuenteProxy));
             }
             List<Hecho> hechos = fuenteProxy.navegarColeccionMetamapa(id,modoDeNavegacion,criteriosFiltro,normalizador);
-            return hechos.stream().map(HechoOutputDTO::of).toList();
+            return hechos.stream().sorted(Comparator.comparing(Hecho::getFechaReporte).reversed()).map(HechoOutputDTO::of).toList();
         }else{
             Coleccion coleccion = coleccionRepository.findColeccionById(id);
             if(coleccion == null) {
                 throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",id));
             }
             List <Hecho> hechos = modoDeNavegacion.obtenerHechosAcordeAModo(coleccion,criteriosFiltro,normalizador);
-            return hechos.stream().map(HechoOutputDTO::of).toList();
+            return hechos.stream().sorted(Comparator.comparing(Hecho::getFechaReporte).reversed()).map(HechoOutputDTO::of).toList();
         }
 
     }
@@ -208,6 +209,10 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     public MostrarColeccionOutputDTO editar(String id, ColeccionInputDTO coleccionInputDTO) {
 
         Coleccion coleccion = coleccionRepository.findColeccionById(id);
+
+        coleccion.setTitulo(coleccionInputDTO.getTitulo());
+        coleccion.setDescripcion(coleccionInputDTO.getDescripcion());
+
 
         if(coleccion == null)
             throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",id));
@@ -249,6 +254,8 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         List<Criterio> criteriosDePertenencia = this.obtenerCriterios(criteriosInputDTO);
 
         coleccion.vaciarCriterios();
+
+        criterioRepository.saveAll(criteriosDePertenencia);
 
         coleccion.agregarCriterios(criteriosDePertenencia);
 
@@ -318,7 +325,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         if (nombreCiudad != null) {
             String clave = normalizador.normalizar(nombreCiudad);
-            Ciudad ciudad = Ciudad.of(nombreCiudad, clave);
+            Ciudad ciudad = Ciudad.of(clave, nombreCiudad);
 
             Ciudad ciudadPersistida = ciudadRepository.findByClave(clave)
                     .orElseGet(() -> ciudadRepository.save(ciudad));
@@ -328,7 +335,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         if (nombreMunicipio != null) {
             String clave = normalizador.normalizar(nombreMunicipio);
-            Municipio municipio = Municipio.of(nombreMunicipio, clave);
+            Municipio municipio = Municipio.of(clave, nombreMunicipio);
 
             Municipio municipioPersistido = municipioRepository.findByClave(clave)
                     .orElseGet(() -> municipioRepository.save(municipio));
@@ -338,7 +345,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         if (nombreProvincia != null) {
             String clave = normalizador.normalizar(nombreProvincia);
-            Provincia provincia = Provincia.of(nombreProvincia, clave);
+            Provincia provincia = Provincia.of(clave, nombreProvincia);
 
             Provincia provinciaPersistida = provinciaRepository.findByClave(clave)
                     .orElseGet(() -> provinciaRepository.save(provincia));
@@ -409,7 +416,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     @Override
     public List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteCambioDeContenido) {
 
-        LocalDateTime fecha = LocalDateTime.parse(fechaLimiteCambioDeContenido, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"));
+        LocalDateTime fecha = normalizador.normalizarFecha(fechaLimiteCambioDeContenido);
 
         List<ColeccionEstadisticasDTO> coleccionEstadisticasDTOS = new ArrayList<>();
 
@@ -437,7 +444,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         });
 
 
-        return coleccionEstadisticasDTOS;
+        return coleccionEstadisticasDTOS.stream().sorted(Comparator.comparing(ColeccionEstadisticasDTO::getId).reversed()).toList();
 
     }
 }

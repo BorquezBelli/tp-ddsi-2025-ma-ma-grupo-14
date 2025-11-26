@@ -11,6 +11,7 @@ import jakarta.websocket.server.PathParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -27,17 +28,42 @@ public class EstadisticasController {
     private ISolicitudDeEliminacionServiceForEstadisticasController solicitudDeEliminacionServiceForEstadisticasController;
 
     @GetMapping("/hechos")
-    public List<HechoEstadisticasDTO> informarHechos(@RequestParam String fechaLimiteActualizacion){
-        return hechoServiceForEstadisticasController.informarHechos(fechaLimiteActualizacion);
+    public List<HechoEstadisticasDTO> informarHechos(
+            @RequestParam String fechaLimiteActualizacion) {
+
+        List<HechoEstadisticasDTO> hechos = hechoServiceForEstadisticasController
+                .informarHechos(fechaLimiteActualizacion);
+
+        if (hechos != null && !hechos.isEmpty()) {
+            return hechos;
+        }
+        return new ArrayList<>();
     }
 
     @GetMapping("/solicitudesDeEliminacion")
-    public List<SolicitudEstadisticasDTO> informarSolicitudes(@RequestParam String fechaLimiteActualizacion ){
-        return solicitudDeEliminacionServiceForEstadisticasController.informarSolicitudesDeEliminacion(fechaLimiteActualizacion);
+    public List<SolicitudEstadisticasDTO> informarSolicitudes(
+            @RequestParam String fechaLimiteActualizacion) {
+
+        List<SolicitudEstadisticasDTO> solicitudes = solicitudDeEliminacionServiceForEstadisticasController
+                .informarSolicitudesDeEliminacion(fechaLimiteActualizacion);
+
+        if (solicitudes != null && !solicitudes.isEmpty()) {
+            return solicitudes;
+        }
+        return new ArrayList<>();
     }
 
-    @GetMapping("/colecciones")
-    public List<ColeccionEstadisticasDTO> informarColecciones(@RequestParam String fechaLimiteCambioDeContenido){
-        return coleccionServiceForEstadisticasController.informarColecciones(fechaLimiteCambioDeContenido);
+    @PostMapping("/colecciones")  // ← lo dejé como POST porque así lo tenías
+    public List<ColeccionEstadisticasDTO> informarColecciones(
+            @RequestParam String fechaLimiteCambioDeContenido) {
+
+        List<ColeccionEstadisticasDTO> colecciones = coleccionServiceForEstadisticasController
+                .informarColecciones(fechaLimiteCambioDeContenido);
+
+        if (colecciones != null && !colecciones.isEmpty()) {
+            return colecciones;
+        }
+        return new ArrayList<>();
     }
+
 }
