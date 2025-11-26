@@ -31,7 +31,7 @@ public class SolicitudDeEliminacionController {
     }
 
     @GetMapping
-    //@PreAuthorize("hasAnyRole('ADMIN','CONTRIBUYENTE')")
+    @PreAuthorize("hasAnyAuthority('ADMIN','CONTRIBUYENTE')")
     public String listarSolicitudes(@RequestParam(defaultValue = "1") int pagina, Model model){
 
         PaginaDeSolicitudesDTO paginaDeSolicitudes = servicioAgregador.mostrarSolicitudesPaginadas(pagina);
@@ -42,20 +42,11 @@ public class SolicitudDeEliminacionController {
         model.addAttribute("totalPages", paginaDeSolicitudes.getTotalPaginas());
 
 
-        //CREO USUARIO FAKE PARA TESTEO
-        UsernamePasswordAuthenticationToken auth =
-                new UsernamePasswordAuthenticationToken(
-                        "usuarioDev",
-                        "passwordDummy",
-                        List.of(new SimpleGrantedAuthority("ADMIN"))
-                );
-        SecurityContextHolder.getContext().setAuthentication(auth);
-
         return "solicitudDeEliminacion/mostrar_solicitudes";
     }
 
     @GetMapping("/{id}")
-    //@PreAuthorize("hasAnyRole('ADMIN','CONTRIBUYENTE')")
+    @PreAuthorize("hasAnyAuthority('ADMIN','CONTRIBUYENTE')")
     public String abrirSolicitud(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes){
         try{
             SolicitudDTO solicitud = servicioAgregador.pedirSolicitud(id);
@@ -63,15 +54,6 @@ public class SolicitudDeEliminacionController {
             model.addAttribute("titulo", "Solicitudes de Eliminacion");
             model.addAttribute("solicitud",solicitud);
 
-
-            //CREO USUARIO FAKE PARA TESTEO
-            UsernamePasswordAuthenticationToken auth =
-                    new UsernamePasswordAuthenticationToken(
-                            "usuarioDev",
-                            "passwordDummy",
-                            List.of(new SimpleGrantedAuthority("ADMIN"))
-                    );
-            SecurityContextHolder.getContext().setAuthentication(auth);
 
             return "solicitudDeEliminacion/mostrar_solicitud";
         } catch (NotFoundException e) {
@@ -84,7 +66,7 @@ public class SolicitudDeEliminacionController {
     }
 
     @PutMapping("/{id}/evaluar")
-    //@PreAuthorize("hasAnyRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public String evaluarSolicitud(@PathVariable Long id, @RequestParam Boolean evaluacion, Authentication authentication , Model model) {
 
         SolicitudDTO solicitud= servicioAgregador.evaluarSolicitud(id, evaluacion, authentication.getName());
@@ -92,16 +74,7 @@ public class SolicitudDeEliminacionController {
         model.addAttribute("titulo", "Solicitudes de Eliminacion");
         model.addAttribute("solicitud",solicitud);
 
-        //CREO USUARIO FAKE PARA TESTEO
-        UsernamePasswordAuthenticationToken auth =
-                new UsernamePasswordAuthenticationToken(
-                        "usuarioDev",
-                        "passwordDummy",
-                        List.of(new SimpleGrantedAuthority("ADMIN"))
-                );
-        SecurityContextHolder.getContext().setAuthentication(auth);
-
-        return "redirect:/solicitudes";
+        return "redirect:/solicitudes/" + id;
     }
 
     @GetMapping("/crear/{hechoId}")
@@ -113,14 +86,6 @@ public class SolicitudDeEliminacionController {
             model.addAttribute("idFuenteProxy", idFuenteProxy);
         }
 
-        //CREO USUARIO FAKE PARA TESTEO
-        UsernamePasswordAuthenticationToken auth =
-                new UsernamePasswordAuthenticationToken(
-                        "usuarioDev",
-                        "passwordDummy",
-                        List.of(new SimpleGrantedAuthority("ADMIN"))
-                );
-        SecurityContextHolder.getContext().setAuthentication(auth);
         try{
             if(servicioAgregador.existeHecho(hechoId))
                 return "solicitudDeEliminacion/crear_solicitud";
@@ -133,14 +98,14 @@ public class SolicitudDeEliminacionController {
     }
 
     @PostMapping
-    public String crearSolicitud(@RequestParam("hechoId") String hechoId,
+    public String crearSolicitud(@RequestParam("hechoId") String hechoId, Model model,
                                  @RequestParam("justificacion") String justificacion,
                                  @RequestParam(value = "idFuenteProxy", required = false) String idFuenteProxy,
                                  RedirectAttributes redirectAttributes) {
         try{
             servicioAgregador.crearSolicitudDeEliminacion(hechoId, justificacion, idFuenteProxy);
-            redirectAttributes.addFlashAttribute("solicitudEnviada", true);
-            return "redirect:/solicitudes";
+            model.addAttribute("solicitudEnviada", true);
+            return "redirect:/hechos/"+hechoId;
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
             return "redirect:/503";

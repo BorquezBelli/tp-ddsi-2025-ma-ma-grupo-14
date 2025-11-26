@@ -157,8 +157,8 @@
                         <h5 class="card-title mb-0"><i class="fas fa-tools me-2"></i> Acciones</h5>
                     </div>
                     <div class="d-grid gap-2">
-                        <a th:if="${solicitudEnviada == null}"
-                           th:href="@{/solicitudes/crear/(hechoId=${hecho.id}) + ${hecho.idFuenteProxy != null ? '?idFuenteProxy=' + hecho.idFuenteProxy : ''}"
+                        <a th:if="${solicitudEnviada == false}"
+                           th:href="@{/solicitudes/crear/{id}(id=${hecho.id}, idFuenteProxy=${hecho.idFuenteProxy})}"
                            class="btn btn-outline-danger">
                             <i class="fas fa-ban me-1"></i> Solicitar eliminación
                         </a>

@@ -20,5 +20,6 @@ public class HechoListadoDTO {
     private String fecha_acontecimiento;
     private String fecha_carga;
     private String origen;
+    private String idFuenteProxy;
 }
 

@@ -7,6 +7,10 @@ import ar.utn.ba.vistas.services.internal.WebApiCallerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -60,7 +64,7 @@ public class ServicioAgregador {
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
 
-                        .path("/api/colecciones/{id}")
+                        .path("/api/colecciones/{id}/hechos")
                         .queryParamIfPresent("idFuenteProxy", Optional.ofNullable(idFuenteProxy))
                         .queryParam("modoDeNavegacion", modoDeNavegacion)
                         .queryParamIfPresent("categoria", Optional.ofNullable(filtros.getCategoria()))
@@ -312,5 +316,4 @@ public class ServicioAgregador {
                 .collectList()
                 .block();
     }
-
 }

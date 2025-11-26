@@ -10,6 +10,8 @@ import ar.utn.ba.vistas.services.ServicioDinamica;
 import ar.utn.ba.vistas.services.ServicioEstatico;
 import ar.utn.ba.vistas.services.storage.FileStorageService;
 import ar.utn.ba.vistas.services.storage.StoredMedia;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +41,7 @@ public class HechoController {
     private final ServicioEstatico servicioEstatico;
     private final GeoRefService geoRefService;
     private final FileStorageService fileStorageService;
+    private final ObjectMapper mapper;
 
     @Autowired
     public HechoController(ServicioAgregador servicioAgregador,
@@ -51,6 +54,7 @@ public class HechoController {
         this.servicioEstatico = servicioEstatico;
         this.geoRefService = geoRefService;
         this.fileStorageService = fileStorageService;
+        this.mapper = new ObjectMapper();
     }
 
     @GetMapping
@@ -65,7 +69,7 @@ public class HechoController {
             @RequestParam(name = "fechaCargaMaxima", required = false) String fechaCargaMaxima,
             @RequestParam(name = "origen", required = false, defaultValue = "") String origen,
             @RequestParam(name = "page", required = false, defaultValue = "1") int page,
-            Model model) {
+            Model model) throws JsonProcessingException {
 
         if (page < 1) page = 1;
 
@@ -84,21 +88,6 @@ public class HechoController {
 
         PaginaDeHechos pagina = servicioAgregador.pedirHechos(filtros);
 
-        // ---------- Combos desde GEOREF (cascada obligatoria) ----------
-        // Provincias: siempre
-        List<String> provincias = geoRefService.nombresProvincias();
-
-        // Municipios: solo si hay provincia seleccionada
-        List<String> municipios = (provincia != null && !provincia.isEmpty())
-                ? geoRefService.nombresMunicipios(provincia)
-                : List.of();
-
-        // Ciudades/Localidades: solo si hay provincia + municipio
-        List<String> ciudades = (provincia != null && !provincia.isEmpty()
-                && municipio != null && !municipio.isEmpty())
-                ? geoRefService.nombresLocalidades(provincia, municipio) // o listarCiudades(...)
-                : List.of();
-
         model.addAttribute("coleccionId", null);     // no es una colección
         model.addAttribute("idFuenteProxy", null);   // no es una navegación por proxy
 
@@ -111,11 +100,9 @@ public class HechoController {
         model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
         model.addAttribute("origenes", servicioAgregador.pedirOrigenes().getOrigenes());
 
-        // GEOREF en cascada (reemplaza los pedir* del Agregador)
-        model.addAttribute("provincias", provincias);
-        model.addAttribute("municipios", municipios);
-        model.addAttribute("ciudades", ciudades);
-
+        model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
+        model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
+        model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
 
         // Mantener selección en la vista
         model.addAttribute("filtroCategoria", categoria);
@@ -130,17 +117,6 @@ public class HechoController {
         model.addAttribute("filtroPage", page);
         model.addAttribute("modoDeNavegacion", null);
 
-
-
-        //CREO USUARIO FAKE PARA TESTEO
-        UsernamePasswordAuthenticationToken auth =
-                new UsernamePasswordAuthenticationToken(
-                        "usuarioDev",
-                        "passwordDummy",
-                        List.of(new SimpleGrantedAuthority("ADMIN"))
-                );
-        SecurityContextHolder.getContext().setAuthentication(auth);
-
         return "hecho/mostrar_hechos";
     }
 
@@ -154,16 +130,7 @@ public class HechoController {
             HechoDetalladoDTO hecho = servicioAgregador.pedirHechoPorId(id,idFuenteProxy);
             model.addAttribute("hecho", hecho);
             model.addAttribute("titulo", hecho.getTitulo());
-
-
-            //CREO USUARIO FAKE PARA TESTEO
-            UsernamePasswordAuthenticationToken auth =
-                    new UsernamePasswordAuthenticationToken(
-                            "usuarioDev",
-                            "passwordDummy",
-                            List.of(new SimpleGrantedAuthority("ADMIN"))
-                    );
-            SecurityContextHolder.getContext().setAuthentication(auth);
+            model.addAttribute("solicitudEnviada", false);
 
             return "hecho/mostrar_hecho";
         }
@@ -183,15 +150,10 @@ public class HechoController {
         return "hecho/importar_hechos";
     }
 
-    @PreAuthorize("hasRole('CONTRIBUYENTE') or isAnonymous()")
+    @PreAuthorize("hasAuthority('CONTRIBUYENTE') or isAnonymous()")
     @GetMapping("/cargar")
-    public String cargarHecho(Model model, HttpSession session, Authentication authentication){
-        HechoDetalladoDTO dto = new HechoDetalladoDTO();
-        Object uid = session != null ? session.getAttribute("userId") : null;
-        if (uid instanceof Long) {
-            dto.setIdContribuyente((Long) uid);
-        }
-        model.addAttribute("hecho", dto);
+    public String cargarHecho(Model model){
+        model.addAttribute("hecho", new HechoDetalladoDTO());
         model.addAttribute("titulo", "Cargar Hecho");
         //model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
         return "hecho/cargar_hecho";
@@ -206,15 +168,8 @@ public class HechoController {
                              @RequestParam(name = "archivos", required = false) MultipartFile[] archivos,
                              BindingResult bindingResult,
                              Model model,
-                             RedirectAttributes redirectAttributes,
-                             HttpSession session){
-        /*
-        try {
-            // Reforzar idContribuyente desde sesión (ignorar lo que venga del form si hay sesión)
-            Object uid = session != null ? session.getAttribute("userId") : null;
-            if (uid instanceof Long) {
-                dto.setIdContribuyente((Long) uid);
-            }
+                             RedirectAttributes redirectAttributes){
+        /*try {
             // Geocodificación server-side
             geoRefService.punto(provincia, municipio, localidad)
                     .ifPresent(p -> {
@@ -254,7 +209,7 @@ public class HechoController {
             @RequestParam(name = "fechaCargaMaxima", required = false) String fechaCargaMaxima,
             @RequestParam(name = "origen", required = false, defaultValue = "") String origen,
             @RequestParam(name = "page", required = false, defaultValue = "1") int page,
-            Model model){
+            Model model) throws JsonProcessingException {
 
         if (page<1) page = 1;
 
@@ -273,24 +228,13 @@ public class HechoController {
 
         PaginaDeHechos pagina = servicioAgregador.pedirHechos(filtros);
 
-        // ---------- Combos desde GEOREF (cascada obligatoria) ----------
-        // Provincias: siempre
-        List<String> provincias = geoRefService.nombresProvincias();
-
-        // Municipios: solo si hay provincia seleccionada
-        List<String> municipios = (provincia != null && !provincia.isEmpty())
-                ? geoRefService.nombresMunicipios(provincia)
-                : List.of();
-
-        // Ciudades/Localidades: solo si hay provincia + municipio
-        List<String> ciudades = (provincia != null && !provincia.isEmpty()
-                && municipio != null && !municipio.isEmpty())
-                ? geoRefService.nombresLocalidades(provincia, municipio) // o listarCiudades(...)
-                : List.of();
 
         model.addAttribute("coleccionId", null);     // no es una colección
         model.addAttribute("idFuenteProxy", null);   // no es una navegación por proxy
 
+        model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
+        model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
+        model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
 
         /* TODO
         - obtener hechos del contribuyente logueado

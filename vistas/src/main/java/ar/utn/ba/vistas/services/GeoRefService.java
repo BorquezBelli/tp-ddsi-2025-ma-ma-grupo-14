@@ -1,14 +1,12 @@
 package ar.utn.ba.vistas.services;
 
-import ar.utn.ba.vistas.dto.CiudadDTO;
-import ar.utn.ba.vistas.dto.MunicipioDTO;
-import ar.utn.ba.vistas.dto.ProvinciaDTO;
+import ar.utn.ba.vistas.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -25,67 +23,26 @@ public class GeoRefService {
                 .build();
     }
 
-    public List<String> nombresProvincias() {
-
-        ProvinciaDTO[] provincias = geocodificador.get()
+    public List<ProvinciaDTO> obtenerProvincias(){
+        return geocodificador.get()
                 .uri("/provincias")
                 .retrieve()
-                .bodyToMono(ProvinciaDTO[].class)
+                .bodyToMono(new ParameterizedTypeReference<List<ProvinciaDTO>>() {})
                 .block();
-
-        if (provincias == null)
-            return List.of();
-
-        return Arrays.stream(provincias)
-                .map(ProvinciaDTO::getNombre)
-                .sorted().toList();
     }
-
-    public List<String> nombresMunicipios(String nombreProvincia) {
-
-        if (nombreProvincia == null || nombreProvincia.isBlank())
-            return List.of();
-
-        MunicipioDTO[] municipios = geocodificador.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/municipios")
-                        .queryParam("provincia", nombreProvincia)
-                        .build()
-                )
+    public List<MunicipioDTO> obtenerMunicipios(){
+        return geocodificador.get()
+                .uri("/municipios")
                 .retrieve()
-                .bodyToMono(MunicipioDTO[].class)
+                .bodyToMono(new ParameterizedTypeReference<List<MunicipioDTO>>() {})
                 .block();
-
-        if (municipios == null)
-            return List.of();
-
-        return Arrays.stream(municipios)
-                .map(MunicipioDTO::getNombre)
-                .sorted().toList();
     }
-
-    public List<String> nombresLocalidades(String nombreProvincia, String nombreMunicipio) {
-
-        if (nombreProvincia == null || nombreProvincia.isBlank() ||
-                nombreMunicipio == null || nombreMunicipio.isBlank())
-            return List.of();
-
-        CiudadDTO[] ciudades = geocodificador.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/localidades")
-                        .queryParam("municipio", nombreMunicipio)
-                        .build()
-                )
+    public List<CiudadDTO> obtenerCiudades(){
+        return geocodificador.get()
+                .uri("/localidades")
                 .retrieve()
-                .bodyToMono(CiudadDTO[].class)
+                .bodyToMono(new ParameterizedTypeReference<List<CiudadDTO>>() {})
                 .block();
-
-        if (ciudades == null)
-            return List.of();
-
-        return Arrays.stream(ciudades)
-                .map(CiudadDTO::getNombre)
-                .sorted().toList();
     }
 }
 
