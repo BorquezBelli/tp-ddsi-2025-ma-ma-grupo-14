@@ -27,7 +27,8 @@ public class AgregadorClient implements IAgregadorClient {
     public List<HechoInputDTO> traerHechos() {
         return webClient.get().uri(uriBuilder -> uriBuilder
                         .path("/hechos")
-                        .queryParam("fechaLimiteActualizacion",LocalDateTime.now().minusHours(1).toString())
+                        //.queryParam("fechaLimiteActualizacion",LocalDateTime.now().minusHours(1).toString())
+                        .queryParam("fechaLimiteActualizacion","2025-11-27T15:00:00")
                         .build())
                 .retrieve()
                 .bodyToFlux(HechoInputDTO.class)
@@ -40,7 +41,8 @@ public class AgregadorClient implements IAgregadorClient {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/solicitudesDeEliminacion")
-                        .queryParam("fechaLimitesActualizacion",LocalDateTime.now().minusHours(1).toString())
+                        //.queryParam("fechaLimiteActualizacion",LocalDateTime.now().minusHours(1).toString())
+                        .queryParam("fechaLimiteActualizacion","2025-11-27T15:00:00")
                         .build())
                 .retrieve()
                 .bodyToFlux(SolicitudInputDTO.class)
@@ -55,8 +57,8 @@ public class AgregadorClient implements IAgregadorClient {
         return webClient.post()
                 .uri(uriBuilder -> uriBuilder
                         .path("/colecciones")
-                        .queryParam("fechaLimiteCambioDeContenido",
-                                LocalDateTime.now().minusHours(1).toString())
+                        //.queryParam("fechaLimiteActualizacion",LocalDateTime.now().minusHours(1).toString())
+                        .queryParam("fechaLimiteActualizacion","2025-11-27T15:00:00")
                         .build())
                 .retrieve()
                 .bodyToFlux(ColeccionInputDTO.class)
