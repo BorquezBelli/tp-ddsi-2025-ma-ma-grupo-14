@@ -38,7 +38,7 @@ public class topProvinciaEnCategoria implements IPregunta{
 
                 String contenido = "Categoría: " + categoria.getNombre() + " - Provincia: " + provincia + " (" + cantidad.longValue() + " hechos)";
 
-                respuestas.add(Respuesta.of(TipoPregunta.TOP_PROVINCIA_DE_CATEGORIA, contenido,categoria.getClave(),null));
+                respuestas.add(Respuesta.of(TipoPregunta.TOP_PROVINCIA_DE_CATEGORIA, contenido,null,categoria.getClave()));
             }
         }
 
