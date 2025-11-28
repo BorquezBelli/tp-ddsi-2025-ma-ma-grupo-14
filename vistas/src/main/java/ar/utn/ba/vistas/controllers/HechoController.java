@@ -152,7 +152,11 @@ public class HechoController {
 
     @PreAuthorize("hasRole('CONTRIBUYENTE') or isAnonymous()")
     @GetMapping("/cargar")
-    public String cargarHecho(Model model, HttpSession session, Authentication authentication){
+    public String cargarHecho(@RequestParam(name = "provincia", required = false, defaultValue = "Buenos Aires") String provincia,
+                              @RequestParam(name = "municipio", required = false, defaultValue = "") String municipio,
+                              @RequestParam(name = "ciudad", required = false, defaultValue = "") String ciudad,
+                              Model model, HttpSession session,
+                              Authentication authentication) throws JsonProcessingException{
         HechoDetalladoDTO dto = new HechoDetalladoDTO();
         Object uid = session != null ? session.getAttribute("userId") : null;
         if (uid instanceof Long) {
@@ -160,7 +164,11 @@ public class HechoController {
         }
         model.addAttribute("hecho", dto);
         model.addAttribute("titulo", "Cargar Hecho");
-        //model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
+        // Catálogos y datos GeoRef server-side
+       // model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
+        model.addAttribute("provincias", geoRefService.obtenerProvincias());
+        model.addAttribute("municipios", geoRefService.obtenerMunicipios());
+        model.addAttribute("ciudades", geoRefService.obtenerCiudades());
         return "hecho/cargar_hecho";
     }
 
@@ -175,7 +183,7 @@ public class HechoController {
                              BindingResult bindingResult,
                              Model model,
                              RedirectAttributes redirectAttributes,
-                             HttpSession session){
+                             HttpSession session) throws JsonProcessingException {
         try {
             // Reforzar idContribuyente desde sesión (ignorar lo que venga del form si hay sesión)
             Object uid = session != null ? session.getAttribute("userId") : null;
@@ -201,9 +209,9 @@ public class HechoController {
             model.addAttribute("titulo", "Cargar Hecho");
             // Recargar combos mínimos para reintento
             model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
-            /*model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
+            model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
             model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
-            model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));*/
+            model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
             return "hecho/cargar_hecho";
         }
     }
@@ -260,26 +268,20 @@ public class HechoController {
          */
         return "hecho/hechos_contribuyente";
     }
-
+/*
     //@GetMapping("/geocodificar")
     @ResponseBody
+        var puntoOpt = geoRefService.punto(provincia, municipio, localidad);
     public Map<String, Object> geocodificar(@RequestParam String provincia,
                                             @RequestParam String municipio,
                                             @RequestParam(name = "ciudad") String localidad,
                                             @RequestParam(name = "direccion", required = false) String direccion){
-        /*var puntoOpt = geoRefService.punto(provincia, municipio, localidad);
         Map<String, Object> resp = new HashMap<>();
-        if(puntoOpt.isPresent()){
-            var p = puntoOpt.get();
-            resp.put("latitud", p.lat());
-            resp.put("longitud", p.lon());
-        } else {
-            resp.put("latitud", null);
-            resp.put("longitud", null);
-        }
-        return resp;*/
-        return null;
-    }
+        // TODO: implementar geocodificación real usando servicio correspondiente
+        resp.put("latitud", null);
+        resp.put("longitud", null);
+        return resp;
+    }*/
 
 
 }
