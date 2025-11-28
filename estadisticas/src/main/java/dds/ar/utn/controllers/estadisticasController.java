@@ -15,8 +15,8 @@ public class estadisticasController {
     public estadisticasController(IEstadisticasService estadisticasService) { this.estadisticasService = estadisticasService; }
 
     @GetMapping("/top-provincia-coleccion/{coleccionId}")
-    public ResponseEntity<String> provinciaConMasHechosDe(@PathVariable String id){
-        String respuesta = estadisticasService.buscarProvinciaConMasHechosDeColeccion(id);
+    public ResponseEntity<String> provinciaConMasHechosDe(@PathVariable String coleccionId){
+        String respuesta = estadisticasService.buscarProvinciaConMasHechosDeColeccion(coleccionId);
         return ResponseEntity.ok(respuesta);
     }
 
