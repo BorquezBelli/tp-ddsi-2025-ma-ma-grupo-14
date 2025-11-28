@@ -273,10 +273,22 @@
                 else if (selCiu.options.length === 2) { selCiu.selectedIndex = 1; geocodificar(); }
             }
 
-            async function geocodificar(){
-                // Si luego se implementa geocodificación real, aquí se puede llamar
-                lat.value = ''; lon.value = '';
-                // Mantener vacíos por ahora
+            function geocodificar(){
+                // Tomar lat/lon desde la ciudad seleccionada (centroide más preciso)
+                const provNombre = selProv.value;
+                const munNombre = selMun.value;
+                const ciuNombre = selCiu.value;
+                if(!provNombre || !munNombre || !ciuNombre){ lat.value=''; lon.value=''; return; }
+                const mun = MUNICIPIOS.find(m => m.nombre?.toLowerCase() === munNombre.toLowerCase());
+                const munId = mun?.georefId || null;
+                const cSel = CIUDADES.find(c => c.nombre?.toLowerCase() === ciuNombre.toLowerCase() && c.georefMunicipio === munId);
+                if (cSel && (cSel.lat!=null && cSel.lon!=null)) {
+                    lat.value = cSel.lat;
+                    lon.value = cSel.lon;
+                } else {
+                    lat.value = '';
+                    lon.value = '';
+                }
             }
 
             selProv.addEventListener('change', cargarMunicipios);
