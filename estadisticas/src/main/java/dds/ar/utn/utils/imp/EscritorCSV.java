@@ -4,9 +4,7 @@ import dds.ar.utn.models.entities.Respuestas.Respuesta;
 import dds.ar.utn.utils.IEscritorCSV;
 import org.springframework.stereotype.Component;
 
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -15,8 +13,7 @@ import java.util.List;
 @Component
 public class EscritorCSV implements IEscritorCSV {
 
-    //no me acuerdo bien como era lo de las rutas relativas, pero creo que con 3 "../" alcanza
-    private final String carpetaDestino = "../../../resources/csvs";
+    private final String carpetaDestino = "./csvs";
 
     private String generarNombreArchivo() {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
@@ -27,10 +24,16 @@ public class EscritorCSV implements IEscritorCSV {
     @Override
     public String escribirArchivoCSV(List<Respuesta> respuestas){
 
-        String nombreArchivo = generarNombreArchivo();
-        String rutaCompleta = this.carpetaDestino + "/" + nombreArchivo;
+        File carpeta = new File(carpetaDestino);
+        if (!carpeta.exists()) {
+            carpeta.mkdirs();
+        }
 
-        try(PrintWriter escritor = new PrintWriter(new FileWriter(rutaCompleta, StandardCharsets.UTF_8))){
+        String nombreArchivo = generarNombreArchivo();
+        String rutaCompleta = carpetaDestino + "/" + nombreArchivo;
+
+        try(PrintWriter escritor = new PrintWriter(new OutputStreamWriter(new FileOutputStream(rutaCompleta), StandardCharsets.UTF_8))){
+
             escritor.println("CONSULTA,RESPUESTA");
 
             for (Respuesta respuesta : respuestas) {
@@ -39,7 +42,7 @@ public class EscritorCSV implements IEscritorCSV {
             }
 
         } catch (IOException e) {
-            System.err.println("Error al escribir archivo CSV: " + e.getMessage());
+            e.printStackTrace();
             throw new RuntimeException("Error al escribir archivo CSV", e);
         }
 
