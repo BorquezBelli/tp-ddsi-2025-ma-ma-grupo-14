@@ -38,6 +38,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
+            // Soporte token DEV
+            if ("dev-access-token-123".equals(token)) {
+                var authorities = new ArrayList<SimpleGrantedAuthority>();
+                authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_DEVELOPER")); // opcional
+
+                var auth = new UsernamePasswordAuthenticationToken(
+                        "developer",
+                        null,
+                        authorities
+                );
+                SecurityContextHolder.getContext().setAuthentication(auth);
+                filterChain.doFilter(request, response);
+                return;
+            }
             try {
 
                 String username = JwtUtil.validarToken(token);
