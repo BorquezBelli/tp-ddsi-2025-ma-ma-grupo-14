@@ -89,4 +89,9 @@ public class ServicioDinamica {
         return webApiCallerService.getList(endpoint, HechoDetalladoDTO.class);
     }
 
+    public HechoDetalladoDTO obtenerHechoPorId(Long id) {
+        String endpoint = url + "/agregador/" + id;
+        return webApiCallerService.get(endpoint, HechoDetalladoDTO.class);
+    }
+
 }

@@ -253,4 +253,19 @@ public class HechoController {
         */
     }
 
+    @PreAuthorize("hasRole('CONTRIBUYENTE')")
+    @GetMapping("/modificar/{id}")
+    public String modificarHecho(@PathVariable Long id,
+                                 Model model,
+                                 HttpSession session,
+                                 RedirectAttributes redirectAttributes) throws JsonProcessingException {
+        Object uid = session != null ? session.getAttribute("userId") : null;
+        Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
+
+        HechoDetalladoDTO hecho = servicioDinamica.obtenerHechoPorId(id);
+
+        model.addAttribute("hecho", hecho);
+        model.addAttribute("titulo", "Modificar hecho");
+        return "hecho/modificar_hecho";
+    }
 }
