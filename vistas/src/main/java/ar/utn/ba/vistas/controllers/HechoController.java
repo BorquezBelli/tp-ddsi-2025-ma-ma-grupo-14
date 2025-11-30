@@ -33,7 +33,6 @@ import java.util.Map;
 
 @Controller
 @RequestMapping("/hechos")
-//@RequiredArgsConstructor
 public class HechoController {
 
     private final ServicioAgregador servicioAgregador;
@@ -216,72 +215,42 @@ public class HechoController {
         }
     }
 
-
+    @PreAuthorize("hasRole('CONTRIBUYENTE')")
     @GetMapping("/contribuyente")
-    public String hechosDelContribuyente(
-            @RequestParam(name = "categoria", required = false, defaultValue = "") String categoria,
-            @RequestParam(name = "provincia", required = false, defaultValue = "") String provincia,
-            @RequestParam(name = "municipio", required = false, defaultValue = "") String municipio,
-            @RequestParam(name = "ciudad", required = false, defaultValue = "") String ciudad,
-            @RequestParam(name = "fechaMinima", required = false) String fechaMinima,
-            @RequestParam(name = "fechaMaxima", required = false) String fechaMaxima,
-            @RequestParam(name = "fechaCargaMinima", required = false) String fechaCargaMinima,
-            @RequestParam(name = "fechaCargaMaxima", required = false) String fechaCargaMaxima,
-            @RequestParam(name = "origen", required = false, defaultValue = "") String origen,
-            @RequestParam(name = "page", required = false, defaultValue = "1") int page,
-            Model model) throws JsonProcessingException {
+    public String hechosDelContribuyente(Model model, HttpSession session) throws JsonProcessingException {
+        Object uid = session != null ? session.getAttribute("userId") : null;
+        Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
 
-        if (page<1) page = 1;
-/*
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-
-        if (auth != null && auth.isAuthenticated()) {
-            String contribuyenteId;
+        if (contribuyenteId == null) {
+            model.addAttribute("hechos", java.util.Collections.emptyList());
+            model.addAttribute("titulo", "Mis hechos");
+            return "hecho/hechos_contribuyente";
         }
-*/
-        // ---------- Filtros para el Agregador ----------
-        FiltrosHechosAux filtros = new FiltrosHechosAux();
-        filtros.setCategoria(categoria.isEmpty() ? null : categoria);
-        filtros.setProvincia(provincia.isEmpty() ? null : provincia);
-        filtros.setMunicipio(municipio.isEmpty() ? null : municipio);
-        filtros.setCiudad(ciudad.isEmpty() ? null : ciudad);
-        filtros.setFechaMinima((fechaMinima != null && !fechaMinima.isEmpty()) ? fechaMinima : null);
-        filtros.setFechaMaxima((fechaMaxima != null && !fechaMaxima.isEmpty()) ? fechaMaxima : null);
-        filtros.setFechaCargaMinima((fechaCargaMinima != null && !fechaCargaMinima.isEmpty()) ? fechaCargaMinima : null);
-        filtros.setFechaCargaMaxima((fechaCargaMaxima != null && !fechaCargaMaxima.isEmpty()) ? fechaCargaMaxima : null);
-        filtros.setOrigen(origen.isEmpty() ? null : origen);
-        filtros.setPage(page - 1); // backend 0-based
-
-        PaginaDeHechos pagina = servicioAgregador.pedirHechos(filtros);
-
-
-        model.addAttribute("coleccionId", null);     // no es una colección
-        model.addAttribute("idFuenteProxy", null);   // no es una navegación por proxy
-
-        model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
-        model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
-        model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
-
-        /* TODO
-        - obtener hechos del contribuyente logueado
-        - Reciclar listarHechos, es casi un copypaste :p
-         */
+        java.util.List<HechoDetalladoDTO> lista = servicioDinamica.obtenerHechosPorIdContribuyente(contribuyenteId);
+        if (lista == null) lista = java.util.Collections.emptyList();
+        model.addAttribute("hechos", lista);
+        model.addAttribute("titulo", "Mis hechos");
         return "hecho/hechos_contribuyente";
-    }
-/*
-    //@GetMapping("/geocodificar")
-    @ResponseBody
-        var puntoOpt = geoRefService.punto(provincia, municipio, localidad);
-    public Map<String, Object> geocodificar(@RequestParam String provincia,
-                                            @RequestParam String municipio,
-                                            @RequestParam(name = "ciudad") String localidad,
-                                            @RequestParam(name = "direccion", required = false) String direccion){
-        Map<String, Object> resp = new HashMap<>();
-        // TODO: implementar geocodificación real usando servicio correspondiente
-        resp.put("latitud", null);
-        resp.put("longitud", null);
-        return resp;
-    }*/
 
+        /*
+        // ORIGINAL con servicioAgregador (quedó comentado hasta levantar el servicio)
+        FiltrosHechosAux filtros = new FiltrosHechosAux();
+        filtros.setOrigen("CONTRIBUYENTE");
+        filtros.setPage(0);
+        PaginaDeHechos pagina = servicioAgregador.pedirHechos(filtros);
+        java.util.List<ar.utn.ba.vistas.dto.HechoListadoDTO> hechosContribuyenteAg = new java.util.ArrayList<>();
+        for (ar.utn.ba.vistas.dto.HechoListadoDTO h : pagina.getHechos()) {
+            try {
+                HechoDetalladoDTO detalle = servicioAgregador.pedirHechoPorId(h.getId(), h.getIdFuenteProxy() != null ? Integer.valueOf(h.getIdFuenteProxy()) : null);
+                Long hIdContrib = detalle.getIdContribuyente();
+                if (hIdContrib != null && hIdContrib.equals(contribuyenteId)) {
+                    hechosContribuyenteAg.add(h);
+                }
+            } catch (Exception ignored) { }
+        }
+        model.addAttribute("hechos", hechosContribuyenteAg);
+        return "hecho/hechos_contribuyente";
+        */
+    }
 
 }
