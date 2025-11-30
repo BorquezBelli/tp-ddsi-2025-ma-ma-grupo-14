@@ -268,4 +268,15 @@ public class HechoController {
         model.addAttribute("titulo", "Modificar hecho");
         return "hecho/modificar_hecho";
     }
+
+    @PreAuthorize("hasRole('CONTRIBUYENTE')")
+    @PostMapping("/modificado/{id}")
+    public String hechoModificado(@PathVariable Long id,
+                                 @ModelAttribute("hecho") HechoDetalladoDTO dto,
+                                 Model model,
+                                 HttpSession session,
+                                 RedirectAttributes redirectAttributes) throws JsonProcessingException {
+        //TODO
+        return null;
+    }
 }

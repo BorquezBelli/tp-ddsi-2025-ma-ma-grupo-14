@@ -30,12 +30,12 @@
                         </div>
                         <div class="contenedor-card">
                             <div class="row g-0">
-                                <div class="col-md-7">
+                                <div class="col-md-6">
                                     <div class="card-body">
                                         <p class="card-text" th:text="${hecho.descripcion}">Descripción...</p>
                                     </div>
                                 </div>
-                                <div class="col-md-5 ps-2 my-3 columnaCategorias">
+                                <div class="col-md-6 ps-2 my-3 columnaCategorias">
                                     <div>
                                         <p class="subCategorias"><i class="bi bi-tag-fill iconos-categorias"></i> Categoría</p>
                                         <p class="valorSubCategorias" th:text="${hecho.categoria}"></p>
@@ -60,15 +60,12 @@
                                         <p class="subCategorias"><i class="bi bi-calendar2-plus-fill iconos-categorias"></i> Fecha acontecimiento</p>
                                         <p class="valorSubCategorias" th:text="${hecho.fechaAcontecimiento}"></p>
                                     </div>
-                                    <div>
-                                        <p class="subCategorias"><i class="bi bi-database-fill iconos-categorias"></i> Origen</p>
-                                        <p class="valorSubCategorias" th:text="${hecho.fuente}"></p>
-                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </a>
+                <a th:href="@{/hechos/modificar/{id}(id=${hecho.id})}" class="btn btn-outline-primary"><i class="bi bi-pencil-square"></i> Editar hecho</a>
             </div>
         </div>
     </div>
