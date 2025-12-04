@@ -32,9 +32,10 @@
                     <div class="card-body ps-2 pt-1 pb-2">
                         <p class="card-text">Estado:
                             <span th:switch="${solicitud.estado}">
+                                <span th:case="'RECHAZADA'" th:if="${solicitud.esSpam}" class="badge bg-danger">RECHAZADA POR SER SPAM</span>
+                                <span th:case="'RECHAZADA'" th:unless="${solicitud.esSpam}" class="badge bg-danger">RECHAZADA</span>
                                 <span th:case="'PENDIENTE'" class="badge bg-warning text-dark">PENDIENTE</span>
                                 <span th:case="'ACEPTADA'" class="badge bg-success">ACEPTADA</span>
-                                <span th:case="'RECHAZADA'" class="badge bg-danger">RECHAZADA</span>
                                 <span th:case="*" class="badge bg-secondary">ESTADO DESCONOCIDO</span>
                             </span>
                         </p>
