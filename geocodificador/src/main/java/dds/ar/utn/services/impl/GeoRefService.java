@@ -130,7 +130,6 @@ public class GeoRefService implements IGeoRefService {
 
     }
 
-
     @Override
     public List<ProvinciaDTO> findAllProvincias(){
         return this.provinciaRepository.findAll()
@@ -144,20 +143,7 @@ public class GeoRefService implements IGeoRefService {
     }
 
     @Override
-    public List<MunicipioDTO> findAllMunicipios(String geoRefIdProvincia) {
-
-        if(geoRefIdProvincia != null ){
-            return this.municipioRepository.findByProvinciaId(geoRefIdProvincia)
-                    .stream()
-                    .map(this::municipioDTO)
-                    .sorted( Comparator.comparing(
-                            MunicipioDTO::getNombre,   // ordena por el nombre
-                            String.CASE_INSENSITIVE_ORDER   // comparación insensible a mayúsculas
-                    ))
-                    .toList();
-        }
-
-
+    public List<MunicipioDTO> findAllMunicipios() {
         return this.municipioRepository.findAll()
                 .stream()
                 .map(this::municipioDTO)
@@ -169,18 +155,7 @@ public class GeoRefService implements IGeoRefService {
     }
 
     @Override
-    public List<CiudadDTO> findAllCiudades( String geoRefIdMunicipio) {
-        if(geoRefIdMunicipio != null ){
-            return this.ciudadRepository.findByMunicipioId(geoRefIdMunicipio)
-                    .stream()
-                    .map(this::ciudadDTO)
-                    .sorted( Comparator.comparing(
-                            CiudadDTO::getNombre,   // ordena por el nombre
-                            String.CASE_INSENSITIVE_ORDER   // comparación insensible a mayúsculas
-                    ))
-                    .toList();
-        }
-
+    public List<CiudadDTO> findAllCiudades() {
         return this.ciudadRepository.findAll()
                 .stream()
                 .map(this::ciudadDTO)
@@ -212,7 +187,7 @@ public class GeoRefService implements IGeoRefService {
         CiudadDTO dto = new CiudadDTO();
         dto.setNombre(ciudad.getNombre());
         dto.setGeorefId(ciudad.getId());
-        dto.setGeorefMunicipio(ciudad.getMunicipio().getId());
+        dto.setGeorefIdMunicipio(ciudad.getMunicipio().getId());
         return dto;
     }
 }

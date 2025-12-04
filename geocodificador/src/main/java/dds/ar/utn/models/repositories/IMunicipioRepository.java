@@ -10,6 +10,4 @@ import java.util.Optional;
 @Repository
 public interface IMunicipioRepository extends JpaRepository<Municipio, Long> {
 
-
-    List<Municipio> findByProvinciaId(String idProvincia);
 }

@@ -7,7 +7,6 @@ import dds.ar.utn.services.IGeoRefService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -25,15 +24,13 @@ public class GeoRefController {
     }
 
     @GetMapping("/municipios")
-    public List<MunicipioDTO> findAllMunicipios(
-            @RequestParam(value="provincia", required = false) String geoRefIdProvincia) {
-        return geoRefService.findAllMunicipios(geoRefIdProvincia);
+    public List<MunicipioDTO> findAllMunicipios() {
+        return geoRefService.findAllMunicipios();
     }
 
-    @GetMapping("/localidades")
-    public List<CiudadDTO> findAllCiudades(
-            @RequestParam(value="municipio", required = false) String geoRefIdMunicipio) {
-        return geoRefService.findAllCiudades(geoRefIdMunicipio);
+    @GetMapping("/ciudades")
+    public List<CiudadDTO> findAllCiudades(){
+        return geoRefService.findAllCiudades();
     }
 
 

@@ -6,5 +6,5 @@ import lombok.Data;
 public class CiudadDTO {
     private String nombre;
     private String georefId;
-    private String georefMunicipio;
+    private String georefIdMunicipio;
 }

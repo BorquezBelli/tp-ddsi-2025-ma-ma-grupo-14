@@ -10,9 +10,9 @@ public interface IGeoRefService {
 
     List<ProvinciaDTO> findAllProvincias();
 
-    List<MunicipioDTO> findAllMunicipios(String geoRefIdProvincia);
+    List<MunicipioDTO> findAllMunicipios( );
 
-    List<CiudadDTO> findAllCiudades(String geoRefIdMunicipio);
+    List<CiudadDTO> findAllCiudades();
 
 
 
