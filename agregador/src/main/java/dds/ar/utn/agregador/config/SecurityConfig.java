@@ -22,7 +22,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers(
-                            "/api/**",                   //  ----> esto es para cuando querramos probar el agregador con postman, descomentarlo
+                            //"/api/**",                   //  ----> esto es para cuando querramos probar el agregador con postman, descomentarlo
                             "/api/auth",
                             "/api/auth/refresh",
                             "/api/hechos/**",
