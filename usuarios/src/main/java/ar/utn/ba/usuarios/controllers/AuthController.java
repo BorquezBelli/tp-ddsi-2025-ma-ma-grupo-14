@@ -5,6 +5,7 @@ import ar.utn.ba.usuarios.exceptions.DuplicateUsernameException;
 import ar.utn.ba.usuarios.exceptions.InvalidTokenTypeException;
 import ar.utn.ba.usuarios.exceptions.NotFoundException;
 
+import ar.utn.ba.usuarios.exceptions.TokenConDatosInconsistentesException;
 import ar.utn.ba.usuarios.services.UsuariosService;
 
 import lombok.RequiredArgsConstructor;
@@ -74,7 +75,10 @@ public class AuthController {
         }  catch (InvalidTokenTypeException e) {
             log.info("El Refresh Token enviado no es de tipo refresh");
             return ResponseEntity.badRequest().build();
-        } catch (Exception e) {
+        }  catch (TokenConDatosInconsistentesException e) {
+            log.info("El Refresh Token enviado es inconsistente");
+            return ResponseEntity.badRequest().build();
+        }   catch (Exception e) {
             return ResponseEntity.badRequest().build();
         }
     }

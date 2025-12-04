@@ -82,6 +82,12 @@ public class JwtUtil {
         return tipo.equals(claims.get("type").toString());
     }
 
+    public static Long obtenerUserId(Claims claims){
+        // preservar el mismo userId del refresh
+        Number uid = claims.get("userId", Number.class);
+        return uid != null ? uid.longValue() : null;
+    }
+
 
 
 }

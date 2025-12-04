@@ -4,6 +4,7 @@ import ar.utn.ba.usuarios.dto.*;
 import ar.utn.ba.usuarios.exceptions.CredencialesInvalidasException;
 import ar.utn.ba.usuarios.exceptions.DuplicateUsernameException;
 import ar.utn.ba.usuarios.exceptions.NotFoundException;
+import ar.utn.ba.usuarios.exceptions.TokenConDatosInconsistentesException;
 import ar.utn.ba.usuarios.models.entities.Rol;
 import ar.utn.ba.usuarios.models.entities.Usuario;
 import ar.utn.ba.usuarios.models.repositories.IUsuarioRepository;
@@ -96,14 +97,15 @@ public class UsuariosService {
         Claims claims = JwtUtil.obtenerClaims(refreshRequest.getRefreshToken());
 
         // Validar que el token sea de tipo refresh
-        if (JwtUtil.validarTipo(claims,"refresh"))
+        if (!JwtUtil.validarTipo(claims,"refresh"))
            throw new CredencialesInvalidasException("refresh");
 
         List<Rol> roles = JwtUtil.obtenerRoles(claims);//obtengo claims del refresh token para volver a generar el token
 
-        // preservar el mismo userId del refresh
-        Number uid = claims.get("userId", Number.class);
-        Long userId = uid != null ? uid.longValue() : null;
+        Long userId = JwtUtil.obtenerUserId(claims);
+
+        if(userId == null)
+            throw new TokenConDatosInconsistentesException("El token enviado no tiene id");
 
         String newAccessToken = JwtUtil.generarAccessToken(username,roles, userId);
 
