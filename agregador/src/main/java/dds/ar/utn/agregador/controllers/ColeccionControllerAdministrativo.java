@@ -122,6 +122,8 @@ public class ColeccionControllerAdministrativo {
 
     }
 
-
-
+    @GetMapping("/destacadas")
+    public List<MostrarColeccionOutputDTO> findDestacadas(){
+        return coleccionService.findAllDestacadas();
+    }
 }

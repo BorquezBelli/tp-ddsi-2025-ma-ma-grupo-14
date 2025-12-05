@@ -13,11 +13,11 @@ import java.util.List;
 @Data
 public class PaginaHechosDTO {
 
-    private List<HechoOutputDTO> hechos;
+    private List<HechoListadoDTO> hechos;
     private int paginaActual;
     private int totalPaginas;
 
-    public static PaginaHechosDTO of(List<HechoOutputDTO> hechos, int paginaActual, int totalPaginas) {
+    public static PaginaHechosDTO of(List<HechoListadoDTO> hechos, int paginaActual, int totalPaginas) {
         return builder()
                 .hechos(hechos)
                 .paginaActual(paginaActual)

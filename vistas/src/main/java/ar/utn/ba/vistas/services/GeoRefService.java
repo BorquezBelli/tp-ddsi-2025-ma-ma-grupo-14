@@ -49,7 +49,7 @@ public class GeoRefService {
     }
     public List<CiudadDTO> obtenerCiudades(){
         return geocodificador.get()
-                .uri("/localidades")
+                .uri("/ciudades")
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<List<CiudadDTO>>() {})
                 .block();

@@ -6,6 +6,7 @@ import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.HechoListadoDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
 import dds.ar.utn.agregador.models.entities.colecciones.*;
@@ -297,6 +298,10 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         return criteriosInputDTO;
     }
 
+    @Override
+    public List<MostrarColeccionOutputDTO> findAllDestacadas(){
+        return coleccionRepository.find6RandomActivas().stream().map(MostrarColeccionOutputDTO::of).toList();
+    }
 
     private List<Criterio> obtenerCriterios(CriteriosInputDTO criteriosInputDTO){
 

@@ -19,4 +19,5 @@ public interface IColeccionService {
     CriteriosInputDTO obtenerCriteriosInputDTO( String categoria,  String ciudad, String municipio, String provincia,String tipoDeOrigen, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta);
     MostrarColeccionOutputDTO editar(String id, ColeccionInputDTO coleccionInputDTO);
     List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteCambioDeContenido);
+    List<MostrarColeccionOutputDTO> findAllDestacadas();
 }
