@@ -18,4 +18,5 @@ public interface IHechoService {
     void delete(Long id);
     HechoOutputDTO update(Long id, HechoInputDTO hechoInputDTO); //para modificar
     Boolean estaConsensuado(HechoInputDTO hechoInputDTO);
+    List<HechoOutputDTO> findAllByContribuyenteId(Long contribuyenteId);
 }

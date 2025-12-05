@@ -17,6 +17,7 @@ public class SolicitudOutputDTO {
     private Long idFuenteProxy;
     private Long idDeSolicitud;
     private String estado;
+    private Boolean esSpam;
 
     public static SolicitudOutputDTO of(SolicitudDeEliminacion solicitud) {
 
@@ -27,6 +28,7 @@ public class SolicitudOutputDTO {
                     .idDeSolicitud(solicitud.getId())
                     .idFuenteProxy(solicitud.getFuenteProxy().getId())
                     .estado(solicitud.getEstado().toString())
+                    .esSpam(solicitud.getEsSpam())
                     .build();
         }
 
@@ -36,6 +38,7 @@ public class SolicitudOutputDTO {
                 .idDeSolicitud(solicitud.getId())
                 .idFuenteProxy(null)
                 .estado(solicitud.getEstado().toString())
+                .esSpam(solicitud.getEsSpam())
                 .build();
     }
 }

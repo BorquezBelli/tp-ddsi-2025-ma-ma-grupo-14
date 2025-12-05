@@ -33,7 +33,6 @@ import java.util.Map;
 
 @Controller
 @RequestMapping("/hechos")
-//@RequiredArgsConstructor
 public class HechoController {
 
     private final ServicioAgregador servicioAgregador;
@@ -150,33 +149,53 @@ public class HechoController {
         return "hecho/importar_hechos";
     }
 
-    @PreAuthorize("hasAuthority('CONTRIBUYENTE') or isAnonymous()")
+    @PreAuthorize("hasRole('CONTRIBUYENTE') or isAnonymous()")
     @GetMapping("/cargar")
-    public String cargarHecho(Model model){
-        model.addAttribute("hecho", new HechoDetalladoDTO());
+    public String cargarHecho(@RequestParam(name = "provincia", required = false, defaultValue = "Buenos Aires") String provincia,
+                              @RequestParam(name = "municipio", required = false, defaultValue = "") String municipio,
+                              @RequestParam(name = "ciudad", required = false, defaultValue = "") String ciudad,
+                              Model model, HttpSession session,
+                              Authentication authentication) throws JsonProcessingException{
+        HechoDetalladoDTO dto = new HechoDetalladoDTO();
+        Object uid = session != null ? session.getAttribute("userId") : null;
+        if (uid instanceof Long) {
+            dto.setIdContribuyente((Long) uid);
+        }
+        model.addAttribute("hecho", dto);
         model.addAttribute("titulo", "Cargar Hecho");
-        //model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
+        // Catálogos y datos GeoRef server-side
+       // model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
+        model.addAttribute("provincias", geoRefService.obtenerProvincias());
+        model.addAttribute("municipios", geoRefService.obtenerMunicipios());
+        model.addAttribute("ciudades", geoRefService.obtenerCiudades());
         return "hecho/cargar_hecho";
     }
 
     @PostMapping("/crear")
     public String crearHecho(@ModelAttribute("hecho") HechoDetalladoDTO dto,
-                             @RequestParam String provincia,
-                             @RequestParam String municipio,
-                             @RequestParam(name = "ciudad") String localidad,
+                             @RequestParam(name = "categoria", required = false, defaultValue = "") String categoria,
+                             @RequestParam(name = "provincia", required = false, defaultValue = "Buenos Aires") String provincia,
+                             @RequestParam(name = "municipio", required = false, defaultValue = "") String municipio,
+                             @RequestParam(name = "ciudad", required = false, defaultValue = "") String ciudad,
                              @RequestParam(name = "direccionExacta", required = false) String direccionExacta,
                              @RequestParam(name = "archivos", required = false) MultipartFile[] archivos,
                              BindingResult bindingResult,
                              Model model,
-                             RedirectAttributes redirectAttributes){
-        /*try {
+                             RedirectAttributes redirectAttributes,
+                             HttpSession session) throws JsonProcessingException {
+        try {
+            // Reforzar idContribuyente desde sesión (ignorar lo que venga del form si hay sesión)
+            Object uid = session != null ? session.getAttribute("userId") : null;
+            if (uid instanceof Long) {
+                dto.setIdContribuyente((Long) uid);
+            }
             // Geocodificación server-side
-            geoRefService.punto(provincia, municipio, localidad)
+            /*geoRefService.punto(provincia, municipio, localidad)
                     .ifPresent(p -> {
                         dto.setLatitud(p.lat());
                         dto.setLongitud(p.lon());
                     });
-
+            */
             List<StoredMedia> media = java.util.Collections.emptyList();
             if (archivos != null && archivos.length > 0) {
                 media = fileStorageService.storeAll(archivos);
@@ -189,79 +208,75 @@ public class HechoController {
             model.addAttribute("titulo", "Cargar Hecho");
             // Recargar combos mínimos para reintento
             model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
-            model.addAttribute("provincias", geoRefService.nombresProvincias());
-            model.addAttribute("municipios", List.of());
-            model.addAttribute("ciudades", List.of());
+            model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
+            model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
+            model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
             return "hecho/cargar_hecho";
-        }*/
-        return null;
-    }
-
-    @GetMapping("/contribuyente")
-    public String hechosDelContribuyente(
-            @RequestParam(name = "categoria", required = false, defaultValue = "") String categoria,
-            @RequestParam(name = "provincia", required = false, defaultValue = "") String provincia,
-            @RequestParam(name = "municipio", required = false, defaultValue = "") String municipio,
-            @RequestParam(name = "ciudad", required = false, defaultValue = "") String ciudad,
-            @RequestParam(name = "fechaMinima", required = false) String fechaMinima,
-            @RequestParam(name = "fechaMaxima", required = false) String fechaMaxima,
-            @RequestParam(name = "fechaCargaMinima", required = false) String fechaCargaMinima,
-            @RequestParam(name = "fechaCargaMaxima", required = false) String fechaCargaMaxima,
-            @RequestParam(name = "origen", required = false, defaultValue = "") String origen,
-            @RequestParam(name = "page", required = false, defaultValue = "1") int page,
-            Model model) throws JsonProcessingException {
-
-        if (page<1) page = 1;
-
-        // ---------- Filtros para el Agregador ----------
-        FiltrosHechosAux filtros = new FiltrosHechosAux();
-        filtros.setCategoria(categoria.isEmpty() ? null : categoria);
-        filtros.setProvincia(provincia.isEmpty() ? null : provincia);
-        filtros.setMunicipio(municipio.isEmpty() ? null : municipio);
-        filtros.setCiudad(ciudad.isEmpty() ? null : ciudad);
-        filtros.setFechaMinima((fechaMinima != null && !fechaMinima.isEmpty()) ? fechaMinima : null);
-        filtros.setFechaMaxima((fechaMaxima != null && !fechaMaxima.isEmpty()) ? fechaMaxima : null);
-        filtros.setFechaCargaMinima((fechaCargaMinima != null && !fechaCargaMinima.isEmpty()) ? fechaCargaMinima : null);
-        filtros.setFechaCargaMaxima((fechaCargaMaxima != null && !fechaCargaMaxima.isEmpty()) ? fechaCargaMaxima : null);
-        filtros.setOrigen(origen.isEmpty() ? null : origen);
-        filtros.setPage(page - 1); // backend 0-based
-
-        PaginaDeHechos pagina = servicioAgregador.pedirHechos(filtros);
-
-
-        model.addAttribute("coleccionId", null);     // no es una colección
-        model.addAttribute("idFuenteProxy", null);   // no es una navegación por proxy
-
-        model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
-        model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
-        model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
-
-        /* TODO
-        - obtener hechos del contribuyente logueado
-        - Reciclar listarHechos, es casi un copypaste :p
-         */
-        return "hecho/hechos_contribuyente";
-    }
-
-    //@GetMapping("/geocodificar")
-    @ResponseBody
-    public Map<String, Object> geocodificar(@RequestParam String provincia,
-                                            @RequestParam String municipio,
-                                            @RequestParam(name = "ciudad") String localidad,
-                                            @RequestParam(name = "direccion", required = false) String direccion){
-        /*var puntoOpt = geoRefService.punto(provincia, municipio, localidad);
-        Map<String, Object> resp = new HashMap<>();
-        if(puntoOpt.isPresent()){
-            var p = puntoOpt.get();
-            resp.put("latitud", p.lat());
-            resp.put("longitud", p.lon());
-        } else {
-            resp.put("latitud", null);
-            resp.put("longitud", null);
         }
-        return resp;*/
-        return null;
     }
 
+    @PreAuthorize("hasRole('CONTRIBUYENTE')")
+    @GetMapping("/contribuyente")
+    public String hechosDelContribuyente(Model model, HttpSession session) throws JsonProcessingException {
+        Object uid = session != null ? session.getAttribute("userId") : null;
+        Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
 
+        if (contribuyenteId == null) {
+            model.addAttribute("hechos", java.util.Collections.emptyList());
+            model.addAttribute("titulo", "Mis hechos");
+            return "hecho/hechos_contribuyente";
+        }
+        java.util.List<HechoDetalladoDTO> lista = servicioDinamica.obtenerHechosPorIdContribuyente(contribuyenteId);
+        if (lista == null) lista = java.util.Collections.emptyList();
+        model.addAttribute("hechos", lista);
+        model.addAttribute("titulo", "Mis hechos");
+        return "hecho/hechos_contribuyente";
+
+        /*
+        // ORIGINAL con servicioAgregador (quedó comentado hasta levantar el servicio)
+        FiltrosHechosAux filtros = new FiltrosHechosAux();
+        filtros.setOrigen("CONTRIBUYENTE");
+        filtros.setPage(0);
+        PaginaDeHechos pagina = servicioAgregador.pedirHechos(filtros);
+        java.util.List<ar.utn.ba.vistas.dto.HechoListadoDTO> hechosContribuyenteAg = new java.util.ArrayList<>();
+        for (ar.utn.ba.vistas.dto.HechoListadoDTO h : pagina.getHechos()) {
+            try {
+                HechoDetalladoDTO detalle = servicioAgregador.pedirHechoPorId(h.getId(), h.getIdFuenteProxy() != null ? Integer.valueOf(h.getIdFuenteProxy()) : null);
+                Long hIdContrib = detalle.getIdContribuyente();
+                if (hIdContrib != null && hIdContrib.equals(contribuyenteId)) {
+                    hechosContribuyenteAg.add(h);
+                }
+            } catch (Exception ignored) { }
+        }
+        model.addAttribute("hechos", hechosContribuyenteAg);
+        return "hecho/hechos_contribuyente";
+        */
+    }
+
+    @PreAuthorize("hasRole('CONTRIBUYENTE')")
+    @GetMapping("/modificar/{id}")
+    public String modificarHecho(@PathVariable Long id,
+                                 Model model,
+                                 HttpSession session,
+                                 RedirectAttributes redirectAttributes) throws JsonProcessingException {
+        Object uid = session != null ? session.getAttribute("userId") : null;
+        Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
+
+        HechoDetalladoDTO hecho = servicioDinamica.obtenerHechoPorId(id);
+
+        model.addAttribute("hecho", hecho);
+        model.addAttribute("titulo", "Modificar hecho");
+        return "hecho/modificar_hecho";
+    }
+
+    @PreAuthorize("hasRole('CONTRIBUYENTE')")
+    @PostMapping("/modificado/{id}")
+    public String hechoModificado(@PathVariable Long id,
+                                 @ModelAttribute("hecho") HechoDetalladoDTO dto,
+                                 Model model,
+                                 HttpSession session,
+                                 RedirectAttributes redirectAttributes) throws JsonProcessingException {
+        //TODO
+        return null;
+    }
 }

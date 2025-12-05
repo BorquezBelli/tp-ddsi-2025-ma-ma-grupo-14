@@ -54,7 +54,7 @@ public class HechoService implements IHechoService {
     public List<HechoOutputExternalDTO> findAllAgregador() {
         return this.hechoRepository.findAll()
                 .stream()
-                .filter(hecho -> Boolean.FALSE.equals(hecho.getActivo()))
+                .filter(hecho -> Boolean.TRUE.equals(hecho.getActivo()))
                 .map(this::hechoOutputExternalDTO)
                 .toList();
     }
@@ -174,6 +174,13 @@ public class HechoService implements IHechoService {
                 .toList();
 
         return !hechosSimilares.isEmpty();
+    }
+
+    public List<HechoOutputDTO> findAllByContribuyenteId(Long contribuyenteId) {
+        return this.hechoRepository.findAllByContribuyenteId(contribuyenteId)
+                .stream()
+                .map(this::hechoOutputDTO)
+                .toList();
     }
 
     /* AUXILIAR METHODS */

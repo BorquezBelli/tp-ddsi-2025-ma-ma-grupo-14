@@ -188,6 +188,8 @@ public class GeoRefService implements IGeoRefService {
         dto.setNombre(ciudad.getNombre());
         dto.setGeorefId(ciudad.getId());
         dto.setGeorefIdMunicipio(ciudad.getMunicipio().getId());
+        dto.setLat(ciudad.getLat());
+        dto.setLon(ciudad.getLon());
         return dto;
     }
 }

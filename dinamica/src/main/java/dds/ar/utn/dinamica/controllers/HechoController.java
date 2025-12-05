@@ -61,4 +61,9 @@ public class HechoController {
     public HechoOutputDTO update(@PathVariable Long id, @RequestBody HechoInputDTO hechoInputDTO) {
         return hechoService.update(id, hechoInputDTO);
     }
+
+    @GetMapping("/contribuyente/{id}")
+    public List<HechoOutputDTO> findAllByContribuyenteId(@PathVariable Long id) {
+        return hechoService.findAllByContribuyenteId(id);
+    }
 }

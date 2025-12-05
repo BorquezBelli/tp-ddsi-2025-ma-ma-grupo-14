@@ -158,8 +158,13 @@
     </div>
 
     <!-- JS: Carga GeoRef y geocodificación sin recargar la página + previsualización de archivos -->
-    <script>
+    <script th:inline="javascript">
         (function(){
+            // Datos embebidos desde el modelo (server-side), si sigue tirandome error probar con client-side
+            const PROVINCIAS = /*[[${provincias}]]*/ [];
+            const MUNICIPIOS = /*[[${municipios}]]*/ [];
+            const CIUDADES = /*[[${ciudades}]]*/ [];
+
             const selProv = document.getElementById('provincia');
             const selMun  = document.getElementById('municipio');
             const selCiu  = document.getElementById('ciudad');
@@ -181,7 +186,6 @@
 
             function showModal() {
                 if (bsModal) { bsModal.show(); return; }
-                // Fallback simple sin Bootstrap
                 modalEl.classList.add('show');
                 modalEl.style.display = 'block';
                 document.body.classList.add('modal-open');
@@ -211,96 +215,80 @@
                 select.appendChild(opt);
                 select.disabled = !!disabled;
             }
-            async function fetchJson(url){
-                const r = await fetch(url, { headers: { 'Accept': 'application/json' }});
-                if(!r.ok) throw new Error('HTTP '+r.status);
-                return r.json();
+
+            function cargarProvincias(){
+                resetSelect(selProv, 'Seleccione una provincia', false);
+                // Poblar por nombre
+                PROVINCIAS.forEach(p => {
+                    const o = document.createElement('option');
+                    o.value = p.nombre; o.textContent = p.nombre;
+                    selProv.appendChild(o);
+                });
+                // Autoselección
+                const prefer = 'Ciudad Autónoma de Buenos Aires';
+                const match = Array.from(selProv.options).find(o => o.textContent === prefer);
+                if (match) { selProv.value = match.value; cargarMunicipios(); }
+                else if (selProv.options.length === 2) { selProv.selectedIndex = 1; cargarMunicipios(); }
             }
 
-            async function cargarProvincias(){
-                resetSelect(selProv, 'Cargando provincias...');
-                resetSelect(selMun, 'Seleccione una provincia primero');
+            function cargarMunicipios(){
+                lat.value = ''; lon.value = '';
+                resetSelect(selMun, 'Seleccione un municipio', false);
                 resetSelect(selCiu, 'Seleccione un municipio primero');
-                try{
-                    const provs = await fetchJson('/georef/provincias');
-                    resetSelect(selProv, 'Seleccione una provincia', false);
-                    provs.forEach(nombre => {
-                        const o = document.createElement('option');
-                        o.value = nombre; o.textContent = nombre;
-                        selProv.appendChild(o);
-                    });
-                    // Autoselección cuando hay valor conocido o único
-                    const prefer = 'Ciudad Autónoma de Buenos Aires';
-                    const match = Array.from(selProv.options).find(o => o.textContent === prefer);
-                    if (match) { selProv.value = match.value; await cargarMunicipios(); }
-                    else if (selProv.options.length === 2) { selProv.selectedIndex = 1; await cargarMunicipios(); }
-                }catch(e){
-                    console.error(e);
-                    resetSelect(selProv, 'Error cargando provincias', true);
-                }
+                const provNombre = selProv.value;
+                if(!provNombre){ resetSelect(selMun, 'Seleccione una provincia primero', true); return; }
+                // Buscar georefIdProvincia por nombre
+                const prov = PROVINCIAS.find(p => p.nombre?.toLowerCase() === provNombre.toLowerCase());
+                const provId = prov?.georefId || null;
+                // Filtrar municipios por georefIdProvincia
+                const muns = MUNICIPIOS.filter(m => m.georefIdProvincia === provId);
+                muns.forEach(m => {
+                    const o = document.createElement('option');
+                    o.value = m.nombre; o.textContent = m.nombre;
+                    selMun.appendChild(o);
+                });
+                const prefer = 'Comuna 4';
+                const match = Array.from(selMun.options).find(o => o.textContent === prefer);
+                if (match) { selMun.value = match.value; cargarCiudades(); }
+                else if (selMun.options.length === 2) { selMun.selectedIndex = 1; cargarCiudades(); }
             }
 
-            async function cargarMunicipios(){
+            function cargarCiudades(){
                 lat.value = ''; lon.value = '';
-                resetSelect(selMun, 'Cargando municipios...');
-                resetSelect(selCiu, 'Seleccione un municipio primero');
-                const prov = selProv.value;
-                if(!prov) return;
-                try{
-                    const muns = await fetchJson(`/georef/municipios?provincia=${encodeURIComponent(prov)}`);
-                    resetSelect(selMun, 'Seleccione un municipio', false);
-                    muns.forEach(nombre => {
-                        const o = document.createElement('option');
-                        o.value = nombre; o.textContent = nombre;
-                        selMun.appendChild(o);
-                    });
-                    const prefer = 'Comuna 4';
-                    const match = Array.from(selMun.options).find(o => o.textContent === prefer);
-                    if (match) { selMun.value = match.value; await cargarCiudades(); }
-                    else if (selMun.options.length === 2) { selMun.selectedIndex = 1; await cargarCiudades(); }
-                }catch(e){
-                    console.error(e);
-                    resetSelect(selMun, 'Error cargando municipios', true);
-                }
+                resetSelect(selCiu, 'Seleccione una ciudad/localidad', false);
+                const munNombre = selMun.value;
+                if(!munNombre){ resetSelect(selCiu, 'Seleccione un municipio primero', true); return; }
+                // Buscar georefIdMunicipio por nombre
+                const mun = MUNICIPIOS.find(m => m.nombre?.toLowerCase() === munNombre.toLowerCase());
+                const munId = mun?.georefId || null;
+                const locs = CIUDADES.filter(c => c.georefMunicipio === munId);
+                locs.forEach(c => {
+                    const o = document.createElement('option');
+                    o.value = c.nombre; o.textContent = c.nombre;
+                    selCiu.appendChild(o);
+                });
+                const prefer = 'Parque Patricios';
+                const match = Array.from(selCiu.options).find(o => o.textContent === prefer);
+                if (match) { selCiu.value = match.value; geocodificar(); }
+                else if (selCiu.options.length === 2) { selCiu.selectedIndex = 1; geocodificar(); }
             }
 
-            async function cargarCiudades(){
-                lat.value = ''; lon.value = '';
-                resetSelect(selCiu, 'Cargando ciudades/localidades...');
-                const prov = selProv.value, mun = selMun.value;
-                if(!prov || !mun) return;
-                try{
-                    const locs = await fetchJson(`/georef/ciudades?provincia=${encodeURIComponent(prov)}&municipio=${encodeURIComponent(mun)}`);
-                    resetSelect(selCiu, 'Seleccione una ciudad/localidad', false);
-                    locs.forEach(nombre => {
-                        const o = document.createElement('option');
-                        o.value = nombre; o.textContent = nombre;
-                        selCiu.appendChild(o);
-                    });
-                    const prefer = 'Parque Patricios';
-                    const match = Array.from(selCiu.options).find(o => o.textContent === prefer);
-                    if (match) { selCiu.value = match.value; await geocodificar(); }
-                    else if (selCiu.options.length === 2) { selCiu.selectedIndex = 1; await geocodificar(); }
-                }catch(e){
-                    console.error(e);
-                    resetSelect(selCiu, 'Error cargando ciudades', true);
+            function geocodificar(){
+                // Tomar lat/lon desde la ciudad seleccionada (centroide más preciso)
+                const provNombre = selProv.value;
+                const munNombre = selMun.value;
+                const ciuNombre = selCiu.value;
+                if(!provNombre || !munNombre || !ciuNombre){ lat.value=''; lon.value=''; return; }
+                const mun = MUNICIPIOS.find(m => m.nombre?.toLowerCase() === munNombre.toLowerCase());
+                const munId = mun?.georefId || null;
+                const cSel = CIUDADES.find(c => c.nombre?.toLowerCase() === ciuNombre.toLowerCase() && c.georefMunicipio === munId);
+                if (cSel && (cSel.lat!=null && cSel.lon!=null)) {
+                    lat.value = cSel.lat;
+                    lon.value = cSel.lon;
+                } else {
+                    lat.value = '';
+                    lon.value = '';
                 }
-            }
-
-            async function geocodificar(){
-                lat.value = ''; lon.value = '';
-                const prov = selProv.value, mun = selMun.value, ciudad = selCiu.value;
-                const direccion = (dir?.value || '').trim();
-                if(!prov || !mun || !ciudad) return;
-                try{
-                    const qs = new URLSearchParams({ provincia: prov, municipio: mun, ciudad, direccion });
-                    const r = await fetch(`/hechos/geocodificar?${qs.toString()}`, { headers: { 'Accept':'application/json' }});
-                    if(!r.ok) throw new Error('Geocodificación falló');
-                    const data = await r.json();
-                    if(typeof data.latitud === 'number' && typeof data.longitud === 'number'){
-                        lat.value = data.latitud; lon.value = data.longitud;
-                    }
-                }catch(e){ console.error(e); }
             }
 
             selProv.addEventListener('change', cargarMunicipios);
@@ -308,11 +296,8 @@
             selCiu.addEventListener('change', geocodificar);
 
             form.addEventListener('submit', async function(ev){
-                if(lat.value && lon.value) return;
-                // Intento final de geocodificación antes de enviar
-                ev.preventDefault();
-                await geocodificar();
-                form.submit();
+                // Intento final de geocodificación antes de enviar (no bloquea)
+                if(!lat.value || !lon.value){ await geocodificar(); }
             });
 
             // =================== Gestión de archivos ===================
