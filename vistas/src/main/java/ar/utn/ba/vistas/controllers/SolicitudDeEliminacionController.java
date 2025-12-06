@@ -69,7 +69,7 @@ public class SolicitudDeEliminacionController {
     @PreAuthorize("hasAuthority('ADMIN')")
     public String evaluarSolicitud(@PathVariable Long id, @RequestParam Boolean evaluacion, Authentication authentication , Model model) {
 
-        SolicitudDTO solicitud= servicioAgregador.evaluarSolicitud(id, evaluacion, authentication.getName());
+        SolicitudDTO solicitud = servicioAgregador.evaluarSolicitud(id, evaluacion, authentication.getName());
 
         model.addAttribute("titulo", "Solicitudes de Eliminacion");
         model.addAttribute("solicitud",solicitud);

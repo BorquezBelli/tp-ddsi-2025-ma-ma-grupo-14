@@ -236,7 +236,7 @@ public class ServicioAgregador {
         String uri = UriComponentsBuilder.fromUriString(url)
                 .path("/api/solicitudesDeEliminacion/"+id)
                 .build()
-                .toUriString(); // Convertir a String
+                .toUriString();
 
         SolicitudDTO response = webApiCallerService.put(uri, evaluacionDeHechoDTO, SolicitudDTO.class);
 

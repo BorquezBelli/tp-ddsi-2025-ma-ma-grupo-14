@@ -52,8 +52,9 @@ public class SolicitudDeEliminacionControllerAdministrativo {
     }
 
     @PutMapping("/{id}")
-    public void evaluar(@PathVariable Long id, @RequestBody EvaluacionDeHechoDTO evaluacionDeHechoDTO) {
+    public SolicitudOutputDTO evaluar(@PathVariable Long id, @RequestBody EvaluacionDeHechoDTO evaluacionDeHechoDTO) {
         solicitudDeEliminacionService.evaluar(id,evaluacionDeHechoDTO.getEvaluacion(),evaluacionDeHechoDTO.getNombreEvaluador());
+        return solicitudDeEliminacionService.findById(id);
     }
 
     @GetMapping("/{id}")
