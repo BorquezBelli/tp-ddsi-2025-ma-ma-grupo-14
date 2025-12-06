@@ -93,7 +93,7 @@ public class ColeccionControllerAdministrativo {
     ) {
         CriteriosInputDTO criterios = coleccionService.obtenerCriteriosInputDTO(categoria, ciudad, municipio, provincia,tipoDeOrigen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
 
-        List<HechoOutputDTO> hechos = coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
+        List<HechoListadoDTO> hechos = coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
 
         if(hechos != null && !hechos.isEmpty()){
             int cantidadDeHechos = hechos.size();
@@ -112,7 +112,7 @@ public class ColeccionControllerAdministrativo {
 
             int hasta = Math.min(desde+tamanioPaginaColeccion, cantidadDeHechos);
 
-            List <HechoOutputDTO> hechosAEnviar= hechos.subList(desde, hasta);
+            List <HechoListadoDTO> hechosAEnviar= hechos.subList(desde, hasta);
 
             return PaginaHechosDTO.of(hechosAEnviar, pagina, totalPaginas);
         }

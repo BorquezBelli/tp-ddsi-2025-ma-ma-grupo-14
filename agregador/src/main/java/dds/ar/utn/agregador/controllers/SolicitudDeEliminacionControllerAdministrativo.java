@@ -21,9 +21,10 @@ public class SolicitudDeEliminacionControllerAdministrativo {
 
     private final int tamanioPaginaSolicitudes = 6 ;
     //se puede tener un seeder de solicitudes
+
     @PostMapping
-    public SolicitudOutputDTO crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
-        return solicitudDeEliminacionService.crear(solicitudInputDTO);
+    public void crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
+        solicitudDeEliminacionService.crear(solicitudInputDTO);
     }
 
     @GetMapping

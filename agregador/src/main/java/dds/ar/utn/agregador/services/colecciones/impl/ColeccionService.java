@@ -177,7 +177,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public List<HechoOutputDTO> navegarColeccion(String id, Long idFuenteProxy ,String idModoDeNavegacion, CriteriosInputDTO filtros) {
+    public List<HechoListadoDTO> navegarColeccion(String id, Long idFuenteProxy ,String idModoDeNavegacion, CriteriosInputDTO filtros) {
 
         List<Criterio> criteriosFiltro = this.obtenerCriterios(filtros);
 
@@ -194,14 +194,14 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
                 throw new FuenteNoExisteException(String.format("No existe la fuente de id %d",idFuenteProxy));
             }
             List<Hecho> hechos = fuenteProxy.navegarColeccionMetamapa(id,modoDeNavegacion,criteriosFiltro,normalizador);
-            return hechos.stream().sorted(Comparator.comparing(Hecho::getFechaReporte).reversed()).map(HechoOutputDTO::of).toList();
+            return hechos.stream().sorted(Comparator.comparing(Hecho::getFechaReporte).reversed()).map(HechoListadoDTO::of).toList();
         }else{
             Coleccion coleccion = coleccionRepository.findColeccionById(id);
             if(coleccion == null) {
                 throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",id));
             }
             List <Hecho> hechos = modoDeNavegacion.obtenerHechosAcordeAModo(coleccion,criteriosFiltro,normalizador);
-            return hechos.stream().sorted(Comparator.comparing(Hecho::getFechaReporte).reversed()).map(HechoOutputDTO::of).toList();
+            return hechos.stream().sorted(Comparator.comparing(Hecho::getFechaReporte).reversed()).map(HechoListadoDTO::of).toList();
         }
 
     }

@@ -2,6 +2,7 @@ package dds.ar.utn.agregador.controllers;
 
 import dds.ar.utn.agregador.models.dto.externals.outputs.ColeccionEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.HechoListadoDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
 import dds.ar.utn.agregador.models.exceptions.CoordenadaIncompletaException;
@@ -21,7 +22,7 @@ public class ColeccionControllerInstanciasMetamapa {
     private IColeccionService coleccionService;
 
     @GetMapping("/{id}/hechos")
-    public List<HechoOutputDTO> navegarColeccion(
+    public List<HechoListadoDTO> navegarColeccion(
             @PathVariable String id,
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String ciudad,
@@ -38,7 +39,7 @@ public class ColeccionControllerInstanciasMetamapa {
     ) {
         CriteriosInputDTO criterios = coleccionService.obtenerCriteriosInputDTO(categoria, ciudad, municipio, provincia,tipoDeOrigen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
 
-        List<HechoOutputDTO> hechos = coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
+        List<HechoListadoDTO> hechos = coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
 
         if(hechos!=null && !hechos.isEmpty()){
             return hechos;
