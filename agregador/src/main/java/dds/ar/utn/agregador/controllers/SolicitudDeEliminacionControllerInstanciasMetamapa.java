@@ -15,7 +15,7 @@ public class SolicitudDeEliminacionControllerInstanciasMetamapa {
 
     //se puede tener un seeder de solicitudes
     @PutMapping
-    public SolicitudOutputDTO crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
+    public Void crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
         return solicitudDeEliminacionService.crear(solicitudInputDTO);
     }
 

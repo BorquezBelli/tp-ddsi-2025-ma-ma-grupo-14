@@ -61,13 +61,13 @@ public class ColeccionControllerAdministrativo {
     }
 
     @PostMapping("/new")
-    public MostrarColeccionOutputDTO crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO) {
-        return coleccionService.crear(coleccionInputDTO);
+    public void crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO) {
+        coleccionService.crear(coleccionInputDTO);
     }
 
     @PatchMapping("/{id}")
-    public MostrarColeccionOutputDTO editarColeccion(@PathVariable String id, @RequestBody ColeccionInputDTO coleccionInputDTO) {
-        return coleccionService.editar(id,coleccionInputDTO);
+    public void editarColeccion(@PathVariable String id, @RequestBody ColeccionInputDTO coleccionInputDTO) {
+        coleccionService.editar(id,coleccionInputDTO);
     }
 
     @DeleteMapping("/{id}")

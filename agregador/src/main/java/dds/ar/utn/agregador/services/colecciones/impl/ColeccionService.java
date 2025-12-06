@@ -99,7 +99,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public MostrarColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO) {
+    public Void crear(ColeccionInputDTO coleccionInputDTO) {
 
         CriteriosInputDTO criteriosInputDTO = this.obtenerCriteriosInputDTO(
                 coleccionInputDTO.getCategoria(),
@@ -149,8 +149,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         coleccionRepository.save(coleccion);
 
-        return MostrarColeccionOutputDTO.of(coleccion);
-
+        return null;
     }
 
     @Override
@@ -207,7 +206,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public MostrarColeccionOutputDTO editar(String id, ColeccionInputDTO coleccionInputDTO) {
+    public Void editar(String id, ColeccionInputDTO coleccionInputDTO) {
 
         Coleccion coleccion = coleccionRepository.findColeccionById(id);
 
@@ -266,7 +265,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         //Lamentablemente no se hace la verificación de que todos la fuente haya efectivamente sido modificada, se hará solo en el front
 
-        return MostrarColeccionOutputDTO.of(coleccion);
+        return null;
 
     }
 

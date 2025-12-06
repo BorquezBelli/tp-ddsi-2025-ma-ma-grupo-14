@@ -139,11 +139,9 @@ public class ColeccionController {
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/editar")
     public String procesarFormulario(@ModelAttribute FormularioColeccionDTO formularioColeccionDTO, RedirectAttributes redirectAttributes) {
-        if (formularioColeccionDTO.getIdDeColeccion() == null || formularioColeccionDTO.getIdDeColeccion().isBlank()) {
+        if (formularioColeccionDTO.getId() == null || formularioColeccionDTO.getId().isBlank()) {
             try {
                 servicioAgregador.crearColeccion(formularioColeccionDTO);
-                redirectAttributes.addFlashAttribute("mensaje", "Colección creada exitosamente.");
-                redirectAttributes.addFlashAttribute("tipoMensaje", "success");
                 return "redirect:/colecciones";
             } catch (Exception ex) {
                 redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
@@ -155,7 +153,7 @@ public class ColeccionController {
                 servicioAgregador.actualizarColeccion(formularioColeccionDTO);
                 redirectAttributes.addFlashAttribute("mensaje", "Colección actualizada exitosamente.");
                 redirectAttributes.addFlashAttribute("tipoMensaje", "success");
-                return "redirect:/colecciones/" + formularioColeccionDTO.getIdDeColeccion();
+                return "redirect:/colecciones/" + formularioColeccionDTO.getId();
             } catch (NotFoundException e) {
                 redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
                 redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
