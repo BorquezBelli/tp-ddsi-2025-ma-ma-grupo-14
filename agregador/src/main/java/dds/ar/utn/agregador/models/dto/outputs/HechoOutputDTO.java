@@ -22,16 +22,18 @@ public class HechoOutputDTO {
     private String titulo;
     private String descripcion;
     private String categoria; //es el string normalizado
-    private String ubicacion;
+    private Double latitud;
+    private Double longitud;
     private String provincia;
     private String municipio;
     private String ciudad;
     private String fechaAcontecimiento;
-    private String fechaCarga;
-    private List<MultimediaOutputDTO> contenidoMultimedia;
-    private String origen;
-    private String contribuyente;
+    private String fechaReporte;
+    private List<MultimediaOutputDTO> multimedia;
     private Long idFuenteProxy;
+    private String origen;
+    private String autorVisible;
+
 
     public static HechoOutputDTO of(Hecho hecho){
 
@@ -52,12 +54,13 @@ public class HechoOutputDTO {
                 .titulo(hecho.getTitulo())
                 .descripcion(hecho.getDescripcion())
                 .categoria(hecho.getCategoria().getNombre())
-                .ubicacion(String.format("(%s;%s)",hecho.getCoordenada().getLatitud().toString(),hecho.getCoordenada().getLongitud().toString()))
+                .latitud(hecho.getCoordenada().getLatitud())
+                .longitud(hecho.getCoordenada().getLongitud())
                 .fechaAcontecimiento(hecho.getFechaAcontecimiento().toString())
-                .fechaCarga(hecho.getFechaReporte().toString())
-                .contenidoMultimedia(multimedia)
+                .fechaReporte(hecho.getFechaReporte().toString())
+                .multimedia(multimedia)
                 .id(hecho.getId())
-                .contribuyente(hecho.getContribuyente())
+                .autorVisible(hecho.getContribuyente())
                 .provincia(hecho.getProvincia().getNombre())
                 .municipio(hecho.getMunicipio().getNombre())
                 .ciudad(hecho.getCiudad().getNombre())

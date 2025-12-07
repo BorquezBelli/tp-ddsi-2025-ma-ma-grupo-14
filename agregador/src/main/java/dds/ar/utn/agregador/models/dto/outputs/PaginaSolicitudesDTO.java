@@ -10,13 +10,13 @@ import java.util.List;
 @Data
 public class PaginaSolicitudesDTO {
     private List<MostrarSolicitudOutputDTO> solicitudes;
-    private int paginaActual;
+    private int pagina;
     private int totalPaginas;
 
     public static PaginaSolicitudesDTO of(List<MostrarSolicitudOutputDTO> solicitudes, int paginaActual, int totalPaginas) {
         return builder()
                 .solicitudes(solicitudes)
-                .paginaActual(paginaActual)
+                .pagina(paginaActual)
                 .totalPaginas(totalPaginas)
                 .build();
     }
