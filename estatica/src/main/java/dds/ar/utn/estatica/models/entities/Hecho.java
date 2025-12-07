@@ -36,9 +36,6 @@ public class Hecho {
     @Column(name = "nuevo", columnDefinition = "BOOLEAN")
     private Boolean nuevo;
 
-    @Enumerated(EnumType.STRING)
-    private TipoContenidoMultimedia tipoContenidoMultimedia;
-
     public double getLatitud(){return ubicacion.getLatitud();}
     public double getLongitud(){
         return ubicacion.getLongitud();
