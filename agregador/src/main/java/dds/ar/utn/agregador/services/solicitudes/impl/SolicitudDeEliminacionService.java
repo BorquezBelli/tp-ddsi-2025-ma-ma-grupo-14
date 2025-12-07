@@ -93,6 +93,8 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
         solicitudDeEliminacionRepository.save(solicitudDeEliminacion);
 
+        return null;
+
     }
 
     @Override
