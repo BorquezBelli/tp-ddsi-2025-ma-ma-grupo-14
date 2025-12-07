@@ -3,6 +3,7 @@ package dds.ar.utn.agregador.controllers;
 
 import dds.ar.utn.agregador.models.dto.externals.outputs.HechoEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.HechoListadoDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.services.hechos.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +22,7 @@ public class HechoControllerInstanciasMetamapa {
     private IHechoService hechoService;
 
     @GetMapping
-    public List<HechoOutputDTO> findAll(
+    public List<HechoListadoDTO> findAll(
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String provincia,
             @RequestParam(required = false) String municipio,
@@ -36,7 +37,7 @@ public class HechoControllerInstanciasMetamapa {
 
         CriteriosInputDTO criterios = hechoService.obtenerCriteriosInputDTO(categoria, ciudad, municipio, provincia,origen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
 
-        List<HechoOutputDTO> hechos=  hechoService.buscarTodosLosHechosActuales(criterios,consensosNecesarios);
+        List<HechoListadoDTO> hechos=  hechoService.buscarTodosLosHechosActuales(criterios,consensosNecesarios);
 
         if(hechos!=null && !hechos.isEmpty()){
             return hechos;

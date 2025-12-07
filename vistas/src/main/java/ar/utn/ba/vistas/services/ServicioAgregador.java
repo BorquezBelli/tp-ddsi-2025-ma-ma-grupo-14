@@ -47,10 +47,10 @@ public class ServicioAgregador {
                         .queryParamIfPresent("provincia", Optional.ofNullable(filtros.getProvincia()))
                         .queryParamIfPresent("municipio", Optional.ofNullable(filtros.getMunicipio()))
                         .queryParamIfPresent("ciudad", Optional.ofNullable(filtros.getCiudad()))
-                        .queryParamIfPresent("fechaMinima", Optional.ofNullable(filtros.getFechaMinima()))
-                        .queryParamIfPresent("fechaMaxima", Optional.ofNullable(filtros.getFechaMaxima()))
-                        .queryParamIfPresent("fechaCargaMinima", Optional.ofNullable(filtros.getFechaCargaMinima()))
-                        .queryParamIfPresent("fechaCargaMaxima", Optional.ofNullable(filtros.getFechaCargaMaxima()))
+                        .queryParamIfPresent("fechaAcontecimientoDesde", Optional.ofNullable(filtros.getFechaMinima()))
+                        .queryParamIfPresent("fechaAcontecimientoHasta", Optional.ofNullable(filtros.getFechaMaxima()))
+                        .queryParamIfPresent("fechaReporteDesde", Optional.ofNullable(filtros.getFechaCargaMinima()))
+                        .queryParamIfPresent("fechaReporteHasta", Optional.ofNullable(filtros.getFechaCargaMaxima()))
                         .queryParamIfPresent("origen", Optional.ofNullable(filtros.getOrigen()))
                         .queryParam("page", filtros.getPage()) // page es un int, no necesita Optional
                         .build())
@@ -65,17 +65,17 @@ public class ServicioAgregador {
                 .uri(uriBuilder -> uriBuilder
 
                         .path("/api/colecciones/{id}/hechos")
-                        .queryParamIfPresent("idFuenteProxy", Optional.ofNullable(idFuenteProxy))
                         .queryParam("modoDeNavegacion", modoDeNavegacion)
                         .queryParamIfPresent("categoria", Optional.ofNullable(filtros.getCategoria()))
                         .queryParamIfPresent("provincia", Optional.ofNullable(filtros.getProvincia()))
                         .queryParamIfPresent("municipio", Optional.ofNullable(filtros.getMunicipio()))
                         .queryParamIfPresent("ciudad", Optional.ofNullable(filtros.getCiudad()))
-                        .queryParamIfPresent("fechaMinima", Optional.ofNullable(filtros.getFechaMinima()))
-                        .queryParamIfPresent("fechaMaxima", Optional.ofNullable(filtros.getFechaMaxima()))
-                        .queryParamIfPresent("fechaCargaMinima", Optional.ofNullable(filtros.getFechaCargaMinima()))
-                        .queryParamIfPresent("fechaCargaMaxima", Optional.ofNullable(filtros.getFechaCargaMaxima()))
+                        .queryParamIfPresent("fechaAcontecimientoDesde", Optional.ofNullable(filtros.getFechaMinima()))
+                        .queryParamIfPresent("fechaAcontecimientoHasta", Optional.ofNullable(filtros.getFechaMaxima()))
+                        .queryParamIfPresent("fechaReporteDesde", Optional.ofNullable(filtros.getFechaCargaMinima()))
+                        .queryParamIfPresent("fechaReporteHasta", Optional.ofNullable(filtros.getFechaCargaMaxima()))
                         .queryParamIfPresent("tipoDeOrigen", Optional.ofNullable(filtros.getOrigen()))
+                        .queryParamIfPresent("idFuenteProxy", Optional.ofNullable(idFuenteProxy))
                         .queryParam("page", filtros.getPage()) // page es un int, no necesita Optional
                         .build(id)
                 )
@@ -219,9 +219,9 @@ public class ServicioAgregador {
 
         String uri = UriComponentsBuilder.fromUriString(url)
                 .path("/api/solicitudesDeEliminacion")
-                .queryParam("page", pagina) // page es un int, no necesita Optional
+                .queryParam("pagina", pagina)
                 .build()
-                .toUriString(); // Convertir a String
+                .toUriString();
 
 
         return webApiCallerService.get(uri, PaginaDeSolicitudesDTO.class); //peticion autenticada
@@ -236,7 +236,7 @@ public class ServicioAgregador {
         String uri = UriComponentsBuilder.fromUriString(url)
                 .path("/api/solicitudesDeEliminacion/"+id)
                 .build()
-                .toUriString(); // Convertir a String
+                .toUriString();
 
         SolicitudDTO response = webApiCallerService.put(uri, evaluacionDeHechoDTO, SolicitudDTO.class);
 
@@ -296,7 +296,6 @@ public class ServicioAgregador {
     public List<HechoListadoDTO> obtenerHechosDestacados() {
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
-                        //todo parte del Agregador
                         .path("/api/hechos/destacados")
                         .build())
                 .retrieve()
@@ -308,7 +307,6 @@ public class ServicioAgregador {
     public List<ColeccionListadaDTO> obtenerColeccionesDestacadas() {
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
-                        //todo parte del Agregador
                         .path("/api/colecciones/destacadas")
                         .build())
                 .retrieve()

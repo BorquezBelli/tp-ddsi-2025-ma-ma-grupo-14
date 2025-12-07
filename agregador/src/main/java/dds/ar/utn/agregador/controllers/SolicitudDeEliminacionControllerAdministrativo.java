@@ -21,9 +21,10 @@ public class SolicitudDeEliminacionControllerAdministrativo {
 
     private final int tamanioPaginaSolicitudes = 6 ;
     //se puede tener un seeder de solicitudes
+
     @PostMapping
-    public SolicitudOutputDTO crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
-        return solicitudDeEliminacionService.crear(solicitudInputDTO);
+    public void crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
+        solicitudDeEliminacionService.crear(solicitudInputDTO);
     }
 
     @GetMapping
@@ -52,8 +53,9 @@ public class SolicitudDeEliminacionControllerAdministrativo {
     }
 
     @PutMapping("/{id}")
-    public void evaluar(@PathVariable Long id, @RequestBody EvaluacionDeHechoDTO evaluacionDeHechoDTO) {
+    public SolicitudOutputDTO evaluar(@PathVariable Long id, @RequestBody EvaluacionDeHechoDTO evaluacionDeHechoDTO) {
         solicitudDeEliminacionService.evaluar(id,evaluacionDeHechoDTO.getEvaluacion(),evaluacionDeHechoDTO.getNombreEvaluador());
+        return solicitudDeEliminacionService.findById(id);
     }
 
     @GetMapping("/{id}")

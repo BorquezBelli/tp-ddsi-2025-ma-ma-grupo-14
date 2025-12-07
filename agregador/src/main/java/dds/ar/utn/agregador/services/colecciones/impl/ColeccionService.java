@@ -6,6 +6,7 @@ import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.HechoListadoDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
 import dds.ar.utn.agregador.models.entities.colecciones.*;
@@ -98,7 +99,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public MostrarColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO) {
+    public Void crear(ColeccionInputDTO coleccionInputDTO) {
 
         CriteriosInputDTO criteriosInputDTO = this.obtenerCriteriosInputDTO(
                 coleccionInputDTO.getCategoria(),
@@ -148,8 +149,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         coleccionRepository.save(coleccion);
 
-        return MostrarColeccionOutputDTO.of(coleccion);
-
+        return null;
     }
 
     @Override
@@ -176,7 +176,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
     }
 
     @Override
-    public List<HechoOutputDTO> navegarColeccion(String id, Long idFuenteProxy ,String idModoDeNavegacion, CriteriosInputDTO filtros) {
+    public List<HechoListadoDTO> navegarColeccion(String id, Long idFuenteProxy ,String idModoDeNavegacion, CriteriosInputDTO filtros) {
 
         List<Criterio> criteriosFiltro = this.obtenerCriterios(filtros);
 
@@ -193,20 +193,20 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
                 throw new FuenteNoExisteException(String.format("No existe la fuente de id %d",idFuenteProxy));
             }
             List<Hecho> hechos = fuenteProxy.navegarColeccionMetamapa(id,modoDeNavegacion,criteriosFiltro,normalizador);
-            return hechos.stream().sorted(Comparator.comparing(Hecho::getFechaReporte).reversed()).map(HechoOutputDTO::of).toList();
+            return hechos.stream().sorted(Comparator.comparing(Hecho::getFechaReporte).reversed()).map(HechoListadoDTO::of).toList();
         }else{
             Coleccion coleccion = coleccionRepository.findColeccionById(id);
             if(coleccion == null) {
                 throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",id));
             }
             List <Hecho> hechos = modoDeNavegacion.obtenerHechosAcordeAModo(coleccion,criteriosFiltro,normalizador);
-            return hechos.stream().sorted(Comparator.comparing(Hecho::getFechaReporte).reversed()).map(HechoOutputDTO::of).toList();
+            return hechos.stream().sorted(Comparator.comparing(Hecho::getFechaReporte).reversed()).map(HechoListadoDTO::of).toList();
         }
 
     }
 
     @Override
-    public MostrarColeccionOutputDTO editar(String id, ColeccionInputDTO coleccionInputDTO) {
+    public Void editar(String id, ColeccionInputDTO coleccionInputDTO) {
 
         Coleccion coleccion = coleccionRepository.findColeccionById(id);
 
@@ -265,7 +265,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         //Lamentablemente no se hace la verificación de que todos la fuente haya efectivamente sido modificada, se hará solo en el front
 
-        return MostrarColeccionOutputDTO.of(coleccion);
+        return null;
 
     }
 
@@ -297,6 +297,10 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         return criteriosInputDTO;
     }
 
+    @Override
+    public List<MostrarColeccionOutputDTO> findAllDestacadas(){
+        return coleccionRepository.find6RandomActivas().stream().map(MostrarColeccionOutputDTO::of).toList();
+    }
 
     private List<Criterio> obtenerCriterios(CriteriosInputDTO criteriosInputDTO){
 

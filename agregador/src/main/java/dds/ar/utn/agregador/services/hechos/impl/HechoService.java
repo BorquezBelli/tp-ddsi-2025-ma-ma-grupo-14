@@ -4,6 +4,7 @@ import dds.ar.utn.agregador.models.dto.externals.outputs.HechoEstadisticasDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 
+import dds.ar.utn.agregador.models.dto.outputs.HechoListadoDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoReducidoDTO;
 import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
@@ -193,7 +194,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
 
     @Override
-    public List<HechoOutputDTO> buscarTodosLosHechosActuales(CriteriosInputDTO criteriosInputDTO, List<String> consensosNecesariosInput) {
+    public List<HechoListadoDTO> buscarTodosLosHechosActuales(CriteriosInputDTO criteriosInputDTO, List<String> consensosNecesariosInput) {
 
         Set<Criterio> criterios = new HashSet<>(this.obtenerCriterios(criteriosInputDTO));
 
@@ -234,7 +235,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         return todosLosHechos.stream()
                 .sorted(Comparator.comparing(Hecho::getFechaReporte).reversed()) // ordeno por fecha de reporte para que sea más deterministico
-                .map(HechoOutputDTO::of)
+                .map(HechoListadoDTO::of)
                 .toList();
 
     }
@@ -337,6 +338,10 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
                 .toList();
     }
 
+    @Override
+    public List<HechoListadoDTO> findAllDestacados(){
+        return hechoRepository.find6RandomActivos().stream().map(HechoListadoDTO::of).toList();
+    }
 
     private List<Criterio> obtenerCriterios(CriteriosInputDTO criteriosInputDTO) {
 

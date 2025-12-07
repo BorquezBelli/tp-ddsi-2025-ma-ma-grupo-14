@@ -2,6 +2,7 @@ package dds.ar.utn.agregador.controllers;
 
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.HechoListadoDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoReducidoDTO;
 import dds.ar.utn.agregador.models.dto.outputs.PaginaHechosDTO;
@@ -37,7 +38,7 @@ public class HechoControllerAdministrativo {
 
         CriteriosInputDTO criterios = hechoService.obtenerCriteriosInputDTO(categoria, ciudad, municipio, provincia,origen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
 
-        List<HechoOutputDTO> hechos =  hechoService.buscarTodosLosHechosActuales(criterios,new ArrayList<>());
+        List<HechoListadoDTO> hechos =  hechoService.buscarTodosLosHechosActuales(criterios,new ArrayList<>());
 
         if( hechos != null && !hechos.isEmpty()){
             int cantidadDeHechos = hechos.size();
@@ -56,14 +57,12 @@ public class HechoControllerAdministrativo {
 
             int hasta = Math.min(desde+tamanioPaginaHechos, cantidadDeHechos);
 
-            List <HechoOutputDTO> hechosAEnviar= hechos.subList(desde, hasta);
+            List <HechoListadoDTO> hechosAEnviar= hechos.subList(desde, hasta);
 
             return PaginaHechosDTO.of(hechosAEnviar, page, totalPaginas);
         }
 
         return PaginaHechosDTO.of(new ArrayList<>(),0,0);
-
-
 
     }
 
@@ -82,4 +81,8 @@ public class HechoControllerAdministrativo {
         return hechoService.buscarHechoDTOPorId(id,idFuenteProxy);
     }
 
+    @GetMapping("/destacados")
+    public List<HechoListadoDTO> findDestacados(){
+        return hechoService.findAllDestacados();
+    }
 }

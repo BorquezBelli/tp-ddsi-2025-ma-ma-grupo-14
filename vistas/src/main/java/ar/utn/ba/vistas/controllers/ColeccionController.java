@@ -142,8 +142,6 @@ public class ColeccionController {
         if (formularioColeccionDTO.getId() == null || formularioColeccionDTO.getId().isBlank()) {
             try {
                 servicioAgregador.crearColeccion(formularioColeccionDTO);
-                redirectAttributes.addFlashAttribute("mensaje", "Colección creada exitosamente.");
-                redirectAttributes.addFlashAttribute("tipoMensaje", "success");
                 return "redirect:/colecciones";
             } catch (Exception ex) {
                 redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());

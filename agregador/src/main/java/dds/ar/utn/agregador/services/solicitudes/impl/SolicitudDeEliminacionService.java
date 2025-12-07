@@ -56,7 +56,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     }
 
     @Override
-    public SolicitudOutputDTO crear(SolicitudInputDTO solicitudInputDTO) {
+    public Void crear(SolicitudInputDTO solicitudInputDTO) {
 
         String idHecho = solicitudInputDTO.getIdDeHecho();
         Long idFuenteProxy = solicitudInputDTO.getIdFuenteProxy();
@@ -92,9 +92,6 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
         }
 
         solicitudDeEliminacionRepository.save(solicitudDeEliminacion);
-
-
-        return SolicitudOutputDTO.of(solicitudDeEliminacion);
 
     }
 

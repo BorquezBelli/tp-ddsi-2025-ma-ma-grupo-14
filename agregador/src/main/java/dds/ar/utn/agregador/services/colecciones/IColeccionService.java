@@ -4,6 +4,7 @@ import dds.ar.utn.agregador.models.dto.externals.outputs.ColeccionEstadisticasDT
 import dds.ar.utn.agregador.models.dto.inputs.ColeccionInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.ColeccionOutputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.HechoListadoDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.MostrarColeccionOutputDTO;
 
@@ -13,10 +14,11 @@ public interface IColeccionService {
 
     List<MostrarColeccionOutputDTO> findAll();
     ColeccionOutputDTO findById(String id);
-    MostrarColeccionOutputDTO crear(ColeccionInputDTO coleccionInputDTO);
+    Void crear(ColeccionInputDTO coleccionInputDTO);
     void eliminar(String id, Long idFuenteProxy);
-    List<HechoOutputDTO> navegarColeccion(String id, Long idFuenteProxy , String modoDeNavegacion, CriteriosInputDTO filtros);
+    List<HechoListadoDTO> navegarColeccion(String id, Long idFuenteProxy , String modoDeNavegacion, CriteriosInputDTO filtros);
     CriteriosInputDTO obtenerCriteriosInputDTO( String categoria,  String ciudad, String municipio, String provincia,String tipoDeOrigen, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta);
-    MostrarColeccionOutputDTO editar(String id, ColeccionInputDTO coleccionInputDTO);
+    Void editar(String id, ColeccionInputDTO coleccionInputDTO);
     List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteCambioDeContenido);
+    List<MostrarColeccionOutputDTO> findAllDestacadas();
 }

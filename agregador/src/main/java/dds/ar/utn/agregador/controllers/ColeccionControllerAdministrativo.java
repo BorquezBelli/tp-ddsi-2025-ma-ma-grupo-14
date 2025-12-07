@@ -61,13 +61,13 @@ public class ColeccionControllerAdministrativo {
     }
 
     @PostMapping("/new")
-    public MostrarColeccionOutputDTO crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO) {
-        return coleccionService.crear(coleccionInputDTO);
+    public void crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO) {
+        coleccionService.crear(coleccionInputDTO);
     }
 
     @PatchMapping("/{id}")
-    public MostrarColeccionOutputDTO editarColeccion(@PathVariable String id, @RequestBody ColeccionInputDTO coleccionInputDTO) {
-        return coleccionService.editar(id,coleccionInputDTO);
+    public void editarColeccion(@PathVariable String id, @RequestBody ColeccionInputDTO coleccionInputDTO) {
+        coleccionService.editar(id,coleccionInputDTO);
     }
 
     @DeleteMapping("/{id}")
@@ -95,7 +95,7 @@ public class ColeccionControllerAdministrativo {
     ) {
         CriteriosInputDTO criterios = coleccionService.obtenerCriteriosInputDTO(categoria, ciudad, municipio, provincia,tipoDeOrigen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);
 
-        List<HechoOutputDTO> hechos = coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
+        List<HechoListadoDTO> hechos = coleccionService.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, criterios);
 
         if(hechos != null && !hechos.isEmpty()){
             int cantidadDeHechos = hechos.size();
@@ -114,7 +114,7 @@ public class ColeccionControllerAdministrativo {
 
             int hasta = Math.min(desde+tamanioPaginaColeccion, cantidadDeHechos);
 
-            List <HechoOutputDTO> hechosAEnviar= hechos.subList(desde, hasta);
+            List <HechoListadoDTO> hechosAEnviar= hechos.subList(desde, hasta);
 
             return PaginaHechosDTO.of(hechosAEnviar, pagina, totalPaginas);
         }
@@ -124,6 +124,8 @@ public class ColeccionControllerAdministrativo {
 
     }
 
-
-
+    @GetMapping("/destacadas")
+    public List<MostrarColeccionOutputDTO> findDestacadas(){
+        return coleccionService.findAllDestacadas();
+    }
 }
