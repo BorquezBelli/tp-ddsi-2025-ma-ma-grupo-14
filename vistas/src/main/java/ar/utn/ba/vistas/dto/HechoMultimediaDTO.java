@@ -1,6 +1,5 @@
 package ar.utn.ba.vistas.dto;
 
-import ar.utn.ba.vistas.dto.auth.TipoContenidoMultimedia;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

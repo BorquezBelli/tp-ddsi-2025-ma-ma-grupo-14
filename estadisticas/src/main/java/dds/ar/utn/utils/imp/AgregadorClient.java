@@ -26,7 +26,7 @@ public class AgregadorClient implements IAgregadorClient {
     @Override
     public List<HechoInputDTO> traerHechos() {
         return webClient.get().uri(uriBuilder -> uriBuilder
-                        .path("/hechos")
+                        .path("api/estadisticas/hechos")
                         //.queryParam("fechaLimiteActualizacion",LocalDateTime.now().minusHours(1).toString())
                         .queryParam("fechaLimiteActualizacion","2025-11-27T15:00:00")
                         .build())
@@ -40,7 +40,7 @@ public class AgregadorClient implements IAgregadorClient {
     public List<SolicitudInputDTO> traerSolicitudes() {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/solicitudesDeEliminacion")
+                        .path("api/estadisticas/solicitudesDeEliminacion")
                         //.queryParam("fechaLimiteActualizacion",LocalDateTime.now().minusHours(1).toString())
                         .queryParam("fechaLimiteActualizacion","2025-11-27T15:00:00")
                         .build())
@@ -56,7 +56,7 @@ public class AgregadorClient implements IAgregadorClient {
     public List<ColeccionInputDTO> traerColecciones() {
         return webClient.post()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/colecciones")
+                        .path("api/estadisticas/colecciones")
                         //.queryParam("fechaLimiteActualizacion",LocalDateTime.now().minusHours(1).toString())
                         .queryParam("fechaLimiteActualizacion","2025-11-27T15:00:00")
                         .build())

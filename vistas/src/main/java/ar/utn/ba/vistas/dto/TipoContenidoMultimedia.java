@@ -1,7 +1,7 @@
-package ar.utn.ba.vistas.dto.auth;
+package ar.utn.ba.vistas.dto;
 
 public enum TipoContenidoMultimedia {
-    FOTO,
+    IMAGEN,
     VIDEO,
     AUDIO
 }

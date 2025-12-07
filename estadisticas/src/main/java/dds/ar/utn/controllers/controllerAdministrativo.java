@@ -18,13 +18,13 @@ public class controllerAdministrativo {
         this.repositorioService = repositorioService;
     }
 
-    @DeleteMapping("/hecho/{id}")
+    @DeleteMapping("/hechos/{id}")
     public ResponseEntity.BodyBuilder eliminarHecho(@PathVariable String idHecho){
         repositorioService.eliminarHecho(idHecho);
         return ResponseEntity.ok();
     }
 
-    @DeleteMapping("coleccion/{id}")
+    @DeleteMapping("colecciones/{id}")
     public ResponseEntity.BodyBuilder eliminarColeccion(@PathVariable String idColeccion){
         repositorioService.eliminarColeccion(idColeccion);
         return ResponseEntity.ok();
