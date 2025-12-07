@@ -75,6 +75,8 @@ public class ColeccionControllerAdministrativo {
         coleccionService.eliminar(id,idFuenteProxy);
     }
 
+
+
     @GetMapping("/{id}/hechos")
     public PaginaHechosDTO navegarColeccion(
             @PathVariable String id,

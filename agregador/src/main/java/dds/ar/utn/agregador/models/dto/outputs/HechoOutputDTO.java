@@ -18,16 +18,18 @@ import java.util.List;
 @Data
 public class HechoOutputDTO {
 
+    private String id; //debe ser en formato "{inicial origen}+{id origen}"
     private String titulo;
     private String descripcion;
     private String categoria; //es el string normalizado
     private String ubicacion;
-    private String fecha;
-    private List<MultimediaOutputDTO> contenidoMultimedia;
     private String provincia;
     private String municipio;
     private String ciudad;
-    private String id; //debe ser en formato "{inicial origen}+{id origen}"
+    private String fechaAcontecimiento;
+    private String fechaCarga;
+    private List<MultimediaOutputDTO> contenidoMultimedia;
+    private String origen;
     private String contribuyente;
     private Long idFuenteProxy;
 
@@ -51,7 +53,8 @@ public class HechoOutputDTO {
                 .descripcion(hecho.getDescripcion())
                 .categoria(hecho.getCategoria().getNombre())
                 .ubicacion(String.format("(%s;%s)",hecho.getCoordenada().getLatitud().toString(),hecho.getCoordenada().getLongitud().toString()))
-                .fecha(hecho.getFechaAcontecimiento().toString())
+                .fechaAcontecimiento(hecho.getFechaAcontecimiento().toString())
+                .fechaCarga(hecho.getFechaReporte().toString())
                 .contenidoMultimedia(multimedia)
                 .id(hecho.getId())
                 .contribuyente(hecho.getContribuyente())
@@ -59,6 +62,7 @@ public class HechoOutputDTO {
                 .municipio(hecho.getMunicipio().getNombre())
                 .ciudad(hecho.getCiudad().getNombre())
                 .idFuenteProxy(idFuenteProxy)
+                .origen(hecho.getTipoDeOrigen().toString())
                 .build();
     }
 }

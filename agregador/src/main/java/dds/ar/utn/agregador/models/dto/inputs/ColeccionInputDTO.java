@@ -10,7 +10,7 @@ import java.util.List;
 @Builder
 public class ColeccionInputDTO {
 
-    private String idDeColeccion;
+    private String id;
     private String titulo;
     private String descripcion;
     private String categoria; //para el criterio

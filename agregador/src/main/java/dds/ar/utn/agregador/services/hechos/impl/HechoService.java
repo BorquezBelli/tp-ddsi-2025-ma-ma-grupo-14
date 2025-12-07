@@ -5,6 +5,7 @@ import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.HechoReducidoDTO;
 import dds.ar.utn.agregador.models.entities.colecciones.consensos.Consenso;
 import dds.ar.utn.agregador.models.entities.colecciones.consensos.ProcesoDeConsenso;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
@@ -309,6 +310,31 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
             criteriosInputDTO.setFechaReporteHasta(fechaReporteHasta);
 
         return criteriosInputDTO;
+    }
+
+    @Override
+    public List<HechoReducidoDTO> findAllReducidos() {
+
+        //BUSCAR TODOS LOS HECHOS DEL REPO
+        Set<Hecho> hechosInternos = hechoRepository.findByEliminado(Boolean.FALSE);
+
+        // PEDIR A TODAS LAS FUENTES PROXY LOS HECHOS METAMAPA
+        List<Fuente> fuentesProxy = fuenteRepository.findByTipo(TipoDeFuente.PROXY);
+
+        Set<Hecho> hechosExternos = fuentesProxy.stream()
+                .filter(Objects::nonNull) // Filtra fuentes nulas
+                .flatMap(fuente -> {
+                    Set<Hecho> hechos = fuente.pedirHechosMetamapa(normalizador, new HashSet<>(), new HashSet<>()); // Llamar una sola vez
+                    return hechos != null ? hechos.stream() : Stream.empty();
+                }).collect(Collectors.toSet());
+
+        Set<Hecho> todosLosHechos = new HashSet<>(hechosInternos); // Copia el primer set
+
+        todosLosHechos.addAll(hechosExternos); // Agrega todos los elementos del segundo set
+
+        return todosLosHechos.stream()// ordeno por fecha de reporte para que sea más deterministico
+                .map(HechoReducidoDTO::of)
+                .toList();
     }
 
 

@@ -14,13 +14,13 @@ import java.util.List;
 public class PaginaHechosDTO {
 
     private List<HechoOutputDTO> hechos;
-    private int paginaActual;
+    private int pagina;
     private int totalPaginas;
 
     public static PaginaHechosDTO of(List<HechoOutputDTO> hechos, int paginaActual, int totalPaginas) {
         return builder()
                 .hechos(hechos)
-                .paginaActual(paginaActual)
+                .pagina(paginaActual)
                 .totalPaginas(totalPaginas)
                 .build();
     }

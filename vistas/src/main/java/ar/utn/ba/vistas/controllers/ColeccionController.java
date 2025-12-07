@@ -79,7 +79,7 @@ public class ColeccionController {
         filtros.setOrigen(origen.isEmpty() ? null : origen);
         filtros.setPage(page-1);
 
-        ColeccionNavegadaDTO coleccionNavegada = servicioAgregador.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, filtros);
+        PaginaDeHechos coleccionNavegada = servicioAgregador.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, filtros);
 
 
         model.addAttribute("coleccionId", id);
@@ -87,10 +87,10 @@ public class ColeccionController {
         model.addAttribute("modoDeNavegacion", modoDeNavegacion);
 
         // Agregar los datos al modelo
-        model.addAttribute("hechos", coleccionNavegada.getPagina().getHechos());
-        model.addAttribute("totalDePaginas", coleccionNavegada.getPagina().getTotalDePaginas());
+        model.addAttribute("hechos", coleccionNavegada.getHechos());
+        model.addAttribute("totalDePaginas", coleccionNavegada.getTotalDePaginas());
 
-        model.addAttribute("titulo", coleccionNavegada.getTitulo());
+        model.addAttribute("titulo", null);// esto es lo que no se tiene que usar más
         model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
         model.addAttribute("origenes", servicioAgregador.pedirOrigenes().getOrigenes());
 
@@ -139,7 +139,7 @@ public class ColeccionController {
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/editar")
     public String procesarFormulario(@ModelAttribute FormularioColeccionDTO formularioColeccionDTO, RedirectAttributes redirectAttributes) {
-        if (formularioColeccionDTO.getIdDeColeccion() == null || formularioColeccionDTO.getIdDeColeccion().isBlank()) {
+        if (formularioColeccionDTO.getId() == null || formularioColeccionDTO.getId().isBlank()) {
             try {
                 servicioAgregador.crearColeccion(formularioColeccionDTO);
                 redirectAttributes.addFlashAttribute("mensaje", "Colección creada exitosamente.");
@@ -155,7 +155,7 @@ public class ColeccionController {
                 servicioAgregador.actualizarColeccion(formularioColeccionDTO);
                 redirectAttributes.addFlashAttribute("mensaje", "Colección actualizada exitosamente.");
                 redirectAttributes.addFlashAttribute("tipoMensaje", "success");
-                return "redirect:/colecciones/" + formularioColeccionDTO.getIdDeColeccion();
+                return "redirect:/colecciones/" + formularioColeccionDTO.getId();
             } catch (NotFoundException e) {
                 redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
                 redirectAttributes.addFlashAttribute("tipoMensaje", "danger");

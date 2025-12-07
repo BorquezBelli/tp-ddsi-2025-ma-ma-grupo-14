@@ -60,7 +60,7 @@ public class ServicioAgregador {
         //esta bien que no se pida con autenticacion, ya que no se necesita autenticacion para ver hechos
     }
 
-    public ColeccionNavegadaDTO navegarColeccion(String id,Long idFuenteProxy, String modoDeNavegacion,FiltrosHechosAux filtros) {
+    public PaginaDeHechos navegarColeccion(String id,Long idFuenteProxy, String modoDeNavegacion,FiltrosHechosAux filtros) {
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
 
@@ -80,7 +80,7 @@ public class ServicioAgregador {
                         .build(id)
                 )
                 .retrieve()
-                .bodyToMono(ColeccionNavegadaDTO.class)
+                .bodyToMono(PaginaDeHechos.class)
                 .block(); // Bloqueante para simplicidad, considera usar reactivo si es necesario
 
         //esta bien que no se pida con autenticacion, ya que no se necesita autenticacion para navegar coleccion
@@ -138,7 +138,7 @@ public class ServicioAgregador {
     }
 
     public void actualizarColeccion(FormularioColeccionDTO formularioColeccionDTO) {
-        String id = formularioColeccionDTO.getIdDeColeccion();
+        String id = formularioColeccionDTO.getId();
         try {
             agregador
                     .patch()
@@ -189,7 +189,7 @@ public class ServicioAgregador {
 
     public List<HechoReducidoMapaDTO> obtenerHechosReducidos(){
         return agregador.get()
-                .uri("/api/hechosReducidos") //TODO esta URL es la usada para el MOCK, despues hay q verlo bien en agregador
+                .uri("/api/hechos/reducidos")
                 .retrieve()
                 .bodyToFlux(HechoReducidoMapaDTO.class)
                 .collectList()

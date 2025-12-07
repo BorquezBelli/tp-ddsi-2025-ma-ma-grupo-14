@@ -3,6 +3,7 @@ package dds.ar.utn.agregador.controllers;
 import dds.ar.utn.agregador.models.dto.inputs.CriteriosInputDTO;
 import dds.ar.utn.agregador.models.dto.inputs.EtiquetaInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.HechoOutputDTO;
+import dds.ar.utn.agregador.models.dto.outputs.HechoReducidoDTO;
 import dds.ar.utn.agregador.models.dto.outputs.PaginaHechosDTO;
 import dds.ar.utn.agregador.services.hechos.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,6 +65,11 @@ public class HechoControllerAdministrativo {
 
 
 
+    }
+
+    @GetMapping("/reducidos")
+    public List<HechoReducidoDTO> findReducidosAll() {
+        return hechoService.findAllReducidos();
     }
 
     @PutMapping("/{id}/etiquetas")

@@ -14,4 +14,5 @@ public class ColeccionListadaDTO {
     private Integer idFuenteProxy;
     private String titulo;
     private String descripcion;
+    private int cantidadDeHechos;
 }
