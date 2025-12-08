@@ -10,6 +10,7 @@ import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ public class SolicitudDeEliminacionControllerAdministrativo {
     private final int tamanioPaginaSolicitudes = 6 ;
     //se puede tener un seeder de solicitudes
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping
     public ResponseEntity<String> crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
         try {
@@ -41,6 +43,7 @@ public class SolicitudDeEliminacionControllerAdministrativo {
         }
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping
     public PaginaSolicitudesDTO mostrarSolicitudesPaginadas(@RequestParam(defaultValue="1") int pagina){
 
@@ -66,12 +69,14 @@ public class SolicitudDeEliminacionControllerAdministrativo {
 
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PutMapping("/{id}")
     public SolicitudOutputDTO evaluar(@PathVariable Long id, @RequestBody EvaluacionDeHechoDTO evaluacionDeHechoDTO) {
         solicitudDeEliminacionService.evaluar(id,evaluacionDeHechoDTO.getEvaluacion(),evaluacionDeHechoDTO.getNombreEvaluador());
         return solicitudDeEliminacionService.findById(id);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/{id}")
     public SolicitudOutputDTO findById(@PathVariable Long id) {
         return solicitudDeEliminacionService.findById(id);

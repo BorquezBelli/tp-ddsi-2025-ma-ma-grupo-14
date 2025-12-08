@@ -8,6 +8,7 @@ import dds.ar.utn.agregador.models.dto.outputs.HechoReducidoDTO;
 import dds.ar.utn.agregador.models.dto.outputs.PaginaHechosDTO;
 import dds.ar.utn.agregador.services.hechos.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -71,10 +72,12 @@ public class HechoControllerAdministrativo {
         return hechoService.findAllReducidos();
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PutMapping("/{id}/etiquetas")
     public void etiquetar(@PathVariable String id, @RequestBody EtiquetaInputDTO etiquetaOutputDTO) {
         hechoService.etiquetar(id, etiquetaOutputDTO);
     }
+
 
     @GetMapping("/{id}")
     public HechoOutputDTO findById(@PathVariable String id, @RequestParam(required = false) Long idFuenteProxy) {

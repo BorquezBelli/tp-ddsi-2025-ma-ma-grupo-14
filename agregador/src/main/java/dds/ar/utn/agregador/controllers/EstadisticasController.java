@@ -9,6 +9,7 @@ import dds.ar.utn.agregador.services.hechos.IHechoServiceForEstadisticasControll
 import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionServiceForEstadisticasController;
 import jakarta.websocket.server.PathParam;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -39,6 +40,7 @@ public class EstadisticasController {
         }
         return new ArrayList<>();
     }
+
 
     @GetMapping("/solicitudesDeEliminacion")
     public List<SolicitudEstadisticasDTO> informarSolicitudes(

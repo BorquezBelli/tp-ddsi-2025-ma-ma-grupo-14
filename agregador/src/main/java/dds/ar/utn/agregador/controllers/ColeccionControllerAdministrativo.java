@@ -6,6 +6,7 @@ import dds.ar.utn.agregador.models.dto.outputs.*;
 import dds.ar.utn.agregador.services.colecciones.IColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -54,27 +55,29 @@ public class ColeccionControllerAdministrativo {
 
     }
 
-
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/{id}")
     public ColeccionOutputDTO findById(@PathVariable String id, @RequestParam(required = false) Long idFuenteProxy) {
         return coleccionService.findById(id); // hecho para mostrar datos de la coleccion al formulario
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/new")
     public void crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO) {
         coleccionService.crear(coleccionInputDTO);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PatchMapping("/{id}")
     public void editarColeccion(@PathVariable String id, @RequestBody ColeccionInputDTO coleccionInputDTO) {
         coleccionService.editar(id,coleccionInputDTO);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @DeleteMapping("/{id}")
     public void eliminarColeccion(@PathVariable String id,  @RequestParam(required = false) Long idFuenteProxy) {
         coleccionService.eliminar(id,idFuenteProxy);
     }
-
 
 
     @GetMapping("/{id}/hechos")
