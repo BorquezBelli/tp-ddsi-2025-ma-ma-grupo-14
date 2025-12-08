@@ -14,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Scanner;
@@ -80,7 +81,8 @@ public class HechosService implements IHechosService {
                 .descripcion(hechoInputDTO.getDescripcion())
                 .categoria(hechoInputDTO.getCategoria())
                 .ubicacion(new Ubicacion(hechoInputDTO.getLatitud(), hechoInputDTO.getLongitud()))
-                .fecha(LocalDate.parse(hechoInputDTO.getFecha()))
+                .fechaAcontecimiento(LocalDate.parse(hechoInputDTO.getFecha()))
+                .fechaReporte(LocalDateTime.now())
                 .nuevo(true)
                 .eliminado(false)
                 .build();
@@ -105,7 +107,7 @@ public class HechosService implements IHechosService {
                     Objects.equals(h.getCategoria(), hechoConsenso.getCategoria()) &&
                     h.getLatitud() == hechoConsenso.getLatitud() &&
                     h.getLongitud() == hechoConsenso.getLongitud() &&
-                    h.getFecha().toString().equals(hechoConsenso.getFecha())) {
+                    h.getFechaAcontecimiento().toString().equals(hechoConsenso.getFecha())) {
                 return true;
             }
         }
@@ -119,7 +121,8 @@ public class HechosService implements IHechosService {
                 .categoria(hecho.getCategoria())
                 .latitud(hecho.getLatitud())
                 .longitud(hecho.getLongitud())
-                .fechaAcontecimiento(hecho.getFecha().toString())
+                .fechaAcontecimiento(hecho.getFechaAcontecimiento().toString())
+                .fechaReporte(hecho.getFechaReporte().toString())
                 .id(String.valueOf(hecho.getId()))
                 .build();
     }

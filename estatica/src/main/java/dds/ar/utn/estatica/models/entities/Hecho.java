@@ -3,6 +3,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 @Setter
 @Getter
 @AllArgsConstructor
@@ -27,8 +29,11 @@ public class Hecho {
     @Embedded
     private Ubicacion ubicacion;
 
-    @Column(name = "fecha")
-    private LocalDate fecha;
+    @Column(name = "fechaAcontecimiento", nullable = false)
+    private LocalDate fechaAcontecimiento;
+
+    @Column(name = "fechaReporte", nullable = false)
+    private LocalDateTime fechaReporte;
 
     @Column(name = "eliminado", columnDefinition = "BOOLEAN")
     private Boolean eliminado;
