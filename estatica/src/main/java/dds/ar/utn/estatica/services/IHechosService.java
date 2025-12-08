@@ -13,8 +13,6 @@ public interface IHechosService {
 
     public HechoOutputDTO buscarPorId(Long id);
 
-    public HechoOutputDTO crear(HechoInputDTO hechoInputDTO);
-
     void eliminar(Long id);
 
     public Boolean evaluarConsenso(HechoInputDTO hechoConsenso);
