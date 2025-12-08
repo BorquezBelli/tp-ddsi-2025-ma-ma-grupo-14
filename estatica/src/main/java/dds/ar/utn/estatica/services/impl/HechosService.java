@@ -27,8 +27,10 @@ public class HechosService implements IHechosService {
     public List<HechoOutputDTO> buscarTodos() {
         List<Hecho> hechos = hechosRepository.findAll();
         for (Hecho hecho : hechos) {
-            hecho.setNuevo(false);
-            hechosRepository.save(hecho);
+            if(hecho.getNuevo()) {
+                hecho.setNuevo(false);
+                hechosRepository.save(hecho);
+            }
         }
         return hechos
                 .stream()
@@ -45,7 +47,7 @@ public class HechosService implements IHechosService {
         try (Scanner scanner = new Scanner(archivo.getInputStream())) {
             scanner.nextLine();
             while (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
+                scanner.nextLine();
                 cuenta++;
             }
         } catch (IOException e) { e.printStackTrace(); }
@@ -56,6 +58,8 @@ public class HechosService implements IHechosService {
             fuente.cambiarEstrategia(new EstrategiaDeLecturaCSV());
             List<Hecho> leidos = fuente.leerArchivo();
             for (Hecho h : leidos) {
+                h.setNuevo(true);
+                h.setEliminado(false);
                 hechosRepository.save(h);
             }
             return 0;
@@ -77,6 +81,8 @@ public class HechosService implements IHechosService {
                 .categoria(hechoInputDTO.getCategoria())
                 .ubicacion(new Ubicacion(hechoInputDTO.getLatitud(), hechoInputDTO.getLongitud()))
                 .fecha(LocalDate.parse(hechoInputDTO.getFecha()))
+                .nuevo(true)
+                .eliminado(false)
                 .build();
         this.hechosRepository.save(hecho);
         return this.hechoOutputDTO(hecho);
