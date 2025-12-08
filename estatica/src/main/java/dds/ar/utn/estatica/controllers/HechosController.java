@@ -16,7 +16,7 @@ public class HechosController {
     @Autowired
     private IHechosService hechosService;
 
-    @GetMapping
+    @GetMapping("/actualizables")
     public List<HechoOutputDTO> buscarTodosLosHechos() {
         return this.hechosService.buscarTodos();
     }
@@ -24,7 +24,7 @@ public class HechosController {
     @GetMapping("/{id}")
     public HechoOutputDTO obtenerHecho(@PathVariable Long id) {
         return this.hechosService.buscarPorId(id);
-    }
+    } //este en realidad no se va a usar creo
 
     @DeleteMapping("/{id}")
     public void removerHechos(@PathVariable Long id) {

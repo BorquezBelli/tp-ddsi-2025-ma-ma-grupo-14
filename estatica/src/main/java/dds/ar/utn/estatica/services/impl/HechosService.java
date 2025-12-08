@@ -76,7 +76,7 @@ public class HechosService implements IHechosService {
                 .descripcion(hechoInputDTO.getDescripcion())
                 .categoria(hechoInputDTO.getCategoria())
                 .ubicacion(new Ubicacion(hechoInputDTO.getLatitud(), hechoInputDTO.getLongitud()))
-                .fecha(LocalDate.parse(hechoInputDTO.getFecha()))
+                .fecha(LocalDate.parse(hechoInputDTO.getFechaAcontecimiento()))
                 .build();
         this.hechosRepository.save(hecho);
         return this.hechoOutputDTO(hecho);
@@ -99,7 +99,7 @@ public class HechosService implements IHechosService {
                     Objects.equals(h.getCategoria(), hechoConsenso.getCategoria()) &&
                     h.getLatitud() == hechoConsenso.getLatitud() &&
                     h.getLongitud() == hechoConsenso.getLongitud() &&
-                    h.getFecha().toString().equals(hechoConsenso.getFecha())) {
+                    h.getFecha().toString().equals(hechoConsenso.getFechaAcontecimiento())) {
                 return true;
             }
         }
