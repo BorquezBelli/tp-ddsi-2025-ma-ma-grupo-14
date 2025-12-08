@@ -92,7 +92,7 @@ public class HechosService implements IHechosService {
                     Objects.equals(h.getCategoria(), hechoConsenso.getCategoria()) &&
                     h.getLatitud() == hechoConsenso.getLatitud() &&
                     h.getLongitud() == hechoConsenso.getLongitud() &&
-                    h.getFechaAcontecimiento().toString().equals(hechoConsenso.getFecha())) {
+                    h.getFechaAcontecimiento().toString().equals(hechoConsenso.getFechaAcontecimiento())) {
                 return true;
             }
         }
