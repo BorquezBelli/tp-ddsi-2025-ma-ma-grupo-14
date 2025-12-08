@@ -90,7 +90,6 @@ public class ColeccionController {
         model.addAttribute("hechos", coleccionNavegada.getHechos());
         model.addAttribute("totalDePaginas", coleccionNavegada.getTotalDePaginas());
 
-        model.addAttribute("titulo", null);// esto es lo que no se tiene que usar más
         model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
         model.addAttribute("origenes", servicioAgregador.pedirOrigenes().getOrigenes());
 

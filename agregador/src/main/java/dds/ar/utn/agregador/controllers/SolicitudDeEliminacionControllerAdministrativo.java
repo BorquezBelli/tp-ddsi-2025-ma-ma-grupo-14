@@ -5,8 +5,11 @@ import dds.ar.utn.agregador.models.dto.inputs.SolicitudInputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.MostrarSolicitudOutputDTO;
 import dds.ar.utn.agregador.models.dto.outputs.PaginaSolicitudesDTO;
 import dds.ar.utn.agregador.models.dto.outputs.SolicitudOutputDTO;
+import dds.ar.utn.agregador.models.exceptions.SolicitudInvalidaException;
 import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -23,8 +26,19 @@ public class SolicitudDeEliminacionControllerAdministrativo {
     //se puede tener un seeder de solicitudes
 
     @PostMapping
-    public void crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
-        solicitudDeEliminacionService.crear(solicitudInputDTO);
+    public ResponseEntity<String> crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
+        try {
+            solicitudDeEliminacionService.crear(solicitudInputDTO);
+            return ResponseEntity.ok().build();
+        } catch (SolicitudInvalidaException ex) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(ex.getMessage());
+        } catch (Exception ex) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Hubo un error inesperado en el servidor.");
+        }
     }
 
     @GetMapping
