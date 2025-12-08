@@ -77,7 +77,7 @@ public class ServicioDinamica {
         }
 
         // Dinamicas retorna HechoOutputDTO
-        HechoDetalladoDTO response = webApiCallerService.postNoAuth(url+"/crear", payload, HechoDetalladoDTO.class);
+        HechoDetalladoDTO response = webApiCallerService.postNoAuth(url+"/contribuyente/crear", payload, HechoDetalladoDTO.class); //no decia contribuyente antes
         if (response == null) {
             throw new RuntimeException("Error al crear Hecho en el servicio de Dinámicas");
         }
@@ -90,7 +90,7 @@ public class ServicioDinamica {
     }
 
     public HechoDetalladoDTO obtenerHechoPorId(Long id) {
-        String endpoint = url + "/agregador/" + id;
+        String endpoint = url + id; // en el medio decía agregador
         return webApiCallerService.get(endpoint, HechoDetalladoDTO.class);
     }
 

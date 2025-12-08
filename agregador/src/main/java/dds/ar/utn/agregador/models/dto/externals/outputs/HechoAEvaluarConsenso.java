@@ -19,7 +19,7 @@ public class HechoAEvaluarConsenso {
     String provincia;
     String municipio;
     String ciudad;
-    String fechaDeAcontecimiento;
+    String fechaAcontecimiento;
 
     public static HechoAEvaluarConsenso of (Hecho hecho){
         return builder()
@@ -31,9 +31,9 @@ public class HechoAEvaluarConsenso {
                 .provincia(hecho.getProvincia().getNombre())
                 .municipio(hecho.getMunicipio().getNombre())
                 .ciudad(hecho.getCiudad().getNombre())
-                .fechaDeAcontecimiento(hecho.getFechaAcontecimiento().toString())
+                .fechaAcontecimiento(hecho.getFechaAcontecimiento().toString())
                 .build();
     }
 
-    //todo fundamental que los pibes NORMALIZEN lo que se les manda
+    //todo fundamental que los pibes NORMALICEN lo que se les manda
 }

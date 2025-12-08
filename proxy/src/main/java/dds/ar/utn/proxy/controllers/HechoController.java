@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Set;
 
 @RestController
-@RequestMapping(value = "/proxy/hechos", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(value = "api/hechos", produces = MediaType.APPLICATION_JSON_VALUE)
 public class HechoController {
 
     private final IHechoService hechoService;
@@ -26,7 +26,7 @@ public class HechoController {
     @GetMapping("/{id}")
     public HechoOutputDTO buscarHecho(@PathVariable String id){return this.hechoService.buscarHecho(id);}
 
-    @GetMapping("activos")
+    @GetMapping("/activos")
     public List<HechoOutputDTO> buscarTodosNoEliminados(
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String ciudad,
@@ -43,13 +43,13 @@ public class HechoController {
         Filtro filtro = Filtro.of(categoria,ciudad,municipio,provincia,fechaAcontecimientoDesde,fechaAcontecimientoHasta,fechaReporteDesde,fechaReporteHasta,tipoDeOrigen);
         return this.hechoService.buscarTodosLosHechosDeMetamapa(filtro);}
 
-    @GetMapping("/actualizados")
-    public List<HechoOutputDTO> buscarTodosLosActualizados(@RequestBody String fecha){return this.hechoService.buscarTodosLosActualizadosEn(fecha);}
+    @GetMapping("/cambioDeContenido")
+    public List<HechoOutputDTO> buscarTodosLosActualizados(@RequestBody String fechaCambioDeContenido){return this.hechoService.buscarTodosLosActualizadosEn(fechaCambioDeContenido);}
 
     @DeleteMapping("/{id}")
     public void eliminar(@PathVariable String id){this.hechoService.eliminar(id);}
 
-    @GetMapping("/consensuado")//TODO ver como lo tienen en agregador
+    @GetMapping("/consenso")
     public boolean esConsensuado(@RequestBody HechoAChequearConsensoDTO hechoAChequearConsensoDTO){
         return hechoService.esConsensuado(hechoAChequearConsensoDTO);
     }

@@ -9,5 +9,8 @@ public class HechoInputDTO {
     private String categoria;
     private Double latitud;
     private Double longitud;
-    private String fecha;
+    private String provincia;
+    private String municipio;
+    private String ciudad;
+    private String fechaAcontecimiento;
 }
