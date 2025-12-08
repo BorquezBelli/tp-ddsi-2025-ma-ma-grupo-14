@@ -14,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Scanner;
@@ -27,8 +28,10 @@ public class HechosService implements IHechosService {
     public List<HechoOutputDTO> buscarTodos() {
         List<Hecho> hechos = hechosRepository.findAll();
         for (Hecho hecho : hechos) {
-            hecho.setNuevo(false);
-            hechosRepository.save(hecho);
+            if(hecho.getNuevo()) {
+                hecho.setNuevo(false);
+                hechosRepository.save(hecho);
+            }
         }
         return hechos
                 .stream()
@@ -45,7 +48,7 @@ public class HechosService implements IHechosService {
         try (Scanner scanner = new Scanner(archivo.getInputStream())) {
             scanner.nextLine();
             while (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
+                scanner.nextLine();
                 cuenta++;
             }
         } catch (IOException e) { e.printStackTrace(); }
@@ -56,6 +59,8 @@ public class HechosService implements IHechosService {
             fuente.cambiarEstrategia(new EstrategiaDeLecturaCSV());
             List<Hecho> leidos = fuente.leerArchivo();
             for (Hecho h : leidos) {
+                h.setNuevo(true);
+                h.setEliminado(false);
                 hechosRepository.save(h);
             }
             return 0;
@@ -76,7 +81,10 @@ public class HechosService implements IHechosService {
                 .descripcion(hechoInputDTO.getDescripcion())
                 .categoria(hechoInputDTO.getCategoria())
                 .ubicacion(new Ubicacion(hechoInputDTO.getLatitud(), hechoInputDTO.getLongitud()))
-                .fecha(LocalDate.parse(hechoInputDTO.getFechaAcontecimiento()))
+                .fechaAcontecimiento(LocalDate.parse(hechoInputDTO.getFechaAcontecimiento()))
+                .fechaReporte(LocalDateTime.now())
+                .nuevo(true)
+                .eliminado(false)
                 .build();
         this.hechosRepository.save(hecho);
         return this.hechoOutputDTO(hecho);
@@ -99,7 +107,7 @@ public class HechosService implements IHechosService {
                     Objects.equals(h.getCategoria(), hechoConsenso.getCategoria()) &&
                     h.getLatitud() == hechoConsenso.getLatitud() &&
                     h.getLongitud() == hechoConsenso.getLongitud() &&
-                    h.getFecha().toString().equals(hechoConsenso.getFechaAcontecimiento())) {
+                    h.getFechaAcontecimiento().toString().equals(hechoConsenso.getFechaAcontecimiento())) {
                 return true;
             }
         }
@@ -113,7 +121,8 @@ public class HechosService implements IHechosService {
                 .categoria(hecho.getCategoria())
                 .latitud(hecho.getLatitud())
                 .longitud(hecho.getLongitud())
-                .fechaAcontecimiento(hecho.getFecha().toString())
+                .fechaAcontecimiento(hecho.getFechaAcontecimiento().toString())
+                .fechaReporte(hecho.getFechaReporte().toString())
                 .id(String.valueOf(hecho.getId()))
                 .build();
     }

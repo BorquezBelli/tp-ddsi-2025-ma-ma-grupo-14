@@ -15,7 +15,7 @@ public class HechoOutputDTO {
     private Double longitud;
     private String fechaAcontecimiento;
     private String fechaReporte;
-    private String tipoDeOrigen;
+    private String tipoDeOrigen = "DATASET";
     private String contribuyente;
     private String provincia;
     private String municipio;
