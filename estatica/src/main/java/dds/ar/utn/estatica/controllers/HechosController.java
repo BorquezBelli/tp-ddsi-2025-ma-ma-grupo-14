@@ -31,6 +31,7 @@ public class HechosController {
         this.hechosService.eliminar(id);
     }
 
+
     @PostMapping("/subir-csv")
     public ResponseEntity<String> handleFileUpload(@RequestParam("file") MultipartFile archivo) {
         Integer resultado = this.hechosService.cargarArchivoCSV(archivo);
