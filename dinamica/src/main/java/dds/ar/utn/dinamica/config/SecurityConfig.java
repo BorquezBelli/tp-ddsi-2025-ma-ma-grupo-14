@@ -28,13 +28,6 @@ public class SecurityConfig {
                 })
                 .addFilterBefore(new JwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
 
-                /*
-                en realidad, en este servicio, no hay otras posibles peticiones
-                además de hacer LOG IN, REFRESCAR TOKEN y REGISTRARSE
-                y todas estas rutas serán PUBLICAS
-                ¿por qué pongo la linea de "addFilterBefore"?
-                porque es lo que deberían replicar AGREGADOR, DINAMICAS, ESTATICAS, etc.
-                */
 
         return http.build();
     }

@@ -23,7 +23,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers("/api/hechos").permitAll();
-                    auth.requestMatchers("/api/hechos/subir-csv").permitAll();
+                    auth.requestMatchers("/api/hechos/subir-csv").permitAll(); //DESPUES PROTEGERLO Y PONER PREAUTHORIZE
                     auth.anyRequest().authenticated();
                 })
                 .addFilterBefore(new JwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
