@@ -26,7 +26,7 @@ public class SolicitudDeEliminacionControllerAdministrativo {
     private final int tamanioPaginaSolicitudes = 6 ;
     //se puede tener un seeder de solicitudes
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<String> crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
         try {
@@ -43,7 +43,7 @@ public class SolicitudDeEliminacionControllerAdministrativo {
         }
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public PaginaSolicitudesDTO mostrarSolicitudesPaginadas(@RequestParam(defaultValue="1") int pagina){
 
@@ -69,14 +69,14 @@ public class SolicitudDeEliminacionControllerAdministrativo {
 
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public SolicitudOutputDTO evaluar(@PathVariable Long id, @RequestBody EvaluacionDeHechoDTO evaluacionDeHechoDTO) {
         solicitudDeEliminacionService.evaluar(id,evaluacionDeHechoDTO.getEvaluacion(),evaluacionDeHechoDTO.getNombreEvaluador());
         return solicitudDeEliminacionService.findById(id);
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
     public SolicitudOutputDTO findById(@PathVariable Long id) {
         return solicitudDeEliminacionService.findById(id);

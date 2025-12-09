@@ -72,7 +72,7 @@ public class HechoControllerAdministrativo {
         return hechoService.findAllReducidos();
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}/etiquetas")
     public void etiquetar(@PathVariable String id, @RequestBody EtiquetaInputDTO etiquetaOutputDTO) {
         hechoService.etiquetar(id, etiquetaOutputDTO);

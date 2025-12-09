@@ -55,25 +55,25 @@ public class ColeccionControllerAdministrativo {
 
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
     public ColeccionOutputDTO findById(@PathVariable String id, @RequestParam(required = false) Long idFuenteProxy) {
         return coleccionService.findById(id); // hecho para mostrar datos de la coleccion al formulario
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/new")
     public void crearColeccion(@RequestBody ColeccionInputDTO coleccionInputDTO) {
         coleccionService.crear(coleccionInputDTO);
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}")
     public void editarColeccion(@PathVariable String id, @RequestBody ColeccionInputDTO coleccionInputDTO) {
         coleccionService.editar(id,coleccionInputDTO);
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public void eliminarColeccion(@PathVariable String id,  @RequestParam(required = false) Long idFuenteProxy) {
         coleccionService.eliminar(id,idFuenteProxy);
