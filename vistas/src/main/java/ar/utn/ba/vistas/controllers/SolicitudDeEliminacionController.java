@@ -31,7 +31,7 @@ public class SolicitudDeEliminacionController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ADMIN','CONTRIBUYENTE')")
+    @PreAuthorize("hasAnyRole('ADMIN','CONTRIBUYENTE')")
     public String listarSolicitudes(@RequestParam(defaultValue = "1") int pagina, Model model){
 
         PaginaDeSolicitudesDTO paginaDeSolicitudes = servicioAgregador.mostrarSolicitudesPaginadas(pagina);
@@ -46,7 +46,7 @@ public class SolicitudDeEliminacionController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ADMIN','CONTRIBUYENTE')")
+    @PreAuthorize("hasAnyRole('ADMIN','CONTRIBUYENTE')")
     public String abrirSolicitud(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes){
         try{
             SolicitudDTO solicitud = servicioAgregador.pedirSolicitud(id);
@@ -66,7 +66,7 @@ public class SolicitudDeEliminacionController {
     }
 
     @PutMapping("/{id}/evaluar")
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public String evaluarSolicitud(@PathVariable Long id, @RequestParam Boolean evaluacion, Authentication authentication , Model model) {
 
         SolicitudDTO solicitud = servicioAgregador.evaluarSolicitud(id, evaluacion, authentication.getName());

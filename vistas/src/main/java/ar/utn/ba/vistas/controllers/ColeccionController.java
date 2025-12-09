@@ -111,7 +111,7 @@ public class ColeccionController {
         return "coleccion/navegar_coleccion";
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/crear")
     public String mostrarFormularioCreacion(Model model) throws JsonProcessingException {
         FormularioColeccionDTO formularioColeccion = new FormularioColeccionDTO();
@@ -120,7 +120,7 @@ public class ColeccionController {
         return "coleccion/formularioColeccion";
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/editar/{id}")
     public String mostrarFormularioEdicion(@PathVariable String id, Model model,RedirectAttributes redirectAttributes) {
         try{
@@ -135,7 +135,7 @@ public class ColeccionController {
         }
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/editar")
     public String procesarFormulario(@ModelAttribute FormularioColeccionDTO formularioColeccionDTO, RedirectAttributes redirectAttributes) {
         if (formularioColeccionDTO.getId() == null || formularioColeccionDTO.getId().isBlank()) {
@@ -165,7 +165,7 @@ public class ColeccionController {
         }
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/eliminar/{id}")
     public String eliminarColeccion(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         try {

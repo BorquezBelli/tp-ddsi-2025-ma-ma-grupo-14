@@ -139,15 +139,16 @@ public class HechoController {
         }
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/importar-csvs")
     public String importarCsv(@RequestParam("file") MultipartFile file){
         return servicioEstatico.handleFileUpload(file);
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/importar-hechos")
     public String mostrarImportarHechos(Model model, RedirectAttributes redirectAttributes){
+        model.addAttribute("titulo", "Importar Hechos");
         return "hecho/importar_hechos";
     }
 

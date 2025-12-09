@@ -82,7 +82,7 @@ public class UsuariosService {
         usuario.setNombre(name);
         usuario.setApellido(surname);
 
-        usuario.agregarRol(Rol.CONTRIBUYENTE); // por defecto
+        usuario.agregarRol(Rol.ADMIN); // por defecto
 
         usuariosRepository.save(usuario);
 
