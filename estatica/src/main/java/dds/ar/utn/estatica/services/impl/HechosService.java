@@ -8,6 +8,7 @@ import dds.ar.utn.estatica.models.entities.fuente.EstrategiaDeLecturaCSV;
 import dds.ar.utn.estatica.models.entities.fuente.Fuente;
 import dds.ar.utn.estatica.models.repositories.IHechosRepository;
 import dds.ar.utn.estatica.services.IHechosService;
+import dds.ar.utn.estatica.utils.INormalizador;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,6 +24,9 @@ import java.util.Scanner;
 public class HechosService implements IHechosService {
     @Autowired
     private IHechosRepository hechosRepository;
+
+    @Autowired
+    private INormalizador normalizador;
 
     @Override
     public List<HechoOutputDTO> buscarTodos() {
@@ -89,7 +93,7 @@ public class HechosService implements IHechosService {
         for (Hecho h : hechos) {
             if (Objects.equals(h.getTitulo(), hechoConsenso.getTitulo()) &&
                     Objects.equals(h.getDescripcion(), hechoConsenso.getDescripcion()) &&
-                    Objects.equals(h.getCategoria(), hechoConsenso.getCategoria()) &&
+                    Objects.equals(normalizador.normalizar(h.getCategoria()), normalizador.normalizar(hechoConsenso.getCategoria())) &&
                     h.getLatitud() == hechoConsenso.getLatitud() &&
                     h.getLongitud() == hechoConsenso.getLongitud() &&
                     h.getFechaAcontecimiento().toString().equals(hechoConsenso.getFechaAcontecimiento())) {

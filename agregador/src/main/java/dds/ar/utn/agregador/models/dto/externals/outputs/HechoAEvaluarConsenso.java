@@ -35,5 +35,5 @@ public class HechoAEvaluarConsenso {
                 .build();
     }
 
-    //todo fundamental que los pibes NORMALICEN lo que se les manda
+    //todo fundamental que los pibes NORMALICEN lo que se les manda, porque mandamos los nombres, no las claves
 }
