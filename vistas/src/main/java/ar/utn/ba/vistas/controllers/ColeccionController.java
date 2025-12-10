@@ -98,6 +98,7 @@ public class ColeccionController {
         model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
 
         // Agregar los filtros seleccionados al modelo para mantenerlos en la vista
+        model.addAttribute("filtroCategoria", categoria);
         model.addAttribute("filtroProvincia", provincia);
         model.addAttribute("filtroMunicipio", municipio);
         model.addAttribute("filtroCiudad", ciudad);

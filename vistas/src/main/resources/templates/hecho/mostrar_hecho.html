@@ -158,7 +158,7 @@
                     </div>
                     <div class="d-grid gap-2">
                         <a th:if="${solicitudEnviada == false}"
-                           th:href="@{/solicitudes/crear/{id}(id=${hecho.id}, idFuenteProxy=${hecho.idFuenteProxy})}"
+                           th:href="@{/solicitudes/crear/{hechoId}(hechoId=${hecho.id}, idFuenteProxy=${hecho.idFuenteProxy})}"
                            class="btn btn-outline-danger">
                             <i class="fas fa-ban me-1"></i> Solicitar eliminación
                         </a>
