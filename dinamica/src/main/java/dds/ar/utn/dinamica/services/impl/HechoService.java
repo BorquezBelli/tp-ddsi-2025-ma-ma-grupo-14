@@ -142,7 +142,7 @@ public class HechoService implements IHechoService {
 
     @Override
     @Transactional
-    public HechoOutputDTO update(Long id, EvaluacionDeSolicitudDTO evaluacionDeSolicitudDTO) {
+    public void update(Long id, EvaluacionDeSolicitudDTO evaluacionDeSolicitudDTO) {
 
         Hecho hecho = buscarPorIdInterno(id);
 
@@ -170,8 +170,6 @@ public class HechoService implements IHechoService {
         solicitud.setFechaEvaluacion(LocalDateTime.now());
         solicitud.setAdminEvaluador(evaluacionDeSolicitudDTO.getAdmin());
         solicitudDeEdicionRepository.save(solicitud);
-
-        return this.hechoOutputDTO(hecho); //TODO lo que devuelva esta todavía falta discutirla con Joaco
     }
 
     @Override

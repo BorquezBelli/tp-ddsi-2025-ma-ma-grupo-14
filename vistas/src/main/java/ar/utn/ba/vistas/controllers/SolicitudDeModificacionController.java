@@ -1,5 +1,6 @@
 package ar.utn.ba.vistas.controllers;
 
+import ar.utn.ba.vistas.dto.EvaluacionDeSolicitudEdicionDTO;
 import ar.utn.ba.vistas.dto.SolicitudModificacionDTO;
 import ar.utn.ba.vistas.dto.SolicitudModificacionListadaDTO;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
@@ -8,6 +9,7 @@ import ar.utn.ba.vistas.services.ServicioDinamica;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -17,7 +19,6 @@ import java.util.List;
 
 @Controller
 @RequestMapping("/solicitudesDeModificacion")
-//@RequiredArgsConstructor
 public class SolicitudDeModificacionController {
 
     private final ServicioDinamica servicioDinamica;
@@ -33,28 +34,27 @@ public class SolicitudDeModificacionController {
     @PreAuthorize("hasRole('ADMIN')")
     public String listarSolicitudes(@RequestParam(defaultValue = "1") int pagina, Model model){
 
-        List<SolicitudModificacionListadaDTO> solicitudes = null;//servicioDinamica.pedirSolicitudesEdicion();
-        //TODO service
+        List<SolicitudModificacionListadaDTO> solicitudes = servicioDinamica.pedirSolicitudesEdicion();
 
         model.addAttribute("solicitudes", solicitudes);
         model.addAttribute("titulo", "Solicitudes de Modificacion");
 
         return "solicitudDeModificacion/listar_solicitudes_modificacion";
-        //TODO vista
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public String abrirSolicitud(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes){
         try{
-            SolicitudModificacionDTO solicitud = null;//servicioDinamica.pedirSolicitudModificacion(id);
-            //TODO parte del service
+            SolicitudModificacionDTO solicitud = servicioDinamica.pedirSolicitudModificacion(id);
+            String admin = SecurityContextHolder.getContext().getAuthentication().getName();
 
             model.addAttribute("titulo", "Solicitudes de Modificacion");
             model.addAttribute("solicitud",solicitud);
+            model.addAttribute("admin", admin);
 
             return "solicitudDeModificacion/mostrar_solicitud_modificacion";
-            //TODO vista
+
         } catch (NotFoundException e) {
             redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
             return "redirect:/404";
@@ -64,17 +64,29 @@ public class SolicitudDeModificacionController {
         }
     }
 
-    @PutMapping("/{id}/evaluar")
     @PreAuthorize("hasRole('ADMIN')")
-    public String evaluarSolicitud(@PathVariable Long id, @RequestParam Boolean evaluacion, Authentication authentication , Model model) {
+    @PutMapping("/{id}/evaluar")
+    public String evaluarSolicitud(
+            @PathVariable Long id,
+            @RequestParam Boolean evaluacion,
+            @RequestParam String admin,
+            @RequestParam(required = false) String consideraciones,
+            RedirectAttributes redirectAttributes) {
 
-        if(evaluacion){
-            //TODO
-            return "true";
-        }
-        else{
-            //TODO
-            return "false";
+        try {
+            EvaluacionDeSolicitudEdicionDTO evaluacionDTO = new EvaluacionDeSolicitudEdicionDTO();
+            evaluacionDTO.setAdmin(admin);
+            evaluacionDTO.setEvaluacion(evaluacion);
+            evaluacionDTO.setConsideraciones(consideraciones);
+
+            servicioDinamica.evaluar(id, evaluacionDTO);
+
+            redirectAttributes.addFlashAttribute("mensaje", "Solicitud evaluada correctamente.");
+            return "redirect:/hechos/" + id;
+
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("mensaje", "Error al evaluar la solicitud: " + e.getMessage());
+            return "redirect:/solicitudesDeModificacion/" + id;
         }
     }
 
@@ -95,7 +107,7 @@ public class SolicitudDeModificacionController {
         }
     }
 
-/*
+
     @PostMapping
     public String crearSolicitud(//parametros,
                                 RedirectAttributes redirectAttributes) {
@@ -105,5 +117,5 @@ public class SolicitudDeModificacionController {
             redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
             return "redirect:/503";
         }
-    }*/
+    }
 }

@@ -1,6 +1,8 @@
 package ar.utn.ba.vistas.services;
 
+import ar.utn.ba.vistas.dto.EvaluacionDeSolicitudEdicionDTO;
 import ar.utn.ba.vistas.dto.HechoDetalladoDTO;
+import ar.utn.ba.vistas.dto.SolicitudModificacionDTO;
 import ar.utn.ba.vistas.dto.SolicitudModificacionListadaDTO;
 import ar.utn.ba.vistas.services.internal.WebApiCallerService;
 import ar.utn.ba.vistas.services.storage.StoredMedia;
@@ -140,4 +142,15 @@ public class ServicioDinamica {
         return webApiCallerService.put(endpoint, dto, HechoDetalladoDTO.class);
     }
 
+    public List<SolicitudModificacionListadaDTO> pedirSolicitudesEdicion() {
+        return webApiCallerService.getList(url + "/api/hechos/admin/solicitudesDeEdicion", SolicitudModificacionListadaDTO.class);
+    }
+
+    public SolicitudModificacionDTO pedirSolicitudModificacion(Long id){
+        return webApiCallerService.get(url+"/api/hechos/admin/solicitudesDeEdicion/" + id, SolicitudModificacionDTO.class);
+    }
+
+    public void evaluar(Long id, EvaluacionDeSolicitudEdicionDTO evaluacionDTO) {
+        webApiCallerService.put(url+"/admin/solicitudesDeEdicion/"+id,evaluacionDTO,Void.class);
+    }
 }
