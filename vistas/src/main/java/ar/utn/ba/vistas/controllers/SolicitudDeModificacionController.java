@@ -33,7 +33,7 @@ public class SolicitudDeModificacionController {
     @PreAuthorize("hasRole('ADMIN')")
     public String listarSolicitudes(@RequestParam(defaultValue = "1") int pagina, Model model){
 
-        List<SolicitudModificacionListadaDTO> solicitudes = servicioDinamica.pedirSolicitudesEdicion();
+        List<SolicitudModificacionListadaDTO> solicitudes = null;//servicioDinamica.pedirSolicitudesEdicion();
         //TODO service
 
         model.addAttribute("solicitudes", solicitudes);
@@ -47,7 +47,7 @@ public class SolicitudDeModificacionController {
     @PreAuthorize("hasRole('ADMIN')")
     public String abrirSolicitud(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes){
         try{
-            SolicitudModificacionDTO solicitud = servicioDinamica.pedirSolicitudModificacion(id);
+            SolicitudModificacionDTO solicitud = null;//servicioDinamica.pedirSolicitudModificacion(id);
             //TODO parte del service
 
             model.addAttribute("titulo", "Solicitudes de Modificacion");
@@ -95,7 +95,7 @@ public class SolicitudDeModificacionController {
         }
     }
 
-
+/*
     @PostMapping
     public String crearSolicitud(//parametros,
                                 RedirectAttributes redirectAttributes) {
@@ -105,5 +105,5 @@ public class SolicitudDeModificacionController {
             redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
             return "redirect:/503";
         }
-    }
+    }*/
 }
