@@ -11,8 +11,8 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class PaginaDeSolicitudesDTO {
-    private List<SolicitudListadaDTO> solicitudes;
+public class PaginaDeSolicitudesEliminacionDTO {
+    private List<SolicitudEliminacionListadaDTO> solicitudes;
     private Integer pagina;
     private Integer totalPaginas;
 }

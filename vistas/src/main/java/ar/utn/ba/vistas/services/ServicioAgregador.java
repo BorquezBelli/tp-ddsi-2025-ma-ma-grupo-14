@@ -212,7 +212,7 @@ public class ServicioAgregador {
 
     }
 
-    public PaginaDeSolicitudesDTO mostrarSolicitudesPaginadas(int pagina){
+    public PaginaDeSolicitudesEliminacionDTO mostrarSolicitudesPaginadas(int pagina){
 
         String uri = UriComponentsBuilder.fromUriString(url)
                 .path("/api/solicitudesDeEliminacion")
@@ -221,10 +221,10 @@ public class ServicioAgregador {
                 .toUriString();
 
 
-        return webApiCallerService.get(uri, PaginaDeSolicitudesDTO.class); //peticion autenticada
+        return webApiCallerService.get(uri, PaginaDeSolicitudesEliminacionDTO.class); //peticion autenticada
     }
 
-    public SolicitudDTO evaluarSolicitud(Long id, Boolean evaluacion, String nombreEvaluador){
+    public SolicitudEliminacionDTO evaluarSolicitud(Long id, Boolean evaluacion, String nombreEvaluador){
 
         EvaluacionDeHechoDTO evaluacionDeHechoDTO = new EvaluacionDeHechoDTO();
         evaluacionDeHechoDTO.setEvaluacion(evaluacion);
@@ -235,7 +235,7 @@ public class ServicioAgregador {
                 .build()
                 .toUriString();
 
-        SolicitudDTO response = webApiCallerService.put(uri, evaluacionDeHechoDTO, SolicitudDTO.class);
+        SolicitudEliminacionDTO response = webApiCallerService.put(uri, evaluacionDeHechoDTO, SolicitudEliminacionDTO.class);
 
         if (response == null) {
             throw new RuntimeException("Error al evaluar solicitud de eliminación");
@@ -245,13 +245,13 @@ public class ServicioAgregador {
 
     }
 
-    public SolicitudDTO pedirSolicitud(Long id){
+    public SolicitudEliminacionDTO pedirSolicitud(Long id){
         try{
             String uri = UriComponentsBuilder.fromUriString(url)
                     .path("/api/solicitudesDeEliminacion/"+id)
                     .build()
                     .toUriString(); // Convertir a String
-            return webApiCallerService.get(uri, SolicitudDTO.class);
+            return webApiCallerService.get(uri, SolicitudEliminacionDTO.class);
         } catch (NotFoundException e) {
             throw new NotFoundException("No se pudo encontrar la solicitud en el sistema.");
         } catch (Exception e) {
@@ -277,7 +277,7 @@ public class ServicioAgregador {
     }
 
     public void crearSolicitudDeEliminacion(String idHecho, String justificacion, String idFuenteProxy) {
-        CrearSolicitudDTO solicitudDTO = new CrearSolicitudDTO(idHecho, justificacion, idFuenteProxy);
+        CrearSolicitudEliminacionDTO solicitudDTO = new CrearSolicitudEliminacionDTO(idHecho, justificacion, idFuenteProxy);
         try {
             agregador.post()
                     .uri("/api/solicitudesDeEliminacion")

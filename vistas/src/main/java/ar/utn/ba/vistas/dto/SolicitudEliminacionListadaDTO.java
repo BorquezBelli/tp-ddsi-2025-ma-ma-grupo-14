@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CrearSolicitudDTO {
-    private String justificacion;
+public class SolicitudEliminacionListadaDTO {
     private String idDeHecho;
-    private String idFuenteProxy;
+    private Long idDeSolicitud;
+    private String estado;
 }

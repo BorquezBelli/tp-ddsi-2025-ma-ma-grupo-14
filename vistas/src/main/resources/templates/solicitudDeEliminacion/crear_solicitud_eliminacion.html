@@ -18,7 +18,7 @@
                 Crear Solicitud de Eliminacion</h1>
         </div>
 
-        <form th:action="@{/solicitudes}" method="post">
+        <form th:action="@{/solicitudesDeEliminacion}" method="post">
             <div class="mb-3">
                 <label for="hechoId" class="form-label">ID del Hecho</label>
                 <input type="text" id="hechoId" name="hechoId" class="form-control" th:value="${hechoId}" readonly />

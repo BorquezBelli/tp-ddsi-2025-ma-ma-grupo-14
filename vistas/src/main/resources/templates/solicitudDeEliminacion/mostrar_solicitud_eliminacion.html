@@ -66,12 +66,12 @@
 
 <div sec:authorize="hasRole('ADMIN')" th:if="${solicitud.estado == 'PENDIENTE'}" class="container mt-4 pe-5">
     <div class="d-flex justify-content-end">
-        <form th:action="@{/solicitudes/{id}/evaluar(id=${solicitud.idDeSolicitud})}" method="post" class="me-3" onsubmit="return confirmarEvaluacion('aceptar');">
+        <form th:action="@{/solicitudesDeEliminacion/{id}/evaluar(id=${solicitud.idDeSolicitud})}" method="post" class="me-3" onsubmit="return confirmarEvaluacion('aceptar');">
             <input type="hidden" name="_method" value="PUT" />
             <input type="hidden" name="evaluacion" value="true" />
             <button type="submit" class="btn btn-success">Aceptar</button>
         </form>
-        <form th:action="@{/solicitudes/{id}/evaluar(id=${solicitud.idDeSolicitud})}" method="post" onsubmit="return confirmarEvaluacion('rechazar');">
+        <form th:action="@{/solicitudesDeEliminacion/{id}/evaluar(id=${solicitud.idDeSolicitud})}" method="post" onsubmit="return confirmarEvaluacion('rechazar');">
             <input type="hidden" name="_method" value="PUT" />
             <input type="hidden" name="evaluacion" value="false" />
             <button type="submit" class="btn btn-danger">Rechazar</button>
