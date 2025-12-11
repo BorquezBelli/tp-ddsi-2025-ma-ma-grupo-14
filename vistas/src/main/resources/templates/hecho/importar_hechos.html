@@ -1,4 +1,4 @@
-<html th:replace="~{layout/base ::html}">
+<html th:replace="~{layout/base ::html}" xmlns:sec="http://www.w3.org/1999/xhtml">
 <div th:fragment="contenido">
 
     <div class="container mt-5">
@@ -7,15 +7,21 @@
             <div class="col-md-8 mb-4">
                 <div class="card shadow">
                     <div class="card-body">
-                        <form th:action="@{/hechos/importar-csvs}" method="post" id="importForm" enctype="multipart/form-data">
+                        <form th:action="@{/hechos/importar-csvs}"
+                              method="post"
+                              id="importForm"
+                              enctype="multipart/form-data">
 
                             <div class="mb-3">
                                 <label for="csvFile" class="form-label">Seleccionar archivo CSV</label>
                                 <input type="file" class="form-control" id="csvFile" accept=".csv" multiple="multiple" name="file" required>
-                                <div class="form-text">El archivo debe contener las columnas: Título, Descripción, Categoría, Latitud, Longitud, Fecha del hecho</div>
+                                <div class="form-text">
+                                    El archivo debe contener las columnas: Título, Descripción, Categoría, Latitud, Longitud, Fecha del hecho
+                                </div>
                             </div>
 
                             <div class="d-grid gap-2">
+                                <!-- el form="importForm" acá sobra, pero no molesta -->
                                 <button type="submit" class="btn btn-primary" id="importBtn" form="importForm">
                                     <i class="bi bi-upload"></i> Importar Hechos
                                 </button>

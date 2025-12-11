@@ -5,10 +5,14 @@ import ar.utn.ba.vistas.dto.auth.RefreshTokenDTO;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
@@ -237,6 +241,19 @@ public class WebApiCallerService {
     @FunctionalInterface
     public interface ApiCall<T> {
         T execute(String accessToken) throws Exception;
+    }
+
+    public <T> T postMultipart(String url, MultiValueMap<String, Object> parts, Class<T> responseType) {
+        return executeWithTokenRetry(accessToken ->
+                webClient.post()
+                        .uri(url)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .body(BodyInserters.fromMultipartData(parts))
+                        .retrieve()
+                        .bodyToMono(responseType)
+                        .block()
+        );
     }
 
 }
