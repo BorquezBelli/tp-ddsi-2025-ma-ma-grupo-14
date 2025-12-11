@@ -1,15 +1,21 @@
 package dds.ar.utn.dinamica.services.impl;
 
+import dds.ar.utn.dinamica.exceptions.ContribuyenteException;
 import dds.ar.utn.dinamica.exceptions.HechoIDInvalidoException;
+import dds.ar.utn.dinamica.exceptions.LimiteDiasException;
+import dds.ar.utn.dinamica.exceptions.SolicitudIDInvalidaException;
 import dds.ar.utn.dinamica.models.dtos.externals.input.ComparacionHechoDTO;
 import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
+import dds.ar.utn.dinamica.models.dtos.input.EvaluacionDeSolicitudDTO;
 import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.dinamica.models.dtos.MultimediaDTO;
+import dds.ar.utn.dinamica.models.dtos.output.SolicitudOutputDTO;
 import dds.ar.utn.dinamica.models.entities.*;
 import dds.ar.utn.dinamica.models.repositories.ICategoriaRepository;
 import dds.ar.utn.dinamica.models.repositories.IContribuyenteRepository;
 import dds.ar.utn.dinamica.models.repositories.IHechoRepository;
+import dds.ar.utn.dinamica.models.repositories.ISolicitudDeEdicionRepository;
 import dds.ar.utn.dinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,6 +26,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class HechoService implements IHechoService {
@@ -29,6 +36,9 @@ public class HechoService implements IHechoService {
     private IContribuyenteRepository contribuyenteRepository;
     @Autowired
     private ICategoriaRepository categoriaRepository;
+
+    @Autowired
+    private ISolicitudDeEdicionRepository solicitudDeEdicionRepository;
 
     @Override
     public List<HechoOutputDTO> findAllAdmin() {
@@ -82,10 +92,10 @@ public class HechoService implements IHechoService {
         Hecho hecho = new Hecho();
         this.hechoFromInputDTO(hecho, dto);
 
-        hecho.setFechaCreacion(LocalDate.now());
+        hecho.setFechaAlta(LocalDate.now());
         hecho.setFechaModificacion(LocalDateTime.now());
         //Si la persona es anonima lleva estado EN_REVISION y si esta registrada se aprueba directamente?
-        hecho.setEstado(EstadoHecho.EN_REVISION);
+        hecho.setEstado(estado.EN_REVISION);
 
         //El id del contribuyente ya me llega verificado
         hecho.setContribuyenteId((dto.getIdContribuyente()));
@@ -103,7 +113,7 @@ public class HechoService implements IHechoService {
 
         //Seteo de atributos persistentes
         hecho.setActivo(true);
-        hecho.setModificado(false);
+        hecho.setModificado(true);
 
         this.hechoRepository.save(hecho);
         return this.hechoOutputDTO(hecho);
@@ -131,33 +141,89 @@ public class HechoService implements IHechoService {
 
     @Override
     @Transactional
-    public HechoOutputDTO update(Long id, HechoInputDTO dto) {
+    public HechoOutputDTO update(Long id, EvaluacionDeSolicitudDTO evaluacionDeSolicitudDTO) {
+
         Hecho hecho = buscarPorIdInterno(id);
 
-        if (dto.getIdContribuyente() == null) {
-            throw new IllegalArgumentException("Contribuyente ANONIMO no puede editar un hecho");
+        SolicitudDeEdicion solicitud = solicitudDeEdicionRepository.findById(id).orElse(null);
+
+        if (solicitud == null)
+            throw new SolicitudIDInvalidaException("Id de solicitud inválida al intentar evaluar la solicitud");
+
+        if(evaluacionDeSolicitudDTO.getEvaluacion()){
+            solicitud.setEstado(estado.ACEPTADO);
+            hecho.setTitulo(solicitud.getEdicion().getTitulo());
+            hecho.setDescripcion(solicitud.getEdicion().getDescripcion());
+            hecho.setCategoria(solicitud.getEdicion().getCategoria());
+            hecho.setUbicacion(solicitud.getEdicion().getUbicacion());
+            hecho.setFechaAcontecimiento(solicitud.getEdicion().getFechaAcontecimiento());
+            hecho.setContenidoMultimedia(solicitud.getEdicion().getContenidoMultimedia());
+            hecho.setFechaModificacion(LocalDateTime.now());
+            hecho.setModificado(true);
+            hechoRepository.save(hecho);
+        }else{
+            solicitud.setEstado(estado.RECHAZADO);
         }
 
-        if (hecho.getContribuyenteId() == null) {
-            throw new IllegalArgumentException("Un hecho anónimo no puede ser editado");
-        }
+        solicitud.setConsideracionDeAdmin(evaluacionDeSolicitudDTO.getConsideraciones());
+        solicitud.setFechaEvaluacion(LocalDateTime.now());
+        solicitud.setAdminEvaluador(evaluacionDeSolicitudDTO.getAdmin());
+        solicitudDeEdicionRepository.save(solicitud);
 
-        if (!hecho.getContribuyenteId().equals(dto.getIdContribuyente())) {
-            throw new IllegalArgumentException("Son distintos contribuyentes");
-        }
-
-        if (hecho.getFechaCreacion().plusDays(diasEdicionHechos).isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("No se puede modificar un hecho creado hace mas de una semana");
-        }
-
-        hechoFromInputDTO(hecho, dto);
-        hecho.setFechaModificacion(LocalDateTime.now());
-        hecho.setModificado(true);
-
-        this.hechoRepository.save(hecho);
-
-        return this.hechoOutputDTO(hecho);
+        return this.hechoOutputDTO(hecho); //TODO lo que devuelva esta todavía falta discutirla con Joaco
     }
+
+    @Override
+    public SolicitudOutputDTO solicitarEdicion(Long id, HechoInputDTO hechoInputDTO) {
+
+        Optional<Hecho> hecho = hechoRepository.findById(id);
+
+        if(hecho.isEmpty())
+            throw new HechoIDInvalidoException("No existe este hecho");
+
+        if (hecho.get().getContribuyenteId() == null)
+            throw new ContribuyenteException("Un hecho anónimo no puede ser editado");
+
+
+        if(solicitudDeEdicionRepository.findByHechoId(id) != null)
+            throw new HechoIDInvalidoException("Ya existe una solicitud de eliminación para este hecho");
+
+        if (hechoInputDTO.getIdContribuyente() == null)
+            throw new ContribuyenteException("Contribuyente ANONIMO no puede editar un hecho");
+
+
+        if (hecho.get().getFechaAlta().plusDays(diasEdicionHechos).isBefore(LocalDate.now()))
+            throw new LimiteDiasException("No se puede modificar un hecho creado hace mas de una semana");
+
+
+        EdicionDeHecho edicionDeHecho =this.edicionDeHechoFromInputDTO(hechoInputDTO);
+
+        SolicitudDeEdicion solicitudDeEdicion = new SolicitudDeEdicion();
+
+        solicitudDeEdicion.setEdicion(edicionDeHecho);
+
+        solicitudDeEdicion.setEstado(estado.EN_REVISION);
+
+        solicitudDeEdicion.setAdminEvaluador(null);
+
+        solicitudDeEdicion.setFechaCreacion(LocalDateTime.now());
+
+        solicitudDeEdicion.setFechaEvaluacion(LocalDateTime.now());
+
+        solicitudDeEdicion.setConsideracionDeAdmin(null);
+
+        solicitudDeEdicionRepository.save(solicitudDeEdicion);
+
+        return this.solicitudOutputDTO(solicitudDeEdicion);
+    }
+
+    @Override
+    public List<SolicitudOutputDTO> findAllSolicitudesEdicion() {
+        return solicitudDeEdicionRepository.findAll().stream()
+                .map(this::solicitudOutputDTO)
+                .toList();
+    }
+
 
     public Boolean estaConsensuado(HechoInputDTO hechoInputDTO) {
         Hecho hechoNuevo = hechoFromInputDTO(new Hecho(), hechoInputDTO);
@@ -183,6 +249,17 @@ public class HechoService implements IHechoService {
                 .toList();
     }
 
+    @Override
+    public SolicitudOutputDTO findSolicitud(Long id) {
+
+        SolicitudDeEdicion solicitudDeEdicion = solicitudDeEdicionRepository.findById(id).orElse(null);
+
+        if(solicitudDeEdicion == null)
+            throw new HechoIDInvalidoException("No existe este hecho");
+
+        return this.solicitudOutputDTO(solicitudDeEdicion);
+    }
+
     /* AUXILIAR METHODS */
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
         HechoOutputDTO dto = new HechoOutputDTO();
@@ -192,7 +269,7 @@ public class HechoService implements IHechoService {
         dto.setCategoria(hecho.getCategoria().getNombre());
         dto.setLatitud(hecho.getUbicacion().getLatitud());
         dto.setLongitud(hecho.getUbicacion().getLongitud());
-        dto.setFechaCreacion(hecho.getFechaCreacion());
+        dto.setFechaCreacion(hecho.getFechaAlta());
         dto.setFechaUltimoCambio(hecho.getFechaModificacion());
         dto.setEstado(hecho.getEstado());
         dto.setIdContribuyente(hecho.getContribuyenteId() != null ? hecho.getContribuyenteId() : null);
@@ -213,6 +290,39 @@ public class HechoService implements IHechoService {
         return dto;
     }
 
+    private SolicitudOutputDTO solicitudOutputDTO(SolicitudDeEdicion solicitudDeEdicion) {
+
+        SolicitudOutputDTO dto = new SolicitudOutputDTO();
+        dto.setHechoId(solicitudDeEdicion.getHecho().getId());
+        dto.setTitulo(solicitudDeEdicion.getEdicion().getTitulo());
+        dto.setDescripcion(solicitudDeEdicion.getEdicion().getDescripcion());
+        dto.setCategoria(solicitudDeEdicion.getEdicion().getCategoria().getNombre());
+        dto.setLatitud(solicitudDeEdicion.getEdicion().getUbicacion().getLatitud());
+        dto.setLongitud(solicitudDeEdicion.getEdicion().getUbicacion().getLongitud());
+        dto.setProvincia(solicitudDeEdicion.getEdicion().getUbicacion().getProvincia());
+        dto.setMunicipio(solicitudDeEdicion.getEdicion().getUbicacion().getMunicipio());
+        dto.setCiudad(solicitudDeEdicion.getEdicion().getUbicacion().getCiudad());
+        dto.setFechaAcontecimiento(solicitudDeEdicion.getEdicion().getFechaAcontecimiento().toString());
+
+        if(solicitudDeEdicion.getEdicion().getContenidoMultimedia() != null) {
+            dto.setContenidoMultimedia(
+                    solicitudDeEdicion.getEdicion().getContenidoMultimedia().stream()
+                            .map(contenido -> {
+                                MultimediaDTO contenidoDTO = new MultimediaDTO();
+                                contenidoDTO.setId(contenido.getId());
+                                contenidoDTO.setTipo(contenido.getTipo());
+                                contenidoDTO.setPath(contenido.getPath());
+                                contenidoDTO.setNombre(contenido.getNombre());
+                                contenidoDTO.setIdSolicitudDeEdicion(solicitudDeEdicion.getId());
+                                return contenidoDTO;
+                            }).toList()
+            );
+        }
+        return dto;
+    }
+
+
+
     private HechoOutputExternalDTO hechoOutputExternalDTO(Hecho hecho){
         HechoOutputExternalDTO dto = new HechoOutputExternalDTO();
 
@@ -228,7 +338,7 @@ public class HechoService implements IHechoService {
         dto.setCiudad(hecho.getUbicacion().getCiudad());
 
         dto.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
-        dto.setFechaReporte(hecho.getFechaCreacion().toString());
+        dto.setFechaReporte(hecho.getFechaAlta().toString());
 
         if (hecho.getContenidoMultimedia() != null && !hecho.getContenidoMultimedia().isEmpty()) {
             dto.setContenidoMultimedia(
@@ -294,6 +404,53 @@ public class HechoService implements IHechoService {
         hecho.setFechaAcontecimiento(hechoInputDTO.getFechaAcontecimiento());
 
         return hecho;
+    }
+
+
+    private EdicionDeHecho edicionDeHechoFromInputDTO(HechoInputDTO hechoInputDTO) {
+
+        EdicionDeHecho edicionDeHecho = new EdicionDeHecho();
+
+        edicionDeHecho.setTitulo(hechoInputDTO.getTitulo());
+        edicionDeHecho.setDescripcion(hechoInputDTO.getDescripcion());
+
+        Categoria categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria());
+        if (categoria == null) {
+            Categoria nuevaCategoria = new Categoria();
+            nuevaCategoria.setNombre(hechoInputDTO.getCategoria());
+            try {
+                categoria = categoriaRepository.save(nuevaCategoria);
+            } catch (DataIntegrityViolationException ex) {
+                // Posible condicion de carrera (increible!) otra transacción inserto la categoría; reintentar fetch
+                categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria());
+            }
+        }
+        edicionDeHecho.setCategoria(categoria);
+
+        Ubicacion ubicacion = new Ubicacion();
+        ubicacion.setLatitud(hechoInputDTO.getLatitud());
+        ubicacion.setLongitud(hechoInputDTO.getLongitud());
+        ubicacion.setProvincia(hechoInputDTO.getProvincia());
+        ubicacion.setMunicipio(hechoInputDTO.getMunicipio());
+        ubicacion.setCiudad(hechoInputDTO.getCiudad());
+        edicionDeHecho.setUbicacion(ubicacion);
+
+        edicionDeHecho.getContenidoMultimedia().clear();
+        if (hechoInputDTO.getMultimedia() != null) {
+            hechoInputDTO.getMultimedia().forEach(md -> {
+                ContenidoMultimedia cm = new ContenidoMultimedia();
+                cm.setId(md.getId());
+                cm.setTipo(md.getTipo());
+                cm.setPath(md.getPath());
+                cm.setNombre(md.getNombre());
+                cm.setEdicionDeHecho(edicionDeHecho); // back-reference: para el lado dueño
+                edicionDeHecho.getContenidoMultimedia().add(cm);
+            });
+        }
+
+        edicionDeHecho.setFechaAcontecimiento(hechoInputDTO.getFechaAcontecimiento());
+
+        return edicionDeHecho;
     }
 
     private Hecho buscarPorIdInterno(Long id) {

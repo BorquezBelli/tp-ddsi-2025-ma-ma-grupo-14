@@ -9,4 +9,5 @@ public class MultimediaDTO {
     private String path;
     private String nombre;
     private Long idHecho;
+    private Long idSolicitudDeEdicion;
 }

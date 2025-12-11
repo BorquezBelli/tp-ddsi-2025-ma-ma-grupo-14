@@ -2,8 +2,11 @@ package dds.ar.utn.dinamica.controllers;
 
 
 import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
+import dds.ar.utn.dinamica.models.dtos.input.EvaluacionDeSolicitudDTO;
 import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
+import dds.ar.utn.dinamica.models.dtos.output.SolicitudOutputDTO;
+import dds.ar.utn.dinamica.models.entities.SolicitudDeEdicion;
 import dds.ar.utn.dinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -60,8 +63,23 @@ public class HechoController {
     }
 
     @PatchMapping("/contribuyente/modificar/{id}")
-    public HechoOutputDTO update(@PathVariable Long id, @RequestBody HechoInputDTO hechoInputDTO) {
-        return hechoService.update(id, hechoInputDTO);
+    public SolicitudOutputDTO solicitarModificacion(@PathVariable Long id, @RequestBody HechoInputDTO hechoInputDTO) {
+        return hechoService.solicitarEdicion(id, hechoInputDTO);
+    }
+
+    @GetMapping("/admin/solicitudesDeEdicion")
+    public List<SolicitudOutputDTO> findAllSolicitudesEdicion() {
+        return hechoService.findAllSolicitudesEdicion();
+    }
+
+    @GetMapping("/admin/solicitudesDeEdicion/{id}")
+    public SolicitudOutputDTO verSolicitud(@PathVariable Long id) {
+        return hechoService.findSolicitud(id);
+    }
+
+    @PatchMapping("/admin/solicitudesDeEdicion/{id}")
+    public HechoOutputDTO update(@PathVariable Long id, @RequestBody EvaluacionDeSolicitudDTO evaluacion) {
+        return hechoService.update(id, evaluacion);
     }
 
     @GetMapping("/contribuyente/{id}")

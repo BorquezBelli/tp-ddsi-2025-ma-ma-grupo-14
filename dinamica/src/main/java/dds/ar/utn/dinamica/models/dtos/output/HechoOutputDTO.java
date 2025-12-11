@@ -1,7 +1,7 @@
 package dds.ar.utn.dinamica.models.dtos.output;
 
 import dds.ar.utn.dinamica.models.dtos.MultimediaDTO;
-import dds.ar.utn.dinamica.models.entities.EstadoHecho;
+import dds.ar.utn.dinamica.models.entities.estado;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -19,7 +19,7 @@ public class HechoOutputDTO {
     private LocalDate fechaCreacion;
     private LocalDateTime fechaUltimoCambio;
     private List<MultimediaDTO> contenidoMultimedia;
-    private EstadoHecho estado;
+    private estado estado;
     private Long idContribuyente;
     private String provincia;
     private String municipio;

@@ -31,15 +31,12 @@ public class Hecho extends Persistente{
     @Column(name= "fecha_acontecimiento", nullable = false)
     private LocalDateTime fechaAcontecimiento;
 
-    @Column(name= "fecha_creacion", nullable = false)
-    private LocalDate fechaCreacion;
-
     @OneToMany(mappedBy = "hecho", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<ContenidoMultimedia> contenidoMultimedia = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "estado_hecho", nullable = false)
-    private EstadoHecho estado;
+    private estado estado;
 
     @Column(name = "modificado", nullable = false)
     private Boolean modificado;
