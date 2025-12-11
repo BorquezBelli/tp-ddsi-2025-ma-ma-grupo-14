@@ -107,7 +107,7 @@ public class SolicitudDeModificacionController {
         }
     }
 
-
+/*
     @PostMapping
     public String crearSolicitud(//parametros,
                                 RedirectAttributes redirectAttributes) {
@@ -117,5 +117,5 @@ public class SolicitudDeModificacionController {
             redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
             return "redirect:/503";
         }
-    }
+    }*/
 }
