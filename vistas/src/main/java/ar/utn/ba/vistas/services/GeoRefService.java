@@ -33,25 +33,29 @@ public class GeoRefService {
                 .build();
     }
 
-    public List<ProvinciaDTO> obtenerProvincias(){
+    public List<ProvinciaDTO> obtenerProvincias() {
         return geocodificador.get()
                 .uri("/provincias")
                 .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<List<ProvinciaDTO>>() {})
+                .bodyToFlux(ProvinciaDTO.class)
+                .collectList()
                 .block();
     }
+
     public List<MunicipioDTO> obtenerMunicipios(){
         return geocodificador.get()
                 .uri("/municipios")
                 .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<List<MunicipioDTO>>() {})
+                .bodyToFlux(MunicipioDTO.class)
+                .collectList()
                 .block();
     }
     public List<CiudadDTO> obtenerCiudades(){
         return geocodificador.get()
                 .uri("/ciudades")
                 .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<List<CiudadDTO>>() {})
+                .bodyToFlux(CiudadDTO.class)
+                .collectList()
                 .block();
     }
 }

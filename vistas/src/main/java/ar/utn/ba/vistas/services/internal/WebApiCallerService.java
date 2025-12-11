@@ -188,7 +188,7 @@ public class WebApiCallerService {
 
             LogInResponse response = webClient
                     .post()
-                    .uri(authServiceUrl + "/auth/refresh") //hardcodeado para que no pueda llamarse a otro servicio
+                    .uri(authServiceUrl + "/api/auth/refresh") //hardcodeado para que no pueda llamarse a otro servicio
                     .bodyValue(refreshRequest)
                     .retrieve()
                     .bodyToMono(LogInResponse.class)

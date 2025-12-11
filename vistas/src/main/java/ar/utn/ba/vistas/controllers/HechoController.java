@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -230,36 +231,11 @@ public class HechoController {
         Object uid = session != null ? session.getAttribute("userId") : null;
         Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
 
-        if (contribuyenteId == null) {
-            model.addAttribute("hechos", java.util.Collections.emptyList());
-            model.addAttribute("titulo", "Mis hechos");
-            return "hecho/hechos_contribuyente";
-        }
-        java.util.List<HechoDetalladoDTO> lista = servicioDinamica.obtenerHechosPorIdContribuyente(contribuyenteId);
-        if (lista == null) lista = java.util.Collections.emptyList();
+        List<HechoDetalladoDTO> lista = servicioDinamica.obtenerHechosPorIdContribuyente(contribuyenteId);
+        if (lista == null) lista = Collections.emptyList();
         model.addAttribute("hechos", lista);
         model.addAttribute("titulo", "Mis hechos");
         return "hecho/hechos_contribuyente";
-
-        /*
-        // ORIGINAL con servicioAgregador (quedó comentado hasta levantar el servicio)
-        FiltrosHechosAux filtros = new FiltrosHechosAux();
-        filtros.setOrigen("CONTRIBUYENTE");
-        filtros.setPage(0);
-        PaginaDeHechos pagina = servicioAgregador.pedirHechos(filtros);
-        java.util.List<ar.utn.ba.vistas.dto.HechoListadoDTO> hechosContribuyenteAg = new java.util.ArrayList<>();
-        for (ar.utn.ba.vistas.dto.HechoListadoDTO h : pagina.getHechos()) {
-            try {
-                HechoDetalladoDTO detalle = servicioAgregador.pedirHechoPorId(h.getId(), h.getIdFuenteProxy() != null ? Integer.valueOf(h.getIdFuenteProxy()) : null);
-                Long hIdContrib = detalle.getIdContribuyente();
-                if (hIdContrib != null && hIdContrib.equals(contribuyenteId)) {
-                    hechosContribuyenteAg.add(h);
-                }
-            } catch (Exception ignored) { }
-        }
-        model.addAttribute("hechos", hechosContribuyenteAg);
-        return "hecho/hechos_contribuyente";
-        */
     }
 
     @PreAuthorize("hasRole('CONTRIBUYENTE')")

@@ -24,4 +24,5 @@ public class HechoOutputDTO {
     private String provincia;
     private String municipio;
     private String ciudad;
+    private Boolean esModificable;
 }

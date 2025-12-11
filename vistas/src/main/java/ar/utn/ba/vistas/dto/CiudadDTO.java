@@ -7,6 +7,6 @@ public class CiudadDTO {
     private String nombre;
     private String georefId;
     private String georefIdMunicipio;
-    private Double lat;
-    private Double lon;
+    private Float lat;
+    private Float lon;
 }

@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +55,7 @@ public class ServicioDinamica {
         payload.put("idContribuyente", dto.getIdContribuyente()); // puede ser null
         payload.put("eliminado", Boolean.FALSE);
         payload.put("fechaAcontecimiento", dto.getFechaAcontecimiento());
+        //payload.put("fechaReporte", LocalDate.now().toString());
 
         // se usa un payload para el dto de dinamicas, o conviene hacer otro DTO?
         List<Map<String, Object>> multimedia = (media == null ? List.<StoredMedia>of() : media)
@@ -68,6 +70,14 @@ public class ServicioDinamica {
                 .collect(Collectors.toList());
         payload.put("multimedia", multimedia);
 
+
+
+        // Dinamicas retorna HechoOutputDTO
+        HechoDetalladoDTO response = webApiCallerService.postNoAuth(url+"/api/hechos/contribuyente/crear", payload, HechoDetalladoDTO.class);
+        if (response == null) {
+            throw new RuntimeException("Error al crear Hecho en el servicio de Dinámicas");
+        }
+
         // DEBUG
         try {
             String json = objectMapper.writeValueAsString(payload);
@@ -75,17 +85,11 @@ public class ServicioDinamica {
         } catch (JsonProcessingException e) {
             log.warn("No se pudo serializar el payload a JSON", e);
         }
-
-        // Dinamicas retorna HechoOutputDTO
-        HechoDetalladoDTO response = webApiCallerService.postNoAuth(url+"/crear", payload, HechoDetalladoDTO.class);
-        if (response == null) {
-            throw new RuntimeException("Error al crear Hecho en el servicio de Dinámicas");
-        }
         return response;
     }
 
     public List<HechoDetalladoDTO> obtenerHechosPorIdContribuyente(Long id) {
-        String endpoint = url + "/contribuyente/" + id;
+        String endpoint = url + "/api/hechos/contribuyente/" + id;
         return webApiCallerService.getList(endpoint, HechoDetalladoDTO.class);
     }
 
@@ -131,7 +135,7 @@ public class ServicioDinamica {
         }
 
 
-        String endpoint = url + "/modificar/" + dto.getId();
+        String endpoint = url + "/api/hechos/contribuyente/modificar/" + dto.getId();
         return webApiCallerService.put(endpoint, dto, HechoDetalladoDTO.class);
     }
 
