@@ -287,7 +287,7 @@ public class HechoService implements IHechoService {
                     }).toList()
             );
         }
-        dto.setEsModificable(hecho.getFechaCreacion().plusDays(diasEdicionHechos).isBefore(LocalDate.now()));
+        dto.setEsModificable(hecho.getFechaAlta().plusDays(diasEdicionHechos).isBefore(LocalDate.now()));
         return dto;
     }
 
