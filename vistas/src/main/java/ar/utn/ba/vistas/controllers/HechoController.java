@@ -211,12 +211,12 @@ public class HechoController {
             }
 
             HechoDetalladoDTO hechoCreado = servicioDinamica.crearHecho(dto, media);
-            return "redirect:/hechos/";
+            return "redirect:/hechos/contribuyente";
         } catch (Exception e) {
             model.addAttribute("error", "Error al crear el hecho: " + e.getMessage());
             model.addAttribute("titulo", "Cargar Hecho");
             // Recargar combos mínimos para reintento
-            model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
+            //model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
             model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
             model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
             model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
@@ -265,27 +265,59 @@ public class HechoController {
     @PreAuthorize("hasRole('CONTRIBUYENTE')")
     @GetMapping("/modificar/{id}")
     public String modificarHecho(@PathVariable Long id,
+                                 @RequestParam(name = "archivos", required = false) MultipartFile[] archivos,
                                  Model model,
                                  HttpSession session,
                                  RedirectAttributes redirectAttributes) throws JsonProcessingException {
-        Object uid = session != null ? session.getAttribute("userId") : null;
-        Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
+        try{
 
-        HechoDetalladoDTO hecho = servicioDinamica.obtenerHechoPorId(id);
+            Object uid = session != null ? session.getAttribute("userId") : null;
+            Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
 
-        model.addAttribute("hecho", hecho);
-        model.addAttribute("titulo", "Modificar hecho");
-        return "hecho/modificar_hecho";
+            HechoDetalladoDTO hecho = servicioDinamica.obtenerHechoPorId(id);
+            model.addAttribute("provincias", geoRefService.obtenerProvincias());
+            model.addAttribute("municipios", geoRefService.obtenerMunicipios());
+            model.addAttribute("ciudades", geoRefService.obtenerCiudades());
+            model.addAttribute("hecho", hecho);
+            return "hecho/modificar_hecho";
+
+        }catch (Exception e){
+
+            model.addAttribute("titulo", "Modificar hecho");
+            model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
+            model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
+            model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
+            return "hecho/modificar_hecho";
+
+        }
     }
 
     @PreAuthorize("hasRole('CONTRIBUYENTE')")
-    @PostMapping("/modificado/{id}")
-    public String hechoModificado(@PathVariable Long id,
+    @PostMapping("/modificado")
+    public String hechoModificado(//@PathVariable Long id,
                                  @ModelAttribute("hecho") HechoDetalladoDTO dto,
+                                 @RequestParam(name = "archivos", required = false) MultipartFile[] archivos,
                                  Model model,
                                  HttpSession session,
                                  RedirectAttributes redirectAttributes) throws JsonProcessingException {
-        //TODO
-        return null;
+        try{
+
+            List<StoredMedia> media = java.util.Collections.emptyList();
+            if (archivos != null && archivos.length > 0) {
+                media = fileStorageService.storeAll(archivos);
+            }
+
+
+            HechoDetalladoDTO hecho = servicioDinamica.modificarHecho(dto, media);
+            redirectAttributes.addFlashAttribute("mensaje", "Hecho modificado");
+            return "redirect:/hechos/contribuyente";
+
+        }catch (Exception e){
+            model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
+            model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
+            model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
+
+            return "hecho/modificar_hecho";
+        }
     }
 }

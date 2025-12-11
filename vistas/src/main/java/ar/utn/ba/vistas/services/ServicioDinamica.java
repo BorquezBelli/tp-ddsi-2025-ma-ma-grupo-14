@@ -77,7 +77,7 @@ public class ServicioDinamica {
         }
 
         // Dinamicas retorna HechoOutputDTO
-        HechoDetalladoDTO response = webApiCallerService.postNoAuth(url+"/contribuyente/crear", payload, HechoDetalladoDTO.class); //no decia contribuyente antes
+        HechoDetalladoDTO response = webApiCallerService.postNoAuth(url+"/crear", payload, HechoDetalladoDTO.class);
         if (response == null) {
             throw new RuntimeException("Error al crear Hecho en el servicio de Dinámicas");
         }
@@ -92,6 +92,47 @@ public class ServicioDinamica {
     public HechoDetalladoDTO obtenerHechoPorId(Long id) {
         String endpoint = url + id; // en el medio decía agregador
         return webApiCallerService.get(endpoint, HechoDetalladoDTO.class);
+    }
+
+    public HechoDetalladoDTO modificarHecho(HechoDetalladoDTO dto, List<StoredMedia> media){
+
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("titulo", dto.getTitulo());
+        payload.put("descripcion", dto.getDescripcion());
+        payload.put("categoria", dto.getCategoria());
+        payload.put("latitud", dto.getLatitud());
+        payload.put("longitud", dto.getLongitud());
+        payload.put("provincia", dto.getProvincia());
+        payload.put("municipio", dto.getMunicipio());
+        payload.put("ciudad", dto.getCiudad());
+        payload.put("idContribuyente", dto.getIdContribuyente()); // puede ser null
+        payload.put("eliminado", Boolean.FALSE);
+        payload.put("fechaAcontecimiento", dto.getFechaAcontecimiento());
+
+        // se usa un payload para el dto de dinamicas, o conviene hacer otro DTO?
+        List<Map<String, Object>> multimedia = (media == null ? List.<StoredMedia>of() : media)
+                .stream()
+                .map(m -> {
+                    Map<String, Object> mm = new HashMap<>();
+                    mm.put("tipo", m.getTipo());
+                    mm.put("path", m.getUrl());
+                    mm.put("nombre", m.getNombre());
+                    return mm;
+                })
+                .collect(Collectors.toList());
+        payload.put("multimedia", multimedia);
+
+        // DEBUG
+        try {
+            String json = objectMapper.writeValueAsString(payload);
+            log.info("JSON enviado a Dinámicas PUT {}/modificar: {}", url, json);
+        } catch (JsonProcessingException e) {
+            log.warn("No se pudo serializar el payload a JSON", e);
+        }
+
+
+        String endpoint = url + "/modificar/" + dto.getId();
+        return webApiCallerService.put(endpoint, dto, HechoDetalladoDTO.class);
     }
 
 }
