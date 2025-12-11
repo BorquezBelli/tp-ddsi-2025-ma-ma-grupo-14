@@ -98,7 +98,8 @@ public class SolicitudDeEliminacionController {
                                  RedirectAttributes redirectAttributes) {
         try{
             servicioAgregador.crearSolicitudDeEliminacion(hechoId, justificacion, idFuenteProxy);
-            model.addAttribute("solicitudEnviada", true);
+            redirectAttributes.addFlashAttribute("solicitudModificacionEnviada", false);
+            redirectAttributes.addFlashAttribute("solicitudEliminacionEnviada", true);
             return "redirect:/hechos/"+hechoId;
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());

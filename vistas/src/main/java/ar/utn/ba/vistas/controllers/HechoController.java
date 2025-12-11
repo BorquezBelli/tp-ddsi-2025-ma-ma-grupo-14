@@ -129,7 +129,13 @@ public class HechoController {
             HechoDetalladoDTO hecho = servicioAgregador.pedirHechoPorId(id,idFuenteProxy);
             model.addAttribute("hecho", hecho);
             model.addAttribute("titulo", hecho.getTitulo());
-            model.addAttribute("solicitudEnviada", false);
+
+            if (!model.containsAttribute("solicitudModificacionEnviada")) {
+                model.addAttribute("solicitudModificacionEnviada", false);
+            }
+            if (!model.containsAttribute("solicitudEliminacionEnviada")) {
+                model.addAttribute("solicitudEliminacionEnviada", false);
+            }
 
             return "hecho/mostrar_hecho";
         }

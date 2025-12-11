@@ -157,14 +157,23 @@
                         <h5 class="card-title mb-0"><i class="fas fa-tools me-2"></i> Acciones</h5>
                     </div>
                     <div class="d-grid gap-2">
-                        <a th:if="${solicitudEnviada == false}"
-                           th:href="@{/solicitudes/crear/{hechoId}(hechoId=${hecho.id}, idFuenteProxy=${hecho.idFuenteProxy})}"
+                        <a th:if="${!solicitudModificacionEnviada and hecho.idFuenteProxy == null}"
+                           th:href="@{/hechos/modificar/{hechoId}(hechoId=${hecho.id})}"
+                           class="btn btn-outline-primary">
+                            <i class="fas fa-ban me-1"></i> Solicitar modificacion
+                        </a>
+                        <button th:if="${solicitudModificacionEnviada}"
+                                class="btn btn-success" disabled>
+                            <i class="fas fa-check me-1"></i> Solicitud de modificacion enviada
+                        </button>
+                        <a th:if="${!solicitudEliminacionEnviada}"
+                           th:href="@{/solicitudesDeEliminacion/crear/{hechoId}(hechoId=${hecho.id}, idFuenteProxy=${hecho.idFuenteProxy})}"
                            class="btn btn-outline-danger">
                             <i class="fas fa-ban me-1"></i> Solicitar eliminación
                         </a>
-                        <button th:if="${solicitudEnviada == true}"
+                        <button th:if="${solicitudEliminacionEnviada}"
                                 class="btn btn-success" disabled>
-                            <i class="fas fa-check me-1"></i> Solicitud enviada
+                            <i class="fas fa-check me-1"></i> Solicitud de eliminacion enviada
                         </button>
                         <a th:href="@{/hechos}" class="btn btn-outline-secondary">
                             <i class="fas fa-list me-1"></i> Ver todos los Hechos
