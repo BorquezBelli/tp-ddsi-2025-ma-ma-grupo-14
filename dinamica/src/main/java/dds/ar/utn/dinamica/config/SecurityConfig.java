@@ -23,7 +23,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> {
                     //Endpoint públicos
-                    auth.requestMatchers("/api/hechos/crear").permitAll();
+                    auth.requestMatchers("/api/hechos/contribuyente/crear").permitAll();
                     auth.anyRequest().authenticated();
                 })
                 .addFilterBefore(new JwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);

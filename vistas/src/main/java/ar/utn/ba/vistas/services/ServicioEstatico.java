@@ -21,14 +21,14 @@ public class ServicioEstatico {
             WebApiCallerService webApiCallerService,
             @Value("${estaticasServiceUrl}") String url) {
         this.url = url;
-        this.estaticas = WebClient.builder().build();
+        this.estaticas = WebClient.builder().baseUrl(url).build();
         this.webApiCallerService = webApiCallerService;
     }
 
     public String handleFileUpload(MultipartFile archivo) {
         return estaticas.post()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/api/hechos/subir-csv")
+                        .path("/subir-csv")
                         .queryParam("file", archivo)
                         .build())
                 .retrieve()

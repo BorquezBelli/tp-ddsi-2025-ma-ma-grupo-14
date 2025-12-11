@@ -48,7 +48,8 @@ public class SecurityConfig {
                                 "/images/**",
                                 "/sign-up",
                                 "/multimedia/**",
-                                "/estadisticas/**"
+                                "/estadisticas/**",
+                                "/crear"
                         ).permitAll()
                         // Ejemplo: Acceso a alumnos: ADMIN y DOCENTE
                         //.requestMatchers("/alumnos/**").hasAnyRole("ADMIN", "DOCENTE")

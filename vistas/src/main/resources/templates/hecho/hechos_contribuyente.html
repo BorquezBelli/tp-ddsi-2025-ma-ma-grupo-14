@@ -65,7 +65,7 @@
                         </div>
                     </div>
                 </a>
-                <a th:href="@{/hechos/modificar/{id}(id=${hecho.id})}" class="btn btn-outline-primary"><i class="bi bi-pencil-square"></i> Editar hecho</a>
+                <a th:if="${hecho.esModificable}" th:href="@{/hechos/modificar/{id}(id=${hecho.id})}" class="btn btn-outline-primary"><i class="bi bi-pencil-square"></i> Editar hecho</a>
             </div>
         </div>
     </div>
