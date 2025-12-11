@@ -1,6 +1,7 @@
 package ar.utn.ba.vistas.services;
 
 import ar.utn.ba.vistas.dto.HechoDetalladoDTO;
+import ar.utn.ba.vistas.dto.SolicitudModificacionListadaDTO;
 import ar.utn.ba.vistas.services.internal.WebApiCallerService;
 import ar.utn.ba.vistas.services.storage.StoredMedia;
 import com.fasterxml.jackson.core.JsonProcessingException;

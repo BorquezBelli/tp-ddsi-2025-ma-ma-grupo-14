@@ -10,6 +10,7 @@ import dds.ar.utn.dinamica.models.dtos.input.EvaluacionDeSolicitudDTO;
 import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.dinamica.models.dtos.MultimediaDTO;
+import dds.ar.utn.dinamica.models.dtos.output.SolicitudListadaOutputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.SolicitudOutputDTO;
 import dds.ar.utn.dinamica.models.entities.*;
 import dds.ar.utn.dinamica.models.repositories.ICategoriaRepository;
@@ -218,12 +219,11 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List<SolicitudOutputDTO> findAllSolicitudesEdicion() {
+    public List<SolicitudListadaOutputDTO> findAllSolicitudesEdicion() {
         return solicitudDeEdicionRepository.findAll().stream()
-                .map(this::solicitudOutputDTO)
+                .map(this::solicitudListadaOutputDTO)
                 .toList();
     }
-
 
     public Boolean estaConsensuado(HechoInputDTO hechoInputDTO) {
         Hecho hechoNuevo = hechoFromInputDTO(new Hecho(), hechoInputDTO);
@@ -289,6 +289,14 @@ public class HechoService implements IHechoService {
         }
         dto.setEsModificable(hecho.getFechaAlta().plusDays(diasEdicionHechos).isBefore(LocalDate.now()));
         return dto;
+    }
+
+    private SolicitudListadaOutputDTO solicitudListadaOutputDTO(SolicitudDeEdicion solicitudDeEdicion) {
+        SolicitudListadaOutputDTO dto = new SolicitudListadaOutputDTO();
+        dto.setHechoId(solicitudDeEdicion.getHecho().getId());
+        dto.setAdminEvaluador(solicitudDeEdicion.getAdminEvaluador());
+        dto.setTitulo(solicitudDeEdicion.getEdicion().getTitulo());
+        dto.setEstado(solicitudDeEdicion.getEstado().toString());
     }
 
     private SolicitudOutputDTO solicitudOutputDTO(SolicitudDeEdicion solicitudDeEdicion) {

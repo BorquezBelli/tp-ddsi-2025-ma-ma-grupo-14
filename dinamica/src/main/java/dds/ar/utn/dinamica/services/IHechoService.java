@@ -4,6 +4,7 @@ import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
 import dds.ar.utn.dinamica.models.dtos.input.EvaluacionDeSolicitudDTO;
 import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
+import dds.ar.utn.dinamica.models.dtos.output.SolicitudListadaOutputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.SolicitudOutputDTO;
 
 import java.util.List;
@@ -20,7 +21,7 @@ public interface IHechoService {
     void delete(Long id);
     HechoOutputDTO update(Long id, EvaluacionDeSolicitudDTO evaluacionDeSolicitudDTO); //para modificar
     SolicitudOutputDTO solicitarEdicion(Long id, HechoInputDTO hechoInputDTO);
-    List<SolicitudOutputDTO> findAllSolicitudesEdicion();
+    List<SolicitudListadaOutputDTO> findAllSolicitudesEdicion();
     Boolean estaConsensuado(HechoInputDTO hechoInputDTO);
     List<HechoOutputDTO> findAllByContribuyenteId(Long contribuyenteId);
     SolicitudOutputDTO findSolicitud(Long id);
