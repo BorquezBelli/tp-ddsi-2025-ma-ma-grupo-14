@@ -12,6 +12,9 @@ import lombok.NoArgsConstructor;
 @Builder
 @Data
 public class MostrarColeccionOutputDTO {
+
+    //revisado
+
     private String id;
     private String titulo;
     private String descripcion;

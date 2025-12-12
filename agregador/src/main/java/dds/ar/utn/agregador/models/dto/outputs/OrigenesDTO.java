@@ -12,5 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OrigenesDTO {
+
+    //revisado
     private List<String> origenes;
 }

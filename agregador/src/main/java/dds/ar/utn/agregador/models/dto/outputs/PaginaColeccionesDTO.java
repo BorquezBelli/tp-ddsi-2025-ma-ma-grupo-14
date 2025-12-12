@@ -12,6 +12,9 @@ import java.util.List;
 @Builder
 @Data
 public class PaginaColeccionesDTO {
+
+    //revisado
+
     private List<MostrarColeccionOutputDTO> colecciones;
     private int pagina;
     private int totalPaginas;

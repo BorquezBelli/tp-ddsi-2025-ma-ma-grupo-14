@@ -15,15 +15,9 @@ public class MostrarSolicitudOutputDTO {
     private Long idDeSolicitud;
     private String estado;
 
-    public static MostrarSolicitudOutputDTO of(SolicitudDeEliminacion solicitud) {
+    //revisado
 
-        if(solicitud.getFuenteProxy() != null){
-            return builder()
-                    .idDeHecho(solicitud.getIdDeHecho())
-                    .idDeSolicitud(solicitud.getId())
-                    .estado(solicitud.getEstado().toString())
-                    .build();
-        }
+    public static MostrarSolicitudOutputDTO of(SolicitudDeEliminacion solicitud) {
 
         return builder()
                 .idDeHecho(solicitud.getIdDeHecho())

@@ -29,44 +29,44 @@ public class Hecho {
     @Id @Column(name ="id")
     private String id;
 
-    @Column(name = "titulo", nullable = false)
+    @Column(name = "titulo")
     private String titulo;
 
-    @Column(name = "descripcion", columnDefinition = "TEXT")
+    @Column(name = "descripcion",columnDefinition = "TEXT")
     private String descripcion;
 
-    @Column(name = "fecha_acontecimiento", nullable = false)
+    @Column(name = "fecha_acontecimiento" )
     private LocalDateTime fechaAcontecimiento;
 
-    @Column(name = "fecha_reporte", nullable = false)
+    @Column(name = "fecha_reporte")
     private LocalDateTime fechaReporte;
 
-    @Column(name = "eliminado", nullable = false)
+    @Column(name = "eliminado")
     private Boolean eliminado;
 
-    @Column(name = "ultima_fecha_actualizacion", nullable = false)
+    @Column(name = "ultima_fecha_actualizacion")
     private LocalDateTime ultimaFechaActualizacion;
 
     @Column(name = "contribuyente")
     private String contribuyente;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-    @JoinColumn(name = "categoria_clave", nullable = false)
+    @JoinColumn(name = "categoria_clave")
     private Categoria categoria;
 
     @Embedded
     private Coordenada coordenada;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-    @JoinColumn(name = "provincia_clave", nullable = false)
+    @JoinColumn(name = "provincia_clave")
     private Provincia provincia;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-    @JoinColumn(name = "municipio_clave", nullable = false)
+    @JoinColumn(name = "municipio_clave")
     private Municipio municipio;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-    @JoinColumn(name = "ciudad_clave", nullable = false)
+    @JoinColumn(name = "ciudad_clave")
     private Ciudad ciudad;
 
     @ElementCollection
@@ -84,11 +84,11 @@ public class Hecho {
     private Set<Consenso> consensos;
 
     @Enumerated(EnumType.STRING)
-    @Column(name="tipo_de_origen",nullable = false)
+    @Column(name="tipo_de_origen")
     private TipoDeOrigen tipoDeOrigen;
 
     @ManyToOne
-    @JoinColumn(name = "fuente_id", referencedColumnName = "id",nullable = false)
+    @JoinColumn(name = "fuente_id", referencedColumnName = "id")
     private Fuente fuente;
 
     public static Hecho of(String titulo, String descripcion, Categoria categoria, Double latitud, Double longitud, LocalDateTime fechaAcontecimiento, Set<ContenidoMultimedia> multimedia, LocalDateTime fechaDeReporte, String contribuyente) {

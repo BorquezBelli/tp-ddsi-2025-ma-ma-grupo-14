@@ -112,8 +112,10 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         List<Fuente> fuentes = fuenteRepository.findAll();
         //Pedir los hechos actualizables a las fuentes, por cada uno hacer un save
+        List<Hecho> acumulador = new ArrayList<>();
 
         fuentes.forEach(fuente -> {
+
             Set<Hecho> hechos = fuente.pedirHechosActualizables(normalizador);
 
             hechos.forEach(hecho -> {
@@ -158,16 +160,14 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
                     }
                 }
 
-                try {
-                    hechoRepository.save(hecho);
-                } catch (Exception e) {
-                    throw new HechoInvalidoException(e.getMessage());
-                }
-
 
             });
+
+            acumulador.addAll(hechos);
+
         });
 
+        hechoRepository.saveAll(acumulador);
         return null;
     }
 

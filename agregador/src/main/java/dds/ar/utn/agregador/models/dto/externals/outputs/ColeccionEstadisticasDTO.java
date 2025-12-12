@@ -15,16 +15,11 @@ import java.util.List;
 @Data
 public class ColeccionEstadisticasDTO {
 
+    //revisado
+
     String id;
     String titulo;
     List<HechoEstadisticasDTO> hechos;
     Boolean eliminada;
-
-    public static ColeccionEstadisticasDTO of(Coleccion coleccion){
-        return builder()
-                .id(coleccion.getId())
-                .titulo(coleccion.getTitulo())
-                .eliminada(coleccion.getEliminada())
-                .build();
-    }
+    
 }

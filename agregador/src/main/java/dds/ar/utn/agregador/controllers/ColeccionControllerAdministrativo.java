@@ -23,6 +23,8 @@ public class ColeccionControllerAdministrativo {
     private int tamanioPaginaColeccion = 100;
     private int tamanioPaginaHechos = 100;
 
+
+    // NO PROTEGER
     @GetMapping
     public PaginaColeccionesDTO mostrarColeccionesPaginadas(@RequestParam(defaultValue="1") int pagina) {
 
@@ -55,6 +57,7 @@ public class ColeccionControllerAdministrativo {
 
     }
 
+
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
     public ColeccionOutputDTO findById(@PathVariable String id, @RequestParam(required = false) Long idFuenteProxy) {
@@ -79,7 +82,7 @@ public class ColeccionControllerAdministrativo {
         coleccionService.eliminar(id,idFuenteProxy);
     }
 
-
+    // NO PROTEGER
     @GetMapping("/{id}/hechos")
     public PaginaHechosDTO navegarColeccion(
             @PathVariable String id,
@@ -127,6 +130,7 @@ public class ColeccionControllerAdministrativo {
 
     }
 
+    //NO PROTEGER
     @GetMapping("/destacadas")
     public List<MostrarColeccionOutputDTO> findDestacadas(){
         return coleccionService.findAllDestacadas();

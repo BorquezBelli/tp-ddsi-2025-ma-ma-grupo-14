@@ -27,23 +27,23 @@ public class SecurityConfig {
                     // RUTAS PÚBLICAS (sin @PreAuthorize en el controller)
                     // ===================================================================
                 .requestMatchers(HttpMethod.GET, "/api/hechos").permitAll()                          // findAllAgregador
-                            .requestMatchers(HttpMethod.GET, "/api/hechos/actualizables").permitAll()           // findAllAgregadorModificados
-                            .requestMatchers(HttpMethod.DELETE, "/api/hechos/{id}").permitAll()                 // softDelete
-                            .requestMatchers(HttpMethod.POST, "/api/hechos/consenso").permitAll()               // estaConsensuado
-                            .requestMatchers(HttpMethod.GET, "/api/hechos/{id}").permitAll()                     // findByIdAgregador
-                            .requestMatchers(HttpMethod.POST, "/api/hechos/contribuyente/crear").permitAll()    // create (ya lo tenías)
+                .requestMatchers(HttpMethod.GET, "/api/hechos/actualizables").permitAll()           // findAllAgregadorModificados
+                .requestMatchers(HttpMethod.DELETE, "/api/hechos/{id}").permitAll()                 // softDelete
+                .requestMatchers(HttpMethod.POST, "/api/hechos/consenso").permitAll()               // estaConsensuado
+                .requestMatchers(HttpMethod.GET, "/api/hechos/{id}").permitAll()                     // findByIdAgregador
+                .requestMatchers(HttpMethod.POST, "/api/hechos/contribuyente/crear").permitAll()    // create (ya lo tenías)
 
-                            // ===================================================================
-                            // RUTAS QUE REQUIEREN AUTENTICACIÓN (tienen @PreAuthorize)
-                            // ===================================================================
-                            .requestMatchers(HttpMethod.GET, "/api/hechos/admin").authenticated()               // findAllAdmin (ADMIN)
-                            .requestMatchers(HttpMethod.GET, "/api/hechos/admin/{id}").authenticated()          // findByIdAdmin (ADMIN)
-                            .requestMatchers(HttpMethod.PATCH, "/api/hechos/contribuyente/modificar/{id}").authenticated()  // solicitarModificacion (CONTRIBUYENTE)
-                            .requestMatchers(HttpMethod.GET, "/api/hechos/admin/solicitudesDeEdicion").authenticated()       // findAllSolicitudesEdicion (ADMIN)
-                            .requestMatchers(HttpMethod.GET, "/api/hechos/admin/solicitudesDeEdicion/{id}").authenticated() // verSolicitud (ADMIN)
-                            .requestMatchers(HttpMethod.PATCH, "/api/hechos/admin/solicitudesDeEdicion/{id}").authenticated() // update (ADMIN)
-                            .requestMatchers(HttpMethod.GET, "/api/hechos/contribuyente/{id}").authenticated()  // findAllByContribuyenteId (CONTRIBUYENTE)
-                            .requestMatchers(HttpMethod.GET, "/api/hechos/{id}").authenticated()
+                // ===================================================================
+                // RUTAS QUE REQUIEREN AUTENTICACIÓN (tienen @PreAuthorize)
+                // ===================================================================
+                .requestMatchers(HttpMethod.GET, "/api/hechos/admin").authenticated()               // findAllAdmin (ADMIN)
+                .requestMatchers(HttpMethod.GET, "/api/hechos/admin/{id}").authenticated()          // findByIdAdmin (ADMIN)
+                .requestMatchers(HttpMethod.PATCH, "/api/hechos/contribuyente/modificar/{id}").authenticated()  // solicitarModificacion (CONTRIBUYENTE)
+                .requestMatchers(HttpMethod.GET, "/api/hechos/admin/solicitudesDeEdicion").authenticated()       // findAllSolicitudesEdicion (ADMIN)
+                .requestMatchers(HttpMethod.GET, "/api/hechos/admin/solicitudesDeEdicion/{id}").authenticated() // verSolicitud (ADMIN)
+                .requestMatchers(HttpMethod.PATCH, "/api/hechos/admin/solicitudesDeEdicion/{id}").authenticated() // update (ADMIN)
+                .requestMatchers(HttpMethod.GET, "/api/hechos/contribuyente/{id}").authenticated()  // findAllByContribuyenteId (CONTRIBUYENTE)
+                .requestMatchers(HttpMethod.GET, "/api/hechos/{id}").authenticated()
                         // ===================================================================
                             // Cualquier otra ruta bajo /api/hechos/** que no hayamos listado → denegar por seguridad
                             // ===================================================================

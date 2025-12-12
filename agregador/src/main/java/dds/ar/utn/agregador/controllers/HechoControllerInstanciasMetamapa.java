@@ -20,7 +20,7 @@ public class HechoControllerInstanciasMetamapa {
 
     @Autowired
     private IHechoService hechoService;
-
+    //NO PROTEGER
     @GetMapping
     public List<HechoListadoDTO> findAll(
             @RequestParam(required = false) String categoria,
@@ -45,7 +45,7 @@ public class HechoControllerInstanciasMetamapa {
         return new ArrayList<>();
 
     }
-
+    //NO PROTEGER
     @PostMapping("/informar")
     public List<HechoEstadisticasDTO> informarHechos(String fechaLimiteActualizacion){
 
@@ -56,7 +56,7 @@ public class HechoControllerInstanciasMetamapa {
         }
         return new ArrayList<>();
     }
-
+    //NO PROTEGER
     @GetMapping("/{id}")
     public HechoOutputDTO findById(@PathVariable String id, @RequestParam(required = false) Long idFuenteProxy) {
         return hechoService.buscarHechoDTOPorId(id,idFuenteProxy);

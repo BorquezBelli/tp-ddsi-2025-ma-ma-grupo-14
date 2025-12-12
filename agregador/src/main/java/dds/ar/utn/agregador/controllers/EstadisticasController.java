@@ -28,6 +28,7 @@ public class EstadisticasController {
     @Autowired
     private ISolicitudDeEliminacionServiceForEstadisticasController solicitudDeEliminacionServiceForEstadisticasController;
 
+    // NO PROTEGER
     @GetMapping("/hechos")
     public List<HechoEstadisticasDTO> informarHechos(
             @RequestParam String fechaLimiteActualizacion) {
@@ -41,7 +42,7 @@ public class EstadisticasController {
         return new ArrayList<>();
     }
 
-
+    // NO PROTEGER
     @GetMapping("/solicitudesDeEliminacion")
     public List<SolicitudEstadisticasDTO> informarSolicitudes(
             @RequestParam String fechaLimiteActualizacion) {
@@ -54,7 +55,7 @@ public class EstadisticasController {
         }
         return new ArrayList<>();
     }
-
+    // NO PROTEGER
     @PostMapping("/colecciones")  // ← lo dejé como POST porque así lo tenías
     public List<ColeccionEstadisticasDTO> informarColecciones(
             @RequestParam String fechaLimiteCambioDeContenido) {

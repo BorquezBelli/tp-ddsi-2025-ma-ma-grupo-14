@@ -21,19 +21,19 @@ public class MockingPostmanController {
         this.hechoServiceForConsensoScheduler = hechoServiceForConsensoScheduler;
         this.hechoService = hechoService;
     }
-
+    //NO PROTEGER
     @PostMapping("/actualizar_colecciones")
     public ResponseEntity<Void> actualizarColecciones() {
         coleccionForSchedulerService.actualizarColecciones();
         return ResponseEntity.ok().build();
     }
-
+    //NO PROTEGER
     @PostMapping("/actualizar_consensos")
     public ResponseEntity<Void>  actualizarConsensos() {
         hechoServiceForConsensoScheduler.actualizarConsensos();
         return ResponseEntity.ok().build();
     }
-
+    //NO PROTEGER
     @PostMapping("/actualizar_hechos")
     public ResponseEntity<Void> actualizarRepositorioDeHechos() {
         hechoService.actualizarRepositorio();

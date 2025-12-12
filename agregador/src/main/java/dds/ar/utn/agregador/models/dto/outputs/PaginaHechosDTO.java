@@ -13,6 +13,8 @@ import java.util.List;
 @Data
 public class PaginaHechosDTO {
 
+    //revisado
+
     private List<HechoListadoDTO> hechos;
     private int pagina;
     private int totalPaginas;

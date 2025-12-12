@@ -12,5 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ListaFuentesDTO {
+
+    //revisado
     List<FuenteDTO> fuentes;
 }

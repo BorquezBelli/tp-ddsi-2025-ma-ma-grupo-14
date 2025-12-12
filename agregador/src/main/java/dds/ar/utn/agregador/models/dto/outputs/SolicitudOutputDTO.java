@@ -12,6 +12,9 @@ import lombok.NoArgsConstructor;
 @Builder
 @Data
 public class SolicitudOutputDTO {
+
+    //revisado
+
     private String justificacion;
     private String idDeHecho;
     private Long idFuenteProxy;

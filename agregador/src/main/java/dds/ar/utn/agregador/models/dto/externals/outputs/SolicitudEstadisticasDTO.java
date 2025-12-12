@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 @Data
 public class SolicitudEstadisticasDTO {
 
+    //revisado
+
     Long id;
     Boolean esSpam;
 

@@ -14,28 +14,76 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 public class SecurityConfig {
 
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
         System.out.println("=== CONFIGURANDO SECURITY ===");
+
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers(
-                            //"/api/**",                   //  ----> esto es para cuando querramos probar el agregador con postman, descomentarlo
-                            "/api/auth",
-                            "/api/auth/refresh",
-                            "/api/hechos/**",
-                            "/api/colecciones", // SOLO PONE COMO PÚBLICO LA EXPOSICION DE LAS COLECCIONES VACÍAS
-                            "/api/colecciones/{id}/hechos", //NAVEGAR COLECCION ES PUBLICO
-                            "/api/categorias",
-                            "/api/origenes",
-                            "/api/fuentes",
-                            "/api/metamapa/**"
-                            ).permitAll();
+                .authorizeHttpRequests(auth -> auth
 
-                    auth.anyRequest().authenticated();
-                })
+                        // ====== RUTAS PÚBLICAS (NO PROTEGER) ======
+
+                        // Auth
+                        .requestMatchers("/api/auth", "/api/auth/refresh").permitAll()
+
+                        // Hechos públicos
+                        .requestMatchers(
+                                "/api/hechos",
+                                "/api/hechos/reducidos",
+                                "/api/hechos/destacados",
+                                "/api/hechos/{id}"
+                        ).permitAll()
+
+                        // Colecciones público
+                        .requestMatchers(
+                                "/api/colecciones",
+                                "/api/colecciones/destacadas",
+                                "/api/colecciones/{id}/hechos"
+                        ).permitAll()
+
+                        // Metamapa colecciones
+                        .requestMatchers(
+                                "/api/metamapa/colecciones",
+                                "/api/metamapa/colecciones/{id}/hechos",
+                                "/api/metamapa/colecciones/colecciones"
+                        ).permitAll()
+
+                        // Metamapa hechos
+                        .requestMatchers(
+                                "/api/metamapa/hechos",
+                                "/api/metamapa/hechos/{id}",
+                                "/api/metamapa/hechos/informar"
+                        ).permitAll()
+
+                        // Estadísticas
+                        .requestMatchers(
+                                "/api/estadisticas/hechos",
+                                "/api/estadisticas/solicitudesDeEliminacion",
+                                "/api/estadisticas/colecciones"
+                        ).permitAll()
+
+                        // Mock cronjobs
+                        .requestMatchers(
+                                "/api/mock_cronjobs/**"
+                        ).permitAll()
+
+                        // Recursos Front
+                        .requestMatchers(
+                                "/api/categorias",
+                                "/api/fuentes",
+                                "/api/origenes"
+                        ).permitAll()
+
+
+                        // ====== CUALQUIER OTRA RUTA → protegida ======
+                        .anyRequest().authenticated()
+                )
+
+                // Filtro JWT
                 .addFilterBefore(new JwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

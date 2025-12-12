@@ -12,17 +12,17 @@ public class RecursosFrontController {
 
     @Autowired
     private IRecursosService recursosService;
-
+    //NO PROTEGER
     @GetMapping("/categorias")
     public CategoriasDTO pedirCategorias() {
         return recursosService.getCategorias();
     }
-
+    //NO PROTEGER
     @GetMapping("/fuentes")
     public ListaFuentesDTO pedirFuentes() {
         return recursosService.getFuentes();
     }
-
+    //NO PROTEGER
     @GetMapping("/origenes")
     public OrigenesDTO pedirOrigenes() {
         return recursosService.getOrigenes();

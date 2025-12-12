@@ -16,6 +16,8 @@ import java.util.List;
 @Data
 public class ColeccionOutputDTO {
 
+    //revisado
+
     private String id;
     private String titulo;
     private String descripcion;
@@ -57,8 +59,8 @@ public class ColeccionOutputDTO {
                 .fechaCargaMinima(criterioFechaReporteDesde != null ? criterioFechaReporteDesde.getQueryParamValue() : null)
                 .fechaCargaMaxima(criterioFechaReporteHasta != null ? criterioFechaReporteHasta.getQueryParamValue() : null)
                 .tipoDeOrigen(criterioTipoDeOrigen != null ? criterioTipoDeOrigen.getQueryParamValue() : null)
-                .consensos(coleccion.getConsensosNecesarios().stream().map(Enum::toString).toList())
-                .fuentes(coleccion.getFuentes().stream().map(Fuente::getId).toList())
+                .consensos(coleccion.getConsensosNecesarios().stream().map(Enum::toString).toList()) // nunca es nula, en como mucho
+                .fuentes(coleccion.getFuentes().stream().map(Fuente::getId).toList()) // nunca es nula, como mucho esta vacía
                 .build();
     }
 

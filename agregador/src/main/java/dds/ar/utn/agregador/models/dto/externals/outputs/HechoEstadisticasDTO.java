@@ -14,6 +14,8 @@ import java.time.format.DateTimeFormatter;
 @Data
 public class HechoEstadisticasDTO {
 
+    //revisado
+
     String id;
     String titulo;
     String provincia;
@@ -22,14 +24,21 @@ public class HechoEstadisticasDTO {
     Boolean eliminado;
 
 
-    public static HechoEstadisticasDTO of(Hecho hecho){
-        return builder()
+    public static HechoEstadisticasDTO of(Hecho hecho) {
+        return HechoEstadisticasDTO.builder()
                 .id(hecho.getId())
                 .titulo(hecho.getTitulo())
-                .provincia(hecho.getProvincia().getNombre())
-                .categoria(hecho.getCategoria().getNombre())
-                .fechaAcontecimiento(hecho.getFechaAcontecimiento().toString())
+                .provincia(
+                        hecho.getProvincia() != null ? hecho.getProvincia().getNombre() : null
+                )
+                .categoria(
+                        hecho.getCategoria() != null ? hecho.getCategoria().getNombre() : null
+                )
+                .fechaAcontecimiento(
+                        hecho.getFechaAcontecimiento() != null ? hecho.getFechaAcontecimiento().toString() : null
+                )
                 .eliminado(hecho.getEliminado())
                 .build();
     }
+
 }

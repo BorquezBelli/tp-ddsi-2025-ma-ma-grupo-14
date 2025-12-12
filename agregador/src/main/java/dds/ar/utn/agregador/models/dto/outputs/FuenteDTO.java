@@ -10,6 +10,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class FuenteDTO {
+
+    //revisado
     private Long id;
     private String url;
     private String tipoDeFuente;

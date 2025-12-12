@@ -21,6 +21,7 @@ public class ColeccionControllerInstanciasMetamapa {
     @Autowired
     private IColeccionService coleccionService;
 
+    //NO PROTEGER
     @GetMapping("/{id}/hechos")
     public List<HechoListadoDTO> navegarColeccion(
             @PathVariable String id,
@@ -48,6 +49,7 @@ public class ColeccionControllerInstanciasMetamapa {
         return new ArrayList<>();
     }
 
+    // NO PROTEGER
     @GetMapping
     public List<MostrarColeccionOutputDTO> mostrarColecciones() {
         List<MostrarColeccionOutputDTO> colecciones = coleccionService.findAll();
@@ -58,6 +60,7 @@ public class ColeccionControllerInstanciasMetamapa {
         return new ArrayList<>();
     }
 
+    // NO PROTEGER
     @PostMapping("/colecciones")
     public List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteCambioDeContenido){
         List<ColeccionEstadisticasDTO> colecciones = coleccionService.informarColecciones(fechaLimiteCambioDeContenido);

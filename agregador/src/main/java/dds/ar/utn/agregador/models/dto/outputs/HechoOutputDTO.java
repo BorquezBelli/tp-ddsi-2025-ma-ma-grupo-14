@@ -37,6 +37,8 @@ public class HechoOutputDTO {
 
     public static HechoOutputDTO of(Hecho hecho){
 
+        //revisado
+
         List<MultimediaOutputDTO> multimedia = null;
         Long idFuenteProxy = null;
 
@@ -53,17 +55,17 @@ public class HechoOutputDTO {
                 .builder()
                 .titulo(hecho.getTitulo())
                 .descripcion(hecho.getDescripcion())
-                .categoria(hecho.getCategoria().getNombre())
-                .latitud(hecho.getCoordenada().getLatitud())
-                .longitud(hecho.getCoordenada().getLongitud())
-                .fechaAcontecimiento(hecho.getFechaAcontecimiento().toString())
-                .fechaReporte(hecho.getFechaReporte().toString())
+                .categoria(hecho.getCategoria() != null ? hecho.getCategoria().getNombre() : null)
+                .latitud(hecho.getCoordenada() != null ? hecho.getCoordenada().getLatitud() : null)
+                .longitud(hecho.getCoordenada() != null ? hecho.getCoordenada().getLongitud() : null)
+                .fechaAcontecimiento(hecho.getFechaAcontecimiento() != null ? hecho.getFechaAcontecimiento().toString() : null)
+                .fechaReporte(hecho.getFechaReporte() != null ? hecho.getFechaReporte().toString() : null)
                 .multimedia(multimedia)
                 .id(hecho.getId())
                 .autorVisible(hecho.getContribuyente())
-                .provincia(hecho.getProvincia().getNombre())
-                .municipio(hecho.getMunicipio().getNombre())
-                .ciudad(hecho.getCiudad().getNombre())
+                .provincia(hecho.getProvincia() != null ? hecho.getProvincia().getNombre() : null)
+                .municipio(hecho.getMunicipio() != null ? hecho.getMunicipio().getNombre() : null)
+                .ciudad(hecho.getCiudad() != null ? hecho.getCiudad().getNombre() : null)
                 .idFuenteProxy(idFuenteProxy)
                 .origen(hecho.getTipoDeOrigen().toString())
                 .build();

@@ -11,6 +11,9 @@ import java.util.List;
 
 @Data
 public class HechoInputDTOExternal {
+
+        //revisado
+
         private String id;
         private String titulo;
         private String descripcion;

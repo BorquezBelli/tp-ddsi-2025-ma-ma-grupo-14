@@ -14,7 +14,6 @@ import java.time.format.ResolverStyle;
 
 @Component
 public class Normalizador implements INormalizador {
-
     @Override
     public String normalizar(String texto) {
         if (texto == null)
@@ -36,6 +35,7 @@ public class Normalizador implements INormalizador {
             .appendOptional(DateTimeFormatter.ofPattern("yyyy-MM-dd")) // 2025-02-09
             .appendOptional(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))
             .appendOptional(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+            .appendOptional(DateTimeFormatter.ISO_INSTANT) // <<< AGREGADO
             .toFormatter()
             .withResolverStyle(ResolverStyle.STRICT);
 

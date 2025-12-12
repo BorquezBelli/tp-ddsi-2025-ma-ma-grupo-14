@@ -23,6 +23,7 @@ public class HechoControllerAdministrativo {
 
     private int tamanioPaginaHechos = 2;
 
+    // NO PROTEGER
     @GetMapping
     public PaginaHechosDTO findAll(
             @RequestParam(required = false) String categoria,
@@ -66,7 +67,7 @@ public class HechoControllerAdministrativo {
         return PaginaHechosDTO.of(new ArrayList<>(),0,0);
 
     }
-
+    // NO PROTEGER
     @GetMapping("/reducidos")
     public List<HechoReducidoDTO> findReducidosAll() {
         return hechoService.findAllReducidos();
@@ -79,11 +80,13 @@ public class HechoControllerAdministrativo {
     }
 
 
+    //NO PROTEGER
     @GetMapping("/{id}")
     public HechoOutputDTO findById(@PathVariable String id, @RequestParam(required = false) Long idFuenteProxy) {
         return hechoService.buscarHechoDTOPorId(id,idFuenteProxy);
     }
 
+    //NO PROTEGER
     @GetMapping("/destacados")
     public List<HechoListadoDTO> findDestacados(){
         return hechoService.findAllDestacados();

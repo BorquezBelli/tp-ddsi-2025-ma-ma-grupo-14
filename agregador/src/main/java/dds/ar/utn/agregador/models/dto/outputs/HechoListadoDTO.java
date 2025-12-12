@@ -13,6 +13,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class HechoListadoDTO {
+
+    //revisado
+
     private String id;
     private String titulo;
     private String descripcion;
@@ -25,23 +28,32 @@ public class HechoListadoDTO {
     private String origen;
     private String idFuenteProxy;
 
-    public static HechoListadoDTO of(Hecho hecho){
-        String idFuenteProxy=null;
-        if(hecho.getFuente().getTipo().equals(TipoDeFuente.PROXY) && hecho.getTipoDeOrigen().equals(TipoDeOrigen.METAMAPA)){
-            idFuenteProxy = hecho.getFuente().getId().toString();
+    public static HechoListadoDTO of(Hecho hecho) {
+        String idFuenteProxy = null;
+
+        if (hecho.getFuente() != null
+                && hecho.getFuente().getTipo() == TipoDeFuente.PROXY
+                && hecho.getTipoDeOrigen() == TipoDeOrigen.METAMAPA) {
+
+            idFuenteProxy = hecho.getFuente().getId() != null
+                    ? hecho.getFuente().getId().toString()
+                    : null;
         }
-        return HechoListadoDTO
-                .builder()
+
+        return HechoListadoDTO.builder()
                 .id(hecho.getId())
                 .titulo(hecho.getTitulo())
                 .descripcion(hecho.getDescripcion())
-                .categoria(hecho.getCategoria().getNombre())
-                .provincia(hecho.getProvincia().getNombre())
-                .municipio(hecho.getMunicipio().getNombre())
-                .ciudad(hecho.getCiudad().getNombre())
-                .fechaAcontecimiento(hecho.getFechaAcontecimiento().toString())
-                .fechaCarga(hecho.getFechaReporte().toString())
-                .origen(hecho.getTipoDeOrigen().toString())
+                .categoria(hecho.getCategoria() != null ? hecho.getCategoria().getNombre() : null)
+                .provincia(hecho.getProvincia() != null ? hecho.getProvincia().getNombre() : null)
+                .municipio(hecho.getMunicipio() != null ? hecho.getMunicipio().getNombre() : null)
+                .ciudad(hecho.getCiudad() != null ? hecho.getCiudad().getNombre() : null)
+                .fechaAcontecimiento(
+                        hecho.getFechaAcontecimiento() != null ? hecho.getFechaAcontecimiento().toString() : null)
+                .fechaCarga(
+                        hecho.getFechaReporte() != null ? hecho.getFechaReporte().toString() : null)
+                .origen(
+                        hecho.getTipoDeOrigen() != null ? hecho.getTipoDeOrigen().toString() : null)
                 .idFuenteProxy(idFuenteProxy)
                 .build();
     }
