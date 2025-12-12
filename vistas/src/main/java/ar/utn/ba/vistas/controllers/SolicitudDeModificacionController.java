@@ -1,6 +1,7 @@
 package ar.utn.ba.vistas.controllers;
 
 import ar.utn.ba.vistas.dto.EvaluacionDeSolicitudEdicionDTO;
+import ar.utn.ba.vistas.dto.HechoDetalladoDTO;
 import ar.utn.ba.vistas.dto.SolicitudModificacionDTO;
 import ar.utn.ba.vistas.dto.SolicitudModificacionListadaDTO;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
@@ -8,7 +9,6 @@ import ar.utn.ba.vistas.services.ServicioAgregador;
 import ar.utn.ba.vistas.services.ServicioDinamica;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,12 +22,10 @@ import java.util.List;
 public class SolicitudDeModificacionController {
 
     private final ServicioDinamica servicioDinamica;
-    private final ServicioAgregador servicioAgregador;
 
     @Autowired
-    public SolicitudDeModificacionController(ServicioDinamica servicioDinamica, ServicioAgregador servicioAgregador){
+    public SolicitudDeModificacionController(ServicioDinamica servicioDinamica){
         this.servicioDinamica = servicioDinamica;
-        this.servicioAgregador = servicioAgregador;
     }
 
     @GetMapping
@@ -89,33 +87,4 @@ public class SolicitudDeModificacionController {
             return "redirect:/solicitudesDeModificacion/" + id;
         }
     }
-
-    @GetMapping("/crear/{hechoId}")
-    public String mostrarFormularioCreacion(@PathVariable("hechoId") String hechoId, Model model,
-                                            RedirectAttributes redirectAttributes) {
-        model.addAttribute("hechoId", hechoId);
-
-        try{
-            if(servicioAgregador.existeHecho(hechoId))
-                //TODO vista, incorporar lo de cargarHecho a esta
-                return "solicitudDeModificacion/crear_solicitud_modificacion";
-            else
-                return "redirect:/404";
-        } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
-            return "redirect:/503";
-        }
-    }
-
-/*
-    @PostMapping
-    public String crearSolicitud(//parametros,
-                                RedirectAttributes redirectAttributes) {
-        try{
-            //TODO enviar creacion de solicitud de modificacion
-        } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
-            return "redirect:/503";
-        }
-    }*/
 }

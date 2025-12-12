@@ -76,7 +76,7 @@ public class HechoController {
     }
 
     @PreAuthorize("hasRole('CONTRIBUYENTE')")
-    @PatchMapping("/contribuyente/modificar/{id}")
+    @PostMapping("/contribuyente/modificar/{id}")
     public SolicitudOutputDTO solicitarModificacion(@PathVariable Long id, @RequestBody HechoInputDTO hechoInputDTO) {
         return hechoService.solicitarEdicion(id, hechoInputDTO);
     }

@@ -295,7 +295,6 @@ public class HechoService implements IHechoService {
                         contenidoDTO.setTipo(contenido.getTipo());
                         contenidoDTO.setPath(contenido.getPath());
                         contenidoDTO.setNombre(contenido.getNombre());
-                        contenidoDTO.setIdHecho(hecho.getId());
                         return contenidoDTO;
                     }).toList()
             );
@@ -336,7 +335,6 @@ public class HechoService implements IHechoService {
                                 contenidoDTO.setTipo(contenido.getTipo());
                                 contenidoDTO.setPath(contenido.getPath());
                                 contenidoDTO.setNombre(contenido.getNombre());
-                                contenidoDTO.setIdSolicitudDeEdicion(solicitudDeEdicion.getId());
                                 return contenidoDTO;
                             }).toList()
             );
@@ -371,7 +369,6 @@ public class HechoService implements IHechoService {
                 contenidoDTO.setTipo(contenido.getTipo());
                 contenidoDTO.setPath(contenido.getPath());
                 contenidoDTO.setNombre(contenido.getNombre());
-                contenidoDTO.setIdHecho(hecho.getId());
                 return contenidoDTO;
             }).toList()
             );
