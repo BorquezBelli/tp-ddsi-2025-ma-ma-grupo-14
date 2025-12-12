@@ -27,17 +27,19 @@ public class UsuariosService {
 
     private final IUsuarioRepository usuariosRepository;
     private final BCryptPasswordEncoder passwordEncoder;
-    private final String contraBack;
+
 
     public UsuariosService(IUsuarioRepository usuariosRepository) {
         this.usuariosRepository = usuariosRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
-        Random azar = new Random();
-        Integer semilla = azar.nextInt(999999);
-        this.contraBack = passwordEncoder.encode(semilla.toString());
-        System.out.println("=======CONTRABACK=======");
-        System.out.println(contraBack);
-        System.out.println("========================");
+
+        SignUpRequest signUpRequest = new SignUpRequest();
+        signUpRequest.setUsername("admin");
+        signUpRequest.setPassword("admin");
+        signUpRequest.setName("admin");
+        signUpRequest.setSurname("admin");
+
+        registrarUsuario(signUpRequest, List.of(Rol.ADMIN));
 
     }
 
@@ -73,7 +75,7 @@ public class UsuariosService {
                 .build();
     }
 
-    public SignUpResponse registrarUsuario(SignUpRequest signUpRequest) {
+    public SignUpResponse registrarUsuario(SignUpRequest signUpRequest, List<Rol> roles) {
 
         String username = signUpRequest.getUsername();
         String password = signUpRequest.getPassword();
@@ -95,12 +97,7 @@ public class UsuariosService {
         usuario.setNombre(name);
         usuario.setApellido(surname);
 
-        if(Objects.equals(name, this.contraBack)){
-            usuario.agregarRol(Rol.ADMIN); // por defecto
-        }
-        else{
-            usuario.agregarRol(Rol.CONTRIBUYENTE); // por defecto
-        }
+        roles.forEach(usuario::agregarRol);
 
         usuariosRepository.save(usuario);
 

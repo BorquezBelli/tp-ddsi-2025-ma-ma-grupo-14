@@ -6,6 +6,7 @@ import ar.utn.ba.usuarios.exceptions.InvalidTokenTypeException;
 import ar.utn.ba.usuarios.exceptions.NotFoundException;
 
 import ar.utn.ba.usuarios.exceptions.TokenConDatosInconsistentesException;
+import ar.utn.ba.usuarios.models.entities.Rol;
 import ar.utn.ba.usuarios.services.UsuariosService;
 
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -48,7 +52,7 @@ public class AuthController {
     public ResponseEntity<SignUpResponse> signUp(@RequestBody SignUpRequest signUpRequest) {
         try {
 
-            SignUpResponse response = usuariosService.registrarUsuario(signUpRequest);
+            SignUpResponse response = usuariosService.registrarUsuario(signUpRequest, List.of(Rol.CONTRIBUYENTE));
 
             log.info("El usuario {} se registró como {}", signUpRequest.getUsername(), signUpRequest.getName());
 
