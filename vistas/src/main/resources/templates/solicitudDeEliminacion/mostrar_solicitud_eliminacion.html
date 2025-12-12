@@ -67,30 +67,30 @@
         <p th:text="${solicitud.justificacion}">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean id efficitur metus. Interdum et malesuada fames ac ante ipsum primis in faucibus. Nunc bibendum sit amet felis vel ultricies. In condimentum ante leo, quis ultricies nibh tincidunt eu. Maecenas sit amet purus faucibus, egestas odio in, aliquet nunc. Integer lacinia euismod massa ut porttitor. Nam quis finibus tortor, nec varius arcu. Vestibulum cursus libero eleifend turpis finibus commodo. Aliquam finibus id est non elementum. Pellentesque mollis purus eget velit sagittis luctus.Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean id efficitur metus. Interdum et malesuada fames ac ante ipsum primis in faucibus. Nunc bibendum sit amet felis vel ultricies. In condimentum ante leo, quis ultricies nibh tincidunt eu. Maecenas sit amet purus faucibus, egestas odio in, aliquet nunc. Integer lacinia euismod massa ut porttitor. Nam quis finibus tortor, nec varius arcu. Vestibulum cursus libero eleifend turpis finibus commodo. Aliquam finibus id est non elementum. Pellentesque mollis purus eget velit sagittis luctus.Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean id efficitur metus. Interdum et malesuada fames ac ante ipsum primis in faucibus. Nunc bibendum sit amet felis vel ultricies. In condimentum ante leo, quis ultricies nibh tincidunt eu. Maecenas sit amet purus faucibus, egestas odio in, aliquet nunc. Integer lacinia euismod massa ut porttitor. Nam quis finibus tortor, nec varius arcu. Vestibulum cursus libero eleifend turpis finibus commodo. Aliquam finibus id est non elementum. Pellentesque mollis purus eget velit sagittis luctus.Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean id efficitur metus. Interdum et malesuada fames ac ante ipsum primis in faucibus. Nunc bibendum sit amet felis vel ultricies. In condimentum ante leo, quis ultricies nibh tincidunt eu. Maecenas sit amet purus faucibus, egestas odio in, aliquet nunc. Integer lacinia euismod massa ut porttitor. Nam quis finibus tortor, nec varius arcu. Vestibulum cursus libero eleifend turpis finibus commodo. Aliquam finibus id est non elementum. Pellentesque mollis purus eget velit sagittis luctus.</p>
     </div>
 
-<div sec:authorize="hasRole('ADMIN')" th:if="${solicitud.estado != 'PENDIENTE'}" class="alert alert-info mt-4">
-    Esta solicitud ya fue evaluada.
-</div>
-
-<div sec:authorize="hasRole('ADMIN')" th:if="${solicitud.estado == 'PENDIENTE'}" class="container mt-4 pe-5">
-    <div class="d-flex justify-content-end">
-        <form th:action="@{/solicitudesDeEliminacion/{id}/evaluar(id=${solicitud.idDeSolicitud})}" method="post" class="me-3" onsubmit="return confirmarEvaluacion('aceptar');">
-            <input type="hidden" name="_method" value="PUT" />
-            <input type="hidden" name="evaluacion" value="true" />
-            <button type="submit" class="btn btn-success">Aceptar</button>
-        </form>
-        <form th:action="@{/solicitudesDeEliminacion/{id}/evaluar(id=${solicitud.idDeSolicitud})}" method="post" onsubmit="return confirmarEvaluacion('rechazar');">
-            <input type="hidden" name="_method" value="PUT" />
-            <input type="hidden" name="evaluacion" value="false" />
-            <button type="submit" class="btn btn-danger">Rechazar</button>
-        </form>
+    <div sec:authorize="hasRole('ADMIN')" th:if="${solicitud.estado != 'PENDIENTE'}" class="alert alert-info mt-4">
+        Esta solicitud ya fue evaluada.
     </div>
-</div>
 
-<script>
-    function confirmarEvaluacion(accion) {
-        return confirm("Estas seguro que quieres " + accion + " la solicitud?");
-    }
-</script>
+    <div sec:authorize="hasRole('ADMIN')" th:if="${solicitud.estado == 'PENDIENTE'}" class="container mt-4 pe-5">
+        <div class="d-flex justify-content-end">
+            <form th:action="@{/solicitudesDeEliminacion/{id}/evaluar(id=${solicitud.idDeSolicitud})}" method="post" class="me-3" onsubmit="return confirmarEvaluacion('aceptar');">
+                <input type="hidden" name="_method" value="PUT" />
+                <input type="hidden" name="evaluacion" value="true" />
+                <button type="submit" class="btn btn-success">Aceptar</button>
+            </form>
+            <form th:action="@{/solicitudesDeEliminacion/{id}/evaluar(id=${solicitud.idDeSolicitud})}" method="post" onsubmit="return confirmarEvaluacion('rechazar');">
+                <input type="hidden" name="_method" value="PUT" />
+                <input type="hidden" name="evaluacion" value="false" />
+                <button type="submit" class="btn btn-danger">Rechazar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function confirmarEvaluacion(accion) {
+            return confirm("Estas seguro que quieres " + accion + " la solicitud?");
+        }
+    </script>
 </main>
 
 </body>

@@ -68,7 +68,7 @@ public class ColeccionControllerAdministrativo {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PatchMapping("/{id}")
+    @PutMapping("/{id}")
     public void editarColeccion(@PathVariable String id, @RequestBody ColeccionInputDTO coleccionInputDTO) {
         coleccionService.editar(id,coleccionInputDTO);
     }

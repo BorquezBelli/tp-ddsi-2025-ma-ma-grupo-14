@@ -79,8 +79,9 @@ public class HechoController {
     }
 
     @PatchMapping("/admin/solicitudesDeEdicion/{id}")
-    public HechoOutputDTO update(@PathVariable Long id, @RequestBody EvaluacionDeSolicitudDTO evaluacion) {
-        return hechoService.update(id, evaluacion);
+    public Void update(@PathVariable Long id, @RequestBody EvaluacionDeSolicitudDTO evaluacion) {
+        hechoService.update(id, evaluacion);
+        return null;
     }
 
     @GetMapping("/contribuyente/{id}")
