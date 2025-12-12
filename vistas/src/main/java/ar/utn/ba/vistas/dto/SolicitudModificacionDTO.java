@@ -17,7 +17,7 @@ public class SolicitudModificacionDTO {
     private String municipio;
     private String ciudad;
     private String fechaAcontecimiento;
-    private List<SolicitudMultimediaDTO> contenidoMultimedia;
+    private List<HechoMultimediaDTO> contenidoMultimedia;
 
     private String estado;
 

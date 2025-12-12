@@ -4,7 +4,7 @@ import dds.ar.utn.dinamica.exceptions.ContribuyenteException;
 import dds.ar.utn.dinamica.exceptions.HechoIDInvalidoException;
 import dds.ar.utn.dinamica.exceptions.LimiteDiasException;
 import dds.ar.utn.dinamica.exceptions.SolicitudIDInvalidaException;
-import dds.ar.utn.dinamica.models.dtos.externals.input.ComparacionHechoDTO;
+import dds.ar.utn.dinamica.models.dtos.externals.input.ConsensoDTO;
 import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
 import dds.ar.utn.dinamica.models.dtos.input.EvaluacionDeSolicitudDTO;
 import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
@@ -18,6 +18,7 @@ import dds.ar.utn.dinamica.models.repositories.IContribuyenteRepository;
 import dds.ar.utn.dinamica.models.repositories.IHechoRepository;
 import dds.ar.utn.dinamica.models.repositories.ISolicitudDeEdicionRepository;
 import dds.ar.utn.dinamica.services.IHechoService;
+import dds.ar.utn.dinamica.utils.INormalizador;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -37,6 +38,10 @@ public class HechoService implements IHechoService {
     private IContribuyenteRepository contribuyenteRepository;
     @Autowired
     private ICategoriaRepository categoriaRepository;
+
+
+    @Autowired
+    private INormalizador normalizador;
 
     @Autowired
     private ISolicitudDeEdicionRepository solicitudDeEdicionRepository;
@@ -223,28 +228,18 @@ public class HechoService implements IHechoService {
                 .toList();
     }
 
-    public Boolean estaConsensuado(HechoInputDTO hechoInputDTO) {
-        Hecho hechoNuevo = hechoFromInputDTO(new Hecho(), hechoInputDTO);
+    public Boolean estaConsensuado(ConsensoDTO consensoDTO) {
 
-        Categoria categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria());
-        if (categoria == null) {
-            Categoria nuevaCategoria = new Categoria();
-            nuevaCategoria.setNombre(hechoInputDTO.getCategoria());
-            try {
-                categoria = categoriaRepository.save(nuevaCategoria);
-            } catch (DataIntegrityViolationException ex) {
-                // Posible condicion de carrera (increible!) otra transacción inserto la categoría; reintentar fetch
-                categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria());
-            }
-        }
+        Hecho hechoAEvaluar = hechoFromConsensoDTO(consensoDTO);
 
         List<Hecho> hechosSimilares = this.hechoRepository.findAll()
                 .stream()
                 .filter(h -> Boolean.TRUE.equals(h.getActivo()))
-                .filter(h -> h.getTitulo().equals(hechoNuevo.getTitulo()))
-                .filter(h -> h.getUbicacion().getLatitud().equals(hechoNuevo.getUbicacion().getLatitud()) &&
-                             h.getUbicacion().getLongitud().equals(hechoNuevo.getUbicacion().getLongitud()))
-                .filter(h -> h.getFechaAcontecimiento().toLocalDate().isEqual(hechoNuevo.getFechaAcontecimiento().toLocalDate()))
+                .filter(h -> normalizador.normalizar(h.getTitulo()).equals(normalizador.normalizar(hechoAEvaluar.getTitulo())))
+                .filter(h-> normalizador.normalizar(h.getUbicacion().getProvincia()).equals(normalizador.normalizar(hechoAEvaluar.getUbicacion().getProvincia())))
+                .filter(h-> normalizador.normalizar(h.getUbicacion().getMunicipio()).equals(normalizador.normalizar(hechoAEvaluar.getUbicacion().getMunicipio())))
+                .filter(h-> normalizador.normalizar(h.getUbicacion().getCiudad()).equals(normalizador.normalizar(hechoAEvaluar.getUbicacion().getCiudad())))
+                .filter(h -> h.getFechaAcontecimiento().toLocalDate().isEqual(hechoAEvaluar.getFechaAcontecimiento().toLocalDate()))
                 .toList();
 
         return !hechosSimilares.isEmpty();
@@ -269,6 +264,7 @@ public class HechoService implements IHechoService {
     }
 
     /* AUXILIAR METHODS */
+
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
         HechoOutputDTO dto = new HechoOutputDTO();
         dto.setId(hecho.getId());
@@ -299,7 +295,6 @@ public class HechoService implements IHechoService {
                         contenidoDTO.setTipo(contenido.getTipo());
                         contenidoDTO.setPath(contenido.getPath());
                         contenidoDTO.setNombre(contenido.getNombre());
-                        contenidoDTO.setIdHecho(hecho.getId());
                         return contenidoDTO;
                     }).toList()
             );
@@ -340,7 +335,6 @@ public class HechoService implements IHechoService {
                                 contenidoDTO.setTipo(contenido.getTipo());
                                 contenidoDTO.setPath(contenido.getPath());
                                 contenidoDTO.setNombre(contenido.getNombre());
-                                contenidoDTO.setIdSolicitudDeEdicion(solicitudDeEdicion.getId());
                                 return contenidoDTO;
                             }).toList()
             );
@@ -375,7 +369,6 @@ public class HechoService implements IHechoService {
                 contenidoDTO.setTipo(contenido.getTipo());
                 contenidoDTO.setPath(contenido.getPath());
                 contenidoDTO.setNombre(contenido.getNombre());
-                contenidoDTO.setIdHecho(hecho.getId());
                 return contenidoDTO;
             }).toList()
             );
@@ -488,18 +481,38 @@ public class HechoService implements IHechoService {
                 .orElseThrow(() -> new HechoIDInvalidoException("Hecho con ID: " + id + " no encontrado"));
     }
 
-    private Hecho hechoFromComparacionHechoDTO(ComparacionHechoDTO comparacionHechoDTO) {
+    private Hecho hechoFromConsensoDTO(ConsensoDTO consensoDTO) {
+
         Hecho hecho = new Hecho();
-        hecho.setTitulo(comparacionHechoDTO.getTitulo());
-        hecho.setDescripcion(comparacionHechoDTO.getDescripcion());
-        hecho.setCategoria(this.categoriaRepository.findByNombre(comparacionHechoDTO.getCategoria()));
+
+        hecho.setTitulo(consensoDTO.getTitulo());
+
+        hecho.setDescripcion(consensoDTO.getDescripcion());
+
+        Categoria categoria = this.categoriaRepository.findByNombre(consensoDTO.getCategoria());
+        if (categoria == null) {
+            Categoria nuevaCategoria = new Categoria();
+            nuevaCategoria.setNombre(consensoDTO.getCategoria());
+            try {
+                categoria = categoriaRepository.save(nuevaCategoria);
+            } catch (DataIntegrityViolationException ex) {
+                // Posible condicion de carrera (increible!) otra transacción inserto la categoría; reintentar fetch
+                categoria = this.categoriaRepository.findByNombre(consensoDTO.getCategoria());
+            }
+        }
+        hecho.setCategoria(categoria);
 
         Ubicacion ubicacion = new Ubicacion();
-        ubicacion.setLatitud(comparacionHechoDTO.getLatitud());
-        ubicacion.setLongitud(comparacionHechoDTO.getLongitud());
+        ubicacion.setLatitud(consensoDTO.getLatitud());
+        ubicacion.setLongitud(consensoDTO.getLongitud());
+        ubicacion.setProvincia(consensoDTO.getProvincia());
+        ubicacion.setMunicipio(consensoDTO.getMunicipio());
+        ubicacion.setCiudad(consensoDTO.getCiudad());
+
         hecho.setUbicacion(ubicacion);
 
-        hecho.setFechaAcontecimiento(LocalDateTime.parse(comparacionHechoDTO.getFechaDeAcontecimiento())); //TODO: ponerse de acuerdo con el formato de fecha
+        hecho.setFechaAcontecimiento(normalizador.normalizarFecha(consensoDTO.getFechaAcontecimiento()));
+
         return hecho;
     }
 }

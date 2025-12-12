@@ -2,6 +2,7 @@ package ar.utn.ba.vistas.controllers;
 
 import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
 import ar.utn.ba.vistas.dto.HechoDetalladoDTO;
+import ar.utn.ba.vistas.dto.HechoModificadoDTO;
 import ar.utn.ba.vistas.dto.PaginaDeHechos;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
 import ar.utn.ba.vistas.services.GeoRefService;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -271,23 +273,33 @@ public class HechoController {
 
     @PreAuthorize("hasRole('CONTRIBUYENTE')")
     @PostMapping("/modificado")
-    public String hechoModificado(//@PathVariable Long id,
-                                 @ModelAttribute("hecho") HechoDetalladoDTO dto,
-                                 @RequestParam(name = "archivos", required = false) MultipartFile[] archivos,
+    public String hechoModificado(@PathVariable Long id,
+                                 @ModelAttribute("hecho") HechoDetalladoDTO hechoForm,
                                  Model model,
-                                 HttpSession session,
                                  RedirectAttributes redirectAttributes) throws JsonProcessingException {
         try{
 
-            List<StoredMedia> media = java.util.Collections.emptyList();
-            if (archivos != null && archivos.length > 0) {
-                media = fileStorageService.storeAll(archivos);
-            }
+            HechoModificadoDTO dto = new HechoModificadoDTO();
+            dto.setId(Long.valueOf(hechoForm.getId()));
+            dto.setTitulo(hechoForm.getTitulo());
+            dto.setDescripcion(hechoForm.getDescripcion());
+            dto.setCategoria(hechoForm.getCategoria());
+            dto.setLatitud(hechoForm.getLatitud());
+            dto.setLongitud(hechoForm.getLongitud());
+            dto.setIdContribuyente(hechoForm.getIdContribuyente());
+            dto.setEliminado(false);
+            dto.setFechaAcontecimiento(LocalDate.parse(hechoForm.getFechaAcontecimiento()));
+            dto.setProvincia(hechoForm.getProvincia());
+            dto.setMunicipio(hechoForm.getMunicipio());
+            dto.setCiudad(hechoForm.getCiudad());
+            dto.setMultimedia(hechoForm.getMultimedia());
 
+            servicioDinamica.enviarSolicitudEdicion(dto);
 
-            HechoDetalladoDTO hecho = servicioDinamica.modificarHecho(dto, media);
-            redirectAttributes.addFlashAttribute("mensaje", "Hecho modificado");
-            return "redirect:/hechos/contribuyente";
+            redirectAttributes.addFlashAttribute("solicitudModificacionEnviada", true);
+            redirectAttributes.addFlashAttribute("solicitudEliminacionEnviada", false);
+
+            return "redirect:/hechos/"+id;
 
         }catch (Exception e){
             model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
