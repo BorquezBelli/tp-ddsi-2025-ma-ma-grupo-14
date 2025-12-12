@@ -264,7 +264,7 @@ public class HechoService implements IHechoService {
     }
 
     /* AUXILIAR METHODS */
-    
+
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
         HechoOutputDTO dto = new HechoOutputDTO();
         dto.setId(hecho.getId());
