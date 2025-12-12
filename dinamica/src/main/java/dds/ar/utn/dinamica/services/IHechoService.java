@@ -21,7 +21,7 @@ public interface IHechoService {
     void softDelete(Long id);
     void delete(Long id);
     void update(Long id, EvaluacionDeSolicitudDTO evaluacionDeSolicitudDTO); //para modificar
-    SolicitudOutputDTO solicitarEdicion(Long id, HechoInputDTO hechoInputDTO);
+    Void solicitarEdicion(Long id, HechoInputDTO hechoInputDTO);
     List<SolicitudListadaOutputDTO> findAllSolicitudesEdicion();
     Boolean estaConsensuado(ConsensoDTO consensoDTO);
     List<HechoOutputDTO> findAllByContribuyenteId(Long contribuyenteId);

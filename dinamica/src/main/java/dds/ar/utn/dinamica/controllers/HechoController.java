@@ -77,7 +77,7 @@ public class HechoController {
 
     @PreAuthorize("hasRole('CONTRIBUYENTE')")
     @PostMapping("/contribuyente/modificar/{id}")
-    public SolicitudOutputDTO solicitarModificacion(@PathVariable Long id, @RequestBody HechoInputDTO hechoInputDTO) {
+    public Void solicitarModificacion(@PathVariable Long id, @RequestBody HechoInputDTO hechoInputDTO) {
         return hechoService.solicitarEdicion(id, hechoInputDTO);
     }
 
@@ -94,7 +94,7 @@ public class HechoController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PatchMapping("/admin/solicitudesDeEdicion/{id}")
+    @PutMapping("/admin/solicitudesDeEdicion/{id}")
     public Void update(@PathVariable Long id, @RequestBody EvaluacionDeSolicitudDTO evaluacion) {
         hechoService.update(id, evaluacion);
         return null;

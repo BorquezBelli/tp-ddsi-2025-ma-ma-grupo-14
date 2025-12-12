@@ -178,7 +178,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public SolicitudOutputDTO solicitarEdicion(Long id, HechoInputDTO hechoInputDTO) {
+    public Void solicitarEdicion(Long id, HechoInputDTO hechoInputDTO) {
 
         Optional<Hecho> hecho = hechoRepository.findById(id);
 
@@ -218,7 +218,7 @@ public class HechoService implements IHechoService {
 
         solicitudDeEdicionRepository.save(solicitudDeEdicion);
 
-        return this.solicitudOutputDTO(solicitudDeEdicion);
+        return null;
     }
 
     @Override
