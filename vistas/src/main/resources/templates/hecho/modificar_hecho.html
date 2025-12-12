@@ -261,7 +261,7 @@
                 // Buscar georefIdMunicipio por nombre
                 const mun = MUNICIPIOS.find(m => m.nombre?.toLowerCase() === munNombre.toLowerCase());
                 const munId = mun?.georefId || null;
-                const locs = CIUDADES.filter(c => c.georefMunicipio === munId);
+                const locs = CIUDADES.filter(c => c.georefIdMunicipio === munId);
                 locs.forEach(c => {
                     const o = document.createElement('option');
                     o.value = c.nombre; o.textContent = c.nombre;
@@ -281,7 +281,7 @@
                 if(!provNombre || !munNombre || !ciuNombre){ lat.value=''; lon.value=''; return; }
                 const mun = MUNICIPIOS.find(m => m.nombre?.toLowerCase() === munNombre.toLowerCase());
                 const munId = mun?.georefId || null;
-                const cSel = CIUDADES.find(c => c.nombre?.toLowerCase() === ciuNombre.toLowerCase() && c.georefMunicipio === munId);
+                const cSel = CIUDADES.find(c => c.nombre?.toLowerCase() === ciuNombre.toLowerCase() && c.georefIdMunicipio === munId);
                 if (cSel && (cSel.lat!=null && cSel.lon!=null)) {
                     lat.value = cSel.lat;
                     lon.value = cSel.lon;

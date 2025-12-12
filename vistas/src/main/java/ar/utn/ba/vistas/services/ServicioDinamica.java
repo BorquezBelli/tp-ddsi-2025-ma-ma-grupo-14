@@ -97,8 +97,10 @@ public class ServicioDinamica {
     }
 
     public HechoDetalladoDTO obtenerHechoPorId(Long id) {
-        String endpoint = url + id; // en el medio decía agregador
-        return webApiCallerService.get(endpoint, HechoDetalladoDTO.class);
+        String endpoint = url + "/" + id; // en el medio decía agregador
+        HechoDetalladoDTO hecho = webApiCallerService.get(endpoint, HechoDetalladoDTO.class);
+        return hecho;
+        //return webApiCallerService.get(endpoint, HechoDetalladoDTO.class);
     }
 
     public HechoDetalladoDTO modificarHecho(HechoDetalladoDTO dto, List<StoredMedia> media){
