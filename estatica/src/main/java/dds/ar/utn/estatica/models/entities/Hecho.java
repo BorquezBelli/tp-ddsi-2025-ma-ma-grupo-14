@@ -29,10 +29,10 @@ public class Hecho {
     @Embedded
     private Ubicacion ubicacion;
 
-    @Column(name = "fechaAcontecimiento", nullable = false)
+    @Column(name = "fecha_acontecimiento", nullable = false)
     private LocalDate fechaAcontecimiento;
 
-    @Column(name = "fechaReporte", nullable = false)
+    @Column(name = "fecha_reporte", nullable = false)
     private LocalDateTime fechaReporte;
 
     @Column(name = "eliminado", columnDefinition = "BOOLEAN")
