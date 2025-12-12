@@ -39,10 +39,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
             try {
+                List<SimpleGrantedAuthority> authorities = new ArrayList<>();
 
                 String username = JwtUtil.validarToken(token);
-
-                List<SimpleGrantedAuthority> authorities = new ArrayList<>();
 
                 authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
 

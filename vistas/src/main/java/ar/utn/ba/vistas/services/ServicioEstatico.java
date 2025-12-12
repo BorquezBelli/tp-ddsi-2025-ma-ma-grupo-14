@@ -35,7 +35,7 @@ public class ServicioEstatico {
         MultiValueMap<String, Object> parts = new LinkedMultiValueMap<>();
         parts.add("file", new FileSystemResource(convertMultipartToFile(archivo)));
 
-        return webApiCallerService.postMultipart(url + "/subir-csv", parts, String.class);
+        return webApiCallerService.postMultipart(url + "/api/hechos/subir-csv", parts, String.class);
 
        /*
         return estaticas.post()
