@@ -240,7 +240,7 @@ public class HechoController {
 
     @PreAuthorize("hasRole('CONTRIBUYENTE')")
     @GetMapping("/modificar/{id}")
-    public String modificarHecho(@PathVariable Long id,
+    public String modificarHecho(@PathVariable String id,
                                  @RequestParam(name = "archivos", required = false) MultipartFile[] archivos,
                                  Model model,
                                  HttpSession session,
@@ -270,14 +270,14 @@ public class HechoController {
 
     @PreAuthorize("hasRole('CONTRIBUYENTE')")
     @PostMapping("/modificado")
-    public String hechoModificado(@PathVariable Long id,
+    public String hechoModificado(@PathVariable String id,
                                  @ModelAttribute("hecho") HechoDetalladoDTO hechoForm,
                                  Model model,
                                  RedirectAttributes redirectAttributes) throws JsonProcessingException {
         try{
 
             HechoModificadoDTO dto = new HechoModificadoDTO();
-            dto.setId(Long.valueOf(hechoForm.getId()));
+            dto.setId(id);
             dto.setTitulo(hechoForm.getTitulo());
             dto.setDescripcion(hechoForm.getDescripcion());
             dto.setCategoria(hechoForm.getCategoria());
