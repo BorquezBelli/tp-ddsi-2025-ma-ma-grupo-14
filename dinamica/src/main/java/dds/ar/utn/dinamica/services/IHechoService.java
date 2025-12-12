@@ -12,16 +12,16 @@ import java.util.List;
 
 public interface IHechoService {
     List<HechoOutputExternalDTO> findAllAgregador();
-    HechoOutputDTO findHechoByIdForContribuyente(Long id);
+    HechoOutputDTO findHechoByIdForContribuyente(String id);
     List<HechoOutputDTO> findAllAdmin();
-    HechoOutputDTO findByIdAdmin(Long id);
+    HechoOutputDTO findByIdAdmin(String id);
     HechoOutputDTO create(HechoInputDTO hechoInputDTO);
     List<HechoOutputExternalDTO> findAllAgregadorModificados();
     //List<HechoOutputExternalDTO> updateAgregador(List<HechoOutputExternalDTO> hechosModificados);
-    void softDelete(Long id);
-    void delete(Long id);
+    void softDelete(String id);
+    void delete(String id);
     void update(Long id, EvaluacionDeSolicitudDTO evaluacionDeSolicitudDTO); //para modificar
-    Void solicitarEdicion(Long id, HechoInputDTO hechoInputDTO);
+    Void solicitarEdicion(String id, HechoInputDTO hechoInputDTO);
     List<SolicitudListadaOutputDTO> findAllSolicitudesEdicion();
     Boolean estaConsensuado(ConsensoDTO consensoDTO);
     List<HechoOutputDTO> findAllByContribuyenteId(Long contribuyenteId);

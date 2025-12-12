@@ -32,6 +32,7 @@ import java.util.Optional;
 
 @Service
 public class HechoService implements IHechoService {
+
     @Autowired
     private IHechoRepository hechoRepository;
     @Autowired
@@ -55,13 +56,13 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public HechoOutputDTO findByIdAdmin(Long id) {
+    public HechoOutputDTO findByIdAdmin(String id) {
         Hecho hecho = buscarPorIdInterno(id);
         return this.hechoOutputDTO(hecho);
     }
 
     @Override
-    public HechoOutputDTO findHechoByIdForContribuyente(Long id) {
+    public HechoOutputDTO findHechoByIdForContribuyente(String id) {
         Hecho hecho = buscarPorIdInterno(id);
         return this.hechoOutputDTO(hecho);
     }
@@ -126,14 +127,14 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public void softDelete(Long id){
+    public void softDelete(String id){
         Hecho hecho = buscarPorIdInterno(id);
         hecho.setActivo(false); //marcar como eliminado no se considera una modificación de informacion
         this.hechoRepository.save(hecho);
     }
 
     @Override
-    public void delete(Long id) {
+    public void delete(String id) {
         Hecho hecho = this.hechoRepository.findById(id).orElse(null);
         if (hecho != null) {
             this.hechoRepository.delete(hecho);
@@ -149,12 +150,12 @@ public class HechoService implements IHechoService {
     @Transactional
     public void update(Long id, EvaluacionDeSolicitudDTO evaluacionDeSolicitudDTO) {
 
-        Hecho hecho = buscarPorIdInterno(id);
-
         SolicitudDeEdicion solicitud = solicitudDeEdicionRepository.findById(id).orElse(null);
 
         if (solicitud == null)
             throw new SolicitudIDInvalidaException("Id de solicitud inválida al intentar evaluar la solicitud");
+
+        Hecho hecho = solicitud.getHecho();
 
         if(evaluacionDeSolicitudDTO.getEvaluacion()){
             solicitud.setEstado(estado.ACEPTADO);
@@ -178,7 +179,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public Void solicitarEdicion(Long id, HechoInputDTO hechoInputDTO) {
+    public Void solicitarEdicion(String id, HechoInputDTO hechoInputDTO) {
 
         Optional<Hecho> hecho = hechoRepository.findById(id);
 
@@ -347,7 +348,7 @@ public class HechoService implements IHechoService {
     private HechoOutputExternalDTO hechoOutputExternalDTO(Hecho hecho){
         HechoOutputExternalDTO dto = new HechoOutputExternalDTO();
 
-        dto.setId(hecho.getId().toString());
+        dto.setId(hecho.getId());
         dto.setTitulo(hecho.getTitulo());
         dto.setDescripcion(hecho.getDescripcion());
         dto.setCategoria(hecho.getCategoria().getNombre());
@@ -473,7 +474,7 @@ public class HechoService implements IHechoService {
         return edicionDeHecho;
     }
 
-    private Hecho buscarPorIdInterno(Long id) {
+    private Hecho buscarPorIdInterno(String id) {
         if (id == null) {
             throw new HechoIDInvalidoException("El ID enviado es null");
         }

@@ -5,5 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ISolicitudDeEdicionRepository extends JpaRepository<SolicitudDeEdicion, Long> {
 
-    SolicitudDeEdicion findByHechoId(Long id);
+    SolicitudDeEdicion findByHechoId(String id);
 }

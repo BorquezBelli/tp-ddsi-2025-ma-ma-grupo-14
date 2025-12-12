@@ -36,7 +36,7 @@ public class HechoController {
 
     //NO DEBE protegerse
     @DeleteMapping("/{id}")
-    public void softDelete(@PathVariable Long id) {
+    public void softDelete(@PathVariable String id) {
         hechoService.softDelete(id);
     }
 
@@ -48,7 +48,7 @@ public class HechoController {
 
     @PreAuthorize("hasRole('CONTRIBUYENTE')")
     @GetMapping("/{id}")
-    public HechoOutputDTO findHechoByIdForContribuyente(@PathVariable Long id) {
+    public HechoOutputDTO findHechoByIdForContribuyente(@PathVariable String id) {
         return hechoService.findHechoByIdForContribuyente(id);
     }
     // todos arriba de este decían antes "agregador/"
@@ -62,7 +62,7 @@ public class HechoController {
     //ESTE LO PROTEJO PERO IGUAL NO SE USA
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin/{id}")
-    public HechoOutputDTO findByIdAdmin(@PathVariable Long id) { //estos tampoco sé para qué sirven
+    public HechoOutputDTO findByIdAdmin(@PathVariable String id) { //estos tampoco sé para qué sirven
         return hechoService.findByIdAdmin(id);
     }
 
@@ -74,7 +74,7 @@ public class HechoController {
 
     @PreAuthorize("hasRole('CONTRIBUYENTE')")
     @PostMapping("/contribuyente/modificar/{id}")
-    public Void solicitarModificacion(@PathVariable Long id, @RequestBody HechoInputDTO hechoInputDTO) {
+    public Void solicitarModificacion(@PathVariable String id, @RequestBody HechoInputDTO hechoInputDTO) {
         return hechoService.solicitarEdicion(id, hechoInputDTO);
     }
 
