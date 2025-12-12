@@ -43,8 +43,8 @@ public class SecurityConfig {
                             .requestMatchers(HttpMethod.GET, "/api/hechos/admin/solicitudesDeEdicion/{id}").authenticated() // verSolicitud (ADMIN)
                             .requestMatchers(HttpMethod.PATCH, "/api/hechos/admin/solicitudesDeEdicion/{id}").authenticated() // update (ADMIN)
                             .requestMatchers(HttpMethod.GET, "/api/hechos/contribuyente/{id}").authenticated()  // findAllByContribuyenteId (CONTRIBUYENTE)
-
-                            // ===================================================================
+                            .requestMatchers(HttpMethod.GET, "/api/hechos/{id}").authenticated()
+                        // ===================================================================
                             // Cualquier otra ruta bajo /api/hechos/** que no hayamos listado → denegar por seguridad
                             // ===================================================================
                             .requestMatchers("/api/hechos/**").denyAll();

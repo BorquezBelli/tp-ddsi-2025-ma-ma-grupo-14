@@ -12,7 +12,7 @@ import java.util.List;
 
 public interface IHechoService {
     List<HechoOutputExternalDTO> findAllAgregador();
-    HechoOutputExternalDTO findByIdAgregador(Long id);
+    HechoOutputDTO findHechoByIdForContribuyente(Long id);
     List<HechoOutputDTO> findAllAdmin();
     HechoOutputDTO findByIdAdmin(Long id);
     HechoOutputDTO create(HechoInputDTO hechoInputDTO);

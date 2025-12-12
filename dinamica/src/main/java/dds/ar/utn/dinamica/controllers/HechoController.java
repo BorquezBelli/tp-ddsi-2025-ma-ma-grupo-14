@@ -8,7 +8,6 @@ import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.SolicitudListadaOutputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.SolicitudOutputDTO;
-import dds.ar.utn.dinamica.models.entities.SolicitudDeEdicion;
 import dds.ar.utn.dinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -47,14 +46,12 @@ public class HechoController {
         return hechoService.estaConsensuado(consensoDTO);
     }
 
-    //NO DEBE protegerse
+    @PreAuthorize("hasRole('CONTRIBUYENTE')")
     @GetMapping("/{id}")
-    public HechoOutputExternalDTO findByIdAgregador(@PathVariable Long id) { //en realidad el agregador nunca pide un hecho con un id especifico
-        return hechoService.findByIdAgregador(id);
+    public HechoOutputDTO findHechoByIdForContribuyente(@PathVariable Long id) {
+        return hechoService.findHechoByIdForContribuyente(id);
     }
-
     // todos arriba de este decían antes "agregador/"
-
     //ESTE LO PROTEJO PERO IGUAL NO SE USA
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin")

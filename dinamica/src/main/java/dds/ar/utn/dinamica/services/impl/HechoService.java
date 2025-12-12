@@ -61,9 +61,9 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public HechoOutputExternalDTO findByIdAgregador(Long id) {
+    public HechoOutputDTO findHechoByIdForContribuyente(Long id) {
         Hecho hecho = buscarPorIdInterno(id);
-        return this.hechoOutputExternalDTO(hecho);
+        return this.hechoOutputDTO(hecho);
     }
 
     @Override
