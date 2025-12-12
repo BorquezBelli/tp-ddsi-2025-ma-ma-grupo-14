@@ -7,7 +7,7 @@ import java.util.List;
 
 @Data
 public class HechoModificadoDTO {
-    private Long id;
+    private String id;
     private String titulo;
     private String descripcion;
     private String categoria;
