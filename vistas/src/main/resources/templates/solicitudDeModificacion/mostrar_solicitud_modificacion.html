@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${titulo}">Solicitud de Modificación</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+
+<body class="bg-light">
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" th:text="${titulo}">Solicitud de Modificación</h2>
+        <a href="/solicitudesDeModificacion" class="btn btn-primary">Volver</a>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>Datos de la Solicitud</strong>
+        </div>
+        <div class="card-body">
+
+            <p><strong>Hecho ID:</strong>
+                <span th:text="${solicitud.hechoId}">123</span>
+            </p>
+
+            <p><strong>Título:</strong>
+                <span th:text="${solicitud.titulo}">Título de ejemplo</span>
+            </p>
+
+            <p><strong>Descripción:</strong>
+                <span th:text="${solicitud.descripcion}">
+                    Esta es una descripción de ejemplo.
+                </span>
+            </p>
+
+            <p><strong>Categoría:</strong>
+                <span th:text="${solicitud.categoria}">
+                    una-categoria
+                </span>
+            </p>
+
+            <p>
+                <strong>Ubicación:</strong>
+                Lat: <span th:text="${solicitud.latitud}">-34.6037</span>,
+                Lng: <span th:text="${solicitud.longitud}">-58.3816</span>
+            </p>
+
+            <p><strong>Provincia:</strong>
+                <span th:text="${solicitud.provincia}">Buenos Aires</span>
+            </p>
+
+            <p><strong>Municipio:</strong>
+                <span th:text="${solicitud.municipio}">La Matanza</span>
+            </p>
+
+            <p><strong>Ciudad:</strong>
+                <span th:text="${solicitud.ciudad}">San Justo</span>
+            </p>
+
+            <p><strong>Fecha del Acontecimiento:</strong>
+                <span th:text="${solicitud.fechaAcontecimiento}">2025-01-12</span>
+            </p>
+
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>Estado de la Solicitud</strong>
+        </div>
+
+        <div class="card-body">
+
+            <p><strong>Estado:</strong>
+                <span th:switch="${solicitud.estado}">
+                    <span th:case="'EN_REVISION'" class="badge bg-warning text-dark">EN_REVISION</span>
+                    <span th:case="'ACEPTADA'" class="badge bg-success">ACEPTADA</span>
+                    <span th:case="'RECHAZADA'" class="badge bg-danger">RECHAZADA</span>
+                    <span th:case="*" class="badge bg-secondary">ESTADO DESCONOCIDO</span>
+                </span>
+            </p>
+
+            <p th:if="${solicitud.estado != 'EN_REVISION'}">
+                <strong>Admin Evaluador:</strong>
+                <span th:text="${solicitud.adminEvaluador != null ? solicitud.adminEvaluador : '—'}">
+                    Juan Admin
+                </span>
+            </p>
+
+            <p><strong>Fecha de Creación:</strong>
+                <span th:text="${solicitud.fechaCreacion}">2025-01-10</span>
+            </p>
+
+            <p><strong>Última Modificación:</strong>
+                <span th:text="${solicitud.fechaModificacion}">2025-01-12</span>
+            </p>
+            <div th:if="${solicitud.estado != 'EN_REVISION'}">
+                <p><strong>Consideración del Admin:</strong></p>
+                <p th:text="${solicitud.consideracionDeAdmin != null ? solicitud.consideracionDeAdmin : '—'}">
+                    Lorem ipsum dolor sit amet, comentario de ejemplo.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>Contenido Multimedia</strong>
+        </div>
+
+        <div class="card-body">
+
+            <div th:if="${solicitud.contenidoMultimedia != null and !solicitud.contenidoMultimedia.isEmpty()}">
+                <div class="row row-cols-1 row-cols-md-3 g-4">
+                    <div class="col" th:each="media : ${solicitud.contenidoMultimedia}">
+                        <div class="card h-100">
+
+                            <div class="text-center p-2">
+
+                                <img th:if="${media.tipo == 'IMAGEN'}"
+                                     th:src="@{${media.path}}"
+                                     class="img-fluid rounded mb-2"
+                                     alt="Imagen">
+
+                                <video th:if="${media.tipo == 'VIDEO'}"
+                                       class="img-fluid rounded mb-2"
+                                       controls>
+                                    <source th:src="@{${media.path}}" type="video/mp4">
+                                </video>
+
+                                <audio th:if="${media.tipo == 'AUDIO'}"
+                                       class="w-100 mb-2"
+                                       controls>
+                                    <source th:src="@{${media.path}}" type="audio/mpeg">
+                                </audio>
+                            </div>
+
+                            <div class="card-body">
+                                <p><strong>Nombre:</strong> <span th:text="${media.nombre}"></span></p>
+                                <p><strong>Tipo:</strong> <span th:text="${media.tipo}"></span></p>
+                                <p><strong>ID Multimedia:</strong> <span th:text="${media.id}"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div th:if="${solicitud.estado != 'EN_REVISION'}" class="alert alert-info mt-4">
+        Esta solicitud ya fue evaluada.
+    </div>
+    <div th:if="${solicitud.estado == 'EN_REVISION'}" class="mt-4">
+        <label for="consideraciones" class="form-label">Consideraciones del Administrador (opcional):</label>
+        <textarea class="form-control" id="consideraciones" name="consideraciones"
+                  placeholder="Escribe una consideración si lo deseas"></textarea>
+    </div>
+    <div th:if="${solicitud.estado == 'EN_REVISION'}" class="container mt-4 pe-5">
+        <div class="d-flex justify-content-end">
+
+            <form th:action="@{/solicitudesDeModificacion/{id}/evaluar(id=${solicitud.hechoId})}"
+                  method="post"
+                  class="me-3"
+                  onsubmit="return confirmarEvaluacion('aceptar');">
+                <input type="hidden" name="_method" value="PUT" />
+                <input type="hidden" name="evaluacion" value="true" />
+                <input type="hidden" name="admin" th:value="${admin}" />
+                <textarea name="consideraciones" class="d-none"></textarea>
+                <button type="submit" class="btn btn-success">Aceptar</button>
+            </form>
+
+            <form th:action="@{/solicitudesDeModificacion/{id}/evaluar(id=${solicitud.hechoId})}"
+                  method="post"
+                  onsubmit="return confirmarEvaluacion('rechazar');">
+
+                <input type="hidden" name="_method" value="PUT" />
+                <input type="hidden" name="evaluacion" value="false" />
+                <input type="hidden" name="admin" th:value="${admin}" />
+
+                <textarea name="consideraciones" class="d-none"></textarea>
+
+                <button type="submit" class="btn btn-danger">Rechazar</button>
+            </form>
+
+
+        </div>
+    </div>
+
+    <script>
+    function confirmarEvaluacion(accion) {
+        const confirmacion = confirm("¿Estás seguro de que quieres " + accion + " la solicitud?");
+        if (!confirmacion) return false;
+
+        // Copiar consideraciones en el formulario correspondiente
+        const texto = document.getElementById("consideraciones").value;
+
+        // Copiar a todos los formularios
+        document.querySelectorAll('textarea[name="consideraciones"]').forEach(t => {
+            t.value = texto;
+        });
+
+        return true;
+    }
+    </script>
+</div>
+
+</body>
+</html>

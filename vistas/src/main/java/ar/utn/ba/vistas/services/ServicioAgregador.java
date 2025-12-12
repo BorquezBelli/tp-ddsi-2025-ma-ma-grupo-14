@@ -122,13 +122,7 @@ public class ServicioAgregador {
 
     public void crearColeccion(FormularioColeccionDTO formularioColeccionDTO) {
         try {
-            agregador
-                    .post()
-                    .uri("/api/colecciones/new")
-                    .bodyValue(formularioColeccionDTO)
-                    .retrieve()
-                    .toBodilessEntity()
-                    .block();
+            webApiCallerService.post(url+"/api/colecciones/new",formularioColeccionDTO,Void.class);
         } catch (Exception e) {
             throw new RuntimeException("Hubo un error inesperado al crear la colección.", e);
         }
@@ -137,16 +131,7 @@ public class ServicioAgregador {
     public void actualizarColeccion(FormularioColeccionDTO formularioColeccionDTO) {
         String id = formularioColeccionDTO.getId();
         try {
-            agregador
-                    .patch()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("/api/colecciones/{id}")
-                            .build(id)
-                    )
-                    .bodyValue(formularioColeccionDTO)
-                    .retrieve()
-                    .toBodilessEntity()
-                    .block();
+            webApiCallerService.put(url+"/api/colecciones/"+id,formularioColeccionDTO,Void.class);
         } catch (NotFoundException e) {
             throw new NotFoundException("No se pudo encontrar la coleccion en el sistema.");
         } catch (Exception e) {
@@ -156,16 +141,7 @@ public class ServicioAgregador {
 
     public void eliminarColeccion(Long id) {
         try {
-            agregador
-                    .delete()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("/api/colecciones/{id}")
-                            .build(id)
-                    )
-                    .retrieve()
-                    .toBodilessEntity()
-                    .block();
-
+            webApiCallerService.delete(url+"/api/colecciones/"+id);
         } catch (NotFoundException e) {
             throw new NotFoundException("No se pudo encontrar la coleccion en el sistema.");
         } catch (Exception e) {

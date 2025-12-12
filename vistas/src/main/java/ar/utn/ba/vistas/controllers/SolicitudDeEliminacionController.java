@@ -48,7 +48,6 @@ public class SolicitudDeEliminacionController {
             model.addAttribute("titulo", "Solicitudes de Eliminacion");
             model.addAttribute("solicitud",solicitud);
 
-
             return "solicitudDeEliminacion/mostrar_solicitud_eliminacion";
         } catch (NotFoundException e) {
             redirectAttributes.addFlashAttribute("mensaje", e.getMessage());

@@ -5,6 +5,7 @@ import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
 import dds.ar.utn.dinamica.models.dtos.input.EvaluacionDeSolicitudDTO;
 import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.HechoOutputDTO;
+import dds.ar.utn.dinamica.models.dtos.output.SolicitudListadaOutputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.SolicitudOutputDTO;
 import dds.ar.utn.dinamica.models.entities.SolicitudDeEdicion;
 import dds.ar.utn.dinamica.services.IHechoService;
@@ -68,7 +69,7 @@ public class HechoController {
     }
 
     @GetMapping("/admin/solicitudesDeEdicion")
-    public List<SolicitudOutputDTO> findAllSolicitudesEdicion() {
+    public List<SolicitudListadaOutputDTO> findAllSolicitudesEdicion() {
         return hechoService.findAllSolicitudesEdicion();
     }
 
@@ -78,8 +79,9 @@ public class HechoController {
     }
 
     @PatchMapping("/admin/solicitudesDeEdicion/{id}")
-    public HechoOutputDTO update(@PathVariable Long id, @RequestBody EvaluacionDeSolicitudDTO evaluacion) {
-        return hechoService.update(id, evaluacion);
+    public Void update(@PathVariable Long id, @RequestBody EvaluacionDeSolicitudDTO evaluacion) {
+        hechoService.update(id, evaluacion);
+        return null;
     }
 
     @GetMapping("/contribuyente/{id}")

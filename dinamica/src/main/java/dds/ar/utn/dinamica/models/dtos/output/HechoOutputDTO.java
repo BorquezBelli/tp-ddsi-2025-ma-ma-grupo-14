@@ -16,8 +16,9 @@ public class HechoOutputDTO {
     private String categoria;
     private Double latitud;
     private Double longitud;
-    private LocalDate fechaCreacion;
-    private LocalDateTime fechaUltimoCambio;
+    private String fechaReporte;
+    private String fechaAcontecimiento;
+    private String fechaUltimoCambio;
     private List<MultimediaDTO> contenidoMultimedia;
     private estado estado;
     private Long idContribuyente;

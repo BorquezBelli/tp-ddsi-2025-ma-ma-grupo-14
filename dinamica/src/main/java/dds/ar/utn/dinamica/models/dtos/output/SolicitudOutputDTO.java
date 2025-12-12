@@ -25,7 +25,7 @@ public class SolicitudOutputDTO {
     private String fechaAcontecimiento;
     private List<MultimediaDTO> contenidoMultimedia;
 
-    private estado estado;
+    private String estado;
 
     private String adminEvaluador;
 

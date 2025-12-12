@@ -18,14 +18,14 @@ public abstract class Persistente {
     @Column(name = "activo")
     private Boolean activo;
 
-    @Column(name = "fecha_alta")
-    private LocalDate fechaAlta;
+    @Column(name = "fecha_creacion")
+    private LocalDate fechaCreacion;
 
     @Column(name = "fecha_modificacion")
     private LocalDateTime fechaModificacion;
 
     public Persistente() {
-        this.fechaAlta = LocalDate.now();
+        this.fechaCreacion = LocalDate.now();
         this.activo = true;
     }
 }
