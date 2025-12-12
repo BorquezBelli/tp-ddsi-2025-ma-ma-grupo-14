@@ -1,6 +1,7 @@
 package dds.ar.utn.dinamica.controllers;
 
 
+import dds.ar.utn.dinamica.models.dtos.externals.input.ConsensoDTO;
 import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
 import dds.ar.utn.dinamica.models.dtos.input.EvaluacionDeSolicitudDTO;
 import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
@@ -37,8 +38,8 @@ public class HechoController {
     }
 
     @PostMapping("/consenso")
-    public Boolean estaConsensuado(@RequestBody HechoInputDTO hechoInputDTO) {
-        return hechoService.estaConsensuado(hechoInputDTO);
+    public Boolean estaConsensuado(@RequestBody ConsensoDTO consensoDTO) {
+        return hechoService.estaConsensuado(consensoDTO);
     }
 
     @GetMapping("/{id}")

@@ -36,4 +36,7 @@ public class HechoAEvaluarConsenso {
     }
 
     //todo fundamental que los pibes NORMALICEN lo que se les manda, porque mandamos los nombres, no las claves
+    // estatica -->
+    // dinamica --> ya esta
+    // proxy
 }

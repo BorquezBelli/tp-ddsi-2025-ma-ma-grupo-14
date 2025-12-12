@@ -1,5 +1,6 @@
 package dds.ar.utn.dinamica.services;
 
+import dds.ar.utn.dinamica.models.dtos.externals.input.ConsensoDTO;
 import dds.ar.utn.dinamica.models.dtos.externals.output.HechoOutputExternalDTO;
 import dds.ar.utn.dinamica.models.dtos.input.EvaluacionDeSolicitudDTO;
 import dds.ar.utn.dinamica.models.dtos.input.HechoInputDTO;
@@ -22,7 +23,7 @@ public interface IHechoService {
     void update(Long id, EvaluacionDeSolicitudDTO evaluacionDeSolicitudDTO); //para modificar
     SolicitudOutputDTO solicitarEdicion(Long id, HechoInputDTO hechoInputDTO);
     List<SolicitudListadaOutputDTO> findAllSolicitudesEdicion();
-    Boolean estaConsensuado(HechoInputDTO hechoInputDTO);
+    Boolean estaConsensuado(ConsensoDTO consensoDTO);
     List<HechoOutputDTO> findAllByContribuyenteId(Long contribuyenteId);
     SolicitudOutputDTO findSolicitud(Long id);
 }
