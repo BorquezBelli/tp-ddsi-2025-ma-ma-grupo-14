@@ -33,14 +33,12 @@ public class ServicioEstatico {
 
     public String handleFileUpload(MultipartFile archivo) {
 
-        /*
+
         MultiValueMap<String, Object> parts = new LinkedMultiValueMap<>();
         parts.add("file", new FileSystemResource(convertMultipartToFile(archivo)));
 
         return webApiCallerService.postMultipart(url + "/api/hechos/subir-csv", parts, String.class);
-        */
 
-        return webApiCallerService.get(url+"/api/hechos/prueba-token", String.class);
        /*
         return estaticas.post()
                 .uri(uriBuilder -> uriBuilder
