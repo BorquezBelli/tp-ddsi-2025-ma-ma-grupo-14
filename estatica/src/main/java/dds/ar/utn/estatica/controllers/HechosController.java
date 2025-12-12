@@ -5,6 +5,7 @@ import dds.ar.utn.estatica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.estatica.services.IHechosService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -31,7 +32,7 @@ public class HechosController {
         this.hechosService.eliminar(id);
     }
 
-
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/subir-csv")
     public ResponseEntity<String> handleFileUpload(@RequestParam("file") MultipartFile archivo) {
         Integer resultado = this.hechosService.cargarArchivoCSV(archivo);

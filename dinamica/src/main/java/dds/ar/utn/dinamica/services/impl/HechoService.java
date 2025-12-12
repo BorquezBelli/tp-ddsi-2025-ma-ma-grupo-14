@@ -74,7 +74,7 @@ public class HechoService implements IHechoService {
     public List<HechoOutputExternalDTO> findAllAgregadorModificados() {
         List<Hecho> hechosModificados = this.hechoRepository.findAll()
                 .stream()
-                .filter(h -> Boolean.FALSE.equals(h.getActivo()))
+                .filter(h -> Boolean.TRUE.equals(h.getActivo()))
                 .filter(h -> Boolean.TRUE.equals(h.getModificado()))
                 .toList();
 
@@ -226,15 +226,25 @@ public class HechoService implements IHechoService {
     public Boolean estaConsensuado(HechoInputDTO hechoInputDTO) {
         Hecho hechoNuevo = hechoFromInputDTO(new Hecho(), hechoInputDTO);
 
+        Categoria categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria());
+        if (categoria == null) {
+            Categoria nuevaCategoria = new Categoria();
+            nuevaCategoria.setNombre(hechoInputDTO.getCategoria());
+            try {
+                categoria = categoriaRepository.save(nuevaCategoria);
+            } catch (DataIntegrityViolationException ex) {
+                // Posible condicion de carrera (increible!) otra transacción inserto la categoría; reintentar fetch
+                categoria = this.categoriaRepository.findByNombre(hechoInputDTO.getCategoria());
+            }
+        }
+
         List<Hecho> hechosSimilares = this.hechoRepository.findAll()
                 .stream()
                 .filter(h -> Boolean.TRUE.equals(h.getActivo()))
                 .filter(h -> h.getTitulo().equals(hechoNuevo.getTitulo()))
-                /* TODO: Comparo solo el titulo del hecho, esta bien? O son todos los atributos?
                 .filter(h -> h.getUbicacion().getLatitud().equals(hechoNuevo.getUbicacion().getLatitud()) &&
                              h.getUbicacion().getLongitud().equals(hechoNuevo.getUbicacion().getLongitud()))
                 .filter(h -> h.getFechaAcontecimiento().toLocalDate().isEqual(hechoNuevo.getFechaAcontecimiento().toLocalDate()))
-                */
                 .toList();
 
         return !hechosSimilares.isEmpty();
