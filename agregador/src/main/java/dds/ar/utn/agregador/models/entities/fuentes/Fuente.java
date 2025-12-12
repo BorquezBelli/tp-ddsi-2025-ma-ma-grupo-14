@@ -63,7 +63,7 @@ public class Fuente {
 
     public void eliminarHecho(String id) {
         this.getWebClient().delete()
-                .uri("api/hechos/{id}",id)
+                .uri("/api/hechos/{id}",id)
                 .retrieve()
                 .bodyToMono(Void.class) // Usar Void.class ya que no te interesa el cuerpo de la respuesta
                 .subscribe(); // Suscribirte para disparar la operación sin bloquear
@@ -71,7 +71,7 @@ public class Fuente {
 
     public Set<Hecho> pedirHechosActualizables(INormalizador normalizador) {
         return this.getWebClient().get()
-                    .uri("api/hechos/actualizables")
+                    .uri("/api/hechos/actualizables")
                     .retrieve()
                     .bodyToFlux(HechoInputDTOExternal.class)
                     .collectList()
@@ -83,7 +83,7 @@ public class Fuente {
         HechoAEvaluarConsenso hechoAEvaluarConsenso = HechoAEvaluarConsenso.of(hecho);
         return Boolean.TRUE.equals(
                 this.getWebClient().post()
-                .uri("api/hechos/consenso")
+                .uri("/api/hechos/consenso")
                         .bodyValue(hechoAEvaluarConsenso)
                         .retrieve()
                         .bodyToMono(Boolean.class) // Esperamos un valor booleano (true/false)
@@ -159,7 +159,7 @@ public class Fuente {
     public List<Coleccion> pedirColeccionesMetamapaVacias(){
         if (tipo == TipoDeFuente.PROXY) {
             return this.getWebClient().get()
-                    .uri("api/colecciones/coleccionesVacias")
+                    .uri("/api/colecciones/coleccionesVacias")
                     .retrieve()
                     .bodyToFlux(ColeccionMetamapaInputDTOExt.class)  // ← directo al elemento!
                     .map(coleccionMetamapa -> {
@@ -181,7 +181,7 @@ public class Fuente {
         if (tipo == TipoDeFuente.PROXY) {
             return this.getWebClient().get()
                     .uri(uriBuilder -> uriBuilder
-                            .path("api/colecciones/cambioDeContenido")
+                            .path("/api/colecciones/cambioDeContenido")
                             .queryParam("fechaActualizacion", fecha)
                             .build())
                     .retrieve()
@@ -212,7 +212,7 @@ public class Fuente {
     public void eliminarColeccionMetamapa(String id){
         if(tipo == TipoDeFuente.PROXY){
             this.getWebClient().delete()
-                    .uri("api/colecciones/{id}",id)
+                    .uri("/api/colecciones/{id}",id)
                     .retrieve()
                     .bodyToMono(Void.class) // Usar Void.class ya que no te interesa el cuerpo de la respuesta
                     .subscribe();
@@ -237,7 +237,7 @@ public class Fuente {
     public Hecho pedirHechoMetamapa(String id,INormalizador normalizador){
         if(tipo == TipoDeFuente.PROXY){
             return this.getWebClient().get()
-                    .uri("api/hechos/" + id)  // ← concatenación simple, nunca falla
+                    .uri("/api/hechos/" + id)  // ← concatenación simple, nunca falla
                     .retrieve()
                     .bodyToMono(HechoInputDTOExternal.class)
                     .map(hechoInputDTOExternal -> this.generarHecho(hechoInputDTOExternal, normalizador))
@@ -263,7 +263,7 @@ public class Fuente {
         if(tipo == TipoDeFuente.PROXY){
             return this.getWebClient().get()
                     .uri(uriBuilder -> uriBuilder
-                            .path("api/hechos/cambioDeContenido")
+                            .path("/api/hechos/cambioDeContenido")
                             .queryParam("fechaCambioDeContenido", fecha)
                             .build())
                     .retrieve()
@@ -277,7 +277,7 @@ public class Fuente {
 
     private String construirUriColeccionMetamapa(String id,IModoDeNavegacion modoDeNavegacion,List<Criterio>criteriosFiltro) {
 
-        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("api/colecciones/{id}");
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("/api/colecciones/{id}");
 
         builder.queryParam("modoDeNavegacion",modoDeNavegacion.getQueryParamValue());
         // Iterar sobre los criterios y agregar los query params
@@ -297,7 +297,7 @@ public class Fuente {
 
     private String construirUriHechosMetamapa(Set<Consenso> consensosNecesarios, Set<Criterio>criteriosFiltro) {
 
-        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("api/hechos/activos");
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("/api/hechos/activos");
 
         if(criteriosFiltro!= null && !criteriosFiltro.isEmpty()){
             for (Criterio criterio : criteriosFiltro) {

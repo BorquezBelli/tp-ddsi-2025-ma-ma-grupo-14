@@ -49,7 +49,7 @@ public class HechoController {
     @DeleteMapping("/{id}")
     public void eliminar(@PathVariable String id){this.hechoService.eliminar(id);}
 
-    @GetMapping("/consenso")
+    @PostMapping("/consenso")
     public boolean esConsensuado(@RequestBody HechoAChequearConsensoDTO hechoAChequearConsensoDTO){
         return hechoService.esConsensuado(hechoAChequearConsensoDTO);
     }

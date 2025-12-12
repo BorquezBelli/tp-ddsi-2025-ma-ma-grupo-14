@@ -50,22 +50,22 @@ public class Hecho {
     @Column(name = "contribuyente")
     private String contribuyente;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @ManyToOne( cascade = CascadeType.PERSIST)
     @JoinColumn(name = "categoria_clave")
     private Categoria categoria;
 
     @Embedded
     private Coordenada coordenada;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @ManyToOne( cascade = CascadeType.PERSIST)
     @JoinColumn(name = "provincia_clave")
     private Provincia provincia;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "municipio_clave")
     private Municipio municipio;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "ciudad_clave")
     private Ciudad ciudad;
 

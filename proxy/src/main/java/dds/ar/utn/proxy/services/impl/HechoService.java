@@ -124,7 +124,7 @@ public class HechoService implements IHechoService {
 
     @Override
     public boolean esConsensuado(HechoAChequearConsensoDTO hechoAChequearConsensoDTO) {
-        this.actualizarRepo(); //Con eso actualizo el REPO a lo mas nuevo de metamapa y API
+        //this.actualizarRepo(); //Con eso actualizo el REPO a lo mas nuevo de metamapa y API
         Hecho hechoAChequearConsenso = Hecho.of(null,hechoAChequearConsensoDTO.getTitulo(),hechoAChequearConsensoDTO.getDescripcion(),categoriaService.normalizarCategoria(hechoAChequearConsensoDTO.getCategoria()),hechoAChequearConsensoDTO.getLatitud(),hechoAChequearConsensoDTO.getLongitud(),hechoAChequearConsensoDTO.getFechaAcontecimiento(),null,null,null,null,null,null,null);
         List<Hecho> hechosIguales = this.hechosIguales(hechoAChequearConsenso);
         if(!hechosIguales.isEmpty()){
@@ -134,8 +134,17 @@ public class HechoService implements IHechoService {
     }
 
     public List<Hecho> hechosIguales(Hecho hechoAChequearConsenso) {
-        return hechoRepository.findAllByTituloAndDescripcionAndCategoriaAndLatitudAndLongitudAndFechaAcontecimientoAndEliminadoFalse(
-                hechoAChequearConsenso.getTitulo(), hechoAChequearConsenso.getDescripcion(), hechoAChequearConsenso.getCategoria(), hechoAChequearConsenso.getLatitud(), hechoAChequearConsenso.getLongitud(), hechoAChequearConsenso.getFechaAcontecimiento());
+        List<Hecho> hechos = hechoRepository.findAll();
+
+        return hechos.stream().filter(h->{
+            return
+                    h.getTitulo().equals(hechoAChequearConsenso.getTitulo())  &&
+                    h.getDescripcion().equals(hechoAChequearConsenso.getDescripcion()) &&
+                    h.getCategoria().equals(hechoAChequearConsenso.getCategoria()) &&
+                    h.getLatitud().equals(hechoAChequearConsenso.getLatitud()) &&
+                    h.getLongitud().equals(hechoAChequearConsenso.getLongitud()) &&
+                    h.getFechaAcontecimiento().equals(hechoAChequearConsenso.getFechaAcontecimiento());
+        }).toList();
     }
 
 
