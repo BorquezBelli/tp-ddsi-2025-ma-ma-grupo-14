@@ -49,4 +49,10 @@ public class HechosController {
         return this.hechosService.evaluarConsenso(hechoConsenso);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/prueba-token")
+    public ResponseEntity<String> pruebaToken() {
+        return ResponseEntity.ok("token probado");
+    }
+
 }

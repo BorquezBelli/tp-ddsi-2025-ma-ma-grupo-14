@@ -25,6 +25,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> { auth
                     // Ruta específica que requiere autenticación (y rol ADMIN vía @PreAuthorize)
                     .requestMatchers(HttpMethod.POST, "/api/hechos/subir-csv").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/hechos/prueba-token").authenticated()
                             // Todas las demás rutas bajo /api/hechos/** (y cualquier otra) son públicas
                     .anyRequest().permitAll();
                 })
