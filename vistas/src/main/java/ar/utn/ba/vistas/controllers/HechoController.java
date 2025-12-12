@@ -133,9 +133,6 @@ public class HechoController {
             model.addAttribute("hecho", hecho);
             model.addAttribute("titulo", hecho.getTitulo());
 
-            if (!model.containsAttribute("solicitudModificacionEnviada")) {
-                model.addAttribute("solicitudModificacionEnviada", false);
-            }
             if (!model.containsAttribute("solicitudEliminacionEnviada")) {
                 model.addAttribute("solicitudEliminacionEnviada", false);
             }
@@ -296,10 +293,10 @@ public class HechoController {
 
             servicioDinamica.enviarSolicitudEdicion(dto);
 
-            redirectAttributes.addFlashAttribute("solicitudModificacionEnviada", true);
+            redirectAttributes.addFlashAttribute("mensaje", "Solicitud de modificacion creada.");
             redirectAttributes.addFlashAttribute("solicitudEliminacionEnviada", false);
 
-            return "redirect:/hechos/"+id;
+            return "redirect:/hechos/contribuyente";
 
         }catch (Exception e){
             model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));

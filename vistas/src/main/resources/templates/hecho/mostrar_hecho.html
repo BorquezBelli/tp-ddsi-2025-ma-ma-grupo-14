@@ -149,15 +149,6 @@
                         <h5 class="card-title mb-0"><i class="fas fa-tools me-2"></i> Acciones</h5>
                     </div>
                     <div class="d-grid gap-2">
-                        <a th:if="${!solicitudModificacionEnviada and hecho.origen=='CONTRIBUYENTE'}"
-                           th:href="@{/hechos/modificar/{hechoId}(hechoId=${hecho.id})}"
-                           class="btn btn-outline-primary">
-                            <i class="fas fa-ban me-1"></i> Solicitar modificacion
-                        </a>
-                        <button th:if="${solicitudModificacionEnviada}"
-                                class="btn btn-success" disabled>
-                            <i class="fas fa-check me-1"></i> Solicitud de modificacion enviada
-                        </button>
                         <a th:if="${!solicitudEliminacionEnviada}"
                            th:href="@{/solicitudesDeEliminacion/crear/{hechoId}(hechoId=${hecho.id}, idFuenteProxy=${hecho.idFuenteProxy})}"
                            class="btn btn-outline-danger">
