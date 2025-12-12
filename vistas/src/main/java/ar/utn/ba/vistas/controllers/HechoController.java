@@ -145,12 +145,11 @@ public class HechoController {
         }
     }
 
-   @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/importar-csvs")
-    public String importarCsv(@RequestParam("file") MultipartFile file){
-       servicioEstatico.handleFileUpload(file);
+    public String importarCsv(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes){
+       redirectAttributes.addFlashAttribute("mensajeArchivoSubido", servicioEstatico.handleFileUpload(file));
        return "redirect:/hechos";
-
     }
 
     @PreAuthorize("hasRole('ADMIN')")
