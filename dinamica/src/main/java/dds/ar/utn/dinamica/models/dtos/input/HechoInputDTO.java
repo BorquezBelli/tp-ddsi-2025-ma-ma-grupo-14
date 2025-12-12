@@ -10,7 +10,7 @@ import java.util.List;
 
 @Data
 public class HechoInputDTO {
-    private Long id;
+    private String id;
     private String titulo;
     private String descripcion;
     private String categoria;

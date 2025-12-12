@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +13,20 @@ import java.util.List;
 @Setter
 @Entity
 @Table(name = "hechos")
-public class Hecho extends Persistente{
+public class Hecho {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private String id;
+
+    @Column(name = "activo")
+    private Boolean activo;
+
+    @Column(name = "fecha_creacion")
+    private LocalDate fechaCreacion;
+
+    @Column(name = "fecha_modificacion")
+    private LocalDateTime fechaModificacion;
 
     @Column(name= "titulo", nullable = false)
     private String titulo;
@@ -46,4 +60,9 @@ public class Hecho extends Persistente{
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contribuyente_id", nullable = true)
     private Contribuyente contribuyente;*/
+
+    public Hecho() {
+        this.fechaCreacion = LocalDate.now();
+        this.activo = true;
+    }
 }

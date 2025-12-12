@@ -12,7 +12,7 @@ import java.util.List;
 @Data
 public class SolicitudOutputDTO {
 
-    private Long hechoId;
+    private String hechoId;
 
     private String titulo;
     private String descripcion;
