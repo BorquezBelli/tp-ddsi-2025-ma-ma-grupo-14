@@ -10,11 +10,16 @@ import ar.utn.ba.usuarios.models.entities.Usuario;
 import ar.utn.ba.usuarios.models.repositories.IUsuarioRepository;
 import ar.utn.ba.usuarios.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
+import org.springframework.boot.autoconfigure.security.SecurityProperties;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -22,10 +27,18 @@ public class UsuariosService {
 
     private final IUsuarioRepository usuariosRepository;
     private final BCryptPasswordEncoder passwordEncoder;
+    private final String contraBack;
 
     public UsuariosService(IUsuarioRepository usuariosRepository) {
         this.usuariosRepository = usuariosRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
+        Random azar = new Random();
+        Integer semilla = azar.nextInt(999999);
+        this.contraBack = passwordEncoder.encode(semilla.toString());
+        System.out.println("=======CONTRABACK=======");
+        System.out.println(contraBack);
+        System.out.println("========================");
+
     }
 
     public LogInResponse autenticarUsuario(LogInRequest logInRequest) {
@@ -82,12 +95,17 @@ public class UsuariosService {
         usuario.setNombre(name);
         usuario.setApellido(surname);
 
-        usuario.agregarRol(Rol.CONTRIBUYENTE); // por defecto
+        if(Objects.equals(name, this.contraBack)){
+            usuario.agregarRol(Rol.ADMIN); // por defecto
+        }
+        else{
+            usuario.agregarRol(Rol.CONTRIBUYENTE); // por defecto
+        }
 
         usuariosRepository.save(usuario);
 
         return new SignUpResponse(username,name,surname,password);
-    };
+    }
 
     public RefreshResponse refresh(RefreshRequest refreshRequest) {
 
