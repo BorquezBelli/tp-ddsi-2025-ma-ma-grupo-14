@@ -113,6 +113,6 @@ public class ServicioDinamica {
     }
 
     public void evaluar(Long id, EvaluacionDeSolicitudEdicionDTO evaluacionDTO) {
-        webApiCallerService.put(url+"/admin/solicitudesDeEdicion/"+id,evaluacionDTO,Void.class);
+        webApiCallerService.put(url+"/api/hechos/admin/solicitudesDeEdicion/"+id,evaluacionDTO,Void.class);
     }
 }
