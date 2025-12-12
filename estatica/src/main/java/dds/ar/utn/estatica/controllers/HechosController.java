@@ -23,12 +23,12 @@ public class HechosController {
     }
 
     @GetMapping("/{id}")
-    public HechoOutputDTO obtenerHecho(@PathVariable Long id) {
+    public HechoOutputDTO obtenerHecho(@PathVariable String id) {
         return this.hechosService.buscarPorId(id);
     } //este en realidad no se va a usar creo
 
     @DeleteMapping("/{id}")
-    public void removerHechos(@PathVariable Long id) {
+    public void removerHechos(@PathVariable String id) {
         this.hechosService.eliminar(id);
     }
 

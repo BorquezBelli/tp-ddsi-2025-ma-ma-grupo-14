@@ -74,13 +74,13 @@ public class HechosService implements IHechosService {
     }
 
     @Override
-    public HechoOutputDTO buscarPorId(Long id) {
+    public HechoOutputDTO buscarPorId(String id) {
         Hecho hecho = this.hechosRepository.findById(id).get();
         return this.hechoOutputDTO(hecho);
     }
 
     @Override
-    public void eliminar(Long id) {
+    public void eliminar(String id) {
         Hecho hecho = this.hechosRepository.findById(id).get();
             hecho.setEliminado(true);
             this.hechosRepository.save(hecho);
@@ -112,7 +112,7 @@ public class HechosService implements IHechosService {
                 .longitud(hecho.getLongitud())
                 .fechaAcontecimiento(hecho.getFechaAcontecimiento().toString())
                 .fechaReporte(hecho.getFechaReporte().toString())
-                .id(String.valueOf(hecho.getId()))
+                .id(hecho.getId())
                 .build();
     }
 }

@@ -11,9 +11,9 @@ public interface IHechosService {
 
     public Integer cargarArchivoCSV(MultipartFile archivo);
 
-    public HechoOutputDTO buscarPorId(Long id);
+    public HechoOutputDTO buscarPorId(String id);
 
-    void eliminar(Long id);
+    void eliminar(String id);
 
     public Boolean evaluarConsenso(HechoInputDTO hechoConsenso);
 
