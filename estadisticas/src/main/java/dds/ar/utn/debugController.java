@@ -1,7 +1,8 @@
 package dds.ar.utn;
 
 import dds.ar.utn.schedulers.preguntasScheduler;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -14,9 +15,9 @@ public class debugController {
         this.scheduler = scheduler;
     }
 
-    @GetMapping("/run")
-    public String runScheduler() {
+    @PostMapping("/run")
+    public ResponseEntity<Void> runScheduler() {
         scheduler.realizarPregunta();
-        return "Scheduler ejecutado manualmente!";
+        return ResponseEntity.ok().build();
     }
 }

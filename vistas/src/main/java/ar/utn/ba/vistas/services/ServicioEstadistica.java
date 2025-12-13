@@ -1,5 +1,6 @@
 package ar.utn.ba.vistas.services;
 
+import ar.utn.ba.vistas.services.internal.WebApiCallerService;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -11,10 +12,15 @@ import reactor.core.publisher.Mono;
 public class ServicioEstadistica {
 
     private final WebClient webClient;
+    private final String url;
+    private final WebApiCallerService webApiCallerService;
 
     public ServicioEstadistica(WebClient.Builder builder,
+                               WebApiCallerService webApiCallerService,
                                @Value("${estadisticasServiceUrl}") String url) {
+        this.url = url;
         this.webClient = builder.baseUrl(url).build();
+        this.webApiCallerService = webApiCallerService;
     }
 
     public Mono<String> topProvinciaColeccion(String coleccionId) {
@@ -72,5 +78,9 @@ public class ServicioEstadistica {
                 .accept(MediaType.parseMediaType("text/csv"))
                 .retrieve()
                 .bodyToMono(Resource.class);
+    }
+
+    public void forzarRealizacionPreguntas(){
+        webApiCallerService.post(url + "/debug/run", null, Void.class);
     }
 }
