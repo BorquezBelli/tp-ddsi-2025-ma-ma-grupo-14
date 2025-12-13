@@ -1,7 +1,7 @@
 package ar.utn.ba.vistas.controllers;
 
-import ar.utn.ba.vistas.services.ServicioAgregador;
-import ar.utn.ba.vistas.services.ServicioEstadistica;
+import ar.utn.ba.vistas.services.SchedulersAsyncService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -9,17 +9,18 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import java.util.concurrent.RejectedExecutionException;
+
+@Slf4j
 @Controller
 @RequestMapping("/schedulers")
 public class SchedulersController {
 
-    private final ServicioAgregador servicioAgregador;
-    private final ServicioEstadistica servicioEstadisticas;
+    private final SchedulersAsyncService asyncService;
 
     @Autowired
-    public SchedulersController(ServicioAgregador servicioAgregador, ServicioEstadistica servicioEstadisticas) {
-        this.servicioAgregador = servicioAgregador;
-        this.servicioEstadisticas = servicioEstadisticas;
+    public SchedulersController(SchedulersAsyncService asyncService) {
+        this.asyncService = asyncService;
     }
 
 
@@ -32,28 +33,44 @@ public class SchedulersController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/actualizarColecciones")
     public String forzarActualizacionDeColecciones() {
-        servicioAgregador.forzarActualizacionColecciones();
+        try{
+            asyncService.actualizarColecciones();
+        }catch(RejectedExecutionException e){
+            log.warn("Executor saturado, no se pudo actualizar las colecciones.");
+        }
         return "redirect:/schedulers";
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/actualizarConsensos")
     public String forzarActualizacionDeConsensos() {
-        servicioAgregador.forzarActualizacionConsensos();
+        try{
+            asyncService.actualizarConsensos();
+        }catch(RejectedExecutionException e){
+            log.warn("Executor saturado, no se pudo actualizar consensos");
+        }
         return "redirect:/schedulers";
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/actualizarHechos")
     public String forzarActualizacionDeHechos() {
-        servicioAgregador.forzarActualizacionHechos();
+        try{
+            asyncService.actualizarHechos();
+        }catch(RejectedExecutionException e){
+            log.warn("Executor saturado, no se pudo actualizar hechos");
+        }
         return "redirect:/schedulers";
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/realizarPreguntas")
     public String forzarRealizacionDePreguntas() {
-        servicioEstadisticas.forzarRealizacionPreguntas();
+        try{
+            asyncService.realizarPreguntas();
+        } catch(RejectedExecutionException e){
+            log.warn("Executor saturado, no se pudo realizar las preguntas");
+        }
         return "redirect:/schedulers";
     }
 
