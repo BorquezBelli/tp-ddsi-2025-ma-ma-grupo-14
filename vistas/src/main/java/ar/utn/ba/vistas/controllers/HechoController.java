@@ -306,4 +306,32 @@ public class HechoController {
             return "hecho/modificar_hecho";
         }
     }
+
+    @PreAuthorize("hasRole('CONTRIBUYENTE')")
+    @GetMapping("/contribuyente/{id}")
+    public String mostrarHechoContribuyente(@PathVariable String id,
+                                            Model model,
+                                            HttpSession session,
+                                            RedirectAttributes redirectAttributes) {
+        try {
+            Object uid = session != null ? session.getAttribute("userId") : null;
+            Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
+
+            // Ideal: que Dinámicas valide pertenencia del hecho al contribuyente
+            HechoDetalladoDTO hecho = servicioDinamica.obtenerHechoPorId(id);
+
+            model.addAttribute("hecho", hecho);
+            model.addAttribute("titulo", hecho.getTitulo());
+
+            if (!model.containsAttribute("solicitudEliminacionEnviada")) {
+                model.addAttribute("solicitudEliminacionEnviada", false);
+            }
+
+            return "hecho/mostrar_hecho";
+        } catch (NotFoundException ex) {
+            redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
+            return "redirect:/404";
+        }
+    }
+
 }

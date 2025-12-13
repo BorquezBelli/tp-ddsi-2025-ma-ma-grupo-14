@@ -23,8 +23,8 @@
 
             <!-- Card de cada hecho -->
             <div class="col" th:each="hecho : ${hechos}" th:if="${!#lists.isEmpty(hechos)}">
-                <a th:href="@{/hechos/{id}(id=${hecho.id})}" class="text-decoration-none text-dark">
-                    <div class="card mb-3 hover-shadow" style="max-width: 560px; max-height: 700px; cursor: pointer;">
+                <a th:href="@{/hechos/contribuyente/{id}(id=${hecho.id})}" class="text-decoration-none text-dark">
+                <div class="card mb-3 hover-shadow" style="max-width: 560px; max-height: 700px; cursor: pointer;">
                         <div class="card-title rounded-1">
                             <h5 class="tituloHecho pt-1 ps-2" th:text="${hecho.titulo}"></h5>
                         </div>
