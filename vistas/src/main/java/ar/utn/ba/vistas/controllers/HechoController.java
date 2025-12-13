@@ -1,6 +1,7 @@
 package ar.utn.ba.vistas.controllers;
 
 import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
+import ar.utn.ba.vistas.dto.CategoriasDTO;
 import ar.utn.ba.vistas.dto.HechoDetalladoDTO;
 import ar.utn.ba.vistas.dto.HechoModificadoDTO;
 import ar.utn.ba.vistas.dto.PaginaDeHechos;
@@ -162,25 +163,44 @@ public class HechoController {
 
     @PreAuthorize("hasRole('CONTRIBUYENTE') or isAnonymous()")
     @GetMapping("/cargar")
-    public String cargarHecho(@RequestParam(name = "provincia", required = false, defaultValue = "Buenos Aires") String provincia,
-                              @RequestParam(name = "municipio", required = false, defaultValue = "") String municipio,
-                              @RequestParam(name = "ciudad", required = false, defaultValue = "") String ciudad,
-                              Model model, HttpSession session,
-                              Authentication authentication) throws JsonProcessingException{
+    public String cargarHecho(
+            @RequestParam(name = "provincia", required = false, defaultValue = "Buenos Aires") String provincia,
+            @RequestParam(name = "municipio", required = false, defaultValue = "") String municipio,
+            @RequestParam(name = "ciudad", required = false, defaultValue = "") String ciudad,
+            Model model,
+            HttpSession session,
+            Authentication authentication
+    ) throws JsonProcessingException {
+
         HechoDetalladoDTO dto = new HechoDetalladoDTO();
+
         Object uid = session != null ? session.getAttribute("userId") : null;
         if (uid instanceof Long) {
             dto.setIdContribuyente((Long) uid);
         }
+
         model.addAttribute("hecho", dto);
         model.addAttribute("titulo", "Cargar Hecho");
-        // Catálogos y datos GeoRef server-side
-       // model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
+
+        // Categorías desde Agregador (List<String>) con fallback silencioso
+        List<String> categorias = java.util.List.of();
+        try {
+            CategoriasDTO resp = servicioAgregador.pedirCategorias();
+            if (resp != null && resp.getCategorias() != null) {
+                categorias = resp.getCategorias();
+            }
+        } catch (Exception ignored) {
+        }
+        model.addAttribute("categorias", categorias);
+
+        // GeoRef
         model.addAttribute("provincias", geoRefService.obtenerProvincias());
         model.addAttribute("municipios", geoRefService.obtenerMunicipios());
         model.addAttribute("ciudades", geoRefService.obtenerCiudades());
+
         return "hecho/cargar_hecho";
     }
+
 
     @PostMapping("/crear")
     public String crearHecho(@ModelAttribute("hecho") HechoDetalladoDTO dto,
