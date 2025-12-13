@@ -4,6 +4,7 @@ import lombok.Data;
 
 @Data
 public class SolicitudListadaOutputDTO {
+    private Long id;
     private String hechoId;
     private String titulo;
     private String estado;

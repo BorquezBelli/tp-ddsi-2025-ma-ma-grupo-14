@@ -13,10 +13,7 @@ import dds.ar.utn.dinamica.models.dtos.MultimediaDTO;
 import dds.ar.utn.dinamica.models.dtos.output.SolicitudListadaOutputDTO;
 import dds.ar.utn.dinamica.models.dtos.output.SolicitudOutputDTO;
 import dds.ar.utn.dinamica.models.entities.*;
-import dds.ar.utn.dinamica.models.repositories.ICategoriaRepository;
-import dds.ar.utn.dinamica.models.repositories.IContribuyenteRepository;
-import dds.ar.utn.dinamica.models.repositories.IHechoRepository;
-import dds.ar.utn.dinamica.models.repositories.ISolicitudDeEdicionRepository;
+import dds.ar.utn.dinamica.models.repositories.*;
 import dds.ar.utn.dinamica.services.IHechoService;
 import dds.ar.utn.dinamica.utils.INormalizador;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +24,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,6 +38,8 @@ public class HechoService implements IHechoService {
     @Autowired
     private ICategoriaRepository categoriaRepository;
 
+    @Autowired
+    private IEdicionDeHechoRepository edicionRepository;
 
     @Autowired
     private INormalizador normalizador;
@@ -148,7 +148,7 @@ public class HechoService implements IHechoService {
 
     @Override
     @Transactional
-    public void update(Long id, EvaluacionDeSolicitudDTO evaluacionDeSolicitudDTO) {
+    public Void update(Long id, EvaluacionDeSolicitudDTO evaluacionDeSolicitudDTO) {
 
         SolicitudDeEdicion solicitud = solicitudDeEdicionRepository.findById(id).orElse(null);
 
@@ -157,25 +157,38 @@ public class HechoService implements IHechoService {
 
         Hecho hecho = solicitud.getHecho();
 
-        if(evaluacionDeSolicitudDTO.getEvaluacion()){
+        if (evaluacionDeSolicitudDTO.getEvaluacion()) {
             solicitud.setEstado(estado.ACEPTADO);
+
             hecho.setTitulo(solicitud.getEdicion().getTitulo());
             hecho.setDescripcion(solicitud.getEdicion().getDescripcion());
             hecho.setCategoria(solicitud.getEdicion().getCategoria());
             hecho.setUbicacion(solicitud.getEdicion().getUbicacion());
             hecho.setFechaAcontecimiento(solicitud.getEdicion().getFechaAcontecimiento());
-            hecho.setContenidoMultimedia(solicitud.getEdicion().getContenidoMultimedia());
+
+            if (hecho.getContenidoMultimedia() == null) {
+                hecho.setContenidoMultimedia(new ArrayList<>());
+            } else {
+                hecho.getContenidoMultimedia().clear();
+            }
+
+            if (solicitud.getEdicion().getContenidoMultimedia() != null) {
+                hecho.getContenidoMultimedia().addAll(new ArrayList<>(solicitud.getEdicion().getContenidoMultimedia()));
+            }
+
             hecho.setFechaModificacion(LocalDateTime.now());
             hecho.setModificado(true);
             hechoRepository.save(hecho);
-        }else{
+        } else {
             solicitud.setEstado(estado.RECHAZADO);
         }
+
 
         solicitud.setConsideracionDeAdmin(evaluacionDeSolicitudDTO.getConsideraciones());
         solicitud.setFechaEvaluacion(LocalDateTime.now());
         solicitud.setAdminEvaluador(evaluacionDeSolicitudDTO.getAdmin());
         solicitudDeEdicionRepository.save(solicitud);
+        return null;
     }
 
     @Override
@@ -203,6 +216,8 @@ public class HechoService implements IHechoService {
 
         EdicionDeHecho edicionDeHecho =this.edicionDeHechoFromInputDTO(hechoInputDTO);
 
+        edicionRepository.save(edicionDeHecho);
+
         SolicitudDeEdicion solicitudDeEdicion = new SolicitudDeEdicion();
 
         solicitudDeEdicion.setEdicion(edicionDeHecho);
@@ -216,6 +231,8 @@ public class HechoService implements IHechoService {
         solicitudDeEdicion.setFechaEvaluacion(LocalDateTime.now());
 
         solicitudDeEdicion.setConsideracionDeAdmin(null);
+
+        solicitudDeEdicion.setHecho(hecho.get());
 
         solicitudDeEdicionRepository.save(solicitudDeEdicion);
 
@@ -309,6 +326,7 @@ public class HechoService implements IHechoService {
 
     private SolicitudListadaOutputDTO solicitudListadaOutputDTO(SolicitudDeEdicion solicitudDeEdicion) {
         SolicitudListadaOutputDTO dto = new SolicitudListadaOutputDTO();
+        dto.setId(solicitudDeEdicion.getId());
         dto.setHechoId(solicitudDeEdicion.getHecho().getId());
         dto.setAdminEvaluador(solicitudDeEdicion.getAdminEvaluador());
         dto.setTitulo(solicitudDeEdicion.getEdicion().getTitulo());
@@ -319,6 +337,7 @@ public class HechoService implements IHechoService {
     private SolicitudOutputDTO solicitudOutputDTO(SolicitudDeEdicion solicitudDeEdicion) {
 
         SolicitudOutputDTO dto = new SolicitudOutputDTO();
+        dto.setId(solicitudDeEdicion.getId());
         dto.setHechoId(solicitudDeEdicion.getHecho().getId());
         dto.setTitulo(solicitudDeEdicion.getEdicion().getTitulo());
         dto.setDescripcion(solicitudDeEdicion.getEdicion().getDescripcion());
@@ -329,6 +348,7 @@ public class HechoService implements IHechoService {
         dto.setMunicipio(solicitudDeEdicion.getEdicion().getUbicacion().getMunicipio());
         dto.setCiudad(solicitudDeEdicion.getEdicion().getUbicacion().getCiudad());
         dto.setFechaAcontecimiento(solicitudDeEdicion.getEdicion().getFechaAcontecimiento().toString());
+        dto.setEstado(solicitudDeEdicion.getEstado().toString());
 
         if(solicitudDeEdicion.getEdicion().getContenidoMultimedia() != null) {
             dto.setContenidoMultimedia(

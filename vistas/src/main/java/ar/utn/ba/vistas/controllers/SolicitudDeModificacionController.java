@@ -80,7 +80,7 @@ public class SolicitudDeModificacionController {
             servicioDinamica.evaluar(id, evaluacionDTO);
 
             redirectAttributes.addFlashAttribute("mensaje", "Solicitud evaluada correctamente.");
-            return "redirect:/hechos/" + id;
+            return "redirect:/solicitudesDeModificacion";
 
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("mensaje", "Error al evaluar la solicitud: " + e.getMessage());
