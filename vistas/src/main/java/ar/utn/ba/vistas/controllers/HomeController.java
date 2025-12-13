@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Collections;
 import java.util.List;
 
 @Controller
@@ -51,8 +52,8 @@ public class HomeController {
         List<HechoListadoDTO> hechosDestacados = servicioAgregador.obtenerHechosDestacados();
         List<ColeccionListadaDTO> coleccionesDestacadas = servicioAgregador.obtenerColeccionesDestacadas();
 
-        model.addAttribute("hechosDestacados", hechosDestacados);
-        model.addAttribute("coleccionesDestacadas", coleccionesDestacadas);
+        model.addAttribute("hechosDestacados", hechosDestacados != null ? hechosDestacados : Collections.emptyList());
+        model.addAttribute("coleccionesDestacadas", coleccionesDestacadas != null ? coleccionesDestacadas : Collections.emptyList());
 
         return "landing";
     }
