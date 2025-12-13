@@ -19,21 +19,19 @@ import java.util.List;
 
 public class ProcesoDeConsenso {
 
-    private final List<ICriterioConsenso> criterios;
+    public static void aplicarAlgoritmos(Hecho hecho, List<Fuente>fuentes) {
 
-    public ProcesoDeConsenso() {
-        criterios = new ArrayList<>();
+        List<ICriterioConsenso> criterios = new ArrayList<>();
         criterios.add(new CriterioMultiplesMenciones());
         criterios.add(new CriterioAbsoluto());
         criterios.add(new CriterioMayoriaSimple());
-    }
 
-    public void aplicarAlgoritmos(Hecho hecho, List<Fuente>fuentes) {
+        int cantidadDeFuentesQueTienenAlHechoConsensuado = (int) fuentes.stream().filter(f -> f.esConsensuado(hecho)).count();
 
-            int cantidadDeFuentesQueTienenAlHechoConsensuado = (int) fuentes.stream().filter(f -> f.esConsensuado(hecho)).count();
+        hecho.vaciarConsensos();
 
-            hecho.vaciarConsensos();
-
-            criterios.forEach( criterio -> {criterio.aplicarCriterio(cantidadDeFuentesQueTienenAlHechoConsensuado,fuentes.size(),hecho);});
+        criterios.forEach( criterio -> {
+            criterio.aplicarCriterio(cantidadDeFuentesQueTienenAlHechoConsensuado,fuentes.size(),hecho);
+        });
     }
 }

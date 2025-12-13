@@ -16,6 +16,6 @@ public class ColeccionScheduler {
 
     @Scheduled(fixedRate = 120000) // 2 minutos
     public void actualizarColecciones() {
-        coleccionForSchedulerService.actualizarColecciones();
+        // coleccionForSchedulerService.actualizarColecciones();
     }
 }

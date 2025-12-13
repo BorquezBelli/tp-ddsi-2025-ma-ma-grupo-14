@@ -31,6 +31,7 @@ import dds.ar.utn.agregador.services.hechos.IHechoServiceForConsensoScheduler;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForEstadisticasController;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForHechoScheduler;
 import dds.ar.utn.agregador.utils.INormalizador;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
@@ -68,7 +69,6 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     @Autowired
     private ICiudadRepository ciudadRepository;
 
-    private final ProcesoDeConsenso procesoDeConsenso;
 
     public HechoService(
             @Value("${fuenteEstatica.url}") String fuenteEstaticaUrl,
@@ -81,8 +81,6 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         this.hechoRepository = hechoRepository;
         this.fuenteRepository = fuenteRepository;
         this.normalizador = normalizador;
-
-        procesoDeConsenso = new ProcesoDeConsenso();
 
         Fuente fuenteEstatica = Fuente.of(fuenteEstaticaUrl, TipoDeFuente.ESTATICA);
         fuenteRepository.save(fuenteEstatica);
@@ -106,7 +104,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         hechoRepository.save(hecho);
     }
 
-
+    @Transactional
     @Override
     public Void actualizarRepositorio() {
 
@@ -240,6 +238,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
     }
 
+    @Transactional
     @Override
     public Void actualizarConsensos() {
 
@@ -251,7 +250,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         //chequea si para cada hecho se debe aplicar el algoritmo de consenso
 
         hechos.forEach(hecho -> {
-            procesoDeConsenso.aplicarAlgoritmos(hecho, fuentes);
+            ProcesoDeConsenso.aplicarAlgoritmos(hecho, fuentes);
         });
 
         hechoRepository.saveAll(hechos);

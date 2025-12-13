@@ -18,6 +18,7 @@ public class ConsensoScheduler {
 
     @Scheduled(fixedRate = 120000) // 2 minutos
     public Void  actualizarConsensos() {
-        return hechoServiceForConsensoScheduler.actualizarConsensos();
+        //return hechoServiceForConsensoScheduler.actualizarConsensos();
+        return null;
     }
 }

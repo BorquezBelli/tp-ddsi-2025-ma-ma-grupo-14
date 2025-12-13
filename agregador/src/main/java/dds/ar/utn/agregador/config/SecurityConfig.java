@@ -67,11 +67,11 @@ public class SecurityConfig {
                         ).permitAll()
 
                         // Mock cronjobs
-                        /*
+
                         .requestMatchers(
                                 "/api/mock_cronjobs/**"
                         ).permitAll()
-                        */
+
 
                         // Recursos Front
                         .requestMatchers(

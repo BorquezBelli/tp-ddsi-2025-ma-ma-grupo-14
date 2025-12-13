@@ -146,10 +146,7 @@ public class HechoService implements IHechoService {
 
         List<Hecho> hechosIguales = this.hechosIguales(hechoAChequearConsenso);
 
-        if(!hechosIguales.isEmpty()){
-            List<Hecho> hechoConMismoTitulo = this.buscarPorTitulo(hechoAChequearConsenso.getTitulo());
-            return hechoConMismoTitulo.stream().allMatch(hechoAChequearConsenso::esIgual);
-        }else return false;
+        return !hechosIguales.isEmpty();
     }
 
     public List<Hecho> hechosIguales(Hecho hechoAChequearConsenso) {
