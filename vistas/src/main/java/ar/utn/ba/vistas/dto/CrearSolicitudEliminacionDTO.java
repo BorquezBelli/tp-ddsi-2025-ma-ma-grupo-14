@@ -12,5 +12,5 @@ import lombok.NoArgsConstructor;
 public class CrearSolicitudEliminacionDTO {
     private String justificacion;
     private String idDeHecho;
-    private String idFuenteProxy;
+    private Long idFuenteProxy;
 }

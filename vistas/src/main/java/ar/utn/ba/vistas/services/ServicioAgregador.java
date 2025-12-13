@@ -252,28 +252,22 @@ public class ServicioAgregador {
         }
     }
 
-    public void crearSolicitudDeEliminacion(String idHecho, String justificacion, String idFuenteProxy) {
-        CrearSolicitudEliminacionDTO solicitudDTO = new CrearSolicitudEliminacionDTO(idHecho, justificacion, idFuenteProxy);
+    public void crearSolicitudDeEliminacion(String idHecho, String justificacion, Long idFuenteProxy) {
+        CrearSolicitudEliminacionDTO solicitudDTO =
+                new CrearSolicitudEliminacionDTO(justificacion,idHecho, idFuenteProxy);
+
         try {
-            agregador.post()
-                    .uri("/api/solicitudesDeEliminacion")
-                    .bodyValue(solicitudDTO)
-                    .retrieve()
-                    .onStatus(HttpStatusCode::is4xxClientError, response ->
-                            response.bodyToMono(String.class)
-                                    .flatMap(body -> {
-                                        throw new RuntimeException(body);
-                                    })
-                    )
-                    .onStatus(HttpStatusCode::is5xxServerError, response -> {
-                        throw new RuntimeException("Error en el servidor.");
-                    })
-                    .toBodilessEntity()
-                    .block();
+            String uri = UriComponentsBuilder.fromUriString(url)
+                    .path("/api/solicitudesDeEliminacion")
+                    .build()
+                    .toUriString();
+            log.info("POST a Agregador: {}", uri);
+            webApiCallerService.post(uri, solicitudDTO, Void.class);
         } catch (Exception e) {
-            throw new RuntimeException("Hubo un error inesperado al crear la solicitud.", e);
+            throw new RuntimeException(e.getMessage(), e);
         }
     }
+
 
     public List<HechoListadoDTO> obtenerHechosDestacados() {
         return agregador.get()

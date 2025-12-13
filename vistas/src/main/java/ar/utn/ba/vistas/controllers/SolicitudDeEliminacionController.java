@@ -93,7 +93,7 @@ public class SolicitudDeEliminacionController {
     @PostMapping
     public String crearSolicitud(@RequestParam("hechoId") String hechoId, Model model,
                                  @RequestParam("justificacion") String justificacion,
-                                 @RequestParam(value = "idFuenteProxy", required = false) String idFuenteProxy,
+                                 @RequestParam(value = "idFuenteProxy", required = false) Long idFuenteProxy,
                                  RedirectAttributes redirectAttributes) {
         try{
             servicioAgregador.crearSolicitudDeEliminacion(hechoId, justificacion, idFuenteProxy);
