@@ -29,6 +29,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -269,7 +270,7 @@ public class HechoController {
     }
 
     @PreAuthorize("hasRole('CONTRIBUYENTE')")
-    @PostMapping("/modificado")
+    @PostMapping("/modificado/{id}")
     public String hechoModificado(@PathVariable String id,
                                  @ModelAttribute("hecho") HechoDetalladoDTO hechoForm,
                                  Model model,
@@ -285,7 +286,7 @@ public class HechoController {
             dto.setLongitud(hechoForm.getLongitud());
             dto.setIdContribuyente(hechoForm.getIdContribuyente());
             dto.setEliminado(false);
-            dto.setFechaAcontecimiento(LocalDate.parse(hechoForm.getFechaAcontecimiento()));
+            dto.setFechaAcontecimiento(LocalDateTime.parse(hechoForm.getFechaAcontecimiento()));
             dto.setProvincia(hechoForm.getProvincia());
             dto.setMunicipio(hechoForm.getMunicipio());
             dto.setCiudad(hechoForm.getCiudad());
@@ -296,7 +297,7 @@ public class HechoController {
             redirectAttributes.addFlashAttribute("mensaje", "Solicitud de modificacion creada.");
             redirectAttributes.addFlashAttribute("solicitudEliminacionEnviada", false);
 
-            return "redirect:/hechos/contribuyente";
+            return "redirect:/hechos/contribuyente" + id;
 
         }catch (Exception e){
             model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
