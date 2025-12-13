@@ -16,7 +16,7 @@ public class ConsensoScheduler {
         this.hechoServiceForConsensoScheduler = hechoServiceForConsensoScheduler;
     }
 
-    @Scheduled(fixedRate = 120000) // 2 minutos
+    @Scheduled(cron = "0 15 3 * * ?")
     public Void  actualizarConsensos() {
         //return hechoServiceForConsensoScheduler.actualizarConsensos();
         return null;

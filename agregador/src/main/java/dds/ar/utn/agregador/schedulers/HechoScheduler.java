@@ -18,7 +18,7 @@ public class HechoScheduler {
         this.hechoService = hechoService;
     }
 
-    @Scheduled(fixedRate = 120000) // 2 minutos
+    @Scheduled(fixedRate = 1800000) //CADA MEDIA HORA
     public Void actualizarRepositorioDeHechos() {
           // return hechoService.actualizarRepositorio();
         return null;

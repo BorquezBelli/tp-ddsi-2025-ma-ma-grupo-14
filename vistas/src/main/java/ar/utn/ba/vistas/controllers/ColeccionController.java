@@ -51,7 +51,7 @@ public class ColeccionController {
     public String navegarColeccion(
             @PathVariable String id,
             @RequestParam(required = false) Long idFuenteProxy,
-            @RequestParam(required = false, defaultValue = "IRRESTRICTO") String modoDeNavegacion,
+            @RequestParam(required = false, defaultValue = "IRRESTRICTA") String modoDeNavegacion,
             @RequestParam(name = "categoria", required = false, defaultValue = "") String categoria,
             @RequestParam(name = "provincia", required = false, defaultValue = "") String provincia,
             @RequestParam(name = "municipio", required = false, defaultValue = "") String municipio,
@@ -168,7 +168,7 @@ public class ColeccionController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/eliminar/{id}")
-    public String eliminarColeccion(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+    public String eliminarColeccion(@PathVariable("id") String id, RedirectAttributes redirectAttributes) {
         try {
             servicioAgregador.eliminarColeccion(id);
             redirectAttributes.addFlashAttribute("mensaje", "Colección eliminada exitosamente.");
