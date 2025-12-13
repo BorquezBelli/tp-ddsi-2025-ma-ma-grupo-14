@@ -6,6 +6,7 @@ import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
 import dds.ar.utn.agregador.utils.INormalizador;
 import jakarta.persistence.*;
 import lombok.*;
@@ -206,7 +207,8 @@ public class Coleccion {
     }
 
     public void calcularHechos(Set<Hecho> hechos){
-        this.filtrarPorFuentes(hechos).forEach(this::agregarHechoSiCumpleCriterios);
+        Set <Hecho> hechosDeFuentes = this.filtrarPorFuentes(hechos);
+        hechosDeFuentes.forEach(this::agregarHechoSiCumpleCriterios);
     }
 
     public void marcarEliminada(){

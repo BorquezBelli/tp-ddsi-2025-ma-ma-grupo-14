@@ -77,9 +77,9 @@ public class HechosService implements IHechosService {
             if (Objects.equals(h.getTitulo(), hechoConsenso.getTitulo()) &&
                     Objects.equals(h.getDescripcion(), hechoConsenso.getDescripcion()) &&
                     Objects.equals(normalizador.normalizar(h.getCategoria()), normalizador.normalizar(hechoConsenso.getCategoria())) &&
-                    h.getLatitud() == hechoConsenso.getLatitud() &&
-                    h.getLongitud() == hechoConsenso.getLongitud() &&
-                    h.getFechaAcontecimiento().toString().equals(hechoConsenso.getFechaAcontecimiento())) {
+                    ( (hechoConsenso.getLatitud() == null) || h.getLatitud() == hechoConsenso.getLatitud() )&&
+                    ( (hechoConsenso.getLongitud() == null) || h.getLongitud() == hechoConsenso.getLongitud() )&&
+                    h.getFechaAcontecimiento().equals(normalizador.normalizarFecha(hechoConsenso.getFechaAcontecimiento()).toLocalDate())) {
                 return true;
             }
         }

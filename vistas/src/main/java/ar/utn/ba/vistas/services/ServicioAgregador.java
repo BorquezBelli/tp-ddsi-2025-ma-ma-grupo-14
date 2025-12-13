@@ -139,7 +139,7 @@ public class ServicioAgregador {
         }
     }
 
-    public void eliminarColeccion(Long id) {
+    public void eliminarColeccion(String id) {
         try {
             webApiCallerService.delete(url+"/api/colecciones/"+id);
         } catch (NotFoundException e) {

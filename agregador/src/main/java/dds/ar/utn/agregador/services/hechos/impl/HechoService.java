@@ -286,27 +286,34 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
     @Override
     public CriteriosInputDTO obtenerCriteriosInputDTO(String categoria, String ciudad, String municipio, String provincia, String tipoDeOrigen, String fechaAcontecimientoDesde, String fechaAcontecimientoHasta, String fechaReporteDesde, String fechaReporteHasta) {
+
         CriteriosInputDTO criteriosInputDTO = new CriteriosInputDTO();
 
-        if (categoria != null)
+        if (categoria != null && !categoria.isEmpty())
             criteriosInputDTO.setCategoria(categoria);
 
-        if (ciudad != null)
+        if (ciudad != null  && !ciudad.isEmpty())
             criteriosInputDTO.setCiudad(ciudad);
 
-        if (municipio != null)
+        if (municipio != null  && !municipio.isEmpty())
             criteriosInputDTO.setMunicipio(municipio);
-        if (provincia != null)
+
+        if (provincia != null && !provincia.isEmpty())
             criteriosInputDTO.setProvincia(provincia);
-        if (tipoDeOrigen != null)
+
+        if (tipoDeOrigen != null  && !tipoDeOrigen.isEmpty())
             criteriosInputDTO.setTipoDeOrigen(tipoDeOrigen);
-        if (fechaAcontecimientoDesde != null)
+
+        if (fechaAcontecimientoDesde != null && !fechaAcontecimientoDesde.isEmpty())
             criteriosInputDTO.setFechaAcontecimientoDesde(fechaAcontecimientoDesde);
-        if (fechaAcontecimientoHasta != null)
+
+        if (fechaAcontecimientoHasta != null && !fechaAcontecimientoHasta.isEmpty())
             criteriosInputDTO.setFechaAcontecimientoHasta(fechaAcontecimientoHasta);
-        if (fechaReporteDesde != null)
+
+        if (fechaReporteDesde != null && !fechaReporteDesde.isEmpty())
             criteriosInputDTO.setFechaReporteDesde(fechaReporteDesde);
-        if (fechaReporteHasta != null)
+
+        if (fechaReporteHasta != null && !fechaReporteHasta.isEmpty())
             criteriosInputDTO.setFechaReporteHasta(fechaReporteHasta);
 
         return criteriosInputDTO;
@@ -356,7 +363,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         String fechaReporteHasta = criteriosInputDTO.getFechaReporteHasta();
         String tipoDeOrigen = criteriosInputDTO.getTipoDeOrigen();
 
-        if (nombreCategoria != null) {
+        if (nombreCategoria != null && !nombreCategoria.isEmpty()) {
             String claveNormalizada = normalizador.normalizar(nombreCategoria);
             Categoria categoria = Categoria.of(claveNormalizada, nombreCategoria);
 
@@ -368,7 +375,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
             criterios.add(CriterioFactory.crearCriterioCategoria(categoriaPersistida));
         }
 
-        if (nombreCiudad != null) {
+        if (nombreCiudad != null  && !nombreCiudad.isEmpty()) {
             String clave = normalizador.normalizar(nombreCiudad);
             Ciudad ciudad = Ciudad.of(clave, nombreCiudad);
 
@@ -378,7 +385,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
             criterios.add(CriterioFactory.crearCriterioCiudad(ciudadPersistida));
         }
 
-        if (nombreMunicipio != null) {
+        if (nombreMunicipio != null && !nombreMunicipio.isEmpty()) {
             String clave = normalizador.normalizar(nombreMunicipio);
             Municipio municipio = Municipio.of(clave, nombreMunicipio);
 
@@ -388,7 +395,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
             criterios.add(CriterioFactory.crearCriterioMunicipio(municipioPersistido));
         }
 
-        if (nombreProvincia != null) {
+        if (nombreProvincia != null  && !nombreProvincia.isEmpty()) {
             String clave = normalizador.normalizar(nombreProvincia);
             Provincia provincia = Provincia.of(clave, nombreProvincia);
 
@@ -398,16 +405,20 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
             criterios.add(CriterioFactory.crearCriterioProvincia(provinciaPersistida));
         }
 
-        if (fechaAcontecimientoDesde != null)
+        if (fechaAcontecimientoDesde != null && !fechaAcontecimientoDesde.isEmpty() )
             criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoDesde(normalizador.normalizarFecha(fechaAcontecimientoDesde)));
-        if (fechaAcontecimientoHasta != null)
+
+        if (fechaAcontecimientoHasta != null && !fechaAcontecimientoHasta.isEmpty() )
             criterios.add(CriterioFactory.crearCriterioFechaAcontecimientoHasta(normalizador.normalizarFecha(fechaAcontecimientoHasta)));
-        if (fechaReporteDesde != null)
+
+        if (fechaReporteDesde != null  && !fechaReporteDesde.isEmpty() )
             criterios.add(CriterioFactory.crearCriterioFechaReporteDesde(normalizador.normalizarFecha(fechaReporteDesde)));
-        if (fechaReporteHasta != null)
+
+        if (fechaReporteHasta != null  && !fechaReporteHasta.isEmpty() )
             criterios.add(CriterioFactory.crearCriterioFechaReporteHasta(normalizador.normalizarFecha(fechaReporteHasta)));
 
-        if (tipoDeOrigen != null) {
+
+        if (tipoDeOrigen != null && !tipoDeOrigen.isEmpty() ) {
             TipoDeOrigen origen;
             try {
                 origen = TipoDeOrigen.valueOf(tipoDeOrigen.toUpperCase());

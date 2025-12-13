@@ -106,7 +106,7 @@
 
                 <div class="col-md-4 criterio-select">
                     <label for="origen">Origen</label>
-                    <select class="form-control" id="origen" name="origen">
+                    <select class="form-control" id="origen" name="tipoDeOrigen">
                         <option value="">Ninguno</option>
                         <option th:each="o : ${origenes}" th:value="${o}" th:text="${o}"
                                 th:selected="${o == coleccion.tipoDeOrigen}"></option>
