@@ -21,7 +21,10 @@ public class CriterioMunicipio extends Criterio {
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
-        return unHecho.getMunicipio().equals(this.municipio);
+        if(unHecho.getMunicipio() != null){
+            return unHecho.getMunicipio().equals(this.municipio);
+        }
+        return false;
     }
 
     @Override

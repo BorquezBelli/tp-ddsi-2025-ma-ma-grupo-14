@@ -22,8 +22,9 @@ public class CriterioFechaReporteDesde extends Criterio {
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho) {
-        boolean respuesta = fechaReporte.isBefore(unHecho.getFechaReporte());
-        return respuesta;
+        if(unHecho.getFechaReporte() != null)
+            return fechaReporte.isBefore(unHecho.getFechaReporte());
+        return false;
     }
 
     @Override

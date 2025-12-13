@@ -20,7 +20,10 @@ public class CriterioProvincia extends Criterio {
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
-        return unHecho.getProvincia().equals(provincia);
+        if (unHecho.getProvincia() != null){
+            return unHecho.getProvincia().equals(provincia);
+        }
+        return false;
     }
 
     @Override

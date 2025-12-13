@@ -22,7 +22,10 @@ public class CriterioTipoDeOrigen extends Criterio {
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
-        return unHecho.getTipoDeOrigen().equals(tipoDeOrigen) ;
+        if(unHecho.getTipoDeOrigen() != null){
+            return unHecho.getTipoDeOrigen().equals(tipoDeOrigen) ;
+        }
+        return false;
     }
 
     @Override

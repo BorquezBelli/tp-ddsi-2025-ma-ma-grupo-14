@@ -22,7 +22,11 @@ public class CriterioFechaAcontecimientoHasta extends Criterio {
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho) {
-        return fechaAcontecimiento.isAfter(unHecho.getFechaAcontecimiento());
+        if (unHecho.getFechaAcontecimiento() != null){
+            return fechaAcontecimiento.isAfter(unHecho.getFechaAcontecimiento());
+        }
+        return false;
+
     }
 
     @Override

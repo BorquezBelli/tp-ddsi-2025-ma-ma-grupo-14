@@ -96,7 +96,7 @@ public class ColeccionControllerAdministrativo {
             @RequestParam(required = false) String fechaReporteHasta,
             @RequestParam(required = false) String tipoDeOrigen,
             @RequestParam(required = false) Long idFuenteProxy,
-            @RequestParam String modoDeNavegacion,
+            @RequestParam(defaultValue="IRRESTRICTA") String modoDeNavegacion,
             @RequestParam(defaultValue="1") int pagina
     ) {
         CriteriosInputDTO criterios = coleccionService.obtenerCriteriosInputDTO(categoria, ciudad, municipio, provincia,tipoDeOrigen ,fechaAcontecimientoDesde, fechaAcontecimientoHasta, fechaReporteDesde, fechaReporteHasta);

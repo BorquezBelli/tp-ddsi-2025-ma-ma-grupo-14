@@ -78,7 +78,7 @@ public class Hecho {
     private Set<Etiqueta> etiquetas;
 
     @Enumerated(EnumType.STRING)
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "hecho_consenso", joinColumns = @JoinColumn(name = "hecho_id",referencedColumnName="id"))
     @Column(name = "consenso")
     private Set<Consenso> consensos;

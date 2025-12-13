@@ -107,10 +107,10 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
                 coleccionInputDTO.getMunicipio(),
                 coleccionInputDTO.getProvincia(),
                 coleccionInputDTO.getTipoDeOrigen(),
-                coleccionInputDTO.getFechaAcontecimientoMinima(),
-                coleccionInputDTO.getFechaAcontecimientoMaxima(),
-                coleccionInputDTO.getFechaCargaMinima(),
-                coleccionInputDTO.getFechaCargaMaxima()
+                coleccionInputDTO.getFechaAcontecimientoMinima().toString(),
+                coleccionInputDTO.getFechaAcontecimientoMaxima().toString(),
+                coleccionInputDTO.getFechaCargaMinima().toString(),
+                coleccionInputDTO.getFechaCargaMaxima().toString()
         );
 
         List<Criterio> criteriosDePertenencia = this.obtenerCriterios(criteriosInputDTO);
@@ -180,7 +180,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         List<Criterio> criteriosFiltro = this.obtenerCriterios(filtros);
 
-        if (!idModoDeNavegacion.matches("(?i)curada") && !idModoDeNavegacion.matches("(?i)irrestricta"))
+        if (!idModoDeNavegacion.matches("(?i)CURADA") && !idModoDeNavegacion.matches("(?i)IRRESTRICTA"))
             throw new ModoDeNavegacionNoEspecificadoException("El modo de navegación no fue especificado correctamente.");
 
         ModoDeNavegacion tipoDeModoDeNavegacion = ModoDeNavegacion.valueOf(idModoDeNavegacion.toUpperCase());
@@ -245,10 +245,10 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
                 coleccionInputDTO.getMunicipio(),
                 coleccionInputDTO.getProvincia(),
                 coleccionInputDTO.getTipoDeOrigen(),
-                coleccionInputDTO.getFechaAcontecimientoMinima(),
-                coleccionInputDTO.getFechaAcontecimientoMaxima(),
-                coleccionInputDTO.getFechaCargaMinima(),
-                coleccionInputDTO.getFechaCargaMaxima()
+                coleccionInputDTO.getFechaAcontecimientoMinima().toString(),
+                coleccionInputDTO.getFechaAcontecimientoMaxima().toString(),
+                coleccionInputDTO.getFechaCargaMinima().toString(),
+                coleccionInputDTO.getFechaCargaMaxima().toString()
         );
 
         List<Criterio> criteriosDePertenencia = this.obtenerCriterios(criteriosInputDTO);

@@ -20,7 +20,11 @@ public class CriterioCategoria  extends Criterio {
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho) {
-        return unHecho.getCategoria().equals(this.categoria);
+        if(unHecho.getCategoria() != null ){
+            return unHecho.getCategoria().equals(this.categoria);
+        }
+        return false;
+
     }
 
     @Override
