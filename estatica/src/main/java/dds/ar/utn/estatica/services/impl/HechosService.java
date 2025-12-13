@@ -96,6 +96,7 @@ public class HechosService implements IHechosService {
                 .fechaAcontecimiento(hecho.getFechaAcontecimiento().toString())
                 .fechaReporte(hecho.getFechaReporte().toString())
                 .id(hecho.getId())
+                .tipoDeOrigen("DATASET")
                 .build();
     }
 }

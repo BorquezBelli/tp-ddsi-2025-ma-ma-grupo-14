@@ -150,7 +150,7 @@ public class HechoController {
     @PostMapping("/importar-csvs")
     public String importarCsv(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes){
        redirectAttributes.addFlashAttribute("mensajeArchivoSubido", servicioEstatico.handleFileUpload(file));
-       return "redirect:/hechos";
+       return "redirect:/hechos/importar-hechos";
     }
 
     @PreAuthorize("hasRole('ADMIN')")
