@@ -9,7 +9,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Scanner;
 
 @RestController
 @RequestMapping("/api/hechos")
@@ -35,24 +37,32 @@ public class HechosController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/subir-csv")
     public ResponseEntity<String> handleFileUpload(@RequestParam("file") MultipartFile archivo) {
-        Integer resultado = this.hechosService.cargarArchivoCSV(archivo);
-        if (resultado == 0) {
-            return ResponseEntity.ok("Archivo subido correctamente.");
-        }
-        else {
+        Integer cuenta = 0;
+        String extension = archivo.getOriginalFilename().substring(archivo.getOriginalFilename().lastIndexOf('.'));
+        try (Scanner scanner = new Scanner(archivo.getInputStream())) {
+            scanner.nextLine();
+            while (scanner.hasNextLine()) {
+                scanner.nextLine();
+                cuenta++;
+            }
+        } catch (IOException e) { e.printStackTrace(); }
+        if (cuenta >= 10000 && extension.equalsIgnoreCase(".csv")) {
+            new Thread(new Runnable() {
+                public void run() {
+                    Integer resultado = hechosService.cargarArchivoCSV(archivo);
+                }
+            }).start();
+            return ResponseEntity.ok("Peticion aceptada.");
+            }
+        else{
             return ResponseEntity.status(500).body("Error de lectura del archivo.");
         }
     }
 
+
     @PostMapping("/consenso")
     public Boolean consensuarHecho(@RequestBody HechoInputDTO hechoConsenso){
         return this.hechosService.evaluarConsenso(hechoConsenso);
-    }
-
-    @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/prueba-token")
-    public ResponseEntity<String> pruebaToken() {
-        return ResponseEntity.ok("token probado");
     }
 
 }

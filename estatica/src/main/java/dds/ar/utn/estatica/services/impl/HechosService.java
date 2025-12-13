@@ -3,7 +3,6 @@ package dds.ar.utn.estatica.services.impl;
 import dds.ar.utn.estatica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.estatica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.estatica.models.entities.Hecho;
-import dds.ar.utn.estatica.models.entities.Ubicacion;
 import dds.ar.utn.estatica.models.entities.fuente.EstrategiaDeLecturaCSV;
 import dds.ar.utn.estatica.models.entities.fuente.Fuente;
 import dds.ar.utn.estatica.models.repositories.IHechosRepository;
@@ -13,12 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
-import java.util.Scanner;
 
 @Service
 public class HechosService implements IHechosService {
@@ -47,17 +42,7 @@ public class HechosService implements IHechosService {
 
     @Override
     public Integer cargarArchivoCSV(MultipartFile archivo) {
-        Integer cuenta = 0;
         String nombreArchivo =  archivo.getOriginalFilename();
-        String extension = nombreArchivo.substring(archivo.getOriginalFilename().lastIndexOf('.'));
-        try (Scanner scanner = new Scanner(archivo.getInputStream())) {
-            scanner.nextLine();
-            while (scanner.hasNextLine()) {
-                scanner.nextLine();
-                cuenta++;
-            }
-        } catch (IOException e) { e.printStackTrace(); }
-        if (cuenta >= 10000 && extension.equalsIgnoreCase(".csv")) {
             Fuente fuente = new Fuente();
             fuente.setNombre(nombreArchivo.substring(0, nombreArchivo.lastIndexOf('.')));
             fuente.setArchivo(archivo);
@@ -69,8 +54,6 @@ public class HechosService implements IHechosService {
                 hechosRepository.save(h);
             }
             return 0;
-        }
-        return 1;
     }
 
     @Override
