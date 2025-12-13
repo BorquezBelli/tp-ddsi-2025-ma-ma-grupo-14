@@ -237,9 +237,10 @@ public class HechoService implements IHechoService {
                 .stream()
                 .filter(h -> Boolean.TRUE.equals(h.getActivo()))
                 .filter(h -> normalizador.normalizar(h.getTitulo()).equals(normalizador.normalizar(hechoAEvaluar.getTitulo())))
-                .filter(h-> normalizador.normalizar(h.getUbicacion().getProvincia()).equals(normalizador.normalizar(hechoAEvaluar.getUbicacion().getProvincia())))
-                .filter(h-> normalizador.normalizar(h.getUbicacion().getMunicipio()).equals(normalizador.normalizar(hechoAEvaluar.getUbicacion().getMunicipio())))
-                .filter(h-> normalizador.normalizar(h.getUbicacion().getCiudad()).equals(normalizador.normalizar(hechoAEvaluar.getUbicacion().getCiudad())))
+                .filter(h -> normalizador.normalizar(h.getDescripcion()).equals(normalizador.normalizar(hechoAEvaluar.getDescripcion())))
+                .filter(h->  (hechoAEvaluar.getUbicacion().getProvincia() == null) || (hechoAEvaluar.getUbicacion().getProvincia().isEmpty()) || normalizador.normalizar(h.getUbicacion().getProvincia()).equals(normalizador.normalizar(hechoAEvaluar.getUbicacion().getProvincia())))
+                .filter(h->  (hechoAEvaluar.getUbicacion().getMunicipio() == null) || (hechoAEvaluar.getUbicacion().getMunicipio().isEmpty()) || normalizador.normalizar(h.getUbicacion().getMunicipio()).equals(normalizador.normalizar(hechoAEvaluar.getUbicacion().getMunicipio())))
+                .filter(h->  (hechoAEvaluar.getUbicacion().getCiudad() == null)    || (hechoAEvaluar.getUbicacion().getCiudad().isEmpty())    || normalizador.normalizar(h.getUbicacion().getCiudad()).equals(normalizador.normalizar(hechoAEvaluar.getUbicacion().getCiudad())))
                 .filter(h -> h.getFechaAcontecimiento().toLocalDate().isEqual(hechoAEvaluar.getFechaAcontecimiento().toLocalDate()))
                 .toList();
 

@@ -142,7 +142,10 @@ public class HechoService implements IHechoService {
                 null,
                 null,
                 normalizador.normalizarFecha(hechoAChequearConsensoDTO.getFechaAcontecimiento()),
-                null,null,null,null);
+                null,
+                null,
+                null,
+                null);
 
         List<Hecho> hechosIguales = this.hechosIguales(hechoAChequearConsenso);
 
@@ -157,9 +160,9 @@ public class HechoService implements IHechoService {
                     h.getTitulo().equals(hechoAChequearConsenso.getTitulo())  &&
                     h.getDescripcion().equals(hechoAChequearConsenso.getDescripcion()) &&
                     h.getCategoria().equals(hechoAChequearConsenso.getCategoria()) &&
-                    h.getLatitud().equals(hechoAChequearConsenso.getLatitud()) &&
-                    h.getLongitud().equals(hechoAChequearConsenso.getLongitud()) &&
-                    h.getFechaAcontecimiento().equals(hechoAChequearConsenso.getFechaAcontecimiento());
+                    (hechoAChequearConsenso.getLatitud()  == null || h.getLatitud().equals(hechoAChequearConsenso.getLatitud())) &&
+                    (hechoAChequearConsenso.getLongitud() == null || h.getLongitud().equals(hechoAChequearConsenso.getLongitud()) &&
+                    h.getFechaAcontecimiento().equals(hechoAChequearConsenso.getFechaAcontecimiento()));
         }).toList();
     }
 
