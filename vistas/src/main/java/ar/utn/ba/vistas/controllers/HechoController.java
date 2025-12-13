@@ -289,7 +289,7 @@ public class HechoController {
             dto.setProvincia(hechoForm.getProvincia());
             dto.setMunicipio(hechoForm.getMunicipio());
             dto.setCiudad(hechoForm.getCiudad());
-            dto.setMultimedia(hechoForm.getMultimedia());
+            dto.setMultimedia(hechoForm.getContenidoMultimedia());
 
             servicioDinamica.enviarSolicitudEdicion(dto);
 
@@ -317,7 +317,6 @@ public class HechoController {
             Object uid = session != null ? session.getAttribute("userId") : null;
             Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
 
-            // Ideal: que Dinámicas valide pertenencia del hecho al contribuyente
             HechoDetalladoDTO hecho = servicioDinamica.obtenerHechoPorId(id);
 
             model.addAttribute("hecho", hecho);

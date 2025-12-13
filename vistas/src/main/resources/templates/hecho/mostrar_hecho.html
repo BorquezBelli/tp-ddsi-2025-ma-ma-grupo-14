@@ -98,42 +98,42 @@
                         <h5 class="card-title mb-0"><i class="fas fa-photo-video me-2"></i> Contenido Multimedia</h5>
                     </div>
                     <div class="card-body">
-                        <div th:if="${hecho.multimedia == null or #lists.isEmpty(hecho.multimedia)}" class="text-center py-4">
+                        <div th:if="${hecho.contenidoMultimedia == null or #lists.isEmpty(hecho.contenidoMultimedia)}" class="text-center py-4">
                             <i class="fas fa-image fa-2x text-muted mb-3"></i>
                             <h6 class="text-muted">Sin contenido multimedia</h6>
                             <p class="text-muted">Este hecho no tiene imágenes, videos o audios asociados</p>
                         </div>
 
-                        <div th:if="${hecho.multimedia != null and !#lists.isEmpty(hecho.multimedia)}">
+                        <div th:if="${hecho.contenidoMultimedia != null and !#lists.isEmpty(hecho.contenidoMultimedia)}">
                             <div class="row g-3">
                                 <!-- Imágenes -->
                                 <div class="col-md-4"
-                                     th:each="m : ${hecho.multimedia}"
+                                     th:each="m : ${hecho.contenidoMultimedia}"
                                      th:if="${m.tipo != null and (#strings.equalsIgnoreCase(m.tipo,'IMAGEN') or #strings.equalsIgnoreCase(m.tipo,'IMAGE') or #strings.equalsIgnoreCase(m.tipo,'IMG'))}">
                                     <div class="card border">
-                                        <img class="card-img-top" th:src="${m.url}" th:alt="${m.descripcion != null ? m.descripcion : 'Imagen'}" />
+                                        <img class="card-img-top" th:src="${m.path}" th:alt="${m.nombre != null ? m.nombre : 'Imagen'}" />
                                         <div class="card-body p-2">
-                                            <small class="text-muted" th:text="${m.descripcion}"></small>
+                                            <small class="text-muted" th:text="${m.nombre}"></small>
                                         </div>
                                     </div>
                                 </div>
 
                                 <!-- Videos -->
                                 <div class="col-12"
-                                     th:each="m : ${hecho.multimedia}"
+                                     th:each="m : ${hecho.contenidoMultimedia}"
                                      th:if="${m.tipo != null and (#strings.equalsIgnoreCase(m.tipo,'VIDEO') or #strings.equalsIgnoreCase(m.tipo,'MP4'))}">
                                     <div class="ratio ratio-16x9 mb-2">
-                                        <video controls th:src="${m.url}"></video>
+                                        <video controls th:src="${m.path}"></video>
                                     </div>
-                                    <small class="text-muted d-block mb-3" th:text="${m.descripcion}"></small>
+                                    <small class="text-muted d-block mb-3" th:text="${m.nombre}"></small>
                                 </div>
 
                                 <!-- Audios -->
                                 <div class="col-12"
-                                     th:each="m : ${hecho.multimedia}"
+                                     th:each="m : ${hecho.contenidoMultimedia}"
                                      th:if="${m.tipo != null and (#strings.equalsIgnoreCase(m.tipo,'AUDIO') or #strings.equalsIgnoreCase(m.tipo,'MP3'))}">
-                                    <audio controls class="w-100" th:src="${m.url}"></audio>
-                                    <small class="text-muted d-block mt-1" th:text="${m.descripcion}"></small>
+                                    <audio controls class="w-100" th:src="${m.path}"></audio>
+                                    <small class="text-muted d-block mt-1" th:text="${m.nombre}"></small>
                                 </div>
 
                             </div>

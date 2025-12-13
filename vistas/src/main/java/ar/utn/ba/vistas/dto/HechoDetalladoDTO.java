@@ -23,7 +23,7 @@ public class HechoDetalladoDTO {
     private String ciudad;
     private String fechaAcontecimiento;
     private String fechaReporte; //fecha de creacion
-    private List<HechoMultimediaDTO> multimedia;
+    private List<HechoMultimediaDTO> contenidoMultimedia;
     private String idFuenteProxy;
     private String origen;
     private String autorVisible;  // “Anónimo” o nombre
