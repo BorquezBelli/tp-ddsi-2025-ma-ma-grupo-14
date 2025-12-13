@@ -296,16 +296,4 @@ public class ServicioAgregador {
                 .collectList()
                 .block();
     }
-
-    public void forzarActualizacionColecciones(){
-        webApiCallerService.post(url + "/api/mock_cronjobs/actualizar_colecciones", null, Void.class);
-    }
-
-    public void forzarActualizacionConsensos(){
-        webApiCallerService.post(url + "/api/mock_cronjobs/actualizar_consensos", null, Void.class);
-    }
-
-    public void forzarActualizacionHechos(){
-        webApiCallerService.post(url + "/api/mock_cronjobs/actualizar_hechos", null, Void.class);
-    }
 }

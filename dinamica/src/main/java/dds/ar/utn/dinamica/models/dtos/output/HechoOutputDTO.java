@@ -6,6 +6,7 @@ import lombok.Data;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -19,7 +20,7 @@ public class HechoOutputDTO {
     private String fechaReporte;
     private String fechaAcontecimiento;
     private String fechaUltimoCambio;
-    private List<MultimediaDTO> contenidoMultimedia;
+    private List<MultimediaDTO> contenidoMultimedia = new ArrayList<>();
     private estado estado;
     private Long idContribuyente;
     private String provincia;

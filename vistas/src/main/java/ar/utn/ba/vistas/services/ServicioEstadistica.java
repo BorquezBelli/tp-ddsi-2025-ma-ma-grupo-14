@@ -80,7 +80,4 @@ public class ServicioEstadistica {
                 .bodyToMono(Resource.class);
     }
 
-    public void forzarRealizacionPreguntas(){
-        webApiCallerService.post(url + "/debug/run", null, Void.class);
-    }
 }

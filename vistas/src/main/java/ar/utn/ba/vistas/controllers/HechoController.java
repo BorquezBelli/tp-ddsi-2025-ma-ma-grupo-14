@@ -29,6 +29,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -269,7 +270,7 @@ public class HechoController {
     }
 
     @PreAuthorize("hasRole('CONTRIBUYENTE')")
-    @PostMapping("/modificado")
+    @PostMapping("/modificado/{id}")
     public String hechoModificado(@PathVariable String id,
                                  @ModelAttribute("hecho") HechoDetalladoDTO hechoForm,
                                  Model model,
@@ -285,18 +286,18 @@ public class HechoController {
             dto.setLongitud(hechoForm.getLongitud());
             dto.setIdContribuyente(hechoForm.getIdContribuyente());
             dto.setEliminado(false);
-            dto.setFechaAcontecimiento(LocalDate.parse(hechoForm.getFechaAcontecimiento()));
+            dto.setFechaAcontecimiento(LocalDateTime.parse(hechoForm.getFechaAcontecimiento()));
             dto.setProvincia(hechoForm.getProvincia());
             dto.setMunicipio(hechoForm.getMunicipio());
             dto.setCiudad(hechoForm.getCiudad());
-            dto.setMultimedia(hechoForm.getMultimedia());
+            dto.setMultimedia(hechoForm.getContenidoMultimedia());
 
             servicioDinamica.enviarSolicitudEdicion(dto);
 
             redirectAttributes.addFlashAttribute("mensaje", "Solicitud de modificacion creada.");
             redirectAttributes.addFlashAttribute("solicitudEliminacionEnviada", false);
 
-            return "redirect:/hechos/contribuyente";
+            return "redirect:/hechos/contribuyente" + id;
 
         }catch (Exception e){
             model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
@@ -306,4 +307,31 @@ public class HechoController {
             return "hecho/modificar_hecho";
         }
     }
+
+    @PreAuthorize("hasRole('CONTRIBUYENTE')")
+    @GetMapping("/contribuyente/{id}")
+    public String mostrarHechoContribuyente(@PathVariable String id,
+                                            Model model,
+                                            HttpSession session,
+                                            RedirectAttributes redirectAttributes) {
+        try {
+            Object uid = session != null ? session.getAttribute("userId") : null;
+            Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
+
+            HechoDetalladoDTO hecho = servicioDinamica.obtenerHechoPorId(id);
+
+            model.addAttribute("hecho", hecho);
+            model.addAttribute("titulo", hecho.getTitulo());
+
+            if (!model.containsAttribute("solicitudEliminacionEnviada")) {
+                model.addAttribute("solicitudEliminacionEnviada", false);
+            }
+
+            return "hecho/mostrar_hecho";
+        } catch (NotFoundException ex) {
+            redirectAttributes.addFlashAttribute("mensaje", ex.getMessage());
+            return "redirect:/404";
+        }
+    }
+
 }

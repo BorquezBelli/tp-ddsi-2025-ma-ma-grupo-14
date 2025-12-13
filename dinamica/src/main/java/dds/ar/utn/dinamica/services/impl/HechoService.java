@@ -290,15 +290,18 @@ public class HechoService implements IHechoService {
         if(hecho.getContenidoMultimedia() != null) {
             dto.setContenidoMultimedia(
                     hecho.getContenidoMultimedia().stream()
+                            .peek(c -> System.out.println("ENTRA STREAM -> multimedia id=" + c.getId()))
                             .map(contenido -> {
-                        MultimediaDTO contenidoDTO = new MultimediaDTO();
-                        contenidoDTO.setId(contenido.getId());
-                        contenidoDTO.setTipo(contenido.getTipo());
-                        contenidoDTO.setPath(contenido.getPath());
-                        contenidoDTO.setNombre(contenido.getNombre());
-                        return contenidoDTO;
-                    }).toList()
+                                MultimediaDTO contenidoDTO = new MultimediaDTO();
+                                contenidoDTO.setId(contenido.getId());
+                                contenidoDTO.setTipo(contenido.getTipo());
+                                contenidoDTO.setPath(contenido.getPath());
+                                contenidoDTO.setNombre(contenido.getNombre());
+                                return contenidoDTO;
+                            })
+                            .toList()
             );
+
         }
         dto.setEsModificable(hecho.getFechaCreacion().plusDays(diasEdicionHechos).isAfter(LocalDate.now()));
         return dto;

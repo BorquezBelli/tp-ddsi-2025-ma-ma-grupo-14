@@ -10,7 +10,7 @@
             <div class="col-12 col-md-6 col-lg-8 d-flex align-items-center justify-content-center">
                 <div class="w-100">
                     <!-- Vinculado al DTO HechoDetalladoDTO -->
-                    <form th:action="@{/hechos/modificado}" th:object="${hecho}" method="post" id="formHecho" enctype="multipart/form-data">
+                    <form th:action="@{/hechos/modificado/{id}(id=${hecho.id})}" th:object="${hecho}" method="post" id="formHecho" enctype="multipart/form-data">
                         <!-- Input file oculto centralizado para poder disparlo desde un label externo -->
                         <input type="file" name="archivos" id="archivos" accept="image/*,video/*,audio/*" multiple hidden>
 

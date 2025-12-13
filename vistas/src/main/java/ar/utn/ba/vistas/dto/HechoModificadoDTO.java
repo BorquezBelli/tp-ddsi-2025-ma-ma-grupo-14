@@ -3,6 +3,7 @@ package ar.utn.ba.vistas.dto;
 import lombok.Data;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -15,7 +16,7 @@ public class HechoModificadoDTO {
     private Double longitud;
     private Long idContribuyente;
     private Boolean eliminado;
-    private LocalDate fechaAcontecimiento;
+    private LocalDateTime fechaAcontecimiento;
     private String provincia;
     private String municipio;
     private String ciudad;
