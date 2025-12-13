@@ -115,7 +115,9 @@ public class Hecho {
     }
 
     public void vaciarConsensos(){
-        consensos.clear();
+        if(!this.consensos.isEmpty()){
+            consensos.clear();
+        }
     }
 
 

@@ -8,6 +8,7 @@ import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Categoria;
 import dds.ar.utn.proxy.models.entities.ContenidoMultimedia;
 import dds.ar.utn.proxy.models.entities.Hecho;
+import dds.ar.utn.proxy.utils.INormalizador;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -19,6 +20,9 @@ import java.util.stream.Collectors;
 public class ConversorDTOAHecho implements IConversorDTOAHecho {
     @Autowired
     private IConversorMultimediaDTOaMultimedia conversorMultimediaDTOaMultimedia;
+
+    @Autowired
+    private INormalizador normalizador;
 
     @Override
     public Hecho convertirDTOAHecho(HechoOutputDTO dto, Categoria categoria) {
@@ -32,8 +36,8 @@ public class ConversorDTOAHecho implements IConversorDTOAHecho {
                 dto.getProvincia(),
                 dto.getMunicipio(),
                 dto.getCiudad(),
-                dto.getFechaAcontecimiento(),
-                dto.getFechaReporte(),
+                normalizador.normalizarFecha(dto.getFechaAcontecimiento()),
+                normalizador.normalizarFecha(dto.getFechaReporte()),
                 convertirMultimedia((Set<MultimediaDTO>) dto.getContenidoMultimediaDTO()),
                 dto.getTipoDeOrigen(),
                 dto.getIdProxy()

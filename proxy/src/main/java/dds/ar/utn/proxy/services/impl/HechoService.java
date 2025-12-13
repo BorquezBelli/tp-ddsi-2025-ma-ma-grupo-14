@@ -11,6 +11,8 @@ import dds.ar.utn.proxy.models.fuentes.IGestorDeFuentes;
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import dds.ar.utn.proxy.services.ICategoriaService;
 import dds.ar.utn.proxy.services.IHechoService;
+import dds.ar.utn.proxy.utils.INormalizador;
+import dds.ar.utn.proxy.utils.Impl.Normalizador;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,9 @@ public class HechoService implements IHechoService {
     private IConversorHechoADTO conversorHechoADTO;
     @Autowired
     private IConversorDTOAHecho conversorDTOAHecho;
+
+    @Autowired
+    private INormalizador normalizador;
 
     public HechoService(IHechoRepository hechoRepository,
                         IGestorDeFuentes gestorFuentes,
@@ -125,8 +130,22 @@ public class HechoService implements IHechoService {
     @Override
     public boolean esConsensuado(HechoAChequearConsensoDTO hechoAChequearConsensoDTO) {
         //this.actualizarRepo(); //Con eso actualizo el REPO a lo mas nuevo de metamapa y API
-        Hecho hechoAChequearConsenso = Hecho.of(null,hechoAChequearConsensoDTO.getTitulo(),hechoAChequearConsensoDTO.getDescripcion(),categoriaService.normalizarCategoria(hechoAChequearConsensoDTO.getCategoria()),hechoAChequearConsensoDTO.getLatitud(),hechoAChequearConsensoDTO.getLongitud(),hechoAChequearConsensoDTO.getFechaAcontecimiento(),null,null,null,null,null,null,null);
+
+        Hecho hechoAChequearConsenso = Hecho.of(
+                null,
+                hechoAChequearConsensoDTO.getTitulo(),
+                hechoAChequearConsensoDTO.getDescripcion(),
+                categoriaService.normalizarCategoria(hechoAChequearConsensoDTO.getCategoria()),
+                hechoAChequearConsensoDTO.getLatitud(),
+                hechoAChequearConsensoDTO.getLongitud(),
+                null,
+                null,
+                null,
+                normalizador.normalizarFecha(hechoAChequearConsensoDTO.getFechaAcontecimiento()),
+                null,null,null,null);
+
         List<Hecho> hechosIguales = this.hechosIguales(hechoAChequearConsenso);
+
         if(!hechosIguales.isEmpty()){
             List<Hecho> hechoConMismoTitulo = this.buscarPorTitulo(hechoAChequearConsenso.getTitulo());
             return hechoConMismoTitulo.stream().allMatch(hechoAChequearConsenso::esIgual);

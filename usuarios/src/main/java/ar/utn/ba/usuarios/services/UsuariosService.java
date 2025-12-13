@@ -39,7 +39,7 @@ public class UsuariosService {
         signUpRequest.setName("admin");
         signUpRequest.setSurname("admin");
 
-        registrarUsuario(signUpRequest, List.of(Rol.ADMIN));
+        registrarUsuario(signUpRequest, List.of(Rol.ADMIN,Rol.CONTRIBUYENTE));
 
     }
 

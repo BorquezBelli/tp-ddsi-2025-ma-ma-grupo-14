@@ -4,13 +4,14 @@ import dds.ar.utn.utils.INormalizador;
 import org.springframework.stereotype.Component;
 
 import java.text.Normalizer;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
-
 @Component
 public class Normalizador implements INormalizador {
     @Override
@@ -44,19 +45,25 @@ public class Normalizador implements INormalizador {
             return LocalDateTime.now();
         }
 
-        try {
-            LocalDateTime parsed = LocalDateTime.parse(fechaStr.trim(), FLEXIBLE_FORMATTER);
+        String value = fechaStr.trim();
 
-            // Si solo vino la fecha (sin hora), completamos con 00:00:00
-            if (parsed.getHour() == 0 && parsed.getMinute() == 0 && parsed.getSecond() == 0) {
-                return parsed; // ya está bien
+        try {
+            // CASO 1: viene con zona UTC (ej: 2003-09-05T00:00:00.000000Z)
+            if (value.endsWith("Z")) {
+                return LocalDateTime.ofInstant(
+                        Instant.parse(value),
+                        ZoneId.systemDefault()
+                );
             }
-            return parsed;
+
+            // CASO 2: formatos locales (con o sin hora)
+            return LocalDateTime.parse(value, FLEXIBLE_FORMATTER);
 
         } catch (DateTimeParseException e) {
-            // Fallback final: si es solo fecha, forzamos 00:00:00
+
+            // CASO 3: solo fecha (yyyy-MM-dd)
             try {
-                return LocalDate.parse(fechaStr.trim()).atStartOfDay();
+                return LocalDate.parse(value).atStartOfDay();
             } catch (Exception ex) {
                 throw new IllegalArgumentException("Fecha no válida: " + fechaStr, ex);
             }

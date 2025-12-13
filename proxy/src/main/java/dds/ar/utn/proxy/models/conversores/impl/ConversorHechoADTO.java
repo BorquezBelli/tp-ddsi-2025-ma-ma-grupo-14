@@ -26,8 +26,8 @@ public class ConversorHechoADTO implements IConversorHechoADTO {
         hechoOutputDTO.setProvincia(hecho.getProvincia());
         hechoOutputDTO.setMunicipio(hecho.getMunicipio());
         hechoOutputDTO.setCiudad(hecho.getCiudad());
-        hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
-        hechoOutputDTO.setFechaReporte(hecho.getFechaReporte());
+        hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
+        hechoOutputDTO.setFechaReporte(hecho.getFechaReporte().toString());
         hechoOutputDTO.setContenidoMultimediaDTO(convertirMultimedia(hecho.getMultimedia()));
         hechoOutputDTO.setTipoDeOrigen(hecho.getOrigen());
         hechoOutputDTO.setIdProxy(hecho.getIdProxy());

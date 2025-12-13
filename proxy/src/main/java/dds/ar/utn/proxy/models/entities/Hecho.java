@@ -58,10 +58,10 @@ public class Hecho {
     private String ciudad;
 
     @Column(name = "fecha_acontecimiento")
-    private String fechaAcontecimiento;
+    private LocalDateTime fechaAcontecimiento;
 
     @Column(name = "fecha_reporte")
-    private String fechaReporte;
+    private LocalDateTime fechaReporte;
 
     @ElementCollection
     @CollectionTable(name = "hecho_multimedia", joinColumns = @JoinColumn(name = "hecho_idSistema"))
@@ -82,8 +82,8 @@ public class Hecho {
             String provincia,
             String municipio,
             String ciudad,
-            String fechaAcontecimiento,
-            String fechaReporte,
+            LocalDateTime fechaAcontecimiento,
+            LocalDateTime fechaReporte,
             Set<ContenidoMultimedia> multimedia,
             String origen,
             Long idProxy
