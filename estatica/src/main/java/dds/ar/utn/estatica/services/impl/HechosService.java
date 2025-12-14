@@ -26,7 +26,7 @@ public class HechosService implements IHechosService {
     @Override
     public List<HechoOutputDTO> buscarTodos() {
         List<Hecho> hechos = hechosRepository.findAll();
-        List<Hecho> hechosNuevos = hechos.stream().filter(hecho -> hecho.getNuevo() == true).toList();
+        List<Hecho> hechosNuevos = hechos.stream().filter(hecho -> hecho.getNuevo().equals(Boolean.TRUE)).toList();
         for (Hecho hecho : hechos) {
             if(hecho.getNuevo()) {
                 hecho.setNuevo(false);
