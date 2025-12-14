@@ -38,10 +38,10 @@ public class SecurityConfig {
                 // ===================================================================
                 .requestMatchers(HttpMethod.GET, "/api/hechos/admin").authenticated()               // findAllAdmin (ADMIN)
                 .requestMatchers(HttpMethod.GET, "/api/hechos/admin/{id}").authenticated()          // findByIdAdmin (ADMIN)
-                .requestMatchers(HttpMethod.PATCH, "/api/hechos/contribuyente/modificar/{id}").authenticated()  // solicitarModificacion (CONTRIBUYENTE)
+                .requestMatchers(HttpMethod.POST, "/api/hechos/contribuyente/modificar/{id}").authenticated()  // solicitarModificacion (CONTRIBUYENTE)
                 .requestMatchers(HttpMethod.GET, "/api/hechos/admin/solicitudesDeEdicion").authenticated()       // findAllSolicitudesEdicion (ADMIN)
                 .requestMatchers(HttpMethod.GET, "/api/hechos/admin/solicitudesDeEdicion/{id}").authenticated() // verSolicitud (ADMIN)
-                .requestMatchers(HttpMethod.PATCH, "/api/hechos/admin/solicitudesDeEdicion/{id}").authenticated() // update (ADMIN)
+                .requestMatchers(HttpMethod.PUT, "/api/hechos/admin/solicitudesDeEdicion/{id}").authenticated() // update (ADMIN)
                 .requestMatchers(HttpMethod.GET, "/api/hechos/contribuyente/{id}").authenticated()  // findAllByContribuyenteId (CONTRIBUYENTE)
                 .requestMatchers(HttpMethod.GET, "/api/hechos/{id}").authenticated()
                         // ===================================================================

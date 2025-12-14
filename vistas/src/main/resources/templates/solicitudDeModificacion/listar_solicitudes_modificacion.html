@@ -18,7 +18,7 @@
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-12 col-lg-4 mb-4" th:each="solicitud : ${solicitudes}">
-                <a class="link" th:href="@{/solicitudesDeModificacion/{id}(id=${solicitud.hechoId})}" style="text-decoration:none;">
+                <a class="link" th:href="@{/solicitudesDeModificacion/{id}(id=${solicitud.getId()})}" style="text-decoration:none;">
                     <div class="card h-100 text-center shadow-sm" style="background-color:#a1bdfc">
                         <h2 class="card-title py-3 rounded text-white bg-primary m-0" th:text="'Hecho: ' + ${solicitud.hechoId}">Hecho: hechoId</h2>
                         <div class="card-body">
@@ -27,8 +27,8 @@
                             <p class="card-text">Estado:
                                 <span th:switch="${solicitud.estado}">
                                     <span th:case="'EN_REVISION'" class="badge bg-warning text-dark">EN_REVISION</span>
-                                    <span th:case="'ACEPTADA'" class="badge bg-success">ACEPTADA</span>
-                                    <span th:case="'RECHAZADA'" class="badge bg-danger">RECHAZADA</span>
+                                    <span th:case="'ACEPTADO'" class="badge bg-success">ACEPTADA</span>
+                                    <span th:case="'RECHAZADO'" class="badge bg-danger">RECHAZADA</span>
                                     <span th:case="*" class="badge bg-secondary">ESTADO DESCONOCIDO</span>
                                 </span>
                             </p>

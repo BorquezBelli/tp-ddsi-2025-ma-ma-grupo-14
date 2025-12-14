@@ -1,15 +1,7 @@
-<!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title th:text="${titulo}">Solicitud de Modificación</title>
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-</head>
-
+<html th:replace="~{layout/base ::html}">
 <body class="bg-light">
 
-<div class="container py-4">
+<div th:fragment="contenido" class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="m-0" th:text="${titulo}">Solicitud de Modificación</h2>
         <a href="/solicitudesDeModificacion" class="btn btn-primary">Volver</a>
@@ -22,7 +14,7 @@
         <div class="card-body">
 
             <p><strong>Hecho ID:</strong>
-                <span th:text="${solicitud.hechoId}">123</span>
+                <span th:text="${solicitud.id}">123</span>
             </p>
 
             <p><strong>Título:</strong>
@@ -75,11 +67,11 @@
 
             <p><strong>Estado:</strong>
                 <span th:switch="${solicitud.estado}">
-                    <span th:case="'EN_REVISION'" class="badge bg-warning text-dark">EN_REVISION</span>
-                    <span th:case="'ACEPTADA'" class="badge bg-success">ACEPTADA</span>
-                    <span th:case="'RECHAZADA'" class="badge bg-danger">RECHAZADA</span>
-                    <span th:case="*" class="badge bg-secondary">ESTADO DESCONOCIDO</span>
-                </span>
+                                    <span th:case="'EN_REVISION'" class="badge bg-warning text-dark">EN_REVISION</span>
+                                    <span th:case="'ACEPTADO'" class="badge bg-success">ACEPTADA</span>
+                                    <span th:case="'RECHAZADO'" class="badge bg-danger">RECHAZADA</span>
+                                    <span th:case="*" class="badge bg-secondary">ESTADO DESCONOCIDO</span>
+                                </span>
             </p>
 
             <p th:if="${solicitud.estado != 'EN_REVISION'}">
@@ -161,18 +153,20 @@
     <div th:if="${solicitud.estado == 'EN_REVISION'}" class="container mt-4 pe-5">
         <div class="d-flex justify-content-end">
 
-            <form th:action="@{/solicitudesDeModificacion/{id}/evaluar(id=${solicitud.hechoId})}"
+            <form th:action="@{/solicitudesDeModificacion/{id}/evaluar(id=${solicitud.id})}"
                   method="post"
                   class="me-3"
                   onsubmit="return confirmarEvaluacion('aceptar');">
                 <input type="hidden" name="_method" value="PUT" />
                 <input type="hidden" name="evaluacion" value="true" />
                 <input type="hidden" name="admin" th:value="${admin}" />
+
                 <textarea name="consideraciones" class="d-none"></textarea>
+
                 <button type="submit" class="btn btn-success">Aceptar</button>
             </form>
 
-            <form th:action="@{/solicitudesDeModificacion/{id}/evaluar(id=${solicitud.hechoId})}"
+            <form th:action="@{/solicitudesDeModificacion/{id}/evaluar(id=${solicitud.id})}"
                   method="post"
                   onsubmit="return confirmarEvaluacion('rechazar');">
 

@@ -11,7 +11,7 @@ import java.util.List;
 
 @Data
 public class SolicitudOutputDTO {
-
+    private Long id;
     private String hechoId;
 
     private String titulo;

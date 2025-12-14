@@ -26,9 +26,10 @@ public class SolicitudDeEliminacionControllerAdministrativo {
     private final int tamanioPaginaSolicitudes = 6 ;
     //se puede tener un seeder de solicitudes
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('CONTRIBUYENTE')")
     @PostMapping
     public ResponseEntity<String> crear(@RequestBody SolicitudInputDTO solicitudInputDTO) {
+        System.out.println(">>> ENTRO AL CONTROLLER crearSolicitudDeEliminacion");
         try {
             solicitudDeEliminacionService.crear(solicitudInputDTO);
             return ResponseEntity.ok().build();

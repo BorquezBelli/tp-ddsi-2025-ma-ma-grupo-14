@@ -60,6 +60,13 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
         String idHecho = solicitudInputDTO.getIdDeHecho();
         Long idFuenteProxy = solicitudInputDTO.getIdFuenteProxy();
+        System.out.println(
+                "Largo de la justificación recibida: " +
+                        (solicitudInputDTO.getJustificacion() != null
+                                ? solicitudInputDTO.getJustificacion().length()
+                                : "NULL")
+        );
+
 
         if(solicitudInputDTO.getJustificacion().length() < LIMITE_VALIDEZ)
             throw new SolicitudInvalidaException("La justificacion no es valida.");

@@ -93,16 +93,26 @@
                                         Categoría <span class="text-danger">*</span>
                                     </label>
                                     <select class="form-select" id="categoria" name="categoria" th:field="*{categoria}" required>
-                                        <option value="" selected disabled>Seleccione una categoría</option>
-                                        <option value="SIN_CATEGORIA"
-                                                th:selected="${categorias == null or #lists.isEmpty(categorias)}">
-                                            Sin categoría
+
+                                        <!-- Si no hay categorías, mostramos un placeholder -->
+                                        <option value="" selected disabled th:if="${#lists.isEmpty(categorias)}">
+                                            No hay categorías disponibles
                                         </option>
+
+                                        <!-- Si hay categorías, mostramos opción por defecto -->
+                                        <option value="" selected disabled th:if="${!#lists.isEmpty(categorias)}">
+                                            Seleccione una categoría
+                                        </option>
+
+                                        <!-- Siempre permitimos “Sin categoría” -->
+                                        <option value="SIN_CATEGORIA">Sin categoría</option>
+
                                         <option th:each="c : ${categorias}"
-                                                th:value="${c.id} != null ? c.id : (c.nombre != null ? c.nombre : c)"
-                                                th:text="${c.nombre} != null ? c.nombre : c">
+                                                th:value="${c}"
+                                                th:text="${c}">
                                         </option>
                                     </select>
+
                                 </div>
 
                                 <div class="mb-3">

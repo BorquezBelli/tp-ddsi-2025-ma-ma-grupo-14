@@ -20,7 +20,7 @@ public interface IHechoService {
     //List<HechoOutputExternalDTO> updateAgregador(List<HechoOutputExternalDTO> hechosModificados);
     void softDelete(String id);
     void delete(String id);
-    void update(Long id, EvaluacionDeSolicitudDTO evaluacionDeSolicitudDTO); //para modificar
+    Void update(Long id, EvaluacionDeSolicitudDTO evaluacionDeSolicitudDTO); //para modificar
     Void solicitarEdicion(String id, HechoInputDTO hechoInputDTO);
     List<SolicitudListadaOutputDTO> findAllSolicitudesEdicion();
     Boolean estaConsensuado(ConsensoDTO consensoDTO);
