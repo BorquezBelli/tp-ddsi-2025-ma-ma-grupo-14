@@ -120,7 +120,8 @@ public class HechoService implements IHechoService {
         //Seteo de atributos persistentes
         hecho.setFechaCreacion(LocalDate.now());
         hecho.setActivo(true);
-        hecho.setModificado(true);
+        hecho.setModificado(true); //nuevo hecho, se considera modificado para el agregador?
+        hecho.setPendienteModificacion(false);
 
         this.hechoRepository.save(hecho);
         return this.hechoOutputDTO(hecho);
@@ -178,6 +179,7 @@ public class HechoService implements IHechoService {
 
             hecho.setFechaModificacion(LocalDateTime.now());
             hecho.setModificado(true);
+            hecho.setPendienteModificacion(Boolean.FALSE);
             hechoRepository.save(hecho);
         } else {
             solicitud.setEstado(estado.RECHAZADO);
@@ -202,9 +204,8 @@ public class HechoService implements IHechoService {
         if (hecho.get().getContribuyenteId() == null)
             throw new ContribuyenteException("Un hecho anónimo no puede ser editado");
 
-//TODO: SOLICITUD DE ELIMINACION? O DE EDICION?
         if(solicitudDeEdicionRepository.findByHechoId(id) != null)
-            throw new HechoIDInvalidoException("Ya existe una solicitud de eliminación para este hecho");
+            throw new HechoIDInvalidoException("Ya existe una solicitud de edicion para este hecho");
 
         if (hechoInputDTO.getIdContribuyente() == null)
             throw new ContribuyenteException("Contribuyente ANONIMO no puede editar un hecho");
@@ -213,6 +214,7 @@ public class HechoService implements IHechoService {
         if (hecho.get().getFechaCreacion().plusDays(diasEdicionHechos).isBefore(LocalDate.now()))
             throw new LimiteDiasException("No se puede modificar un hecho creado hace mas de una semana");
 
+        hecho.get().setPendienteModificacion(Boolean.TRUE);
 
         EdicionDeHecho edicionDeHecho =this.edicionDeHechoFromInputDTO(hechoInputDTO);
 
@@ -320,7 +322,13 @@ public class HechoService implements IHechoService {
             );
 
         }
-        dto.setEsModificable(hecho.getFechaCreacion().plusDays(diasEdicionHechos).isAfter(LocalDate.now()));
+        dto.setEsModificable(
+                hecho.getFechaCreacion()
+                        .plusDays(diasEdicionHechos)
+                        .isAfter(LocalDate.now()) &&
+                        !hecho.getPendienteModificacion() &&
+                        hecho.getActivo()
+        );
         dto.setActivo(hecho.getActivo());
         return dto;
     }
