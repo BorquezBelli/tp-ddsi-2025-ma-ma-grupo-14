@@ -6,6 +6,16 @@
         <p th:text="${mensajeArchivoSubido}"></p>
     </div>
 
+    <div th:if="${mensajeExito}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${mensajeExito}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div th:if="${mensajeError}" class="alert alert-danger">
+        <span th:text="${mensajeError}"></span>
+    </div>
+
+
     <div class="row">
 
         <!-- Filtros  -->
