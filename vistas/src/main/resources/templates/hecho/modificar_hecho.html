@@ -135,7 +135,7 @@
             </div>
 
             <div th:each="m, iter : ${hecho.contenidoMultimedia}">
-                <input type="hidden">
+                <input type="hidden"
                        th:name="'contenidoMultimedia[' + ${iter.index} + '].id'"
                        th:value="${m.id}"/>
                 <input type="hidden"
