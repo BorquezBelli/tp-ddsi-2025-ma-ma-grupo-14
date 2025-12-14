@@ -233,7 +233,7 @@ public class HechoController {
             }
 
             HechoDetalladoDTO hechoCreado = servicioDinamica.crearHecho(dto, media);
-            return "redirect:/hechos/contribuyente";
+            return "redirect:/hechos";
         } catch (Exception e) {
             model.addAttribute("error", "Error al crear el hecho: " + e.getMessage());
             model.addAttribute("titulo", "Cargar Hecho");
