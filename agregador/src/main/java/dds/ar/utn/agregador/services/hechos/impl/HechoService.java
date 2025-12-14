@@ -113,65 +113,135 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     @Transactional
     @Override
     public Void actualizarRepositorio() {
-
         List<Fuente> fuentes = fuenteRepository.findAll();
-        //Pedir los hechos actualizables a las fuentes, por cada uno hacer un save
         List<Hecho> acumulador = new ArrayList<>();
 
-        fuentes.forEach(fuente -> {
+        // Paso 1: Recolectar todos los hechos de todas las fuentes y todos los IDs únicos
+        Set<String> todosLosIds = new HashSet<>();
 
+        for (Fuente fuente : fuentes) {
             Set<Hecho> hechos = fuente.pedirHechosActualizables(normalizador);
-
-            hechos.forEach(hecho -> {
-                Hecho hechoOriginal = hechoRepository.findHechoById(hecho.getId());
-                if (hechoOriginal != null) {
-                    //EL HECHO YA EXISTE, COPIO SU INFORMACION
-                    hecho.setEliminado(hechoOriginal.getEliminado());
-                    hecho.setEtiquetas(hechoOriginal.getEtiquetas());
-                    hecho.setConsensos(hechoOriginal.getConsensos());
-                    hecho.setUltimaFechaActualizacion(LocalDateTime.now());
-                } else {
-                    hecho.setEliminado(Boolean.FALSE);
-                    hecho.setEtiquetas(new HashSet<>());
-                    hecho.setConsensos(new HashSet<>());
-                    hecho.setUltimaFechaActualizacion(LocalDateTime.now());
-                }
-
-                if (hecho.getCategoria() != null) {
-                    Optional<Categoria> categoria = categoriaRepository.findByClave(hecho.getCategoria().getClave());
-                    if (categoria.isEmpty()) {
-                        categoriaRepository.save(hecho.getCategoria());
-                    }
-                }
-
-                if (hecho.getProvincia() != null) {
-                    Optional<Provincia> provincia = provinciaRepository.findByClave(hecho.getProvincia().getClave());
-                    if (provincia.isEmpty()) {
-                        provinciaRepository.save(hecho.getProvincia());
-                    }
-                }
-
-                if (hecho.getMunicipio() != null) {
-                    Optional<Municipio> municipio = municipioRepository.findByClave(hecho.getMunicipio().getClave());
-                    if (municipio.isEmpty()) {
-                        municipioRepository.save(hecho.getMunicipio());
-                    }
-                }
-                if (hecho.getCiudad() != null) {
-                    Optional<Ciudad> ciudad = ciudadRepository.findByClave(hecho.getCiudad().getClave());
-                    if (ciudad.isEmpty()) {
-                        ciudadRepository.save(hecho.getCiudad());
-                    }
-                }
-
-
-            });
-
             acumulador.addAll(hechos);
+            hechos.forEach(hecho -> todosLosIds.add(hecho.getId()));
+        }
 
-        });
+        // Paso 2: UNA SOLA consulta para traer todos los hechos existentes con esos IDs
+        Map<String, Hecho> hechosExistentes = hechoRepository.findAllById(todosLosIds)
+                .stream()
+                .collect(Collectors.toMap(Hecho::getId, h -> h));
 
+        // Paso 2.5: Optimizar upsert de entidades relacionadas (categorias, provincias, etc.)
+        // Recolectar claves únicas y representantes para cada tipo
+        Set<String> uniqueCategoriaClaves = new HashSet<>();
+        Map<String, Categoria> newCategoriasByClave = new HashMap<>();
+
+        Set<String> uniqueProvinciaClaves = new HashSet<>();
+        Map<String, Provincia> newProvinciasByClave = new HashMap<>();
+
+        Set<String> uniqueMunicipioClaves = new HashSet<>();
+        Map<String, Municipio> newMunicipiosByClave = new HashMap<>();
+
+        Set<String> uniqueCiudadClaves = new HashSet<>();
+        Map<String, Ciudad> newCiudadesByClave = new HashMap<>();
+
+        for (Hecho hecho : acumulador) {
+            if (hecho.getCategoria() != null && hecho.getCategoria().getClave() != null) {
+                String clave = hecho.getCategoria().getClave();
+                uniqueCategoriaClaves.add(clave);
+                newCategoriasByClave.putIfAbsent(clave, hecho.getCategoria());
+            }
+
+            if (hecho.getProvincia() != null && hecho.getProvincia().getClave() != null) {
+                String clave = hecho.getProvincia().getClave();
+                uniqueProvinciaClaves.add(clave);
+                newProvinciasByClave.putIfAbsent(clave, hecho.getProvincia());
+            }
+
+            if (hecho.getMunicipio() != null && hecho.getMunicipio().getClave() != null) {
+                String clave = hecho.getMunicipio().getClave();
+                uniqueMunicipioClaves.add(clave);
+                newMunicipiosByClave.putIfAbsent(clave, hecho.getMunicipio());
+            }
+
+            if (hecho.getCiudad() != null && hecho.getCiudad().getClave() != null) {
+                String clave = hecho.getCiudad().getClave();
+                uniqueCiudadClaves.add(clave);
+                newCiudadesByClave.putIfAbsent(clave, hecho.getCiudad());
+            }
+        }
+
+        // Fetch existentes con consultas IN (una por tipo)
+        Map<String, Categoria> existingCategorias = categoriaRepository.findAllByClaveIn(uniqueCategoriaClaves)
+                .stream()
+                .collect(Collectors.toMap(Categoria::getClave, c -> c));
+
+        Map<String, Provincia> existingProvincias = provinciaRepository.findAllByClaveIn(uniqueProvinciaClaves)
+                .stream()
+                .collect(Collectors.toMap(Provincia::getClave, p -> p));
+
+        Map<String, Municipio> existingMunicipios = municipioRepository.findAllByClaveIn(uniqueMunicipioClaves)
+                .stream()
+                .collect(Collectors.toMap(Municipio::getClave, m -> m));
+
+        Map<String, Ciudad> existingCiudades = ciudadRepository.findAllByClaveIn(uniqueCiudadClaves)
+                .stream()
+                .collect(Collectors.toMap(Ciudad::getClave, ci -> ci));
+
+        // Guardar solo las nuevas (usando representantes)
+        List<Categoria> newCategorias = new ArrayList<>();
+        for (String clave : newCategoriasByClave.keySet()) {
+            if (!existingCategorias.containsKey(clave)) {
+                newCategorias.add(newCategoriasByClave.get(clave));
+            }
+        }
+        categoriaRepository.saveAll(newCategorias);
+
+        List<Provincia> newProvincias = new ArrayList<>();
+        for (String clave : newProvinciasByClave.keySet()) {
+            if (!existingProvincias.containsKey(clave)) {
+                newProvincias.add(newProvinciasByClave.get(clave));
+            }
+        }
+        provinciaRepository.saveAll(newProvincias);
+
+        List<Municipio> newMunicipios = new ArrayList<>();
+        for (String clave : newMunicipiosByClave.keySet()) {
+            if (!existingMunicipios.containsKey(clave)) {
+                newMunicipios.add(newMunicipiosByClave.get(clave));
+            }
+        }
+        municipioRepository.saveAll(newMunicipios);
+
+        List<Ciudad> newCiudades = new ArrayList<>();
+        for (String clave : newCiudadesByClave.keySet()) {
+            if (!existingCiudades.containsKey(clave)) {
+                newCiudades.add(newCiudadesByClave.get(clave));
+            }
+        }
+        ciudadRepository.saveAll(newCiudades);
+
+        // Paso 3: Procesar cada hecho recibido (una sola vez)
+        for (Hecho hecho : acumulador) {
+            Hecho hechoOriginal = hechosExistentes.get(hecho.getId());
+
+            if (hechoOriginal != null) {
+                // Hecho ya existe → preservar datos del sistema
+                hecho.setEliminado(hechoOriginal.getEliminado());
+                hecho.setEtiquetas(hechoOriginal.getEtiquetas());
+                hecho.setConsensos(hechoOriginal.getConsensos());
+            } else {
+                // Hecho nuevo → valores por defecto
+                hecho.setEliminado(Boolean.FALSE);
+                hecho.setEtiquetas(new HashSet<>());
+                hecho.setConsensos(new HashSet<>());
+            }
+
+            hecho.setUltimaFechaActualizacion(LocalDateTime.now());
+        }
+
+        // Paso 4: Guardar todos los hechos procesados
         hechoRepository.saveAll(acumulador);
+
         return null;
     }
 
@@ -328,10 +398,9 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
     @Override
     public List<HechoReducidoDTO> findAllReducidos() {
 
-        //BUSCAR TODOS LOS HECHOS DEL REPO
         Set<Hecho> hechosInternos = hechoRepository.findByEliminado(Boolean.FALSE);
 
-        // PEDIR A TODAS LAS FUENTES PROXY LOS HECHOS METAMAPA
+
         List<Fuente> fuentesProxy = fuenteRepository.findByTipo(TipoDeFuente.PROXY);
 
         Set<Hecho> hechosExternos = fuentesProxy.stream()
@@ -345,10 +414,20 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         todosLosHechos.addAll(hechosExternos); // Agrega todos los elementos del segundo set
 
-        return todosLosHechos.stream()// ordeno por fecha de reporte para que sea más deterministico
-                .filter(h->h.getCoordenada().getLatitud() != null && h.getCoordenada().getLongitud() != null)
+
+        List<HechoReducidoDTO> resultado = todosLosHechos.stream()
+                .filter(h -> h.getCoordenada().getLatitud() != null && h.getCoordenada().getLongitud() != null)
                 .map(HechoReducidoDTO::of)
-                .toList();
+                .collect(Collectors.toList()); // Materializar en lista para poder barajar
+
+
+        Collections.shuffle(resultado, new Random(42)); // Sin semilla: new Random()
+
+
+        return resultado.stream()
+                .limit(1000)
+                .collect(Collectors.toList());
+
     }
 
     @Override

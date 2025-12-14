@@ -201,6 +201,10 @@ public class Coleccion {
         this.fuentes.clear();
     }
 
+    public void quitarEliminados(){
+        this.hechos.removeIf(hecho -> hecho.getEliminado().equals(Boolean.TRUE));
+    }
+
 
     public void vaciar(){
         hechos.clear();

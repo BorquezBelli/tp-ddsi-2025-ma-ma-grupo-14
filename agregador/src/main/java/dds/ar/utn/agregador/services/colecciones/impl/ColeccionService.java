@@ -425,6 +425,8 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         //    }else{
                 Set<Hecho> contenidoAntesDelCambio = new HashSet<>(coleccion.getHechos());
 
+                coleccion.quitarEliminados(); //al actualizar colecciones quitamos los hechos eliminados
+
                 coleccion.quitarHechos(hechosRecalculablesEnTodasLasColecciones);
                 //se quitan los hechos de la coleccion que pertenezcan a "hechosRecalculablesEnTodasLasColecciones"
                 coleccion.calcularHechos(hechosRecalculablesEnTodasLasColecciones);//NUEVOS O MODIFICADOS EN REPO // LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
