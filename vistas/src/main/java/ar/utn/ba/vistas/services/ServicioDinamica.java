@@ -101,6 +101,7 @@ public class ServicioDinamica {
     }
 
     public void enviarSolicitudEdicion(HechoModificadoDTO dto){
+        System.out.println("Va a hacer el webapicallerservice.post()");//llega a printear esto, entonces falla en webApiCallerService.post()
         webApiCallerService.post(url+"/api/hechos/contribuyente/modificar/"+dto.getId(), dto,Void.class);
     }
 

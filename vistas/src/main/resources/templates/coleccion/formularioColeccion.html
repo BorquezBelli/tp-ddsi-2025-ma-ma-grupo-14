@@ -149,9 +149,7 @@
     </form>
 
     <script type="application/json" id="json-provincias" th:utext="${provinciasJson}"></script>
-
     <script type="application/json" id="json-municipios" th:utext="${municipiosJson}"></script>
-
     <script type="application/json" id="json-ciudades" th:utext="${ciudadesJson}"></script>
 
     <script>
@@ -163,15 +161,16 @@
 
             const selProv = document.getElementById("provincia");
             const selMuni = document.getElementById("municipio");
-            const selCiu = document.getElementById("ciudad");
+            const selCiu  = document.getElementById("ciudad");
 
             const selectedProvincia = /*[[${coleccion.provincia}]]*/ "";
             const selectedMunicipio = /*[[${coleccion.municipio}]]*/ "";
-            const selectedCiudad = /*[[${coleccion.ciudad}]]*/ "";
+            const selectedCiudad    = /*[[${coleccion.ciudad}]]*/ "";
 
+            // ===== Provincias =====
             provincias.forEach(p => {
                 const opt = document.createElement("option");
-                opt.value = p.nombre;     // Se envía el nombre
+                opt.value = p.georefId;          // usamos ID
                 opt.textContent = p.nombre;
 
                 if (p.nombre === selectedProvincia) {
@@ -183,19 +182,18 @@
 
             function cargarMunicipios() {
                 selMuni.innerHTML = '<option value="">Seleccione un municipio</option>';
-                selCiu.innerHTML = '<option value="">Seleccione una ciudad</option>';
+                selCiu.innerHTML  = '<option value="">Seleccione una ciudad</option>';
 
-                const provSel = selProv.value;
-                if (!provSel) return;
+                const provId = selProv.value;
+                if (!provId) return;
 
-                const provObj = provincias.find(p => p.nombre === provSel);
-                if (!provObj) return;
-
-                const muniFiltrados = municipios.filter(m => m.idProvincia === provObj.id);
+                const muniFiltrados = municipios.filter(
+                    m => m.georefIdProvincia === provId
+                );
 
                 muniFiltrados.forEach(m => {
                     const opt = document.createElement("option");
-                    opt.value = m.nombre;
+                    opt.value = m.georefId;      // usamos ID
                     opt.textContent = m.nombre;
 
                     if (m.nombre === selectedMunicipio) {
@@ -211,17 +209,16 @@
             function cargarCiudades() {
                 selCiu.innerHTML = '<option value="">Seleccione una ciudad</option>';
 
-                const muniSel = selMuni.value;
-                if (!muniSel) return;
+                const muniId = selMuni.value;
+                if (!muniId) return;
 
-                const muniObj = municipios.find(m => m.nombre === muniSel);
-                if (!muniObj) return;
-
-                const ciuFiltradas = ciudades.filter(c => c.idMunicipio === muniObj.id);
+                const ciuFiltradas = ciudades.filter(
+                    c => c.georefIdMunicipio === muniId
+                );
 
                 ciuFiltradas.forEach(c => {
                     const opt = document.createElement("option");
-                    opt.value = c.nombre;
+                    opt.value = c.georefId;      // usamos ID
                     opt.textContent = c.nombre;
 
                     if (c.nombre === selectedCiudad) {
@@ -234,6 +231,7 @@
 
             selMuni.addEventListener("change", cargarCiudades);
 
+            // ===== Precarga en edición =====
             if (selectedProvincia) {
                 cargarMunicipios();
             }

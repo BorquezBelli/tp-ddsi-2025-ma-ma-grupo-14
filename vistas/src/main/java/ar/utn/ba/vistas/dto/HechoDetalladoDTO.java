@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -21,7 +22,7 @@ public class HechoDetalladoDTO {
     private String provincia;
     private String municipio;
     private String ciudad;
-    private String fechaAcontecimiento;
+    private LocalDateTime fechaAcontecimiento;
     private String fechaReporte; //fecha de creacion
     private List<HechoMultimediaDTO> contenidoMultimedia;
     private String idFuenteProxy;
