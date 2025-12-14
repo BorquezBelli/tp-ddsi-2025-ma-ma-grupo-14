@@ -233,7 +233,14 @@ public class HechoController {
             }
 
             HechoDetalladoDTO hechoCreado = servicioDinamica.crearHecho(dto, media);
-            return "redirect:/hechos/contribuyente";
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El hecho fue cargado exitosamente."
+            );
+
+            return "redirect:/hechos";
+
         } catch (Exception e) {
             model.addAttribute("error", "Error al crear el hecho: " + e.getMessage());
             model.addAttribute("titulo", "Cargar Hecho");
@@ -242,7 +249,12 @@ public class HechoController {
             model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
             model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
             model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
-            return "hecho/cargar_hecho";
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "Error al crear el hecho: " + e.getMessage()
+            );
+            return "redirect:/hechos";
+
         }
     }
 
