@@ -265,7 +265,7 @@ public class HechoService implements IHechoService {
     }
 
     public List<HechoOutputDTO> findAllByContribuyenteId(Long contribuyenteId) {
-        return this.hechoRepository.findAllByContribuyenteId(contribuyenteId)
+        return this.hechoRepository.findAllByContribuyenteIdAndActivoEquals(contribuyenteId,Boolean.TRUE)
                 .stream()
                 .map(this::hechoOutputDTO)
                 .toList();
