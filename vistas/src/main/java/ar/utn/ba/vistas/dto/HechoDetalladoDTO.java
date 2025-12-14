@@ -30,5 +30,5 @@ public class HechoDetalladoDTO {
     private String autorVisible;  // “Anónimo” o nombre
     private Long idContribuyente; // puede ser null
     private Boolean esModificable;
-
+    private Boolean activo;
 }
