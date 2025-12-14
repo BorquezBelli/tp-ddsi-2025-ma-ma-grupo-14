@@ -340,6 +340,7 @@ public class HechoService implements IHechoService {
         SolicitudOutputDTO dto = new SolicitudOutputDTO();
         dto.setId(solicitudDeEdicion.getId());
         dto.setHechoId(solicitudDeEdicion.getHecho().getId());
+
         dto.setTitulo(solicitudDeEdicion.getEdicion().getTitulo());
         dto.setDescripcion(solicitudDeEdicion.getEdicion().getDescripcion());
         dto.setCategoria(solicitudDeEdicion.getEdicion().getCategoria().getNombre());
@@ -349,8 +350,6 @@ public class HechoService implements IHechoService {
         dto.setMunicipio(solicitudDeEdicion.getEdicion().getUbicacion().getMunicipio());
         dto.setCiudad(solicitudDeEdicion.getEdicion().getUbicacion().getCiudad());
         dto.setFechaAcontecimiento(solicitudDeEdicion.getEdicion().getFechaAcontecimiento().toString());
-        dto.setEstado(solicitudDeEdicion.getEstado().toString());
-
         if(solicitudDeEdicion.getEdicion().getContenidoMultimedia() != null) {
             dto.setContenidoMultimedia(
                     solicitudDeEdicion.getEdicion().getContenidoMultimedia().stream()
@@ -364,6 +363,14 @@ public class HechoService implements IHechoService {
                             }).toList()
             );
         }
+
+        dto.setEstado(solicitudDeEdicion.getEstado().toString());
+
+        dto.setAdminEvaluador(solicitudDeEdicion.getAdminEvaluador());
+        dto.setFechaCreacion(solicitudDeEdicion.getFechaCreacion().toString());
+        dto.setFechaModificacion(solicitudDeEdicion.getFechaEvaluacion().toString());
+        dto.setConsideracionDeAdmin(solicitudDeEdicion.getConsideracionDeAdmin());
+
         return dto;
     }
 
