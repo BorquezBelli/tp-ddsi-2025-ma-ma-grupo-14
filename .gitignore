@@ -31,3 +31,4 @@ target/**
 
 claves.env
 **/application.properties
+/uploads/
