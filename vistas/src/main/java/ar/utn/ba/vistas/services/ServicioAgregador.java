@@ -84,16 +84,16 @@ public class ServicioAgregador {
     }
 
     public FormularioColeccionDTO obtenerColeccion(String id) {
-        FormularioColeccionDTO respuesta = agregador.get()
-                                                    .uri(uriBuilder -> uriBuilder
-                                                            .path("/api/colecciones/{id}")
-                                                            .build(id))
-                                                    .retrieve()
-                                                    .bodyToMono(FormularioColeccionDTO.class)
-                                                    .block();
-        if(respuesta==null)
-            throw new NotFoundException("Coleccion", id);
-        return respuesta;
+
+        try {
+
+            String ruta = url + "/api/colecciones/" + id;
+            return webApiCallerService.get(ruta,FormularioColeccionDTO.class);
+        } catch (NotFoundException e) {
+            throw new NotFoundException("No se pudo encontrar la coleccion en el sistema.");
+        } catch (Exception e) {
+            throw new RuntimeException("Hubo un error inesperado al editar la colección", e);
+        }
     }
 
     public CategoriasDTO pedirCategorias() {

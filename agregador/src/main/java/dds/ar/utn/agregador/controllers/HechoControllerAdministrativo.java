@@ -21,7 +21,7 @@ public class HechoControllerAdministrativo {
     @Autowired
     private IHechoService hechoService;
 
-    private int tamanioPaginaHechos = 2;
+    private int tamanioPaginaHechos = 100;
 
     // NO PROTEGER
     @GetMapping

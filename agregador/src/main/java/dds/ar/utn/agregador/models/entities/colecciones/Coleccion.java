@@ -37,7 +37,7 @@ public class Coleccion {
     private Boolean eliminada;
     //MANY TO MANY UNIDIRECCIONAL
 
-    @ManyToMany
+    @ManyToMany(fetch= FetchType.LAZY)
     @JoinTable(
             name="coleccion_hecho",
             joinColumns = @JoinColumn(name = "coleccion_id",referencedColumnName = "id"),

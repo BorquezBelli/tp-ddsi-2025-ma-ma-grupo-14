@@ -22,12 +22,6 @@
         }
     </style>
 
-    <div class="container mt-5">
-        <h1 class="display-4 fw-bold text-center mb-5"
-            th:text="${coleccion.id == null} ? 'Crear una coleccion' : ('Editar coleccion: ' + coleccion.id)"
-        </h1>
-    </div>
-
     <form th:action="@{/colecciones/editar}" method="post" onsubmit="return validarFormulario()">
 
         <input type="hidden" name="id" th:value="${coleccion.id}"/>

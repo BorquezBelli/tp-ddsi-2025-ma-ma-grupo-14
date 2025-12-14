@@ -117,7 +117,7 @@ public class ColeccionController {
     public String mostrarFormularioCreacion(Model model) throws JsonProcessingException {
         FormularioColeccionDTO formularioColeccion = new FormularioColeccionDTO();
         this.prepararFormulario(model, formularioColeccion);
-        model.addAttribute("titulo", "Crear Nueva Coleccion");
+        model.addAttribute("titulo", "Crear una colección");
         return "coleccion/formularioColeccion";
     }
 
@@ -153,7 +153,7 @@ public class ColeccionController {
                 servicioAgregador.actualizarColeccion(formularioColeccionDTO);
                 redirectAttributes.addFlashAttribute("mensaje", "Colección actualizada exitosamente.");
                 redirectAttributes.addFlashAttribute("tipoMensaje", "success");
-                return "redirect:/colecciones/" + formularioColeccionDTO.getId();
+                return "redirect:/colecciones/navegar/" + formularioColeccionDTO.getId();
             } catch (NotFoundException e) {
                 redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
                 redirectAttributes.addFlashAttribute("tipoMensaje", "danger");

@@ -214,9 +214,10 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         Coleccion coleccion = coleccionRepository.findColeccionById(id);
 
+        Set<Hecho> hechos = hechoRepository.findByEliminado(Boolean.FALSE);
+
         coleccion.setTitulo(coleccionInputDTO.getTitulo());
         coleccion.setDescripcion(coleccionInputDTO.getDescripcion());
-
 
         if(coleccion == null)
             throw new ColeccionNoExisteException(String.format("No existe la colección de id %s",id));
@@ -269,6 +270,11 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
 
         coleccion.setUltimaFechaActualizacion(LocalDateTime.now());
 
+        // todo SOLO si tarda mucho editar coleccion, quitar las siguientes tres lineas (puse "todo" para que resalte el mensaje)
+        coleccion.vaciar();
+        coleccion.calcularHechos(hechos);//LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
+        coleccion.setUltimaFechaCambioDeContenido(LocalDateTime.now());
+        //----------------------------
         coleccionRepository.save(coleccion);
 
         //Lamentablemente no se hace la verificación de que todos la fuente haya efectivamente sido modificada, se hará solo en el front
@@ -404,14 +410,19 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
         Set<Hecho> hechos = this.hechoRepository.findByEliminado(Boolean.FALSE);
         Set<Hecho> hechosRecalculablesEnTodasLasColecciones = hechos.stream().filter(hecho -> hecho.getUltimaFechaActualizacion().isAfter(LocalDateTime.now().minusHours(1))).collect(Collectors.toSet()); //'1' porque las colecciones se actualizan cada una hora
 
+
+
         colecciones.forEach(coleccion -> {
-            if(coleccion.getUltimaFechaActualizacion().isAfter(LocalDateTime.now().minusHours(1))) { // '1' porque las colecciones se actualizan cada una hora
-                coleccion.vaciar();
-                coleccion.calcularHechos(hechos);//LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
-                coleccion.setUltimaFechaCambioDeContenido(LocalDateTime.now());
+
+        // todo SOLO si se tarda mucho al editar coleccion, descomentar las lineas (puse "todo" para que resalte el mensaje)
+
+        //    if(coleccion.getUltimaFechaActualizacion().isAfter(LocalDateTime.now().minusHours(1))) { // '1' porque las colecciones se actualizan cada una hora
+        //        coleccion.vaciar();
+        //        coleccion.calcularHechos(hechos);//LA COLECCION DEBE FIJARSE QUE LA FUENTE ESTÉ EN SU PROPIA LISTA
+        //        coleccion.setUltimaFechaCambioDeContenido(LocalDateTime.now());
 
                 // Si se actualizó (consensos, fuentes, etc), cambia el contenido
-            }else{
+        //    }else{
                 Set<Hecho> contenidoAntesDelCambio = new HashSet<>(coleccion.getHechos());
 
                 coleccion.quitarHechos(hechosRecalculablesEnTodasLasColecciones);
@@ -427,7 +438,7 @@ public class ColeccionService implements IColeccionService, IColeccionServiceFor
                 //FUNDAMENTAL: Si cambió de contenido, marcar
 
 
-            }
+         //   }
         });
 
         coleccionRepository.saveAll(colecciones);

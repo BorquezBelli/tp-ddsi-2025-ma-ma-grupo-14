@@ -340,6 +340,7 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         todosLosHechos.addAll(hechosExternos); // Agrega todos los elementos del segundo set
 
         return todosLosHechos.stream()// ordeno por fecha de reporte para que sea más deterministico
+                .filter(h->h.getCoordenada().getLatitud() != null && h.getCoordenada().getLongitud() != null)
                 .map(HechoReducidoDTO::of)
                 .toList();
     }

@@ -15,7 +15,7 @@
                     <button type="button" th:href="@{/hechos/nuevo}" class="btn btn-outline-primary mb-4">Subir hecho</button>
                     <!-- Botón para ir al formulario de subir un hecho  -->
                     <!-- Definimos la URL del formulario con th:with -->
-                    <div th:with="formAction=${coleccionId == null} ? '/hechos' : '/navegar/${coleccionId}'">
+                    <div th:with="formAction=${coleccionId == null} ? '/hechos' : ('/colecciones/navegar/' + ${coleccionId})">
                         <form th:action="@{${formAction}}" method="GET">
 
                             <!-- Categoría -->
@@ -112,17 +112,29 @@
                             <!-- Modo de navegación (solo para colecciones) -->
                             <div class="mb-2" th:if="${coleccionId != null}">
                                 <label class="form-label">Modo de navegación</label>
+
                                 <div class="d-flex align-items-center justify-content-between mb-2">
                                     <label class="form-check-label d-flex align-items-center mb-0" for="irrestricta">
                                         <i class="bi bi-slash-circle me-2 text-danger"></i> Irrestricta
                                     </label>
-                                    <input class="form-check-input ms-2" type="radio" name="modoDeNavegacion" id="irrestricta" value="IRRESTRICTO" th:checked="${modoDeNavegacion == 'IRRESTRICTO'}">
+                                    <input class="form-check-input ms-2"
+                                           type="radio"
+                                           name="modoDeNavegacion"
+                                           id="irrestricta"
+                                           value="IRRESTRICTA"
+                                           th:checked="${modoDeNavegacion == null or modoDeNavegacion == '' ? false : modoDeNavegacion == 'IRRESTRICTA'}">
                                 </div>
+
                                 <div class="d-flex align-items-center justify-content-between mb-2">
                                     <label class="form-check-label d-flex align-items-center mb-0" for="curada">
                                         <i class="bi bi-shield me-2 text-danger"></i> Curada
                                     </label>
-                                    <input class="form-check-input ms-2" type="radio" name="modoDeNavegacion" id="curada" value="CURADO" th:checked="${modoDeNavegacion == 'CURADO'}">
+                                    <input class="form-check-input ms-2"
+                                           type="radio"
+                                           name="modoDeNavegacion"
+                                           id="curada"
+                                           value="CURADA"
+                                           th:checked="${modoDeNavegacion == null or modoDeNavegacion == '' ? true : modoDeNavegacion == 'CURADA'}">
                                 </div>
                             </div>
 
@@ -208,19 +220,19 @@
         </div>
 
         <!-- Paginación -->
-        <div th:with="baseUrl=${coleccionId == null} ? '/hechos' : '/navegar/${coleccionId}'">
+        <div th:with="baseUrl=${coleccionId == null} ? '/hechos' : ('/colecciones/navegar/' + ${coleccionId})">
             <ul th:if="${totalDePaginas > 1}" class="pagination justify-content-center mt-4">
                 <li class="page-item" th:classappend="${filtroPage == 1} ? 'disabled'">
-                    <a class="page-link" th:href="@{${baseUrl}(page=1,categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}">Primera</a>
+                    <a class="page-link" th:href="@{${baseUrl}(page=1,categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null },idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}">Primera</a>
                 </li>
                 <li class="page-item disabled" th:if="${filtroPage > 3}">
                     <a class="page-link">...</a>
                 </li>
                 <li class="page-item" th:if="${filtroPage > 1}">
-                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage - 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage - 1}">i-1</a>
+                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage - 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null },idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage - 1}">i-1</a>
                 </li>
                 <li class="page-item active" th:if="${filtroPage > 1 and filtroPage < totalDePaginas}">
-                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage}">i</a>
+                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null },idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage}">i</a>
                 </li>
                 <li class="page-item" th:if="${filtroPage < totalDePaginas}">
                     <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage + 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage + 1}">i+1</a>
@@ -229,7 +241,7 @@
                     <a class="page-link">...</a>
                 </li>
                 <li class="page-item" th:if="${totalDePaginas > 1}" th:classappend="${filtroPage == totalDePaginas} ? 'active'">
-                    <a class="page-link" th:href="@{${baseUrl}(page=${totalDePaginas},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${totalDePaginas}">Última</a>
+                    <a class="page-link" th:href="@{${baseUrl}(page=${totalDePaginas},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null },idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${totalDePaginas}">Última</a>
                 </li>
             </ul>
         </div>
