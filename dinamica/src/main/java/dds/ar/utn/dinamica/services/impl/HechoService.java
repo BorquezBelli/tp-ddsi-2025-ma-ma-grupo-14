@@ -291,7 +291,6 @@ public class HechoService implements IHechoService {
         dto.setDescripcion(hecho.getDescripcion());
         dto.setCategoria(hecho.getCategoria().getNombre());
 
-
         dto.setFechaReporte(hecho.getFechaCreacion().toString());
         dto.setFechaUltimoCambio(hecho.getFechaModificacion().toString());
         dto.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
@@ -322,6 +321,7 @@ public class HechoService implements IHechoService {
 
         }
         dto.setEsModificable(hecho.getFechaCreacion().plusDays(diasEdicionHechos).isAfter(LocalDate.now()));
+        dto.setActivo(hecho.getActivo());
         return dto;
     }
 
@@ -373,8 +373,6 @@ public class HechoService implements IHechoService {
 
         return dto;
     }
-
-
 
     private HechoOutputExternalDTO hechoOutputExternalDTO(Hecho hecho){
         HechoOutputExternalDTO dto = new HechoOutputExternalDTO();
