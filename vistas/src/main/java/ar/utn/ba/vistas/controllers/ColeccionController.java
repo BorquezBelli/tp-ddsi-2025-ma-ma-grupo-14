@@ -115,8 +115,8 @@ public class ColeccionController {
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/crear")
     public String mostrarFormularioCreacion(Model model) throws JsonProcessingException {
-        FormularioColeccionDTO formularioColeccion = new FormularioColeccionDTO();
-        this.prepararFormulario(model, formularioColeccion);
+        FormularioColeccionDTO formularioColeccion = new FormularioColeccionDTO();//formulario vacio, con nada seleccionado
+        prepararFormulario(model, formularioColeccion);//el mismo de antes
         model.addAttribute("titulo", "Crear una colección");
         return "coleccion/formularioColeccion";
     }
@@ -153,7 +153,7 @@ public class ColeccionController {
                 servicioAgregador.actualizarColeccion(formularioColeccionDTO);
                 redirectAttributes.addFlashAttribute("mensaje", "Colección actualizada exitosamente.");
                 redirectAttributes.addFlashAttribute("tipoMensaje", "success");
-                return "redirect:/colecciones/navegar/" + formularioColeccionDTO.getId();
+                return "redirect:/colecciones";
             } catch (NotFoundException e) {
                 redirectAttributes.addFlashAttribute("mensaje", e.getMessage());
                 redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
