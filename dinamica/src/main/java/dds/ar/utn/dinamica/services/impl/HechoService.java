@@ -100,8 +100,8 @@ public class HechoService implements IHechoService {
         this.hechoFromInputDTO(hecho, dto);
 
         hecho.setFechaModificacion(LocalDateTime.now());
-        //Si la persona es anonima lleva estado EN_REVISION y si esta registrada se aprueba directamente?
-        hecho.setEstado(estado.EN_REVISION);
+        //Si la persona es anonima o esta registrada, el hecho queda ACEPTADO
+        hecho.setEstado(estado.ACEPTADO);
 
         //El id del contribuyente ya me llega verificado
         hecho.setContribuyenteId((dto.getIdContribuyente()));
@@ -120,7 +120,8 @@ public class HechoService implements IHechoService {
         //Seteo de atributos persistentes
         hecho.setFechaCreacion(LocalDate.now());
         hecho.setActivo(true);
-        hecho.setModificado(true);
+        hecho.setModificado(true); //nuevo hecho, se considera modificado para el agregador?
+        hecho.setPendienteModificacion(false);
 
         this.hechoRepository.save(hecho);
         return this.hechoOutputDTO(hecho);
@@ -178,6 +179,7 @@ public class HechoService implements IHechoService {
 
             hecho.setFechaModificacion(LocalDateTime.now());
             hecho.setModificado(true);
+            hecho.setPendienteModificacion(Boolean.FALSE);
             hechoRepository.save(hecho);
         } else {
             solicitud.setEstado(estado.RECHAZADO);
@@ -202,9 +204,8 @@ public class HechoService implements IHechoService {
         if (hecho.get().getContribuyenteId() == null)
             throw new ContribuyenteException("Un hecho anónimo no puede ser editado");
 
-
         if(solicitudDeEdicionRepository.findByHechoId(id) != null)
-            throw new HechoIDInvalidoException("Ya existe una solicitud de eliminación para este hecho");
+            throw new HechoIDInvalidoException("Ya existe una solicitud de edicion para este hecho");
 
         if (hechoInputDTO.getIdContribuyente() == null)
             throw new ContribuyenteException("Contribuyente ANONIMO no puede editar un hecho");
@@ -213,6 +214,7 @@ public class HechoService implements IHechoService {
         if (hecho.get().getFechaCreacion().plusDays(diasEdicionHechos).isBefore(LocalDate.now()))
             throw new LimiteDiasException("No se puede modificar un hecho creado hace mas de una semana");
 
+        hecho.get().setPendienteModificacion(Boolean.TRUE);
 
         EdicionDeHecho edicionDeHecho =this.edicionDeHechoFromInputDTO(hechoInputDTO);
 
@@ -265,7 +267,7 @@ public class HechoService implements IHechoService {
     }
 
     public List<HechoOutputDTO> findAllByContribuyenteId(Long contribuyenteId) {
-        return this.hechoRepository.findAllByContribuyenteId(contribuyenteId)
+        return this.hechoRepository.findAllByContribuyenteIdAndActivoEquals(contribuyenteId,Boolean.TRUE)
                 .stream()
                 .map(this::hechoOutputDTO)
                 .toList();
@@ -290,7 +292,6 @@ public class HechoService implements IHechoService {
         dto.setTitulo(hecho.getTitulo());
         dto.setDescripcion(hecho.getDescripcion());
         dto.setCategoria(hecho.getCategoria().getNombre());
-
 
         dto.setFechaReporte(hecho.getFechaCreacion().toString());
         dto.setFechaUltimoCambio(hecho.getFechaModificacion().toString());
@@ -321,7 +322,14 @@ public class HechoService implements IHechoService {
             );
 
         }
-        dto.setEsModificable(hecho.getFechaCreacion().plusDays(diasEdicionHechos).isAfter(LocalDate.now()));
+        dto.setEsModificable(
+                hecho.getFechaCreacion()
+                        .plusDays(diasEdicionHechos)
+                        .isAfter(LocalDate.now()) &&
+                        !hecho.getPendienteModificacion() &&
+                        hecho.getActivo()
+        );
+        dto.setActivo(hecho.getActivo());
         return dto;
     }
 
@@ -340,6 +348,7 @@ public class HechoService implements IHechoService {
         SolicitudOutputDTO dto = new SolicitudOutputDTO();
         dto.setId(solicitudDeEdicion.getId());
         dto.setHechoId(solicitudDeEdicion.getHecho().getId());
+
         dto.setTitulo(solicitudDeEdicion.getEdicion().getTitulo());
         dto.setDescripcion(solicitudDeEdicion.getEdicion().getDescripcion());
         dto.setCategoria(solicitudDeEdicion.getEdicion().getCategoria().getNombre());
@@ -349,8 +358,6 @@ public class HechoService implements IHechoService {
         dto.setMunicipio(solicitudDeEdicion.getEdicion().getUbicacion().getMunicipio());
         dto.setCiudad(solicitudDeEdicion.getEdicion().getUbicacion().getCiudad());
         dto.setFechaAcontecimiento(solicitudDeEdicion.getEdicion().getFechaAcontecimiento().toString());
-        dto.setEstado(solicitudDeEdicion.getEstado().toString());
-
         if(solicitudDeEdicion.getEdicion().getContenidoMultimedia() != null) {
             dto.setContenidoMultimedia(
                     solicitudDeEdicion.getEdicion().getContenidoMultimedia().stream()
@@ -364,10 +371,16 @@ public class HechoService implements IHechoService {
                             }).toList()
             );
         }
+
+        dto.setEstado(solicitudDeEdicion.getEstado().toString());
+
+        dto.setAdminEvaluador(solicitudDeEdicion.getAdminEvaluador());
+        dto.setFechaCreacion(solicitudDeEdicion.getFechaCreacion().toString());
+        dto.setFechaModificacion(solicitudDeEdicion.getFechaEvaluacion().toString());
+        dto.setConsideracionDeAdmin(solicitudDeEdicion.getConsideracionDeAdmin());
+
         return dto;
     }
-
-
 
     private HechoOutputExternalDTO hechoOutputExternalDTO(Hecho hecho){
         HechoOutputExternalDTO dto = new HechoOutputExternalDTO();

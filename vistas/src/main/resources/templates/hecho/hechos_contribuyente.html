@@ -10,6 +10,27 @@
             transform: translateY(-5px);
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
         }
+
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(96, 96, 96, 0.75);
+            color: #fff;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: inherit;
+            z-index: 2;
+            cursor: not-allowed;
+        }
+
+        .link-hecho.disabled-link {
+            pointer-events: none;
+            cursor: not-allowed;
+        }
     </style>
 
     <!-- Hechos del contribuyente -->
@@ -23,8 +44,12 @@
 
             <!-- Card de cada hecho -->
             <div class="col" th:each="hecho : ${hechos}" th:if="${!#lists.isEmpty(hechos)}">
-                <a th:href="@{/hechos/contribuyente/{id}(id=${hecho.id})}" class="text-decoration-none text-dark">
-                <div class="card mb-3 hover-shadow" style="max-width: 560px; max-height: 700px; cursor: pointer;">
+                <a
+                        th:href="@{/hechos/contribuyente/{id}(id=${hecho.id})}"
+                        class="text-decoration-none text-dark link-hecho"
+                        th:classappend="${!hecho.activo} ? ' disabled-link' : ''">
+                <div class="card mb-3 hover-shadow position-relative" style="max-width: 560px; max-height: 700px; cursor: pointer;">
+                        <div th:if="${!hecho.activo}" class="card-overlay">Hecho eliminado</div>
                         <div class="card-title rounded-1">
                             <h5 class="tituloHecho pt-1 ps-2" th:text="${hecho.titulo}"></h5>
                         </div>

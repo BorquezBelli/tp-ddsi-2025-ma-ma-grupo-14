@@ -27,8 +27,8 @@ public class HechoDetalladoDTO {
     private List<HechoMultimediaDTO> contenidoMultimedia;
     private String idFuenteProxy;
     private String origen;
-    private String autorVisible;  // “Anónimo” o nombre
+    private String autorVisible;
     private Long idContribuyente; // puede ser null
     private Boolean esModificable;
-
+    private Boolean activo;
 }

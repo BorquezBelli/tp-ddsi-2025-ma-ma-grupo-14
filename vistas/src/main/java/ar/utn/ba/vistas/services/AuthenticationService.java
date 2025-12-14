@@ -32,6 +32,25 @@ public class AuthenticationService {
         //aca se podrían inyectar las urls de agregador, dinamicas y estaticas
     }
 
+    public String findUsuarioById(Long id){
+        try{
+            return webClient.get()
+                    .uri("/api/auth/"+id)
+                    .retrieve()
+                    .bodyToMono(String.class)
+                    .block();
+        } catch (WebClientResponseException.NotFound e) {
+            System.out.println("Usuario no encontrado");
+            return null;
+        } catch (WebClientResponseException.BadRequest e) {
+            System.out.println("Solicitud incorrecta");
+            return null;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     public LogInResponse login(String username, String password) {
         try {
             LogInRequest logInRequest = new LogInRequest(username, password);

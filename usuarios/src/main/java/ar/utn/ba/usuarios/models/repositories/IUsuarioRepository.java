@@ -8,4 +8,5 @@ import java.util.Optional;
 public interface IUsuarioRepository extends JpaRepository<Usuario, Long> {
 
     Optional<Usuario> findByNombreDeUsuario(String nombreDeUsuario);
+    Optional<Usuario> findById(Long id);
 }

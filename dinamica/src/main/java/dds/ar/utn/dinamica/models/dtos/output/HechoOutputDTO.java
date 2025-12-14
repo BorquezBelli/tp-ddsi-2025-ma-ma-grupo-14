@@ -27,4 +27,5 @@ public class HechoOutputDTO {
     private String municipio;
     private String ciudad;
     private Boolean esModificable;
+    private Boolean activo;
 }

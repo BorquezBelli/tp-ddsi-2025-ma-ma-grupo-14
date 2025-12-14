@@ -6,10 +6,7 @@ import ar.utn.ba.vistas.dto.HechoDetalladoDTO;
 import ar.utn.ba.vistas.dto.HechoModificadoDTO;
 import ar.utn.ba.vistas.dto.PaginaDeHechos;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
-import ar.utn.ba.vistas.services.GeoRefService;
-import ar.utn.ba.vistas.services.ServicioAgregador;
-import ar.utn.ba.vistas.services.ServicioDinamica;
-import ar.utn.ba.vistas.services.ServicioEstatico;
+import ar.utn.ba.vistas.services.*;
 import ar.utn.ba.vistas.services.storage.FileStorageService;
 import ar.utn.ba.vistas.services.storage.StoredMedia;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -45,6 +42,7 @@ public class HechoController {
     private final ServicioEstatico servicioEstatico;
     private final GeoRefService geoRefService;
     private final FileStorageService fileStorageService;
+    private final AuthenticationService servicioUsuarios;
     private final ObjectMapper mapper;
 
     @Autowired
@@ -52,12 +50,14 @@ public class HechoController {
                    ServicioDinamica servicioDinamica,
                    ServicioEstatico servicioEstatico,
                    GeoRefService geoRefService,
-                   FileStorageService fileStorageService) {
+                   FileStorageService fileStorageService,
+                   AuthenticationService servicioUsuarios) {
         this.servicioAgregador = servicioAgregador;
         this.servicioDinamica = servicioDinamica;
         this.servicioEstatico = servicioEstatico;
         this.geoRefService = geoRefService;
         this.fileStorageService = fileStorageService;
+        this.servicioUsuarios = servicioUsuarios;
         this.mapper = new ObjectMapper();
     }
 
@@ -132,6 +132,7 @@ public class HechoController {
                                RedirectAttributes redirectAttributes){
         try {
             HechoDetalladoDTO hecho = servicioAgregador.pedirHechoPorId(id,idFuenteProxy);
+            hecho.setAutorVisible(servicioUsuarios.findUsuarioById(hecho.getIdContribuyente()));
             model.addAttribute("hecho", hecho);
             model.addAttribute("titulo", hecho.getTitulo());
 
@@ -164,20 +165,11 @@ public class HechoController {
     @PreAuthorize("hasRole('CONTRIBUYENTE') or isAnonymous()")
     @GetMapping("/cargar")
     public String cargarHecho(
-            @RequestParam(name = "provincia", required = false, defaultValue = "Buenos Aires") String provincia,
-            @RequestParam(name = "municipio", required = false, defaultValue = "") String municipio,
-            @RequestParam(name = "ciudad", required = false, defaultValue = "") String ciudad,
             Model model,
-            HttpSession session,
-            Authentication authentication
-    ) throws JsonProcessingException {
+            HttpSession session
+    ) {
 
         HechoDetalladoDTO dto = new HechoDetalladoDTO();
-
-        Object uid = session != null ? session.getAttribute("userId") : null;
-        if (uid instanceof Long) {
-            dto.setIdContribuyente((Long) uid);
-        }
 
         model.addAttribute("hecho", dto);
         model.addAttribute("titulo", "Cargar Hecho");
@@ -204,35 +196,29 @@ public class HechoController {
 
     @PostMapping("/crear")
     public String crearHecho(@ModelAttribute("hecho") HechoDetalladoDTO dto,
-                             @RequestParam(name = "categoria", required = false, defaultValue = "") String categoria,
-                             @RequestParam(name = "provincia", required = false, defaultValue = "Buenos Aires") String provincia,
-                             @RequestParam(name = "municipio", required = false, defaultValue = "") String municipio,
-                             @RequestParam(name = "ciudad", required = false, defaultValue = "") String ciudad,
-                             @RequestParam(name = "direccionExacta", required = false) String direccionExacta,
                              @RequestParam(name = "archivos", required = false) MultipartFile[] archivos,
-                             BindingResult bindingResult,
                              Model model,
-                             RedirectAttributes redirectAttributes,
-                             HttpSession session) throws JsonProcessingException {
+                             HttpSession session,
+                             RedirectAttributes redirectAttributes) throws JsonProcessingException {
         try {
             // Reforzar idContribuyente desde sesión (ignorar lo que venga del form si hay sesión)
             Object uid = session != null ? session.getAttribute("userId") : null;
             if (uid instanceof Long) {
                 dto.setIdContribuyente((Long) uid);
             }
-            // Geocodificación server-side
-            /*geoRefService.punto(provincia, municipio, localidad)
-                    .ifPresent(p -> {
-                        dto.setLatitud(p.lat());
-                        dto.setLongitud(p.lon());
-                    });
-            */
+
             List<StoredMedia> media = java.util.Collections.emptyList();
             if (archivos != null && archivos.length > 0) {
                 media = fileStorageService.storeAll(archivos);
             }
 
-            HechoDetalladoDTO hechoCreado = servicioDinamica.crearHecho(dto, media);
+            servicioDinamica.crearHecho(dto, media);
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "El hecho fue cargado exitosamente."
+            );
+
             return "redirect:/hechos/contribuyente";
         } catch (Exception e) {
             model.addAttribute("error", "Error al crear el hecho: " + e.getMessage());
@@ -242,7 +228,12 @@ public class HechoController {
             model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
             model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
             model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
-            return "hecho/cargar_hecho";
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "Error al crear el hecho: " + e.getMessage()
+            );
+            return "redirect:/hechos";
+
         }
     }
 
@@ -251,7 +242,6 @@ public class HechoController {
     public String hechosDelContribuyente(Model model, HttpSession session) throws JsonProcessingException {
         Object uid = session != null ? session.getAttribute("userId") : null;
         Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
-
         List<HechoDetalladoDTO> lista = servicioDinamica.obtenerHechosPorIdContribuyente(contribuyenteId);
         if (lista == null) lista = Collections.emptyList();
         model.addAttribute("hechos", lista);
@@ -336,6 +326,8 @@ public class HechoController {
             Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
 
             HechoDetalladoDTO hecho = servicioDinamica.obtenerHechoPorId(id);
+            hecho.setAutorVisible(servicioUsuarios.findUsuarioById(hecho.getIdContribuyente()));
+            hecho.setOrigen("CONTRIBUYENTE");
 
             model.addAttribute("hecho", hecho);
             model.addAttribute("titulo", hecho.getTitulo());

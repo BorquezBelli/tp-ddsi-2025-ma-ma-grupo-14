@@ -127,6 +127,12 @@ public class UsuariosService {
         return new RefreshResponse(newAccessToken, refreshRequest.getRefreshToken());
     }
 
+    public String findUsuarioById(Long id) {
+        Usuario usuario = usuariosRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("usuario", id.toString()));
+        return usuario.getNombre() +" "+ usuario.getApellido();
+    }
+
     private Boolean validarCredenciales(String username, String password){
         return username == null || username.trim().isEmpty() || password == null || password.trim().isEmpty() ; //validacion basica
     }

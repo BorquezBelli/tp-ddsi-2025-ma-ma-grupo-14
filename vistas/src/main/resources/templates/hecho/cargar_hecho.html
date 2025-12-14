@@ -59,15 +59,6 @@
                                     </select>
                                 </div>
 
-                                <div class="mb-3">
-                                    <label for="direccionExacta" class="form-label">
-                                        <i class="bi bi-signpost-2-fill"></i>
-                                        Dirección <span class="text-muted">(Para mayor precisión)</span>
-                                    </label>
-                                    <input type="text" class="form-control" id="direccionExacta"
-                                           name="direccionExacta" placeholder="Ej.: Calle 12 N° 345, Piso 2, Dpto B">
-                                </div>
-
                                 <!-- Campos ocultos del DTO -->
                                 <input type="hidden" th:field="*{latitud}" id="latitud" />
                                 <input type="hidden" th:field="*{longitud}" id="longitud" />
@@ -180,7 +171,6 @@
             const selCiu  = document.getElementById('ciudad');
             const lat = document.getElementById('latitud');
             const lon = document.getElementById('longitud');
-            const dir = document.getElementById('direccionExacta');
             const form = document.getElementById('formHecho');
             const inputFiles = document.getElementById('archivos');
             const fileCount = document.getElementById('fileCount');
@@ -234,11 +224,6 @@
                     o.value = p.nombre; o.textContent = p.nombre;
                     selProv.appendChild(o);
                 });
-                // Autoselección
-                const prefer = 'Ciudad Autónoma de Buenos Aires';
-                const match = Array.from(selProv.options).find(o => o.textContent === prefer);
-                if (match) { selProv.value = match.value; cargarMunicipios(); }
-                else if (selProv.options.length === 2) { selProv.selectedIndex = 1; cargarMunicipios(); }
             }
 
             function cargarMunicipios(){
@@ -257,10 +242,6 @@
                     o.value = m.nombre; o.textContent = m.nombre;
                     selMun.appendChild(o);
                 });
-                const prefer = 'Comuna 4';
-                const match = Array.from(selMun.options).find(o => o.textContent === prefer);
-                if (match) { selMun.value = match.value; cargarCiudades(); }
-                else if (selMun.options.length === 2) { selMun.selectedIndex = 1; cargarCiudades(); }
             }
 
             function cargarCiudades(){
@@ -277,10 +258,6 @@
                     o.value = c.nombre; o.textContent = c.nombre;
                     selCiu.appendChild(o);
                 });
-                const prefer = 'Parque Patricios';
-                const match = Array.from(selCiu.options).find(o => o.textContent === prefer);
-                if (match) { selCiu.value = match.value; geocodificar(); }
-                else if (selCiu.options.length === 2) { selCiu.selectedIndex = 1; geocodificar(); }
             }
 
             function geocodificar(){

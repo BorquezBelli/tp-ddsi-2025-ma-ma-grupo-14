@@ -70,21 +70,41 @@
               <span th:text="${#authentication.name}">Usuario</span>
           </button>
 
-          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarUserDropdown">
-              <li><a class="dropdown-item" href="/hechos/contribuyente">Hechos cargados</a></li>
-              <li>
-              <li sec:authorize="hasRole('ADMIN')" class="nav-item ">
-                  <a class="nav-link" href="/solicitudesDeModificacion">Solicitudes de Modificacion</a>
-              </li>
-                  <form th:action="@{/logout}" method="post" class="d-inline">
-                      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                      <button type="submit" class="dropdown-item">Cerrar sesión</button>
-                  </form>
-              </li>
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarUserDropdown">
 
-          </ul>
+                  <li>
+                      <a class="dropdown-item" href="/hechos/contribuyente">
+                          Hechos cargados
+                      </a>
+                  </li>
 
-      </li>
+                  <li sec:authorize="hasRole('ADMIN')">
+                      <a class="dropdown-item" href="/solicitudesDeModificacion">
+                          Solicitudes de Modificación
+                      </a>
+                  </li>
+
+                  <li sec:authorize="hasRole('ADMIN')">
+                      <a class="dropdown-item" href="/solicitudesDeEliminacion">
+                          Solicitudes de Eliminación
+                      </a>
+                  </li>
+
+                  <li><hr class="dropdown-divider"></li>
+
+                  <li>
+                      <form th:action="@{/logout}" method="post">
+                          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                          <button type="submit" class="dropdown-item">
+                              Cerrar sesión
+                          </button>
+                      </form>
+                  </li>
+
+              </ul>
+
+
+          </li>
 
       </ul>
     </div>

@@ -56,6 +56,9 @@ public class Hecho {
 
     @Column(name = "contribuyenteId")
     private Long contribuyenteId;
+
+    @Column(name = "pendiente_modificacion")
+    private Boolean pendienteModificacion;
 /*
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contribuyente_id", nullable = true)

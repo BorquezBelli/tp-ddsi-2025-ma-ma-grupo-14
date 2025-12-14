@@ -11,5 +11,5 @@ import java.util.List;
 import java.util.Optional;
 @Repository
 public interface IHechoRepository extends JpaRepository<Hecho, String> {
-    List<Hecho> findAllByContribuyenteId(Long contribuyenteId);
+    List<Hecho> findAllByContribuyenteIdAndActivoEquals(Long contribuyenteId, Boolean activo);
 }
