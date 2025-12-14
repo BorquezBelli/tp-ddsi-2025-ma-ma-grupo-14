@@ -8,17 +8,23 @@
               method="post"
               onsubmit="return confirmarEnvio();"
               class="needs-validation"
+              id="formHecho"
               novalidate>
 
             <input type="hidden" th:field="*{id}"/>
-            <input type="hidden" th:field="*{latitud}"/>
-            <input type="hidden" th:field="*{longitud}"/>
+            <input type="hidden" th:field="*{latitud}" id="latitud"/>
+            <input type="hidden" th:field="*{longitud}" id="longitud"/>
             <input type="hidden" th:field="*{fechaReporte}"/>
             <input type="hidden" th:field="*{idFuenteProxy}"/>
             <input type="hidden" th:field="*{origen}"/>
             <input type="hidden" th:field="*{autorVisible}"/>
             <input type="hidden" th:field="*{idContribuyente}"/>
             <input type="hidden" th:field="*{esModificable}"/>
+
+            <!-- Hidden inputs para exponer los valores actuales del hecho al JS -->
+            <input type="hidden" id="hecho-provincia" th:value="${hecho.provincia}" />
+            <input type="hidden" id="hecho-municipio" th:value="${hecho.municipio}" />
+            <input type="hidden" id="hecho-ciudad" th:value="${hecho.ciudad}" />
 
             <div class="row">
                 <div class="col-md-6">
