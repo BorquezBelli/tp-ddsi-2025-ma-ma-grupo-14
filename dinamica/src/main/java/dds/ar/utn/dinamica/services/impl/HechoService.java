@@ -100,8 +100,8 @@ public class HechoService implements IHechoService {
         this.hechoFromInputDTO(hecho, dto);
 
         hecho.setFechaModificacion(LocalDateTime.now());
-        //Si la persona es anonima lleva estado EN_REVISION y si esta registrada se aprueba directamente?
-        hecho.setEstado(estado.EN_REVISION);
+        //Si la persona es anonima o esta registrada, el hecho queda ACEPTADO
+        hecho.setEstado(estado.ACEPTADO);
 
         //El id del contribuyente ya me llega verificado
         hecho.setContribuyenteId((dto.getIdContribuyente()));
@@ -202,7 +202,7 @@ public class HechoService implements IHechoService {
         if (hecho.get().getContribuyenteId() == null)
             throw new ContribuyenteException("Un hecho anónimo no puede ser editado");
 
-
+//TODO: SOLICITUD DE ELIMINACION? O DE EDICION?
         if(solicitudDeEdicionRepository.findByHechoId(id) != null)
             throw new HechoIDInvalidoException("Ya existe una solicitud de eliminación para este hecho");
 

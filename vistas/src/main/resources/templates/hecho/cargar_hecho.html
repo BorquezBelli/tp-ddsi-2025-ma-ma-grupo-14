@@ -234,11 +234,6 @@
                     o.value = p.nombre; o.textContent = p.nombre;
                     selProv.appendChild(o);
                 });
-                // Autoselección
-                const prefer = 'Ciudad Autónoma de Buenos Aires';
-                const match = Array.from(selProv.options).find(o => o.textContent === prefer);
-                if (match) { selProv.value = match.value; cargarMunicipios(); }
-                else if (selProv.options.length === 2) { selProv.selectedIndex = 1; cargarMunicipios(); }
             }
 
             function cargarMunicipios(){
@@ -257,10 +252,6 @@
                     o.value = m.nombre; o.textContent = m.nombre;
                     selMun.appendChild(o);
                 });
-                const prefer = 'Comuna 4';
-                const match = Array.from(selMun.options).find(o => o.textContent === prefer);
-                if (match) { selMun.value = match.value; cargarCiudades(); }
-                else if (selMun.options.length === 2) { selMun.selectedIndex = 1; cargarCiudades(); }
             }
 
             function cargarCiudades(){
@@ -277,10 +268,6 @@
                     o.value = c.nombre; o.textContent = c.nombre;
                     selCiu.appendChild(o);
                 });
-                const prefer = 'Parque Patricios';
-                const match = Array.from(selCiu.options).find(o => o.textContent === prefer);
-                if (match) { selCiu.value = match.value; geocodificar(); }
-                else if (selCiu.options.length === 2) { selCiu.selectedIndex = 1; geocodificar(); }
             }
 
             function geocodificar(){
