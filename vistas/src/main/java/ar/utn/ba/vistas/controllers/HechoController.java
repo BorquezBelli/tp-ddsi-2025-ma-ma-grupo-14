@@ -104,10 +104,6 @@ public class HechoController {
         model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
         model.addAttribute("origenes", servicioAgregador.pedirOrigenes().getOrigenes());
 
-        model.addAttribute("provincias", geoRefService.obtenerProvincias());
-        model.addAttribute("municipios", geoRefService.obtenerMunicipios());
-        model.addAttribute("ciudades", geoRefService.obtenerCiudades());
-
         model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
         model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
         model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
