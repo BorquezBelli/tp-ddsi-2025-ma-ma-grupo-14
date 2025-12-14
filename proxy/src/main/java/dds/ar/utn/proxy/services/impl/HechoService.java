@@ -2,7 +2,6 @@ package dds.ar.utn.proxy.services.impl;
 
 import dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
 import dds.ar.utn.proxy.models.conversores.IConversorHechoADTO;
-import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoAPIDesastresInputDTO;
 import dds.ar.utn.proxy.models.dtos.input.HechoAChequearConsensoDTO;
 import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.entities.Filtro;
@@ -12,7 +11,6 @@ import dds.ar.utn.proxy.models.repositories.IHechoRepository;
 import dds.ar.utn.proxy.services.ICategoriaService;
 import dds.ar.utn.proxy.services.IHechoService;
 import dds.ar.utn.proxy.utils.INormalizador;
-import dds.ar.utn.proxy.utils.Impl.Normalizador;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -67,6 +65,7 @@ public class HechoService implements IHechoService {
                                 .ifPresent(existente -> {
                                     nuevo.setIdSistema(existente.getIdSistema());
                                     nuevo.setEliminado(Boolean.TRUE.equals(existente.getEliminado()));
+                                    nuevo.setEnviado(Boolean.TRUE.equals(existente.getEnviado()));
                                 });
                     } else {
                         nuevo.setEliminado(false);
@@ -122,7 +121,9 @@ public class HechoService implements IHechoService {
     @Override
     public List<HechoOutputDTO> buscarTodosLosActualizables() {
         this.actualizarRepo();
-        List<Hecho> hechosApiExterna = hechoRepository.findByOrigenAndEliminadoFalse("API_EXTERNA");
+        List<Hecho> hechosApiExterna = hechoRepository.findByOrigenAndEliminadoFalseAndEnviadoFalse("API_EXTERNA");
+        List<Hecho> hechosModificados = hechosApiExterna.stream().peek(hecho -> hecho.setEnviado(Boolean.TRUE)).toList();
+        hechoRepository.saveAll(hechosModificados);
         return hechosApiExterna.stream().map(hecho -> conversorHechoADTO.convertirHechoADTO(hecho)).toList();
     }
 

@@ -12,7 +12,7 @@ public interface IHechoRepository extends JpaRepository<Hecho, String> {
 
     List<Hecho> findByEliminado(Boolean eliminada);
 
-    List<Hecho> findByOrigenAndEliminadoFalse(String apiExterna);
+    List<Hecho> findByOrigenAndEliminadoFalseAndEnviadoFalse(String apiExterna);
 
     Optional<Hecho> findByidEnFuente(String idEnOrigen); // para batch
 }

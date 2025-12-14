@@ -27,6 +27,9 @@ public class Hecho {
     @Column(name = "eliminado")
     private Boolean eliminado;
 
+    @Column(name = "Enviado")
+    private Boolean enviado;
+
     //Datos que me llegan de las fuentes
     @Column(name = "id_en_fuente", nullable = false, unique = true)
     private String idEnFuente;
@@ -104,6 +107,7 @@ public class Hecho {
                 .origen(origen)
                 .idProxy(idProxy)
                 .eliminado(false)
+                .enviado(false)
                 .build();
     }
 
