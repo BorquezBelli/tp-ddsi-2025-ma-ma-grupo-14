@@ -80,6 +80,11 @@ public class SecurityConfig {
                                 "/api/origenes"
                         ).permitAll()
 
+                        .requestMatchers(
+                                "/api/solicitudesDeEliminacion" //si es post, no hay preauthorize-> permitido, para los que haya preauthorize o {id} ---> se requiere rol e inicio de sesión
+                        ).permitAll()
+
+
 
                         // ====== CUALQUIER OTRA RUTA → protegida ======
                         .anyRequest().authenticated()

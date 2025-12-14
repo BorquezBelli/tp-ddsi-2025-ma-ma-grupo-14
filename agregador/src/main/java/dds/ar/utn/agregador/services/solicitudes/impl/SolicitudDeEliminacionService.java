@@ -67,18 +67,17 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
                                 : "NULL")
         );
 
-
-        if(solicitudInputDTO.getJustificacion().length() < LIMITE_VALIDEZ)
-            throw new SolicitudInvalidaException("La justificacion no es valida.");
-
         SolicitudDeEliminacion solicitudDeEliminacion = SolicitudDeEliminacion.of(
                 idHecho,
                 solicitudInputDTO.getJustificacion()
         );
 
-        if(this.detectorDeSpam.esSpam(solicitudInputDTO.getJustificacion())){
+        if(solicitudInputDTO.getJustificacion().length() < LIMITE_VALIDEZ){
+            solicitudDeEliminacion.setEsSpam(false);
+            solicitudDeEliminacion.evaluarSolicitud(Boolean.FALSE,"Rechazada automáticamente: debe superar los 500 caracteres");
+        }else if(this.detectorDeSpam.esSpam(solicitudInputDTO.getJustificacion())) {
             solicitudDeEliminacion.setEsSpam(true);
-            solicitudDeEliminacion.setEstado(EstadoDeSolicitud.RECHAZADA);
+            solicitudDeEliminacion.evaluarSolicitud(Boolean.FALSE,"Rechazada automáticamente: Spam detectado");
         }else{
             solicitudDeEliminacion.setEsSpam(false);
         }
@@ -110,7 +109,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
         SolicitudDeEliminacion solicitud = solicitudDeEliminacionRepository.findSolicitudDeEliminacionById(id);
 
         if(solicitud == null){
-            throw new SolicitudInvalidaException(String.format("No existe el solicitud %d", id));
+            throw new SolicitudInvalidaException(String.format("No existe la solicitud %d", id));
         }
 
         Hecho hecho=null;

@@ -22,6 +22,8 @@
         <module>agregador</module>
 		<module>estadisticas</module>
         <module>geocodificador</module>
+        <module>vistas</module>
+        <module>usuarios</module>
     </modules>
 	
 	<properties>

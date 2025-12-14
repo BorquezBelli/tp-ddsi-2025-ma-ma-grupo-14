@@ -11,4 +11,6 @@ public interface IFuenteRepository extends JpaRepository<Fuente, Long> {
     List<Fuente> findByTipo(TipoDeFuente tipodefuente);
 
     Fuente findFuenteById(Long id);
+
+    Fuente findByUrl(String url);
 }

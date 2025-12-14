@@ -82,14 +82,20 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
         this.fuenteRepository = fuenteRepository;
         this.normalizador = normalizador;
 
-        Fuente fuenteEstatica = Fuente.of(fuenteEstaticaUrl, TipoDeFuente.ESTATICA);
-        fuenteRepository.save(fuenteEstatica);
+        if(this.fuenteRepository.findByUrl(fuenteEstaticaUrl) == null){
+            Fuente fuenteEstatica = Fuente.of(fuenteEstaticaUrl, TipoDeFuente.ESTATICA);
+            fuenteRepository.save(fuenteEstatica);
+        }
 
-        Fuente fuenteDinamica = Fuente.of(fuenteDinamicaUrl, TipoDeFuente.DINAMICA);
-        fuenteRepository.save(fuenteDinamica);
+        if(this.fuenteRepository.findByUrl(fuenteDinamicaUrl) == null){
+            Fuente fuenteDinamica = Fuente.of(fuenteDinamicaUrl, TipoDeFuente.DINAMICA);
+            fuenteRepository.save(fuenteDinamica);
+        }
 
-        Fuente fuenteProxy = Fuente.of(fuenteProxyUrl, TipoDeFuente.PROXY);
-        fuenteRepository.save(fuenteProxy);
+        if(this.fuenteRepository.findByUrl(fuenteProxyUrl) == null){
+            Fuente fuenteProxy = Fuente.of(fuenteProxyUrl, TipoDeFuente.PROXY);
+            fuenteRepository.save(fuenteProxy);
+        }
 
     }
 

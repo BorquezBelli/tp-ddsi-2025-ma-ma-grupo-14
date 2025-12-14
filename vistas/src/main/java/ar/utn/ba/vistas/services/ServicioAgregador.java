@@ -257,12 +257,7 @@ public class ServicioAgregador {
                 new CrearSolicitudEliminacionDTO(justificacion,idHecho, idFuenteProxy);
 
         try {
-            String uri = UriComponentsBuilder.fromUriString(url)
-                    .path("/api/solicitudesDeEliminacion")
-                    .build()
-                    .toUriString();
-            log.info("POST a Agregador: {}", uri);
-            webApiCallerService.post(uri, solicitudDTO, Void.class);
+            webApiCallerService.postNoAuth(url + "/api/solicitudesDeEliminacion",solicitudDTO,String.class);
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage(), e);
         }

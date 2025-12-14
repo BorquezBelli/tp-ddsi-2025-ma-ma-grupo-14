@@ -38,13 +38,16 @@
                     <h4 class="card-title pt-1 pb-2 ps-2 rounded text-white bg-primary m-0">Estado</h4>
                     <div class="card-body ps-2 pt-1 pb-2">
                         <p class="card-text">Estado:
-                            <span th:switch="${solicitud.estado}">
-                                <span th:case="'RECHAZADA'" th:if="${solicitud.esSpam}" class="badge bg-danger">RECHAZADA POR SER SPAM</span>
-                                <span th:case="'RECHAZADA'" th:unless="${solicitud.esSpam}" class="badge bg-danger">RECHAZADA</span>
-                                <span th:case="'PENDIENTE'" class="badge bg-warning text-dark">PENDIENTE</span>
-                                <span th:case="'ACEPTADA'" class="badge bg-success">ACEPTADA</span>
-                                <span th:case="*" class="badge bg-secondary">ESTADO DESCONOCIDO</span>
-                            </span>
+                            <span th:if="${solicitud.estado == 'RECHAZADA' and solicitud.esSpam}"
+                                  class="badge bg-danger">RECHAZADA POR SER SPAM</span>
+                            <span th:if="${solicitud.estado == 'RECHAZADA' and not solicitud.esSpam}"
+                                  class="badge bg-danger">RECHAZADA</span>
+                            <span th:if="${solicitud.estado == 'PENDIENTE'}"
+                                  class="badge bg-warning text-dark">PENDIENTE</span>
+                            <span th:if="${solicitud.estado == 'ACEPTADA'}"
+                                  class="badge bg-success">ACEPTADA</span>
+                            <span th:if="${solicitud.estado != 'RECHAZADA' and solicitud.estado != 'PENDIENTE' and solicitud.estado != 'ACEPTADA'}"
+                                  class="badge bg-secondary">ESTADO DESCONOCIDO</span>
                         </p>
                     </div>
                 </div>

@@ -43,6 +43,7 @@ public class SecurityConfig {
                                 "/hechos/**",
                                 "/georef/**",
                                 "/colecciones/**",
+                                "/solicitudesDeEliminacion/**",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**",
