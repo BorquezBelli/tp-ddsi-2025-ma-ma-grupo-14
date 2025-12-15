@@ -74,12 +74,12 @@ public class HechosService implements IHechosService {
         List<Hecho> hechos;
         hechos = this.hechosRepository.findAll();
         for (Hecho h : hechos) {
-            if (Objects.equals(h.getTitulo(), hechoConsenso.getTitulo()) &&
-                    Objects.equals(h.getDescripcion(), hechoConsenso.getDescripcion()) &&
+            if (Objects.equals(normalizador.normalizar(h.getTitulo()),normalizador.normalizar( hechoConsenso.getTitulo())) &&
+                    //Objects.equals(normalizador.normalizar(h.getDescripcion()), normalizador.normalizar(hechoConsenso.getDescripcion())) && descomento para que no sea tan restrictivo
                     Objects.equals(normalizador.normalizar(h.getCategoria()), normalizador.normalizar(hechoConsenso.getCategoria())) &&
-                    ( (hechoConsenso.getLatitud() == null) || h.getLatitud() == hechoConsenso.getLatitud() )&&
-                    ( (hechoConsenso.getLongitud() == null) || h.getLongitud() == hechoConsenso.getLongitud() )&&
-                    h.getFechaAcontecimiento().equals(normalizador.normalizarFecha(hechoConsenso.getFechaAcontecimiento()).toLocalDate())) {
+                    //( (hechoConsenso.getLatitud() == null) || h.getLatitud() == hechoConsenso.getLatitud() )&& limito para que sea menos restrictivo
+                    //( (hechoConsenso.getLongitud() == null) || h.getLongitud() == hechoConsenso.getLongitud() )&& limito para que sea menos restrictivo
+                    h.getFechaAcontecimiento().isEqual(normalizador.normalizarFecha(hechoConsenso.getFechaAcontecimiento()).toLocalDate())) {
                 return true;
             }
         }

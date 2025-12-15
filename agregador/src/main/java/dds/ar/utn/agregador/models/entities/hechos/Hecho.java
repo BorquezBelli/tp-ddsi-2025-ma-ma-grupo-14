@@ -48,7 +48,7 @@ public class Hecho {
     private LocalDateTime ultimaFechaActualizacion;
 
     @Column(name = "contribuyente")
-    private String contribuyente;
+    private Long contribuyente;
 
     @ManyToOne( cascade = CascadeType.PERSIST)
     @JoinColumn(name = "categoria_clave")
@@ -91,7 +91,7 @@ public class Hecho {
     @JoinColumn(name = "fuente_id", referencedColumnName = "id")
     private Fuente fuente;
 
-    public static Hecho of(String titulo, String descripcion, Categoria categoria, Double latitud, Double longitud, LocalDateTime fechaAcontecimiento, Set<ContenidoMultimedia> multimedia, LocalDateTime fechaDeReporte, String contribuyente) {
+    public static Hecho of(String titulo, String descripcion, Categoria categoria, Double latitud, Double longitud, LocalDateTime fechaAcontecimiento, Set<ContenidoMultimedia> multimedia, LocalDateTime fechaDeReporte, Long contribuyente) {
         return builder()
                 .titulo(titulo)
                 .descripcion(descripcion)
@@ -103,7 +103,7 @@ public class Hecho {
                 .etiquetas(new HashSet<>())
                 .eliminado(false)
                 .contribuyente(contribuyente)
-        .build();
+                .build();
     }
 
     public void agregarEtiqueta(Etiqueta etiqueta) {

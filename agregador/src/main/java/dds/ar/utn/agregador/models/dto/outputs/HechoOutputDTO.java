@@ -33,6 +33,7 @@ public class HechoOutputDTO {
     private Long idFuenteProxy;
     private String origen;
     private String autorVisible;
+    private Long idContribuyente;
 
 
     public static HechoOutputDTO of(Hecho hecho){
@@ -62,7 +63,8 @@ public class HechoOutputDTO {
                 .fechaReporte(hecho.getFechaReporte() != null ? hecho.getFechaReporte().toString() : null)
                 .multimedia(multimedia)
                 .id(hecho.getId())
-                .autorVisible(hecho.getContribuyente())
+                .autorVisible(hecho.getContribuyente() != null ? hecho.getContribuyente().toString() : null)
+                .idContribuyente(hecho.getContribuyente())
                 .provincia(hecho.getProvincia() != null ? hecho.getProvincia().getNombre() : null)
                 .municipio(hecho.getMunicipio() != null ? hecho.getMunicipio().getNombre() : null)
                 .ciudad(hecho.getCiudad() != null ? hecho.getCiudad().getNombre() : null)
