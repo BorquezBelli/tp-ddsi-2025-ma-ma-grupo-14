@@ -49,7 +49,7 @@
                             <i class="bi bi-geo-alt-fill"></i>
                             Provincia <span class="text-danger">*</span>
                         </label>
-                        <select class="form-control"
+                        <select class="form-select"
                                 id="provincia"
                                 name="provincia">
                             <option value=""></option>
@@ -62,7 +62,7 @@
                             <i class="bi bi-building"></i>
                             Municipio <span class="text-danger">*</span>
                         </label>
-                        <select class="form-control"
+                        <select class="form-select"
                                 id="municipio"
                                 name="municipio"
                                 disabled>
@@ -74,11 +74,11 @@
                             <i class="bi bi-geo-fill"></i>
                             Ciudad <span class="text-danger">*</span>
                         </label>
-                        <select class="form-control"
+                        <select class="form-select"
                                 id="ciudad"
                                 name="ciudad"
                                 disabled>
-                            <option value=""></option>
+                            <option value="" selected disabled></option>
                         </select>
                     </div>
                 </div>
@@ -106,7 +106,7 @@
                             <i class="bi bi-tag-fill"></i>
                             Categoría <span class="text-danger">*</span>
                         </label>
-                        <select class="form-control"
+                        <select class="form-select"
                                 id="categoria"
                                 th:field="*{categoria}"
                                 required>
@@ -150,15 +150,16 @@
             </div>
 
             <div class="mt-4 d-flex justify-content-center gap-3">
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-outline-primary">
                     Enviar solicitud
                 </button>
 
-                <a href="/hechos/contribuyente"
-                   class="btn btn-danger"
-                   onclick="confirmarCancelacion(event)">
+                <button type="button"
+                        class="btn btn-outline-danger"
+                        onclick="confirmarCancelacion(event)"
+                        aria-label="Cancelar">
                     Cancelar
-                </a>
+                </button>
             </div>
 
         </form>
