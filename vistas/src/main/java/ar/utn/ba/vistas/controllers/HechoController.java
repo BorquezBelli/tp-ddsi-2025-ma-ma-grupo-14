@@ -219,7 +219,7 @@ public class HechoController {
                     "El hecho fue cargado exitosamente."
             );
 
-            return "redirect:/hechos/contribuyente";
+            return "redirect:/hechos";
         } catch (Exception e) {
             model.addAttribute("error", "Error al crear el hecho: " + e.getMessage());
             model.addAttribute("titulo", "Cargar Hecho");
