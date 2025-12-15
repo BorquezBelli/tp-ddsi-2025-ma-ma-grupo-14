@@ -94,7 +94,7 @@
                                class="form-control"
                                id="fechaAcontecimiento"
                                name="fechaAcontecimiento"
-                               th:value="${#temporals.format(hecho.fechaAcontecimiento, 'yyyy-MM-dd''T''HH:mm')}"
+                               th:value="${hecho.fechaAcontecimiento}"
                                required>
                         <div class="invalid-feedback">
                             Debe ingresar una fecha.
