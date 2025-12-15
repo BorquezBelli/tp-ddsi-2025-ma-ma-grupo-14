@@ -14,10 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +44,19 @@ public class AuthController {
             return ResponseEntity.badRequest().build();
         }
     }
+
+     @GetMapping("/{id}")
+     public ResponseEntity<String> findUsuarioById(@PathVariable Long id){
+        try{
+            String respuesta = usuariosService.findUsuarioById(id);
+            return ResponseEntity.ok(respuesta);
+        } catch (NotFoundException e) {
+            log.info("El usuario de id {} no fue encontrado", id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+     }
 
     @PostMapping("/sign-up")
     public ResponseEntity<SignUpResponse> signUp(@RequestBody SignUpRequest signUpRequest) {

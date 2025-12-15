@@ -52,7 +52,7 @@
             </p>
 
             <p><strong>Fecha del Acontecimiento:</strong>
-                <span th:text="${solicitud.fechaAcontecimiento}">2025-01-12</span>
+                <span th:text="${solicitud.fechaAcontecimiento}"></span>
             </p>
 
         </div>
@@ -82,11 +82,11 @@
             </p>
 
             <p><strong>Fecha de Creación:</strong>
-                <span th:text="${solicitud.fechaCreacion}">2025-01-10</span>
+                <span th:text="${solicitud.fechaCreacion}"></span>
             </p>
 
             <p><strong>Última Modificación:</strong>
-                <span th:text="${solicitud.fechaModificacion}">2025-01-12</span>
+                <span th:text="${solicitud.fechaModificacion}"></span>
             </p>
             <div th:if="${solicitud.estado != 'EN_REVISION'}">
                 <p><strong>Consideración del Admin:</strong></p>

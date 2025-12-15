@@ -59,15 +59,6 @@
                                     </select>
                                 </div>
 
-                                <div class="mb-3">
-                                    <label for="direccionExacta" class="form-label">
-                                        <i class="bi bi-signpost-2-fill"></i>
-                                        Dirección <span class="text-muted">(Para mayor precisión)</span>
-                                    </label>
-                                    <input type="text" class="form-control" id="direccionExacta"
-                                           name="direccionExacta" placeholder="Ej.: Calle 12 N° 345, Piso 2, Dpto B">
-                                </div>
-
                                 <!-- Campos ocultos del DTO -->
                                 <input type="hidden" th:field="*{latitud}" id="latitud" />
                                 <input type="hidden" th:field="*{longitud}" id="longitud" />
@@ -180,7 +171,6 @@
             const selCiu  = document.getElementById('ciudad');
             const lat = document.getElementById('latitud');
             const lon = document.getElementById('longitud');
-            const dir = document.getElementById('direccionExacta');
             const form = document.getElementById('formHecho');
             const inputFiles = document.getElementById('archivos');
             const fileCount = document.getElementById('fileCount');

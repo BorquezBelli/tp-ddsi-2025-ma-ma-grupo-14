@@ -36,7 +36,7 @@ public class ServicioDinamica {
         this.objectMapper = objectMapper;
     }
 
-    public HechoDetalladoDTO crearHecho(HechoDetalladoDTO dto, List<StoredMedia> media) {
+    public Void crearHecho(HechoDetalladoDTO dto, List<StoredMedia> media) {
         // Validaciones mínimas
         if (dto == null) throw new IllegalArgumentException("DTO nulo");
         if (dto.getTitulo() == null || dto.getTitulo().trim().isEmpty()) throw new IllegalArgumentException("Título requerido");
@@ -85,7 +85,7 @@ public class ServicioDinamica {
         } catch (JsonProcessingException e) {
             log.warn("No se pudo serializar el payload a JSON", e);
         }
-        return response;
+        return null;
     }
 
     public List<HechoDetalladoDTO> obtenerHechosPorIdContribuyente(Long id) {
