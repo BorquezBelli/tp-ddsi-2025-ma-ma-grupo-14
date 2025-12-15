@@ -17,8 +17,6 @@ import lombok.*;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -131,7 +129,7 @@ public class Fuente {
                         .stream()
                         .filter(Objects::nonNull)         // ← por si hay elementos null dentro
                         .map(contMultiExt -> ContenidoMultimedia.of(
-                                tipoContenidoMultimedia.valueOf(contMultiExt.getTipoContenidoMultimedia()),
+                                tipoContenidoMultimedia.valueOf(contMultiExt.getTipo()),
                                 contMultiExt.getPath()
                         ))
                         .collect(Collectors.toSet())

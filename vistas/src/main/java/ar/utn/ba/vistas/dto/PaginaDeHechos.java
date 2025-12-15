@@ -15,5 +15,5 @@ import java.util.List;
 public class PaginaDeHechos {
     private List<HechoListadoDTO> hechos = new ArrayList<>();
     private Integer pagina;
-    private Integer totalDePaginas;
+    private Integer totalPaginas;
 }
