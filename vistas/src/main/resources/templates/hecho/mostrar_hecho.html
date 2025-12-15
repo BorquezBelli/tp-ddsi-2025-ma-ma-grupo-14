@@ -1,17 +1,27 @@
 <html th:replace="~{layout/base :: html}" xmlns:th="http://www.thymeleaf.org">
 
-<div th:fragment="contenido" class="container py-4">
+<div id="mostrar-hecho" th:fragment="contenido" class="container py-4">
 
     <!-- ===== Estilos SOLO estéticos ===== -->
     <style>
+        #mostrar-hecho {
+            --color-principal-azul: rgba(255, 255, 255, 0);
+        }
+
         .mm-card {
-            border: 0;
+            border: 1px solid rgba(122, 164, 255, 0.45);
             border-radius: 1rem;
+            overflow: hidden;
+            background-clip: padding-box;
         }
 
         .mm-card .card-header {
             background: rgba(255, 255, 255, 0.95);
-            border-bottom: 1px solid rgba(0, 0, 0, .06);
+            border-bottom: 1px solid rgba(122, 164, 255, 0.25);
+            border-top-left-radius: 1rem;
+            border-top-right-radius: 1rem;
+            background-clip: padding-box;
+            z-index: 1;
         }
 
         .mm-soft {
@@ -61,7 +71,7 @@
     <!-- ===== Header ===== -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <a th:href="@{/hechos}" class="btn btn-outline-primary mm-btn shadow-sm">
-            <i class="fas fa-arrow-left me-1"></i> Volver al Listado
+            <i class="bi bi-arrow-left me-1"></i> Volver al Listado
         </a>
     </div>
 
@@ -74,7 +84,7 @@
             <div class="card mm-card shadow-sm mb-4">
                 <div class="card-header py-3 px-4">
                     <h5 class="card-title mb-0">
-                        <i class="fas fa-info-circle me-2"></i> Información del Hecho
+                        <i class="bi bi-info-circle me-2"></i> Información del Hecho
                     </h5>
                 </div>
 
@@ -151,14 +161,14 @@
             <div class="card mm-card shadow-sm">
                 <div class="card-header py-3 px-4">
                     <h5 class="card-title mb-0">
-                        <i class="fas fa-photo-video me-2"></i> Contenido Multimedia
+                        <i class="bi bi-camera-video me-2"></i> Contenido Multimedia
                     </h5>
                 </div>
 
                 <div class="card-body p-4">
                     <div th:if="${hecho.contenidoMultimedia == null or #lists.isEmpty(hecho.contenidoMultimedia)}"
                          class="text-center py-5 mm-muted">
-                        <i class="fas fa-image fa-2x mb-3"></i>
+                        <i class="bi bi-image fs-2 mb-3"></i>
                         <h6>Sin contenido multimedia</h6>
                         <p>Este hecho no tiene imágenes, videos o audios asociados</p>
                     </div>
@@ -211,7 +221,7 @@
                 <div class="card mm-card shadow-sm mb-3">
                     <div class="card-header py-3 px-4">
                         <h5 class="card-title mb-0">
-                            <i class="fas fa-tools me-2"></i> Acciones
+                            <i class="bi bi-tools me-2"></i> Acciones
                         </h5>
                     </div>
 
@@ -219,16 +229,16 @@
                         <a th:if="${!solicitudEliminacionEnviada}"
                            th:href="@{/solicitudesDeEliminacion/crear/{hechoId}(hechoId=${hecho.id}, idFuenteProxy=${hecho.idFuenteProxy})}"
                            class="btn btn-outline-danger mm-btn">
-                            <i class="fas fa-ban me-1"></i> Solicitar eliminación
+                            <i class="bi bi-trash3 me-1"></i> Solicitar eliminación
                         </a>
 
                         <button th:if="${solicitudEliminacionEnviada}"
                                 class="btn btn-success mm-btn" disabled>
-                            <i class="fas fa-check me-1"></i> Solicitud enviada
+                            <i class="bi bi-check me-1"></i> Solicitud enviada
                         </button>
 
                         <a th:href="@{/hechos}" class="btn btn-outline-secondary mm-btn">
-                            <i class="fas fa-list me-1"></i> Ver todos los Hechos
+                            <i class="bi bi-list me-1"></i> Ver todos los Hechos
                         </a>
                     </div>
                 </div>
@@ -236,7 +246,7 @@
                 <div class="card mm-card shadow-sm">
                     <div class="card-header py-3 px-4">
                         <h5 class="card-title mb-0">
-                            <i class="fas fa-user me-2"></i> Autor / Reportante
+                            <i class="bi bi-person me-2"></i> Autor / Reportante
                         </h5>
                     </div>
                     <div class="card-body p-4">
