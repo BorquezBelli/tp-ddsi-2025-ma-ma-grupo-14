@@ -31,20 +31,33 @@ public class ProcesoDeConsenso {
 
        // int cantidadDeFuentesQueTienenAlHechoConsensuado = (int) fuentes.stream().filter(f -> f.esConsensuado(hechoAActualizarConsenso)).count();
 
+
+
         Long cantidadDeFuentesQueTienenAlHechoConsensuado = hechos.stream().filter(
                 hecho -> {
-                    return
-                            normalizador.normalizar(hechoAActualizarConsenso.getTitulo()).equals(normalizador.normalizar(hecho.getTitulo()))
-                            &&
-                            hechoAActualizarConsenso.getFechaAcontecimiento().toLocalDate().isEqual(hecho.getFechaAcontecimiento().toLocalDate())
-                            &&
-                            hechoAActualizarConsenso.getCategoria().equals(hecho.getCategoria())
-                            &&
-                            (hechoAActualizarConsenso.getProvincia() == null || hecho.getProvincia() == null || (hechoAActualizarConsenso.getProvincia().equals(hecho.getProvincia())))
-                            &&
-                            (hechoAActualizarConsenso.getMunicipio() == null || hecho.getMunicipio() == null || (hechoAActualizarConsenso.getMunicipio().equals(hecho.getMunicipio())))
-                            &&
-                            (hechoAActualizarConsenso.getCiudad() == null || hecho.getCiudad() == null || (hechoAActualizarConsenso.getCiudad().equals(hecho.getCiudad())));
+
+                    if (normalizador.normalizar(hechoAActualizarConsenso.getTitulo()).equals(normalizador.normalizar("Consecuencias graves tras Alud en Villa Ángela"))
+                    && normalizador.normalizar(hecho.getTitulo()).equals(normalizador.normalizar("Consecuencias graves tras Alud en Villa Ángela"))){
+                        int numero = 1;
+                    }
+
+                    Boolean titulo= normalizador.normalizar(hechoAActualizarConsenso.getTitulo()).equals(normalizador.normalizar(hecho.getTitulo()));
+
+                    Boolean fecha= (hechoAActualizarConsenso.getFechaAcontecimiento().toLocalDate().minusDays(1).isEqual(hecho.getFechaAcontecimiento().toLocalDate())
+                    || hechoAActualizarConsenso.getFechaAcontecimiento().toLocalDate().isEqual(hecho.getFechaAcontecimiento().toLocalDate())
+                    ||hechoAActualizarConsenso.getFechaAcontecimiento().toLocalDate().plusDays(1).isEqual(hecho.getFechaAcontecimiento().toLocalDate()));
+
+                    Boolean cat=hechoAActualizarConsenso.getCategoria().equals(hecho.getCategoria());
+
+                    Boolean prov= (hechoAActualizarConsenso.getProvincia() == null || hecho.getProvincia() == null || (hechoAActualizarConsenso.getProvincia().equals(hecho.getProvincia())));
+
+                    Boolean mun= (hechoAActualizarConsenso.getMunicipio() == null || hecho.getMunicipio() == null || (hechoAActualizarConsenso.getMunicipio().equals(hecho.getMunicipio())));
+
+                    Boolean ciud= (hechoAActualizarConsenso.getCiudad() == null || hecho.getCiudad() == null || (hechoAActualizarConsenso.getCiudad().equals(hecho.getCiudad())));
+
+                    Boolean respuesta= titulo && fecha && cat && prov && mun && ciud;
+
+                    return respuesta;
 
                 }
         ).map(Hecho::getFuente)
@@ -54,6 +67,7 @@ public class ProcesoDeConsenso {
         hechoAActualizarConsenso.vaciarConsensos();
 
         criterios.forEach( criterio -> {
+
             criterio.aplicarCriterio(cantidadDeFuentesQueTienenAlHechoConsensuado,(long) fuentes.size(),hechoAActualizarConsenso);
         });
     }
