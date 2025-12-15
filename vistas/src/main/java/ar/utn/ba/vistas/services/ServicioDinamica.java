@@ -100,8 +100,9 @@ public class ServicioDinamica {
         //return webApiCallerService.get(endpoint, HechoDetalladoDTO.class);
     }
 
-    public void enviarSolicitudEdicion(HechoModificadoDTO dto){
-        System.out.println("Va a hacer el webapicallerservice.post()");//llega a printear esto, entonces falla en webApiCallerService.post()
+    public void enviarSolicitudEdicion(HechoDetalladoDTO hechoDetallado, String id){
+        //System.out.println("Va a hacer el webapicallerservice.post()");//llega a printear esto, entonces falla en webApiCallerService.post()
+        HechoModificadoDTO dto = mapToHechoModificadoDTO(id, hechoDetallado);
         webApiCallerService.post(url+"/api/hechos/contribuyente/modificar/"+dto.getId(), dto,Void.class);
     }
 
@@ -115,5 +116,25 @@ public class ServicioDinamica {
 
     public void evaluar(Long id, EvaluacionDeSolicitudEdicionDTO evaluacionDTO) {
         webApiCallerService.put(url+"/api/hechos/admin/solicitudesDeEdicion/"+id,evaluacionDTO,Void.class);
+    }
+
+    /* MAPEOS */
+
+    private HechoModificadoDTO mapToHechoModificadoDTO(String id, HechoDetalladoDTO hechoForm) {
+        HechoModificadoDTO dto = new HechoModificadoDTO();
+        dto.setId(id);
+        dto.setTitulo(hechoForm.getTitulo());
+        dto.setDescripcion(hechoForm.getDescripcion());
+        dto.setCategoria(hechoForm.getCategoria());
+        dto.setLatitud(hechoForm.getLatitud());
+        dto.setLongitud(hechoForm.getLongitud());
+        dto.setProvincia(hechoForm.getProvincia());
+        dto.setMunicipio(hechoForm.getMunicipio());
+        dto.setCiudad(hechoForm.getCiudad());
+        dto.setIdContribuyente(hechoForm.getIdContribuyente());
+        dto.setEliminado(false);
+        dto.setFechaAcontecimiento(hechoForm.getFechaAcontecimiento());
+        dto.setMultimedia(hechoForm.getContenidoMultimedia());
+        return dto;
     }
 }
