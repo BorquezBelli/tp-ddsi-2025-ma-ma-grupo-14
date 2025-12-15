@@ -354,9 +354,6 @@ public class HechoController {
                                             HttpSession session,
                                             RedirectAttributes redirectAttributes) {
         try {
-            DateTimeFormatter originalFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-            DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("d 'de' MMMM, yyyy. h:mm a", Locale.forLanguageTag("es"));
-
             HechoDetalladoDTO hecho = servicioDinamica.obtenerHechoPorId(id);
             hecho.setAutorVisible(servicioUsuarios.findUsuarioById(hecho.getIdContribuyente()));
             hecho.setOrigen("CONTRIBUYENTE");
