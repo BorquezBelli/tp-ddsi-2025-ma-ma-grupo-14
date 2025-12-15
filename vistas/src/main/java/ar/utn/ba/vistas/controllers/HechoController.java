@@ -107,7 +107,7 @@ public class HechoController {
 
         // Resultados y paginación
         model.addAttribute("hechos", pagina.getHechos());
-        model.addAttribute("totalDePaginas", pagina.getTotalDePaginas());
+        model.addAttribute("totalDePaginas", pagina.getTotalPaginas());
 
         // Catálogo (seguimos usando Agregador para estos)
         model.addAttribute("titulo", "Hechos");

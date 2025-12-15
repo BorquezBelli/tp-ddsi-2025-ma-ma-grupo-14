@@ -103,7 +103,7 @@ public class ColeccionController {
 
         // Agregar los datos al modelo
         model.addAttribute("hechos", coleccionNavegada.getHechos());
-        model.addAttribute("totalDePaginas", coleccionNavegada.getTotalDePaginas());
+        model.addAttribute("totalDePaginas", coleccionNavegada.getTotalPaginas());
 
         model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
         model.addAttribute("origenes", servicioAgregador.pedirOrigenes().getOrigenes());
