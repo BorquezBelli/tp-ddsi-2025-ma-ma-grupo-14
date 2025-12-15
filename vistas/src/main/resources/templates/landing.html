@@ -20,6 +20,10 @@
             --mm-shadow: 0 10px 28px rgba(0,0,0,.08);
         }
 
+        .card-title-landing{
+            padding: 6px;
+        }
+
         .titulo { color: #111; text-decoration: none; letter-spacing: -0.03em; }
 
         /* Hero */
@@ -93,7 +97,7 @@
             transform: translateY(-4px);
             box-shadow: 0 12px 30px rgba(0,0,0,.10);
         }
-        .mm-feature .card-title{
+        .mm-feature .card-title-landing{
             letter-spacing: -0.02em;
         }
 
@@ -147,7 +151,7 @@
                         <div class="contenedor-card container my-4">
                             <div class="row g-0">
                                 <div class="card mm-card">
-                                    <h3 class="card-title m-0 mm-card-header"
+                                    <h3 class="card-title-landing m-0 mm-card-header"
                                         th:text="${hecho.titulo}">Título del hecho</h3>
 
                                     <div class="mm-card-body">
@@ -205,7 +209,7 @@
                             <div class="row g-0">
                                 <a class="link" th:href="@{/colecciones/navegar/{id}(id=${coleccion.id})}">
                                     <div class="card mm-card">
-                                        <h3 class="card-title m-0 mm-card-header"
+                                        <h3 class="card-title-landing m-0 mm-card-header"
                                             th:text="${coleccion.titulo}"></h3>
                                         <div class="mm-card-body">
                                             <p class="text-black mb-0" th:text="${coleccion.descripcion}"></p>
@@ -232,28 +236,40 @@
 
     <!-- FEATURES -->
     <div class="container-fluid mx-auto p-2 mt-4">
-        <div class="row row-cols-1 row-cols-lg-3 g-3 g-lg-4 px-3 px-lg-5">
+        <div id="landing" class="row row-cols-1 row-cols-lg-3 g-3 g-lg-4 px-3 px-lg-5">
             <div class="col text-center">
                 <div class="card h-100 mm-feature border-0">
                     <div class="card-body py-4">
-                        <h2 class="card-title fs-1 fw-bold text-primary mb-2">🔒 Seguro</h2>
-                        <p class="card-text mm-muted mb-0">Lorem ipsum dolor sit amet consectetur adipiscing.</p>
+                        <picture>
+                            <source srcset="https://fonts.gstatic.com/s/e/notoemoji/latest/1f512/512.webp" type="image/webp">
+                            <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f512/512.gif" alt="🔒" width="96" height="96">
+                        </picture>
+                        <h2 class="card-title-landing fs-1 fw-bold text-primary mb-2">Seguro</h2>
+                        <p class="card-text mm-muted mb-0">Tus <strong>datos</strong> y contribuciones se almacenan <strong>cifrados</strong> y con control de acceso. Solo usuarios autorizados pueden editar; cada cambio queda <strong>registrado</strong> con usuario y fecha para mantener trazabilidad.</p>
                     </div>
                 </div>
             </div>
             <div class="col text-center">
                 <div class="card h-100 mm-feature border-0">
                     <div class="card-body py-4">
-                        <h2 class="card-title fs-1 fw-bold text-primary mb-2">🤝 Colaborativo</h2>
-                        <p class="card-text mm-muted mb-0">Lorem ipsum dolor sit amet consectetur adipiscing.</p>
+                        <picture>
+                            <source srcset="https://fonts.gstatic.com/s/e/notoemoji/latest/1f91d/512.webp" type="image/webp">
+                            <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f91d/512.gif" alt="🤝" width="96" height="96">
+                        </picture>
+                        <h2 class="card-title-landing fs-1 fw-bold text-primary mb-2">Colaborativo</h2>
+                        <p class="card-text mm-muted mb-0">¡Trabajá en equipo! Los usuarios pueden <strong>añadir</strong> y <strong>validar</strong> reportes. Herramientas de etiquetado y estados facilitan coordinar verificaciones y consolidar la <strong>información</strong>.</p>
                     </div>
                 </div>
             </div>
             <div class="col text-center">
                 <div class="card h-100 mm-feature border-0">
                     <div class="card-body py-4">
-                        <h2 class="card-title fs-1 fw-bold text-primary mb-2">🌎 Ubicaciones</h2>
-                        <p class="card-text mm-muted mb-0">Lorem ipsum dolor sit amet consectetur adipiscing.</p>
+                        <picture>
+                            <source srcset="https://fonts.gstatic.com/s/e/notoemoji/latest/1f30e/512.webp" type="image/webp">
+                            <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f30e/512.gif" alt="🌎" width="96" height="96">
+                        </picture>
+                        <h2 class="card-title-landing fs-1 fw-bold text-primary mb-2">Ubicaciones</h2>
+                        <p class="card-text mm-muted mb-0">Cada aporte se <strong>geolocaliza</strong> y puede filtrarse por región y fecha para identificar patrones y focos críticos. <strong>Mapas interactivos</strong> y capas permiten visualizar la información en contexto y actuar más rápido.</p>
                     </div>
                 </div>
             </div>
