@@ -46,7 +46,7 @@ public class HechosController {
                 cuenta++;
             }
         } catch (IOException e) { e.printStackTrace(); }
-        if (cuenta >= 10000 && extension.equalsIgnoreCase(".csv")) {
+        if ( extension.equalsIgnoreCase(".csv")) {
             new Thread(new Runnable() {
                 public void run() {
                     Integer resultado = hechosService.cargarArchivoCSV(archivo);
