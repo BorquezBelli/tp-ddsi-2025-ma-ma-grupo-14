@@ -22,7 +22,8 @@ public class HechoDetalladoDTO {
     private String provincia;
     private String municipio;
     private String ciudad;
-    private LocalDateTime fechaAcontecimiento;
+    //TODO: Rompe por "temporals format" Cambiar LAS FECHAS de string a LocalDateTime? Tambien hacerlo en el dto del back de dinamicas...
+    private String fechaAcontecimiento;
     private String fechaReporte; //fecha de creacion
     private List<HechoMultimediaDTO> contenidoMultimedia;
     private String idFuenteProxy;
