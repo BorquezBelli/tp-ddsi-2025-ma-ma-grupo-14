@@ -289,6 +289,7 @@ public class HechoController {
         try{
             HechoDetalladoDTO hecho = servicioDinamica.obtenerHechoPorId(id);
             model.addAttribute("hecho", hecho);
+            model.addAttribute("titulo", "Modificar Hecho");
             prepararFormularioHecho(model);
             return "hecho/modificar_hecho";
         } catch (NotFoundException e) {
