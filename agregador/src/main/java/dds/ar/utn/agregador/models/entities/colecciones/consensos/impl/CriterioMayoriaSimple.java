@@ -6,7 +6,7 @@ import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 
 public class CriterioMayoriaSimple implements ICriterioConsenso {
     @Override
-    public void aplicarCriterio(int cantidadFuentesQueContienenAlHecho, int cantidadFuentesTotales, Hecho hecho){
+    public void aplicarCriterio(Long cantidadFuentesQueContienenAlHecho, Long cantidadFuentesTotales, Hecho hecho){
         double mitadDeFuentes= cantidadFuentesTotales / 2.0;
         if(cantidadFuentesQueContienenAlHecho >= mitadDeFuentes){
             hecho.agregarConsenso(Consenso.MAYORIASIMPLE);

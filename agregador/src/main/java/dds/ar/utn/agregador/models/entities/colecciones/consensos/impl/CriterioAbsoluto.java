@@ -6,7 +6,7 @@ import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 
 public class CriterioAbsoluto implements ICriterioConsenso {
     @Override
-    public void aplicarCriterio(int cantidadFuentesQueContienenAlHecho, int cantidadFuentesTotales, Hecho hecho){
+    public void aplicarCriterio(Long cantidadFuentesQueContienenAlHecho, Long cantidadFuentesTotales, Hecho hecho){
         if(cantidadFuentesQueContienenAlHecho == cantidadFuentesTotales){
             hecho.agregarConsenso(Consenso.ABSOLUTA);
         }

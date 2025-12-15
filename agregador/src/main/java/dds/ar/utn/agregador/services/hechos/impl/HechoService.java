@@ -322,11 +322,11 @@ public class HechoService implements IHechoService, IHechoServiceForHechoSchedul
 
         Set<Hecho> hechos = hechoRepository.findByEliminado(Boolean.FALSE);
 
-        hechos = hechos.stream().filter(hecho -> Duration.between(hecho.getUltimaFechaActualizacion(), LocalDateTime.now()).toDays() < 1).collect(Collectors.toSet());
+        Set <Hecho> hechosAActualizarConsenso = hechos.stream().filter(hecho -> Duration.between(hecho.getUltimaFechaActualizacion(), LocalDateTime.now()).toDays() < 1).collect(Collectors.toSet());
         //chequea si para cada hecho se debe aplicar el algoritmo de consenso
 
-        hechos.forEach(hecho -> {
-            ProcesoDeConsenso.aplicarAlgoritmos(hecho, fuentes);
+        hechosAActualizarConsenso.forEach(hecho -> {
+            ProcesoDeConsenso.aplicarAlgoritmos(normalizador,hecho,fuentes, hechos);
         });
 
         hechoRepository.saveAll(hechos);
