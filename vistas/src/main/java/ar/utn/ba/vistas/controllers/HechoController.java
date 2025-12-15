@@ -221,8 +221,9 @@ public class HechoController {
                              HttpSession session,
                              RedirectAttributes redirectAttributes) throws JsonProcessingException {
         try {
-            // Reforzar idContribuyente desde sesión (ignorar lo que venga del form si hay sesión)
+            // Reforzar idContribuyente desde sesión
             Object uid = session != null ? session.getAttribute("userId") : null;
+
             if (uid instanceof Long) {
                 dto.setIdContribuyente((Long) uid);
             }
@@ -244,7 +245,7 @@ public class HechoController {
             model.addAttribute("error", "Error al crear el hecho: " + e.getMessage());
             model.addAttribute("titulo", "Cargar Hecho");
             // Recargar combos mínimos para reintento
-            //model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
+            model.addAttribute("categorias", servicioAgregador.pedirCategorias().getCategorias());
             model.addAttribute("provinciasJson", mapper.writeValueAsString(geoRefService.obtenerProvincias()));
             model.addAttribute("municipiosJson", mapper.writeValueAsString(geoRefService.obtenerMunicipios()));
             model.addAttribute("ciudadesJson", mapper.writeValueAsString(geoRefService.obtenerCiudades()));
@@ -265,12 +266,12 @@ public class HechoController {
         List<HechoDetalladoDTO> lista = servicioDinamica.obtenerHechosPorIdContribuyente(contribuyenteId);
         if (lista == null) lista = Collections.emptyList();
 
-        for(HechoDetalladoDTO hecho : lista){
-            if(hecho.getFechaReporte() != null){
+        for (HechoDetalladoDTO hecho : lista) {
+            if (hecho.getFechaReporte() != null) {
                 LocalDateTime fechaReporte = normalizador.normalizarFecha(hecho.getFechaReporte());
                 hecho.setFechaReporte(normalizador.enriquecerFecha(fechaReporte));
             }
-            if(hecho.getFechaAcontecimiento() != null){
+            if (hecho.getFechaAcontecimiento() != null) {
                 LocalDateTime fechaAcontecimiento = normalizador.normalizarFecha(hecho.getFechaAcontecimiento());
                 hecho.setFechaAcontecimiento(normalizador.enriquecerFecha(fechaAcontecimiento));
             }
@@ -313,8 +314,7 @@ public class HechoController {
                                   @ModelAttribute("hecho") HechoDetalladoDTO hechoForm,
                                   RedirectAttributes redirectAttributes) {
         try {
-            HechoModificadoDTO dto = mapToHechoModificadoDTO(id, hechoForm);
-            servicioDinamica.enviarSolicitudEdicion(dto);
+            servicioDinamica.enviarSolicitudEdicion(hechoForm, id);
             redirectAttributes.addFlashAttribute("mensaje","Solicitud de modificación creada correctamente.");
             redirectAttributes.addFlashAttribute("solicitudEliminacionEnviada",false);
             return "redirect:/hechos/contribuyente/"+id;
@@ -328,24 +328,6 @@ public class HechoController {
             redirectAttributes.addFlashAttribute("tipoMensaje", "danger");
             return "redirect:/503";
         }
-    }
-
-    private HechoModificadoDTO mapToHechoModificadoDTO(String id, HechoDetalladoDTO hechoForm) {
-        HechoModificadoDTO dto = new HechoModificadoDTO();
-        dto.setId(id);
-        dto.setTitulo(hechoForm.getTitulo());
-        dto.setDescripcion(hechoForm.getDescripcion());
-        dto.setCategoria(hechoForm.getCategoria());
-        dto.setLatitud(hechoForm.getLatitud());
-        dto.setLongitud(hechoForm.getLongitud());
-        dto.setProvincia(hechoForm.getProvincia());
-        dto.setMunicipio(hechoForm.getMunicipio());
-        dto.setCiudad(hechoForm.getCiudad());
-        dto.setIdContribuyente(hechoForm.getIdContribuyente());
-        dto.setEliminado(false);
-        dto.setFechaAcontecimiento(hechoForm.getFechaAcontecimiento());
-        dto.setMultimedia(hechoForm.getContenidoMultimedia());
-        return dto;
     }
 
     @PreAuthorize("hasRole('CONTRIBUYENTE')")
