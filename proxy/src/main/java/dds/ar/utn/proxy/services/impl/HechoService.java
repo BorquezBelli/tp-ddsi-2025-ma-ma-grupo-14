@@ -160,7 +160,7 @@ public class HechoService implements IHechoService {
             return
                     normalizador.normalizar(h.getTitulo()).equals(normalizador.normalizar(hechoAChequearConsenso.getTitulo()))  &&
                     // normalizador.normalizar(h.getDescripcion()).equals(normalizador.normalizar(hechoAChequearConsenso.getDescripcion())) && //comento para que el consenso no sea tan restrictivo
-                    h.getCategoria().equals(hechoAChequearConsenso.getCategoria()) &&
+                    h.getCategoria().getNombre_normalizado().equals(hechoAChequearConsenso.getCategoria().getNombre_normalizado()) &&
                     //(hechoAChequearConsenso.getLatitud()  == null || h.getLatitud().equals(hechoAChequearConsenso.getLatitud())) && //comento para que el consenso no sea tan restrictivo
                     //(hechoAChequearConsenso.getLongitud() == null || h.getLongitud().equals(hechoAChequearConsenso.getLongitud()) && //comento para que el consenso no sea tan restrictivo
                     h.getFechaAcontecimiento().toLocalDate().isEqual(hechoAChequearConsenso.getFechaAcontecimiento().toLocalDate());

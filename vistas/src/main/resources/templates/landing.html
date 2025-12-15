@@ -2,46 +2,142 @@
 <html th:replace="~{layout/base :: html(content=~{::contenido})}">
 
 <head>
-    <style>
-        *{
-            font-family: "Poppins", sans-serif;
-        }
-        .titulo{
-            color: black;
-            text-decoration: none;
-        }
-    </style>
     <meta charset="UTF-8">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
-</head>
-<body>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+            rel="stylesheet">
 
+    <!-- SOLO ESTÉTICA -->
+    <style>
+        * { font-family: "Poppins", sans-serif; }
+
+        :root{
+            --mm-radius: 1rem;
+            --mm-soft: #f8fafc;
+            --mm-border: rgba(0,0,0,.07);
+            --mm-shadow: 0 10px 28px rgba(0,0,0,.08);
+        }
+
+        .titulo { color: #111; text-decoration: none; letter-spacing: -0.03em; }
+
+        /* Hero */
+        .mm-hero{
+            background: linear-gradient(180deg, rgba(13,110,253,.08) 0%, rgba(255,255,255,0) 70%);
+            border-radius: calc(var(--mm-radius) + .25rem);
+            border: 1px solid var(--mm-border);
+            box-shadow: 0 8px 22px rgba(0,0,0,.06);
+        }
+        .mm-hero p.lead{ color: #495057; line-height: 1.6; }
+        .mm-hero img{ filter: drop-shadow(0 10px 18px rgba(0,0,0,.12)); }
+
+        /* Secciones */
+        .mm-section-title{
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .mm-section-sub{
+            color: #6c757d;
+            margin-top: .25rem;
+        }
+
+        /* Cards */
+        .mm-card{
+            border: 0;
+            border-radius: var(--mm-radius);
+            overflow: hidden;
+            box-shadow: var(--mm-shadow);
+        }
+        .mm-card-header{
+            background: #fff;
+            color: #000;
+            border-bottom: 1px solid rgba(0,0,0,.08);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .mm-card-body{
+            padding: 1.25rem;
+            background: #fff;
+        }
+        .mm-meta{
+            background: var(--mm-soft);
+            border-radius: var(--mm-radius);
+            border: 1px solid var(--mm-border);
+            padding: 1rem;
+        }
+        .mm-meta strong{ color: #212529; }
+
+        /* Carousel */
+        .carousel-control-prev, .carousel-control-next{
+            width: 4rem;
+        }
+        .carousel-control-prev-icon, .carousel-control-next-icon{
+            filter: drop-shadow(0 6px 16px rgba(0,0,0,.25));
+            background-size: 100% 100%;
+        }
+
+        a.link, a.link:hover{ text-decoration: none; }
+
+        /* Features */
+        .mm-feature{
+            border: 1px solid var(--mm-border);
+            border-radius: var(--mm-radius);
+            background: #fff;
+            box-shadow: 0 8px 22px rgba(0,0,0,.06);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .mm-feature:hover{
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0,0,0,.10);
+        }
+        .mm-feature .card-title{
+            letter-spacing: -0.02em;
+        }
+
+        /* ===== FIX DEFINITIVO: títulos en negro ===== */
+        .mm-section-title,
+        .mm-section-title *{
+            color: #000 !important;
+        }
+    </style>
+</head>
+
+<body>
 <main th:fragment="contenido">
 
+    <!-- HERO -->
     <div class="container-fluid my-5 mx-auto px-5">
-        <div class="row align-items-center">
-            <div class = "col-12 col-lg-8">
-                <h1 class="display-1 fw-bold titulo">MetaMapa</h1>
-                <h2 class="fw-bold titulo">Gestión de mapeos colaborativos</h2>
-                <p class="lead">La inteligencia colectiva permite solucionar problemas a partir del aporte de cada individuo de información de la que dispone. Sin embargo, para que esta sea confiable, es importante poder ordenarla, etiquetarla y ubicarla en tiempo y espacio. Esto permitirá, por ejemplo, en una ubicación determinada, reportar focos de incendios y prevenirlos, visibilizar causas, identificar focos de contaminación o aportar información valiosa para resolver desapariciones forzadas. Para estos fines, contar con información multimedia adecuadamente organizada en tiempo y geográficamente puede ser fundamental.</p>
-            </div>
-            <div class = "col-12 col-lg-4">
-                <img th:src="@{/multimedia/icono-mapa-ilustrado.png}" class="img-fluid mx-auto d-block mb-4 mb-md-0" style="max-width: 400px;">
+        <div class="mm-hero p-4 p-lg-5">
+            <div class="row align-items-center g-4">
+                <div class="col-12 col-lg-8">
+                    <h1 class="display-1 fw-bold titulo mb-2">MetaMapa</h1>
+                    <h2 class="fw-bold titulo mb-3">Gestión de mapeos colaborativos</h2>
+                    <p class="lead mb-0">
+                        La inteligencia colectiva permite solucionar problemas a partir del aporte de cada individuo de información de la que dispone. Sin embargo, para que esta sea confiable, es importante poder ordenarla, etiquetarla y ubicarla en tiempo y espacio. Esto permitirá, por ejemplo, en una ubicación determinada, reportar focos de incendios y prevenirlos, visibilizar causas, identificar focos de contaminación o aportar información valiosa para resolver desapariciones forzadas. Para estos fines, contar con información multimedia adecuadamente organizada en tiempo y geográficamente puede ser fundamental.
+                    </p>
+                </div>
+                <div class="col-12 col-lg-4 text-center">
+                    <img th:src="@{/multimedia/icono-mapa-ilustrado.png}"
+                         class="img-fluid mx-auto d-block"
+                         style="max-width: 380px;">
+                </div>
             </div>
         </div>
     </div>
 
-
+    <!-- HECHOS DESTACADOS -->
     <div class="container">
-        <h2>Hechos destacados</h2>
+        <h2 class="mm-section-title">Hechos destacados</h2>
+        <div class="mm-section-sub">Contenido destacado para explorar rápidamente lo más relevante.</div>
 
-        <!-- Si NO hay colecciones -->
         <div th:if="${#lists.isEmpty(hechosDestacados)}"
-             class="alert alert-secondary text-center my-4">
+             class="alert alert-secondary text-center my-4 shadow-sm rounded-4">
             No hay hechos destacados en este momento.
         </div>
+
         <div th:if="${!#lists.isEmpty(hechosDestacados)}">
             <div id="hechosCarousel" class="carousel slide" data-bs-ride="carousel">
                 <div class="carousel-inner">
@@ -50,96 +146,38 @@
 
                         <div class="contenedor-card container my-4">
                             <div class="row g-0">
-                                <div class="card h-100 text-center shadow-sm p-0">
-                                    <!-- Header negro con TÍTULO -->
-                                    <h2 class="card-title py-3 rounded text-white bg-black m-0"
-                                        th:text="${hecho.titulo}">Título del hecho</h2>
+                                <div class="card mm-card">
+                                    <h3 class="card-title m-0 mm-card-header"
+                                        th:text="${hecho.titulo}">Título del hecho</h3>
 
-                                    <!-- Cuerpo con descripción y metadatos a la derecha -->
-                                    <div class="card-body">
+                                    <div class="mm-card-body">
                                         <div class="row g-4 align-items-start">
                                             <div class="col-md-7 text-start">
-                                                <p class="card-text mb-0" th:text="${hecho.descripcion}">
-                                                    Descripción del hecho…
-                                                </p>
+                                                <p class="card-text mb-0" th:text="${hecho.descripcion}"></p>
                                             </div>
-                                            <div class="col-md-5 text-start border-start ps-4">
-                                                <div><strong>Provincia</strong><div th:text="${hecho.provincia}">Provincia</div></div>
-                                                <div class="mt-2"><strong>Municipio</strong><div th:text="${hecho.municipio}">Municipio</div></div>
-                                                <div class="mt-2"><strong>Ciudad</strong><div th:text="${hecho.ciudad}">Ciudad</div></div>
-                                                <div class="mt-2"><strong>Fecha</strong><div th:text="${hecho.fechaAcontecimiento}">2025-01-01</div></div>
-                                                <div class="mt-2"><strong>Carga</strong><div th:text="${hecho.fechaCarga}">2025-01-02</div></div>
+                                            <div class="col-md-5 text-start">
+                                                <div class="mm-meta">
+                                                    <div><strong>Provincia</strong><div th:text="${hecho.provincia}"></div></div>
+                                                    <div class="mt-2"><strong>Municipio</strong><div th:text="${hecho.municipio}"></div></div>
+                                                    <div class="mt-2"><strong>Ciudad</strong><div th:text="${hecho.ciudad}"></div></div>
+                                                    <div class="mt-2"><strong>Fecha</strong><div th:text="${hecho.fechaAcontecimiento}"></div></div>
+                                                    <div class="mt-2"><strong>Carga</strong><div th:text="${hecho.fechaCarga}"></div></div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div> <!-- card -->
+                                </div>
                             </div>
                         </div>
 
-                    </div> <!-- carousel-item -->
-                </div> <!-- carousel-inner -->
+                    </div>
+                </div>
 
-                <!-- Botones: hermanos de .carousel-inner -->
                 <button class="carousel-control-prev" type="button" data-bs-target="#hechosCarousel" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Anterior</span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#hechosCarousel" data-bs-slide="next">
-                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Siguiente</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-
-
-    <div class="container">
-        <h2>Colecciones destacadas</h2>
-
-        <!-- Si NO hay colecciones -->
-        <div th:if="${#lists.isEmpty(coleccionesDestacadas)}"
-             class="alert alert-secondary text-center my-4">
-            No hay colecciones destacadas en este momento.
-        </div>
-
-        <!-- Si SÍ hay colecciones -->
-        <div th:if="${!#lists.isEmpty(coleccionesDestacadas)}">
-            <div id="ColeccionesCarousel" class="carousel slide" data-bs-ride="carousel">
-                <div class="carousel-inner">
-
-                    <div th:each="coleccion, iterStat : ${coleccionesDestacadas}"
-                         th:class="'carousel-item ' + (${iterStat.index} == 0 ? 'active' : '')">
-
-                        <div class="contenedor-card container my-4">
-                            <div class="row g-0">
-                                <a class="link" th:href="@{/colecciones/navegar/{id}(id=${coleccion.id})}" style="text-decoration:none;">
-                                    <div class="card h-100 text-center shadow-sm p-0">
-                                        <h2 class="card-title py-3 rounded text-white bg-black m-0"
-                                            th:text="${coleccion.titulo}">Título de colección</h2>
-                                        <div class="card-body">
-                                            <p class="text-black mb-0" th:text="${coleccion.descripcion}">
-                                                Descripción de la colección…
-                                            </p>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>
-
-                    </div><!-- carousel-item -->
-
-                </div><!-- carousel-inner -->
-
-                <!-- Botones -->
-                <button class="carousel-control-prev" type="button"
-                        data-bs-target="#ColeccionesCarousel" data-bs-slide="prev">
                     <span class="carousel-control-prev-icon"></span>
                     <span class="visually-hidden">Anterior</span>
                 </button>
-
-                <button class="carousel-control-next" type="button"
-                        data-bs-target="#ColeccionesCarousel" data-bs-slide="next">
+                <button class="carousel-control-next" type="button" data-bs-target="#hechosCarousel" data-bs-slide="next">
                     <span class="carousel-control-next-icon"></span>
                     <span class="visually-hidden">Siguiente</span>
                 </button>
@@ -147,36 +185,81 @@
         </div>
     </div>
 
+    <!-- COLECCIONES DESTACADAS -->
+    <div class="container mt-4">
+        <h2 class="mm-section-title">Colecciones destacadas</h2>
+        <div class="mm-section-sub">Navegá por colecciones curadas para un recorrido guiado.</div>
 
-    <div class="container-fluid mx-auto p-2">
-        <div class="row row-cols-1 row-cols-lg-3">
+        <div th:if="${#lists.isEmpty(coleccionesDestacadas)}"
+             class="alert alert-secondary text-center my-4 shadow-sm rounded-4">
+            No hay colecciones destacadas en este momento.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(coleccionesDestacadas)}">
+            <div id="ColeccionesCarousel" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    <div th:each="coleccion, iterStat : ${coleccionesDestacadas}"
+                         th:class="'carousel-item ' + (${iterStat.index} == 0 ? 'active' : '')">
+
+                        <div class="contenedor-card container my-4">
+                            <div class="row g-0">
+                                <a class="link" th:href="@{/colecciones/navegar/{id}(id=${coleccion.id})}">
+                                    <div class="card mm-card">
+                                        <h3 class="card-title m-0 mm-card-header"
+                                            th:text="${coleccion.titulo}"></h3>
+                                        <div class="mm-card-body">
+                                            <p class="text-black mb-0" th:text="${coleccion.descripcion}"></p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <button class="carousel-control-prev" type="button" data-bs-target="#ColeccionesCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                    <span class="visually-hidden">Anterior</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#ColeccionesCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                    <span class="visually-hidden">Siguiente</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEATURES -->
+    <div class="container-fluid mx-auto p-2 mt-4">
+        <div class="row row-cols-1 row-cols-lg-3 g-3 g-lg-4 px-3 px-lg-5">
             <div class="col text-center">
-                <div class="card h-100 border-0 py-2">
-                    <div class="card-body">
-                        <h2 class="card-title fs-1 fw-bold text-primary">🔒 Seguro</h2>
-                        <p class="card-text">Lorem ipsum dolor sit amet consectetur adipiscing, elit nulla phasellus molestie habitasse, eleifend a magna hac parturient.</p>
+                <div class="card h-100 mm-feature border-0">
+                    <div class="card-body py-4">
+                        <h2 class="card-title fs-1 fw-bold text-primary mb-2">🔒 Seguro</h2>
+                        <p class="card-text mm-muted mb-0">Lorem ipsum dolor sit amet consectetur adipiscing.</p>
                     </div>
                 </div>
             </div>
             <div class="col text-center">
-                <div class="card h-100 border-0">
-                    <div class="card-body">
-                        <h2 class="card-title fs-1 fw-bold text-primary">🤝 Colaborativo</h2>
-                        <p class="card-text">Lorem ipsum dolor sit amet consectetur adipiscing, elit nulla phasellus molestie habitasse, eleifend a magna hac parturient.</p>
+                <div class="card h-100 mm-feature border-0">
+                    <div class="card-body py-4">
+                        <h2 class="card-title fs-1 fw-bold text-primary mb-2">🤝 Colaborativo</h2>
+                        <p class="card-text mm-muted mb-0">Lorem ipsum dolor sit amet consectetur adipiscing.</p>
                     </div>
                 </div>
             </div>
             <div class="col text-center">
-                <div class="card h-100 border-0">
-                    <div class="card-body">
-                        <h2 class="card-title fs-1 fw-bold text-primary">🌎 Ubicaciones</h2>
-                        <p class="card-text">Lorem ipsum dolor sit amet consectetur adipiscing, elit nulla phasellus molestie habitasse, eleifend a magna hac parturient.</p>
+                <div class="card h-100 mm-feature border-0">
+                    <div class="card-body py-4">
+                        <h2 class="card-title fs-1 fw-bold text-primary mb-2">🌎 Ubicaciones</h2>
+                        <p class="card-text mm-muted mb-0">Lorem ipsum dolor sit amet consectetur adipiscing.</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</main>
 
+</main>
 </body>
 </html>
