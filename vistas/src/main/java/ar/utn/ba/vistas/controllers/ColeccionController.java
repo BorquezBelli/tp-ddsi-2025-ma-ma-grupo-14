@@ -4,6 +4,7 @@ import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
 import ar.utn.ba.vistas.dto.*;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
 import ar.utn.ba.vistas.services.GeoRefService;
+import ar.utn.ba.vistas.utils.INormalizador;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.*;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -27,12 +30,14 @@ public class ColeccionController {
     private final ServicioAgregador servicioAgregador;
     private final GeoRefService geoRefService;
     private final ObjectMapper mapper;
+    private final INormalizador normalizador;
 
     @Autowired
-    public ColeccionController(ServicioAgregador servicioAgregador, GeoRefService geoRefService){
+    public ColeccionController(ServicioAgregador servicioAgregador, GeoRefService geoRefService, INormalizador normalizador){
         this.servicioAgregador = servicioAgregador;
         this.geoRefService = geoRefService;
         this.mapper = new ObjectMapper();
+        this.normalizador = normalizador;
     }
 
     @GetMapping
@@ -81,6 +86,16 @@ public class ColeccionController {
 
         PaginaDeHechos coleccionNavegada = servicioAgregador.navegarColeccion(id,idFuenteProxy, modoDeNavegacion, filtros);
 
+        for(HechoListadoDTO hecho : coleccionNavegada.getHechos()){
+            if(hecho.getFechaCarga() != null){
+                LocalDateTime fechaCarga = normalizador.normalizarFecha(hecho.getFechaCarga());
+                hecho.setFechaCarga(normalizador.enriquecerFecha(fechaCarga));
+            }
+            if(hecho.getFechaAcontecimiento() != null){
+                LocalDateTime fechaAcontecimiento = normalizador.normalizarFecha(hecho.getFechaAcontecimiento());
+                hecho.setFechaAcontecimiento(normalizador.enriquecerFecha(fechaAcontecimiento));
+            }
+        }
 
         model.addAttribute("coleccionId", id);
         model.addAttribute("idFuenteProxy", idFuenteProxy);

@@ -22,7 +22,7 @@ public class HechoDetalladoDTO {
     private String provincia;
     private String municipio;
     private String ciudad;
-    private LocalDateTime fechaAcontecimiento;
+    private String fechaAcontecimiento;
     private String fechaReporte; //fecha de creacion
     private List<HechoMultimediaDTO> contenidoMultimedia;
     private String idFuenteProxy;

@@ -1,14 +1,12 @@
 package ar.utn.ba.vistas.controllers;
 
 import ar.utn.ba.vistas.controllers.auxiliares.FiltrosHechosAux;
-import ar.utn.ba.vistas.dto.CategoriasDTO;
-import ar.utn.ba.vistas.dto.HechoDetalladoDTO;
-import ar.utn.ba.vistas.dto.HechoModificadoDTO;
-import ar.utn.ba.vistas.dto.PaginaDeHechos;
+import ar.utn.ba.vistas.dto.*;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
 import ar.utn.ba.vistas.services.*;
 import ar.utn.ba.vistas.services.storage.FileStorageService;
 import ar.utn.ba.vistas.services.storage.StoredMedia;
+import ar.utn.ba.vistas.utils.INormalizador;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpSession;
@@ -28,10 +26,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 @Controller
 @RequestMapping("/hechos")
@@ -44,6 +40,7 @@ public class HechoController {
     private final FileStorageService fileStorageService;
     private final AuthenticationService servicioUsuarios;
     private final ObjectMapper mapper;
+    private final INormalizador normalizador;
 
     @Autowired
     public HechoController(ServicioAgregador servicioAgregador,
@@ -51,7 +48,8 @@ public class HechoController {
                    ServicioEstatico servicioEstatico,
                    GeoRefService geoRefService,
                    FileStorageService fileStorageService,
-                   AuthenticationService servicioUsuarios) {
+                   AuthenticationService servicioUsuarios,
+                   INormalizador normalizador) {
         this.servicioAgregador = servicioAgregador;
         this.servicioDinamica = servicioDinamica;
         this.servicioEstatico = servicioEstatico;
@@ -59,6 +57,7 @@ public class HechoController {
         this.fileStorageService = fileStorageService;
         this.servicioUsuarios = servicioUsuarios;
         this.mapper = new ObjectMapper();
+        this.normalizador = normalizador;
     }
 
     @GetMapping
@@ -91,6 +90,17 @@ public class HechoController {
         filtros.setPage(page - 1); // backend 0-based
 
         PaginaDeHechos pagina = servicioAgregador.pedirHechos(filtros);
+
+        for(HechoListadoDTO hecho : pagina.getHechos()){
+            if(hecho.getFechaCarga() != null){
+                LocalDateTime fechaCarga = normalizador.normalizarFecha(hecho.getFechaCarga());
+                hecho.setFechaCarga(normalizador.enriquecerFecha(fechaCarga));
+            }
+            if(hecho.getFechaAcontecimiento() != null){
+                LocalDateTime fechaAcontecimiento = normalizador.normalizarFecha(hecho.getFechaAcontecimiento());
+                hecho.setFechaAcontecimiento(normalizador.enriquecerFecha(fechaAcontecimiento));
+            }
+        }
 
         model.addAttribute("coleccionId", null);     // no es una colección
         model.addAttribute("idFuenteProxy", null);   // no es una navegación por proxy
@@ -133,6 +143,16 @@ public class HechoController {
         try {
             HechoDetalladoDTO hecho = servicioAgregador.pedirHechoPorId(id,idFuenteProxy);
             hecho.setAutorVisible(servicioUsuarios.findUsuarioById(hecho.getIdContribuyente()));
+
+            if(hecho.getFechaReporte() != null){
+                LocalDateTime fechaReporte = normalizador.normalizarFecha(hecho.getFechaReporte());
+                hecho.setFechaReporte(normalizador.enriquecerFecha(fechaReporte));
+            }
+            if(hecho.getFechaAcontecimiento() != null){
+                LocalDateTime fechaAcontecimiento = normalizador.normalizarFecha(hecho.getFechaAcontecimiento());
+                hecho.setFechaAcontecimiento(normalizador.enriquecerFecha(fechaAcontecimiento));
+            }
+
             model.addAttribute("hecho", hecho);
             model.addAttribute("titulo", hecho.getTitulo());
 
@@ -244,6 +264,18 @@ public class HechoController {
         Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
         List<HechoDetalladoDTO> lista = servicioDinamica.obtenerHechosPorIdContribuyente(contribuyenteId);
         if (lista == null) lista = Collections.emptyList();
+
+        for(HechoDetalladoDTO hecho : lista){
+            if(hecho.getFechaReporte() != null){
+                LocalDateTime fechaReporte = normalizador.normalizarFecha(hecho.getFechaReporte());
+                hecho.setFechaReporte(normalizador.enriquecerFecha(fechaReporte));
+            }
+            if(hecho.getFechaAcontecimiento() != null){
+                LocalDateTime fechaAcontecimiento = normalizador.normalizarFecha(hecho.getFechaAcontecimiento());
+                hecho.setFechaAcontecimiento(normalizador.enriquecerFecha(fechaAcontecimiento));
+            }
+        }
+
         model.addAttribute("hechos", lista);
         model.addAttribute("titulo", "Mis hechos");
         return "hecho/hechos_contribuyente";
@@ -322,12 +354,21 @@ public class HechoController {
                                             HttpSession session,
                                             RedirectAttributes redirectAttributes) {
         try {
-            Object uid = session != null ? session.getAttribute("userId") : null;
-            Long contribuyenteId = (uid instanceof Long) ? (Long) uid : null;
+            DateTimeFormatter originalFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+            DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("d 'de' MMMM, yyyy. h:mm a", Locale.forLanguageTag("es"));
 
             HechoDetalladoDTO hecho = servicioDinamica.obtenerHechoPorId(id);
             hecho.setAutorVisible(servicioUsuarios.findUsuarioById(hecho.getIdContribuyente()));
             hecho.setOrigen("CONTRIBUYENTE");
+
+            if(hecho.getFechaReporte() != null){
+                LocalDateTime fechaReporte = normalizador.normalizarFecha(hecho.getFechaReporte());
+                hecho.setFechaReporte(normalizador.enriquecerFecha(fechaReporte));
+            }
+            if(hecho.getFechaAcontecimiento() != null){
+                LocalDateTime fechaAcontecimiento = normalizador.normalizarFecha(hecho.getFechaAcontecimiento());
+                hecho.setFechaAcontecimiento(normalizador.enriquecerFecha(fechaAcontecimiento));
+            }
 
             model.addAttribute("hecho", hecho);
             model.addAttribute("titulo", hecho.getTitulo());

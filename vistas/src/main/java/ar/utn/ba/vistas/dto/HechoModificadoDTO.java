@@ -16,7 +16,7 @@ public class HechoModificadoDTO {
     private Double longitud;
     private Long idContribuyente;
     private Boolean eliminado;
-    private LocalDateTime fechaAcontecimiento;
+    private String fechaAcontecimiento;
     private String provincia;
     private String municipio;
     private String ciudad;

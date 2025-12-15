@@ -7,6 +7,7 @@ import ar.utn.ba.vistas.dto.SolicitudModificacionListadaDTO;
 import ar.utn.ba.vistas.exceptions.NotFoundException;
 import ar.utn.ba.vistas.services.ServicioAgregador;
 import ar.utn.ba.vistas.services.ServicioDinamica;
+import ar.utn.ba.vistas.utils.INormalizador;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -15,6 +16,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Controller
@@ -22,10 +24,12 @@ import java.util.List;
 public class SolicitudDeModificacionController {
 
     private final ServicioDinamica servicioDinamica;
+    private final INormalizador normalizador;
 
     @Autowired
-    public SolicitudDeModificacionController(ServicioDinamica servicioDinamica){
+    public SolicitudDeModificacionController(ServicioDinamica servicioDinamica, INormalizador normalizador){
         this.servicioDinamica = servicioDinamica;
+        this.normalizador = normalizador;
     }
 
     @GetMapping
@@ -46,6 +50,19 @@ public class SolicitudDeModificacionController {
         try{
             SolicitudModificacionDTO solicitud = servicioDinamica.pedirSolicitudModificacion(id);
             String admin = SecurityContextHolder.getContext().getAuthentication().getName();
+
+            if(solicitud.getFechaAcontecimiento() != null){
+                LocalDateTime fechaAcontecimiento = normalizador.normalizarFecha(solicitud.getFechaAcontecimiento());
+                solicitud.setFechaAcontecimiento(normalizador.enriquecerFecha(fechaAcontecimiento));
+            }
+            if(solicitud.getFechaCreacion() != null){
+                LocalDateTime fechaCreacion = normalizador.normalizarFecha(solicitud.getFechaCreacion());
+                solicitud.setFechaCreacion(normalizador.enriquecerFecha(fechaCreacion));
+            }
+            if(solicitud.getFechaModificacion() != null){
+                LocalDateTime fechaModificacion = normalizador.normalizarFecha(solicitud.getFechaModificacion());
+                solicitud.setFechaModificacion(normalizador.enriquecerFecha(fechaModificacion));
+            }
 
             model.addAttribute("titulo", "Solicitudes de Modificacion");
             model.addAttribute("solicitud",solicitud);

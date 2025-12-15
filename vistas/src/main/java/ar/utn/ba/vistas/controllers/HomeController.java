@@ -8,6 +8,7 @@ import ar.utn.ba.vistas.exceptions.DuplicateUsernameException;
 import ar.utn.ba.vistas.exceptions.ValidationException;
 import ar.utn.ba.vistas.services.AuthenticationService;
 import ar.utn.ba.vistas.services.ServicioAgregador;
+import ar.utn.ba.vistas.utils.INormalizador;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
@@ -34,6 +36,9 @@ public class HomeController {
 
     @Autowired
     private ServicioAgregador servicioAgregador;
+
+    @Autowired
+    private INormalizador normalizador;
 
     @Autowired
     private AuthenticationService externalAuthService;
@@ -50,6 +55,16 @@ public class HomeController {
     public String home(Model model, Authentication authentication) {
 
         List<HechoListadoDTO> hechosDestacados = servicioAgregador.obtenerHechosDestacados();
+        for(HechoListadoDTO hecho : hechosDestacados){
+            if(hecho.getFechaCarga() != null){
+                LocalDateTime fechaCarga = normalizador.normalizarFecha(hecho.getFechaCarga());
+                hecho.setFechaCarga(normalizador.enriquecerFecha(fechaCarga));
+            }
+            if(hecho.getFechaAcontecimiento() != null){
+                LocalDateTime fechaAcontecimiento = normalizador.normalizarFecha(hecho.getFechaAcontecimiento());
+                hecho.setFechaAcontecimiento(normalizador.enriquecerFecha(fechaAcontecimiento));
+            }
+        }
         List<ColeccionListadaDTO> coleccionesDestacadas = servicioAgregador.obtenerColeccionesDestacadas();
 
         model.addAttribute("hechosDestacados", hechosDestacados != null ? hechosDestacados : Collections.emptyList());
