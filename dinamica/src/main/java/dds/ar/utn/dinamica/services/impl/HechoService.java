@@ -401,7 +401,7 @@ public class HechoService implements IHechoService {
         dto.setFechaReporte(hecho.getFechaCreacion().toString());
 
         if (hecho.getContenidoMultimedia() != null && !hecho.getContenidoMultimedia().isEmpty()) {
-            dto.setContenidoMultimedia(
+            dto.setContenidoMultimediaDTOExternalList(
                 hecho.getContenidoMultimedia().stream().map(contenido -> {;
                 MultimediaDTO contenidoDTO = new MultimediaDTO();
                 contenidoDTO.setId(contenido.getId());
@@ -412,7 +412,7 @@ public class HechoService implements IHechoService {
             }).toList()
             );
         } else {
-            dto.setContenidoMultimedia(java.util.List.of());
+            dto.setContenidoMultimediaDTOExternalList(java.util.List.of());
         }
 
         dto.setTipoDeOrigen("CONTRIBUYENTE");

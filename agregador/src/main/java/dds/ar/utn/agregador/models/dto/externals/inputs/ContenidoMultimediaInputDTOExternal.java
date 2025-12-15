@@ -7,6 +7,6 @@ public class ContenidoMultimediaInputDTOExternal {
 
     //revisado
 
-    private String tipoContenidoMultimedia;
+    private String tipo;
     private String path;
 }

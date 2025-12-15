@@ -29,7 +29,7 @@ public class HechoOutputDTO {
     private String ciudad;
     private String fechaAcontecimiento;
     private String fechaReporte;
-    private List<MultimediaOutputDTO> multimedia;
+    private List<MultimediaOutputDTO> contenidoMultimedia;
     private Long idFuenteProxy;
     private String origen;
     private String autorVisible;
@@ -61,7 +61,7 @@ public class HechoOutputDTO {
                 .longitud(hecho.getCoordenada() != null ? hecho.getCoordenada().getLongitud() : null)
                 .fechaAcontecimiento(hecho.getFechaAcontecimiento() != null ? hecho.getFechaAcontecimiento().toString() : null)
                 .fechaReporte(hecho.getFechaReporte() != null ? hecho.getFechaReporte().toString() : null)
-                .multimedia(multimedia)
+                .contenidoMultimedia(multimedia)
                 .id(hecho.getId())
                 .autorVisible(hecho.getContribuyente() != null ? hecho.getContribuyente().toString() : null)
                 .idContribuyente(hecho.getContribuyente())
