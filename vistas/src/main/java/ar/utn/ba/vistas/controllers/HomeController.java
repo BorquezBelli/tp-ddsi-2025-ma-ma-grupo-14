@@ -79,7 +79,8 @@ public class HomeController {
     }
 
     @GetMapping("/informacion-legal")
-    public String informacionLegal() {
+    public String informacionLegal(Model model) {
+        model.addAttribute("titulo", "Información legal y privacidad");
         return "informacion_legal_privacidad";
     }
 
