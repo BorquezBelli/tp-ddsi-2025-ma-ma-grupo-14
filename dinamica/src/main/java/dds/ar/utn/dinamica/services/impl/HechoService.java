@@ -167,6 +167,7 @@ public class HechoService implements IHechoService {
             hecho.setUbicacion(solicitud.getEdicion().getUbicacion());
             hecho.setFechaAcontecimiento(solicitud.getEdicion().getFechaAcontecimiento());
 
+            /*
             if (hecho.getContenidoMultimedia() == null) {
                 hecho.setContenidoMultimedia(new ArrayList<>());
             } else {
@@ -176,6 +177,7 @@ public class HechoService implements IHechoService {
             if (solicitud.getEdicion().getContenidoMultimedia() != null) {
                 hecho.getContenidoMultimedia().addAll(new ArrayList<>(solicitud.getEdicion().getContenidoMultimedia()));
             }
+             */
 
             hecho.setFechaModificacion(LocalDateTime.now());
             hecho.setModificado(true);
@@ -359,6 +361,7 @@ public class HechoService implements IHechoService {
         dto.setMunicipio(solicitudDeEdicion.getEdicion().getUbicacion().getMunicipio());
         dto.setCiudad(solicitudDeEdicion.getEdicion().getUbicacion().getCiudad());
         dto.setFechaAcontecimiento(solicitudDeEdicion.getEdicion().getFechaAcontecimiento().toString());
+        /*
         if(solicitudDeEdicion.getEdicion().getContenidoMultimedia() != null) {
             dto.setContenidoMultimedia(
                     solicitudDeEdicion.getEdicion().getContenidoMultimedia().stream()
@@ -372,6 +375,7 @@ public class HechoService implements IHechoService {
                             }).toList()
             );
         }
+         */
 
         dto.setEstado(solicitudDeEdicion.getEstado().toString());
 
@@ -494,6 +498,7 @@ public class HechoService implements IHechoService {
         ubicacion.setCiudad(hechoInputDTO.getCiudad());
         edicionDeHecho.setUbicacion(ubicacion);
 
+        /*
         edicionDeHecho.getContenidoMultimedia().clear();
         if (hechoInputDTO.getMultimedia() != null) {
             hechoInputDTO.getMultimedia().forEach(md -> {
@@ -506,6 +511,7 @@ public class HechoService implements IHechoService {
                 edicionDeHecho.getContenidoMultimedia().add(cm);
             });
         }
+         */
 
         edicionDeHecho.setFechaAcontecimiento(hechoInputDTO.getFechaAcontecimiento());
 

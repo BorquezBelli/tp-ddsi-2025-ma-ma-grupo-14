@@ -33,9 +33,5 @@ public class EdicionDeHecho {
     @Column(name= "fecha_acontecimiento", nullable = false)
     private LocalDateTime fechaAcontecimiento;
 
-    @OneToMany(mappedBy = "edicionDeHecho", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    private List<ContenidoMultimedia> contenidoMultimedia = new ArrayList<>();
-
-
 
 }
