@@ -13,6 +13,6 @@ import java.util.List;
 @AllArgsConstructor
 public class PaginaDeColeccionesDTO {
     private List<ColeccionListadaDTO> colecciones;
-    private int pagina;
-    private int totalPaginas;
+    private Integer pagina;
+    private Integer totalPaginas;
 }

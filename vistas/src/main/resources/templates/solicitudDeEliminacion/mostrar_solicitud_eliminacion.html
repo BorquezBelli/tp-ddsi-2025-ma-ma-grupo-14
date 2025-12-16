@@ -1,0 +1,193 @@
+<html th:replace="~{layout/base :: html(content=~{::contenido})}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+
+    <style>
+        * { font-family: "Poppins", sans-serif; }
+        i { color:#5687e0; }
+        .card-mm { background-color:#a1bdfc; }
+        .kv { font-size: .95rem; }
+        .kv .label { font-weight: 600; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    </style>
+</head>
+
+<body>
+<main th:fragment="contenido">
+
+    <!-- Título -->
+    <div class="container mt-5">
+        <h1 class="display-6 fw-bold text-center mb-2"
+            th:text="'Solicitud de Eliminación #' + ${solicitud.idDeSolicitud}">
+            Solicitud de Eliminación
+        </h1>
+    </div>
+
+    <!-- Cards superiores (resumen) -->
+    <div class="container">
+        <div class="row justify-content-center g-4">
+
+            <!-- Estado -->
+            <div class="col-12 col-md-4 col-lg-3">
+                <div class="card h-100 shadow-sm card-mm">
+                    <h4 class="card-title pt-2 pb-2 ps-3 rounded text-white bg-primary m-0">
+                        Estado
+                    </h4>
+
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <span class="kv label">Estado actual:</span>
+                            <span th:switch="${solicitud.estado}" class="ms-1">
+                                <span th:case="'PENDIENTE'" class="badge bg-warning text-dark">PENDIENTE</span>
+                                <span th:case="'ACEPTADA'" class="badge bg-success">ACEPTADA</span>
+
+                                <!-- Para RECHAZADA, diferenciamos spam -->
+                                <span th:case="'RECHAZADA'">
+                                    <span th:if="${solicitud.esSpam}" class="badge bg-danger">RECHAZADA POR SPAM</span>
+                                    <span th:unless="${solicitud.esSpam}" class="badge bg-danger">RECHAZADA</span>
+                                </span>
+
+                                <span th:case="*" class="badge bg-secondary">DESCONOCIDO</span>
+                            </span>
+                        </div>
+
+                        <div class="kv">
+                            <div class="label">ID de solicitud</div>
+                            <div class="mono" th:text="${solicitud.idDeSolicitud}">123</div>
+                        </div>
+
+                        <hr class="my-3"/>
+
+                        <div class="kv">
+                            <div class="label">Marcada como spam</div>
+                            <div>
+                                <span th:if="${solicitud.esSpam}" class="badge bg-danger">SI</span>
+                                <span th:unless="${solicitud.esSpam}" class="badge bg-secondary">NO</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hecho -->
+            <div class="col-12 col-md-4 col-lg-3">
+                <div class="card h-100 shadow-sm card-mm">
+                    <h4 class="card-title pt-2 pb-2 ps-3 rounded text-white bg-primary m-0">
+                        Hecho asociado
+                    </h4>
+
+                    <div class="card-body">
+                        <div class="kv mb-3">
+                            <div class="label">ID de hecho</div>
+                            <div class="mono" th:text="${solicitud.idDeHecho}">H-001</div>
+                        </div>
+
+                        <!-- Link al hecho (con o sin idFuenteProxy) -->
+                        <a class="btn btn-outline-primary w-100"
+                           th:href="${solicitud.idFuenteProxy != null}
+                                ? @{/hechos/{id}(id=${solicitud.idDeHecho}, idFuenteProxy=${solicitud.idFuenteProxy})}
+                                : @{/hechos/{id}(id=${solicitud.idDeHecho})}">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>
+                            Abrir hecho
+                        </a>
+
+                        <p class="text-muted small mt-3 mb-0">
+                            Se abre el detalle del hecho relacionado con esta solicitud.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fuente Proxy -->
+            <div class="col-12 col-md-4 col-lg-3">
+                <div class="card h-100 shadow-sm card-mm">
+                    <h4 class="card-title pt-2 pb-2 ps-3 rounded text-white bg-primary m-0">
+                        Fuente
+                    </h4>
+
+                    <div class="card-body">
+                        <div class="kv mb-2">
+                            <div class="label">ID Fuente Proxy</div>
+
+                            <div th:if="${solicitud.idFuenteProxy != null}" class="mono"
+                                 th:text="${solicitud.idFuenteProxy}">10</div>
+
+                            <div th:if="${solicitud.idFuenteProxy == null}" class="text-muted">
+                                No aplica (solicitud local / sin fuente proxy).
+                            </div>
+                        </div>
+
+                        <hr class="my-3"/>
+
+                        <div class="kv">
+                            <div class="label">Tip</div>
+                            <div class="text-muted">
+                                Si la solicitud viene de Proxy, este ID identifica la fuente externa.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Justificación (bloque grande) -->
+    <div class="container mt-5">
+        <div class="card shadow-sm">
+            <h4 class="card-title pt-2 pb-2 ps-3 rounded text-white bg-primary m-0">
+                Justificación
+            </h4>
+
+            <div class="card-body">
+                <p class="mb-0" style="white-space: pre-wrap;"
+                   th:text="${solicitud.justificacion}">
+                    Justificación...
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensaje si ya fue evaluada -->
+    <div sec:authorize="hasRole('ADMIN')" th:if="${solicitud.estado != 'PENDIENTE'}" class="container mt-4">
+        <div class="alert alert-info">
+            Esta solicitud ya fue evaluada.
+        </div>
+    </div>
+
+    <!-- Acciones ADMIN -->
+    <div sec:authorize="hasRole('ADMIN')" th:if="${solicitud.estado == 'PENDIENTE'}" class="container mt-4">
+        <div class="d-flex justify-content-end gap-2">
+            <form th:action="@{/solicitudesDeEliminacion/{id}/evaluar(id=${solicitud.idDeSolicitud})}"
+                  method="post" onsubmit="return confirmarEvaluacion('aceptar');">
+                <input type="hidden" name="_method" value="PUT"/>
+                <input type="hidden" name="evaluacion" value="true"/>
+                <button type="submit" class="btn btn-success">Aceptar</button>
+            </form>
+
+            <form th:action="@{/solicitudesDeEliminacion/{id}/evaluar(id=${solicitud.idDeSolicitud})}"
+                  method="post" onsubmit="return confirmarEvaluacion('rechazar');">
+                <input type="hidden" name="_method" value="PUT"/>
+                <input type="hidden" name="evaluacion" value="false"/>
+                <button type="submit" class="btn btn-danger">Rechazar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function confirmarEvaluacion(accion) {
+            return confirm("¿Estás seguro que querés " + accion + " la solicitud?");
+        }
+    </script>
+
+</main>
+</body>
+</html>

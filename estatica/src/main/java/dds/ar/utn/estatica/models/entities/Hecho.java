@@ -3,6 +3,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 @Setter
 @Getter
 @AllArgsConstructor
@@ -12,8 +14,8 @@ import java.time.LocalDate;
 @Table(name = "hechos")
 public class Hecho {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private String id;
 
     @Column(name = "titulo")
     private String titulo;
@@ -27,20 +29,17 @@ public class Hecho {
     @Embedded
     private Ubicacion ubicacion;
 
-    @Column(name = "fecha")
-    private LocalDate fecha;
+    @Column(name = "fecha_acontecimiento", nullable = false)
+    private LocalDate fechaAcontecimiento;
+
+    @Column(name = "fecha_reporte", nullable = false)
+    private LocalDateTime fechaReporte;
 
     @Column(name = "eliminado", columnDefinition = "BOOLEAN")
     private Boolean eliminado;
 
     @Column(name = "nuevo", columnDefinition = "BOOLEAN")
     private Boolean nuevo;
-
-    @Enumerated(EnumType.STRING)
-    private TipoContenidoMultimedia tipoContenidoMultimedia;
-
-    @Column(name = "ruta_archivo")
-    private String path;
 
     public double getLatitud(){return ubicacion.getLatitud();}
     public double getLongitud(){

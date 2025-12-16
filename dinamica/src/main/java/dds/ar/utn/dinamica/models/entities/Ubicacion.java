@@ -11,6 +11,16 @@ import lombok.Setter;
 public class Ubicacion {
     @Column(name = "latitud", nullable = false)
     private Double latitud;
+
     @Column(name = "longitud", nullable = false)
     private Double longitud;
+
+    @Column(name = "provincia")
+    private String provincia;
+
+    @Column(name = "municipio")
+    private String municipio;
+
+    @Column(name = "ciudad")
+    private String ciudad;
 }

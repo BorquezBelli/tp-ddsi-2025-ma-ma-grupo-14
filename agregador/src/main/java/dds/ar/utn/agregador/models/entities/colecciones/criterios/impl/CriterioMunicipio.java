@@ -16,12 +16,15 @@ import lombok.*;
 public class CriterioMunicipio extends Criterio {
 
     @ManyToOne
-    @JoinColumn(name = "municipio_id")
+    @JoinColumn(name = "municipio_id", referencedColumnName = "clave")
     private Municipio municipio;
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
-        return unHecho.getMunicipio().equals(this.municipio);
+        if(unHecho.getMunicipio() != null){
+            return unHecho.getMunicipio().equals(this.municipio);
+        }
+        return false;
     }
 
     @Override

@@ -1,0 +1,9 @@
+package dds.ar.utn.agregador.services.recursos;
+
+import dds.ar.utn.agregador.models.dto.outputs.*;
+public interface IRecursosService {
+
+    CategoriasDTO getCategorias();
+    ListaFuentesDTO getFuentes();
+    OrigenesDTO getOrigenes();
+}

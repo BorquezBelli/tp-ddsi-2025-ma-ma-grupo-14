@@ -17,8 +17,9 @@ public class HechoListadoDTO {
     private String provincia;
     private String municipio;
     private String ciudad;
-    private String fecha_acontecimiento;
-    private String fecha_carga;
+    private String fechaAcontecimiento;
+    private String fechaCarga;
     private String origen;
+    private String idFuenteProxy;
 }
 

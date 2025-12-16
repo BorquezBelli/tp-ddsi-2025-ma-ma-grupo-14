@@ -6,6 +6,7 @@ import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.fuentes.Fuente;
 import dds.ar.utn.agregador.models.entities.fuentes.TipoDeFuente;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
+import dds.ar.utn.agregador.models.entities.hechos.contenido.Categoria;
 import dds.ar.utn.agregador.utils.INormalizador;
 import jakarta.persistence.*;
 import lombok.*;
@@ -35,7 +36,8 @@ public class Coleccion {
     @Column(name ="eliminada")
     private Boolean eliminada;
     //MANY TO MANY UNIDIRECCIONAL
-    @ManyToMany
+
+    @ManyToMany(fetch= FetchType.LAZY)
     @JoinTable(
             name="coleccion_hecho",
             joinColumns = @JoinColumn(name = "coleccion_id",referencedColumnName = "id"),
@@ -70,7 +72,7 @@ public class Coleccion {
     private Set<Consenso> consensosNecesarios;
 
     @Column(name="ultima_fecha_actualizacion")
-    private LocalDateTime ultimaFechaActualizacion;
+    private LocalDateTime ultimaFechaActualizacion; //se usa
 
     @Column(name="ultima_fecha_cambio_de_contenido")
     private LocalDateTime ultimaFechaCambioDeContenido;
@@ -93,13 +95,12 @@ public class Coleccion {
 
     public List<Hecho> obtenerHechosSinCurar(List<Criterio> criteriosFiltro, INormalizador normalizador){
 
-        Set<Hecho> hechos = new HashSet<>(this.hechos);
+        Set<Hecho> hechos = new HashSet<>(this.hechos.stream().filter(hecho -> hecho.cumpleCriterios(criteriosFiltro)).toList());
         //primero obtener los hechos de la coleccion
         Set<Fuente> fuentesProxy = this.fuentes.stream().filter(f-> f.getTipo() == TipoDeFuente.PROXY).collect(Collectors.toSet());
 
         //si la coleccion es interna, puede tener fuentes proxy asociadas
         //si la coleccion es externa, no tendra fuentes
-
         if(!fuentesProxy.isEmpty()){
 
             Set<Criterio> criterios = new HashSet<>();
@@ -110,16 +111,19 @@ public class Coleccion {
             if(this.criteriosDePertenencia != null)
                 criterios.addAll(this.criteriosDePertenencia);
 
-            fuentesProxy.forEach(f->{
-                // debemos, por cada fuente proxy
+            if(criterios.stream().noneMatch(criterio -> criterio.getQueryParamName().equals("tipo_de_origen") && !criterio.getQueryParamValue().equals("METAMAPA"))){
+
+                fuentesProxy.forEach(f->{
+                    // debemos, por cada fuente proxy
                     // debemos pasar los criterios de la coleccion como query params
                     // debemos pasar los criterios filtro como query params
                     // debemos agregar consensos como query params
-                hechos.addAll(f.pedirHechosMetamapa(normalizador, null,criterios));
+                    hechos.addAll(f.pedirHechosMetamapa(normalizador, null,criterios));
 
-                //si la coleccion tiene fuentes proxy asociadas, pedir hechos
-            });
+                    //si la coleccion tiene fuentes proxy asociadas, pedir hechos
+                });
 
+            }
 
         }
 
@@ -129,7 +133,7 @@ public class Coleccion {
 
     public List<Hecho> obtenerHechosCurados(List<Criterio> criteriosFiltro, INormalizador normalizador){
 
-        Set<Hecho> hechos = new HashSet<>(this.hechos);
+        Set<Hecho> hechos = new HashSet<>(this.hechos.stream().filter(hecho -> hecho.cumpleConsensos(this.consensosNecesarios) && hecho.cumpleCriterios(criteriosFiltro)).toList());
         //primero obtener los hechos de la coleccion
         Set<Fuente> fuentesProxy = this.fuentes.stream().filter(f-> f.getTipo() == TipoDeFuente.PROXY).collect(Collectors.toSet());
 
@@ -146,16 +150,19 @@ public class Coleccion {
             if(this.criteriosDePertenencia != null)
                 criterios.addAll(this.criteriosDePertenencia);
 
-            fuentesProxy.forEach(f->{
-                // debemos, por cada fuente proxy
-                // debemos pasar los criterios de la coleccion como query params
-                // debemos pasar los criterios filtro como query params
-                // debemos agregar consensos como query params
-                hechos.addAll(f.pedirHechosMetamapa(normalizador, this.consensosNecesarios,criterios));
+            if(criterios.stream().noneMatch(criterio -> criterio.getQueryParamName().equals("tipo_de_origen") && !criterio.getQueryParamValue().equals("METAMAPA"))){
 
-                //si la coleccion tiene fuentes proxy asociadas, pedir hechos
-            });
+                fuentesProxy.forEach(f->{
+                    // debemos, por cada fuente proxy
+                    // debemos pasar los criterios de la coleccion como query params
+                    // debemos pasar los criterios filtro como query params
+                    // debemos agregar consensos como query params
+                    hechos.addAll(f.pedirHechosMetamapa(normalizador, this.consensosNecesarios,criterios));
 
+                    //si la coleccion tiene fuentes proxy asociadas, pedir hechos
+                });
+
+            }
 
         }
 
@@ -166,7 +173,7 @@ public class Coleccion {
 
     public void agregarHechoSiCumpleCriterios(Hecho hecho){
         if(criteriosDePertenencia != null){
-            if(criteriosDePertenencia.stream().allMatch(hecho::cumple))
+            if(hecho.cumpleCriterios(this.criteriosDePertenencia))
                 hechos.add(hecho);
         }else{
                 hechos.add(hecho);
@@ -178,24 +185,34 @@ public class Coleccion {
         consensosNecesarios.add(consenso);
     }
 
-    public void quitarConsenso(Consenso consenso){
-        consensosNecesarios.remove(consenso);
+    public void vaciarConsensos(){
+        this.consensosNecesarios.clear();
+    }
+
+    public Boolean asociadoAFuente(Fuente fuente){
+        return this.fuentes.contains(fuente);
     }
 
     public void agregarFuente(Fuente fuente){
         fuentes.add(fuente);
     }
 
-    public void quitarFuente(Fuente fuente){
-        fuentes.remove(fuente);
+    public void vaciarFuentes(){
+        this.fuentes.clear();
     }
+
+    public void quitarEliminados(){
+        this.hechos.removeIf(hecho -> hecho.getEliminado().equals(Boolean.TRUE));
+    }
+
 
     public void vaciar(){
         hechos.clear();
     }
 
     public void calcularHechos(Set<Hecho> hechos){
-        this.filtrarPorFuentes(hechos).forEach(this::agregarHechoSiCumpleCriterios);
+        Set <Hecho> hechosDeFuentes = this.filtrarPorFuentes(hechos);
+        hechosDeFuentes.forEach(this::agregarHechoSiCumpleCriterios);
     }
 
     public void marcarEliminada(){
@@ -217,5 +234,19 @@ public class Coleccion {
             return hechos.stream().filter(hecho -> this.fuentes.contains(hecho.getFuente())).collect(Collectors.toSet());
         }
     }
+
+
+    public <T extends Criterio> T findCriterio( Class<T> tipo) {
+        if (this.criteriosDePertenencia == null || this.criteriosDePertenencia.isEmpty()) return null;
+        return this.criteriosDePertenencia.stream()
+                .filter(tipo::isInstance)
+                .map(tipo::cast)
+                .findFirst()
+                .orElse(null);
+    }
+
+    //este último metodo busca un criterio de una clase determinada en una coleccion
+
+
 
 }

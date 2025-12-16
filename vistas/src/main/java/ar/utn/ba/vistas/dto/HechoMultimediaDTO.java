@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class HechoMultimediaDTO {
-    public enum Tipo { IMAGEN, VIDEO, AUDIO }
-    private Tipo tipo;
-    private String url;
-    private String descripcion;
+    private Long id;
+    private String tipo;
+    private String path;
+    private String nombre;
 }

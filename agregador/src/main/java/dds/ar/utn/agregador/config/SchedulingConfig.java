@@ -15,7 +15,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
     }
 
     private Executor taskExecutor(){
-        return Executors.newScheduledThreadPool(3);
+        return Executors.newScheduledThreadPool(1);
     }
 
     //aca en este ultimo indicamos que podemos establecer hasta X hilos

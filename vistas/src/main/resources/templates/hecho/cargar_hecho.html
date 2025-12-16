@@ -1,247 +1,434 @@
 <html th:replace="~{layout/base ::html}">
 <div th:fragment="contenido">
-<div class="container my-5">
-    <h1 class="mb-4 text-center" th:text="${titulo}">Cargar Hecho</h1>
-    <div class="row g-4 justify-content-center align-items-center" style="min-height: 500px">
+    <div class="container my-5">
+        <div class="row g-4 justify-content-center align-items-center" style="min-height: 500px">
 
-        <div class="col-12 col-md-6 col-lg-4 d-flex align-items-center justify-content-center">
-            <img th:src="@{/multimedia/subir-archivo.svg}" src="/multimedia/subir-archivo.svg" alt="Persona subiendo archivo para otra" class="img-fluid">
-        </div>
+            <div class="col-12 col-md-6 col-lg-4 d-flex align-items-center justify-content-center">
+                <img th:src="@{/multimedia/subir-archivo.svg}" src="/multimedia/subir-archivo.svg" alt="Persona subiendo archivo para otra" class="img-fluid">
+            </div>
 
-        <div class="col-12 col-md-6 col-lg-6 d-flex align-items-center justify-content-center">
-            <div class="w-100">
-                <!-- Vinculado al DTO HechoDetalladoDTO -->
-                <form th:action="@{/hechos/crear}" th:object="${hecho}" method="post" id="formHecho">
-                    <div class="row justify-content-center align-items-center" style="min-height: 400px;">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="titulo" class="form-label">
-                                    <i class="bi bi-fonts"></i>
-                                    Titulo <span class="text-danger">*</span>
-                                </label>
-                                <input type="text" class="form-control" id="titulo"
-                                       name="titulo" placeholder="Desaparición en vía pública"
-                                       th:field="*{titulo}" required>
+            <div class="col-12 col-md-6 col-lg-8 d-flex align-items-center justify-content-center">
+                <div class="w-100">
+                    <!-- Vinculado al DTO HechoDetalladoDTO -->
+                    <form th:action="@{/hechos/crear}" th:object="${hecho}" method="post" id="formHecho" enctype="multipart/form-data">
+                        <!-- Input file oculto centralizado para poder disparlo desde un label externo -->
+                        <input type="file" name="archivos" id="archivos" accept="image/*,video/*,audio/*" multiple hidden>
+
+                        <div class="row justify-content-center align-items-center" style="min-height: 400px;">
+                            <!-- 1er Columna -->
+                            <div class="col-md-6">
+
+                                <div class="mb-3">
+                                    <label for="titulo" class="form-label">
+                                        <i class="bi bi-fonts"></i>
+                                        Titulo <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="titulo"
+                                           name="titulo" placeholder="Desaparición en vía pública"
+                                           th:field="*{titulo}" required>
+                                </div>
+
+                                <!-- Campos de ubicación por JS para NO RECARGAR -->
+                                <div class="mb-3">
+                                    <label for="provincia" class="form-label">
+                                        <i class="bi bi-geo-alt-fill"></i>
+                                        Provincia <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select" id="provincia" name="provincia" required disabled>
+                                        <option value="" selected disabled>Cargando provincias...</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="municipio" class="form-label">
+                                        <i class="bi bi-building"></i>
+                                        Municipio <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select" id="municipio" name="municipio" required disabled>
+                                        <option value="" selected disabled>Seleccione una provincia primero</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="ciudad" class="form-label">
+                                        <i class="bi bi-geo-fill"></i>
+                                        Ciudad/Localidad <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select" id="ciudad" name="ciudad" required disabled>
+                                        <option value="" selected disabled>Seleccione un municipio primero</option>
+                                    </select>
+                                </div>
+
+                                <!-- Campos ocultos del DTO -->
+                                <input type="hidden" th:field="*{latitud}" id="latitud" />
+                                <input type="hidden" th:field="*{longitud}" id="longitud" />
+                                <input type="hidden" name="eliminado" value="false" />
+                                <input type="hidden" th:field="*{idContribuyente}" id="idContribuyente" />
+
+
                             </div>
+                            <!-- 2da Columna -->
+                            <div class="col-md-6">
 
-                            <!-- Campos de ubicación por JS para NO RECARGAR -->
-                            <div class="mb-3">
-                              <label for="provincia" class="form-label">
-                                <i class="bi bi-geo-alt-fill"></i>
-                                Provincia <span class="text-danger">*</span>
-                              </label>
-                              <select class="form-select" id="provincia" name="provincia" required disabled>
-                                <option value="" selected disabled>Cargando provincias...</option>
-                              </select>
+                                <div class="mb-3">
+                                    <label for="fechaAcontecimiento" class="form-label">
+                                        <i class="bi bi-calendar3"></i>
+                                        Fecha de acontecimiento <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="datetime-local" class="form-control" id="fechaAcontecimiento" name="fechaAcontecimiento" th:field="*{fechaAcontecimiento}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="categoria" class="form-label">
+                                        <i class="bi bi-tag-fill"></i>
+                                        Categoría <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select" id="categoria" name="categoria" th:field="*{categoria}" required>
+
+                                        <!-- Si no hay categorías, mostramos un placeholder -->
+                                        <option value="" selected disabled th:if="${#lists.isEmpty(categorias)}">
+                                            No hay categorías disponibles
+                                        </option>
+
+                                        <!-- Si hay categorías, mostramos opción por defecto -->
+                                        <option value="" selected disabled th:if="${!#lists.isEmpty(categorias)}">
+                                            Seleccione una categoría
+                                        </option>
+
+                                        <!-- Siempre permitimos “Sin categoría” -->
+                                        <option value="SIN_CATEGORIA">Sin categoría</option>
+
+                                        <option th:each="c : ${categorias}"
+                                                th:value="${c}"
+                                                th:text="${c}">
+                                        </option>
+                                    </select>
+
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="descripcion" class="form-label">
+                                        <i class="bi bi-info-circle-fill"></i>
+                                        Descripción <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea class="form-control" id="descripcion" name="descripcion" placeholder="Ingrese la descripción" rows="6" th:field="*{descripcion}" required></textarea>
+                                </div>
+
                             </div>
-
-                            <div class="mb-3">
-                              <label for="municipio" class="form-label">
-                                <i class="bi bi-building"></i>
-                                Municipio <span class="text-danger">*</span>
-                              </label>
-                              <select class="form-select" id="municipio" name="municipio" required disabled>
-                                <option value="" selected disabled>Seleccione una provincia primero</option>
-                              </select>
-                            </div>
-
-                            <div class="mb-3">
-                              <label for="ciudad" class="form-label">
-                                <i class="bi bi-geo-fill"></i>
-                                Ciudad/Localidad <span class="text-danger">*</span>
-                              </label>
-                              <select class="form-select" id="ciudad" name="ciudad" required disabled>
-                                <option value="" selected disabled>Seleccione un municipio primero</option>
-                              </select>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="direccionExacta" class="form-label">
-                                    <i class="bi bi-signpost-2-fill"></i>
-                                    Dirección <span class="text-muted">(Para mayor precisión)</span>
-                                </label>
-                                <input type="text" class="form-control" id="direccionExacta"
-                                       name="direccionExacta" placeholder="Ej.: Calle 12 N° 345, Piso 2, Dpto B">
-                            </div>
-
-                            <!-- Campos ocultos del DTO -->
-                            <input type="hidden" th:field="*{latitud}" id="latitud" />
-                            <input type="hidden" th:field="*{longitud}" id="longitud" />
-                            <input type="hidden" name="eliminado" value="false" />
-                            <!-- idContribuyente y contenidoMultimedia se dejan null por ahora -->
 
                         </div>
 
-                        <div class="col-md-6">
+                    </form>
 
-                            <!-- Fecha del hecho -->
-                            <div class="mb-3">
-                                <label for="fechaAcontecimiento" class="form-label">
-                                    <i class="bi bi-calendar3"></i>
-                                    Fecha de acontecimiento <span class="text-danger">*</span>
-                                </label>
-                                <input type="datetime-local" class="form-control" id="fechaAcontecimiento" name="fechaAcontecimiento" th:field="*{fechaAcontecimiento}" required>
-                            </div>
 
-                            <div class="mb-3">
-                                <label for="categoria" class="form-label">
-                                    <i class="bi bi-tag-fill"></i>
-                                    Categoría <span class="text-danger">*</span>
-                                </label>
-                                <select class="form-select" id="categoria" name="categoria" th:field="*{categoria}" required>
-                                    <option value="" selected disabled>Seleccione una categoría</option>
-                                    <option value="SIN_CATEGORIA"
-                                            th:selected="${categorias == null or #lists.isEmpty(categorias)}">
-                                        Sin categoría
-                                    </option>
-                                    <option th:each="c : ${categorias}"
-                                            th:value="${c.id} ?: ${c.nombre} ?: ${c}"
-                                            th:text="${c.nombre} ?: ${c}">
-                                    </option>
-                                </select>
-                            </div>
 
-                            <div class="mb-3">
-                                <label for="descripcion" class="form-label">
-                                    <i class="bi bi-info-circle-fill"></i>
-                                    Descripción <span class="text-danger">*</span>
-                                </label>
-                                <textarea class="form-control" id="descripcion" name="descripcion" placeholder="Ingrese la descripción" rows="6" th:field="*{descripcion}" required></textarea>
-                            </div>
-                        </div>
 
-                    </div>
-                </form>
+
+                </div>
+
             </div>
-        </div>
+            <p sec:authorize="isAnonymous()" class="text-center">Estás cargando un hecho como anónimo. <a th:href="@{/iniciar-sesion}">Inicia sesión</a> para que puedas modificarlo.</p>
 
-        <div class="col-12 col-md-6 col-lg-2">
-            <div class="d-grid gap-2">
-                <button type="button" class="btn btn-primary">
-                    <i class="bi bi-file-earmark-image me-2 text-light"></i>Cargar Archivos
-                </button>
-                <p class="text-center small">(pendiente) archivos cargados</p>
-                <button type="submit" class="btn btn-primary" form="formHecho" id="btnEnviar">Subir</button>
+            <!-- Previsualización y botones-->
+            <div class="mt-4 d-flex justify-content-center gap-2">
+                <label for="archivos" class="btn btn-outline-primary mb-0">
+                    <i class="bi bi-file-earmark-image me-2"></i> Seleccionar archivos
+                </label>
+                <button type="submit" class="btn btn-outline-primary" id="btnEnviar" form="formHecho">Subir hecho</button>
             </div>
+            <div class="mt-3">
+                <p id="fileCount" class="text-center small">0 archivos seleccionados</p>
+                <div id="previews" class="row g-2"></div>
+            </div>
+
         </div>
 
     </div>
-    <p class="text-center">Estás cargando un hecho como anónimo. <a th:href="@{/iniciar-sesion}">Inicia sesión</a> para que puedas modificarlo.</p>
-</div>
 
-<!-- JS: Carga GeoRef y geocodificación sin recargar la página -->
-<script>
-(function(){
-  const selProv = document.getElementById('provincia');
-  const selMun  = document.getElementById('municipio');
-  const selCiu  = document.getElementById('ciudad');
-  const lat = document.getElementById('latitud');
-  const lon = document.getElementById('longitud');
-  const dir = document.getElementById('direccionExacta');
-  const form = document.getElementById('formHecho');
+    <!-- Modal para ver archivo -->
+    <div class="modal fade" id="mediaModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Previsualización</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="closeModalBtn"></button>
+                </div>
+                <div class="modal-body text-center" id="modalBody"></div>
+            </div>
+        </div>
+    </div>
 
-  function resetSelect(select, placeholder, disabled=true){
-    select.innerHTML = '';
-    const opt = document.createElement('option');
-    opt.value = ''; opt.disabled = true; opt.selected = true;
-    opt.textContent = placeholder;
-    select.appendChild(opt);
-    select.disabled = !!disabled;
-  }
-  async function fetchJson(url){
-    const r = await fetch(url, { headers: { 'Accept': 'application/json' }});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return r.json();
-  }
+    <!-- JS: Carga GeoRef y geocodificación sin recargar la página + previsualización de archivos -->
+    <script th:inline="javascript">
+        (function(){
+            // Datos embebidos desde el modelo (server-side), si sigue tirandome error probar con client-side
+            const PROVINCIAS = /*[[${provincias}]]*/ [];
+            const MUNICIPIOS = /*[[${municipios}]]*/ [];
+            const CIUDADES = /*[[${ciudades}]]*/ [];
 
-  async function cargarProvincias(){
-    resetSelect(selProv, 'Cargando provincias...');
-    resetSelect(selMun, 'Seleccione una provincia primero');
-    resetSelect(selCiu, 'Seleccione un municipio primero');
-    try{
-      const provs = await fetchJson('/georef/provincias');
-      resetSelect(selProv, 'Seleccione una provincia', false);
-      provs.forEach(nombre => {
-        const o = document.createElement('option');
-        o.value = nombre; o.textContent = nombre;
-        selProv.appendChild(o);
-      });
-    }catch(e){
-      console.error(e);
-      resetSelect(selProv, 'Error cargando provincias', true);
-    }
-  }
+            const selProv = document.getElementById('provincia');
+            const selMun  = document.getElementById('municipio');
+            const selCiu  = document.getElementById('ciudad');
+            const lat = document.getElementById('latitud');
+            const lon = document.getElementById('longitud');
+            const form = document.getElementById('formHecho');
+            const inputFiles = document.getElementById('archivos');
+            const fileCount = document.getElementById('fileCount');
+            const previews  = document.getElementById('previews');
+            const modalEl   = document.getElementById('mediaModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
 
-  async function cargarMunicipios(){
-    lat.value = ''; lon.value = '';
-    resetSelect(selMun, 'Cargando municipios...');
-    resetSelect(selCiu, 'Seleccione un municipio primero');
-    const prov = selProv.value;
-    if(!prov) return;
-    try{
-      const muns = await fetchJson(`/georef/municipios?provincia=${encodeURIComponent(prov)}`);
-      resetSelect(selMun, 'Seleccione un municipio', false);
-      muns.forEach(nombre => {
-        const o = document.createElement('option');
-        o.value = nombre; o.textContent = nombre;
-        selMun.appendChild(o);
-      });
-    }catch(e){
-      console.error(e);
-      resetSelect(selMun, 'Error cargando municipios', true);
-    }
-  }
+            let bsModal = null;
+            const hasBootstrap = !!(window.bootstrap && bootstrap.Modal);
+            if (hasBootstrap) {
+                bsModal = new bootstrap.Modal(modalEl);
+            }
 
-  async function cargarCiudades(){
-    lat.value = ''; lon.value = '';
-    resetSelect(selCiu, 'Cargando ciudades/localidades...');
-    const prov = selProv.value, mun = selMun.value;
-    if(!prov || !mun) return;
-    try{
-      const locs = await fetchJson(`/georef/ciudades?provincia=${encodeURIComponent(prov)}&municipio=${encodeURIComponent(mun)}`);
-      resetSelect(selCiu, 'Seleccione una ciudad/localidad', false);
-      locs.forEach(nombre => {
-        const o = document.createElement('option');
-        o.value = nombre; o.textContent = nombre;
-        selCiu.appendChild(o);
-      });
-    }catch(e){
-      console.error(e);
-      resetSelect(selCiu, 'Error cargando ciudades', true);
-    }
-  }
+            function showModal() {
+                if (bsModal) { bsModal.show(); return; }
+                modalEl.classList.add('show');
+                modalEl.style.display = 'block';
+                document.body.classList.add('modal-open');
+                const backdrop = document.createElement('div');
+                backdrop.id = 'customBackdrop';
+                backdrop.className = 'modal-backdrop fade show';
+                document.body.appendChild(backdrop);
+            }
+            function hideModal() {
+                if (bsModal) { bsModal.hide(); return; }
+                modalEl.classList.remove('show');
+                modalEl.style.display = 'none';
+                document.body.classList.remove('modal-open');
+                const bd = document.getElementById('customBackdrop');
+                if (bd) bd.remove();
+            }
+            if (closeModalBtn) closeModalBtn.addEventListener('click', hideModal);
 
-  async function geocodificar(){
-    lat.value = ''; lon.value = '';
-    const prov = selProv.value, mun = selMun.value, ciudad = selCiu.value;
-    const direccion = (dir?.value || '').trim();
-    if(!prov || !mun || !ciudad) return;
-    try{
-      const qs = new URLSearchParams({ provincia: prov, municipio: mun, ciudad, direccion });
-      const r = await fetch(`/hechos/geocodificar?${qs.toString()}`, { headers: { 'Accept':'application/json' }});
-      if(!r.ok) throw new Error('Geocodificación falló');
-      const data = await r.json();
-      if(typeof data.latitud === 'number' && typeof data.longitud === 'number'){
-        lat.value = data.latitud; lon.value = data.longitud;
-      }
-    }catch(e){ console.error(e); }
-  }
+            // Estado acumulado de archivos seleccionados
+            let selectedFiles = [];
 
-  selProv.addEventListener('change', cargarMunicipios);
-  selMun.addEventListener('change', cargarCiudades);
-  selCiu.addEventListener('change', geocodificar);
+            function resetSelect(select, placeholder, disabled=true){
+                select.innerHTML = '';
+                const opt = document.createElement('option');
+                opt.value = ''; opt.disabled = true; opt.selected = true;
+                opt.textContent = placeholder;
+                select.appendChild(opt);
+                select.disabled = !!disabled;
+            }
 
-  form.addEventListener('submit', async function(ev){
-    if(lat.value && lon.value) return;
-    // Intento final de geocodificación antes de enviar
-    ev.preventDefault();
-    await geocodificar();
-    form.submit();
-  });
+            function cargarProvincias(){
+                resetSelect(selProv, 'Seleccione una provincia', false);
+                // Poblar por nombre
+                PROVINCIAS.forEach(p => {
+                    const o = document.createElement('option');
+                    o.value = p.nombre; o.textContent = p.nombre;
+                    selProv.appendChild(o);
+                });
+            }
 
-  // Init
-  cargarProvincias();
-})();
-</script>
+            function cargarMunicipios(){
+                lat.value = ''; lon.value = '';
+                resetSelect(selMun, 'Seleccione un municipio', false);
+                resetSelect(selCiu, 'Seleccione un municipio primero');
+                const provNombre = selProv.value;
+                if(!provNombre){ resetSelect(selMun, 'Seleccione una provincia primero', true); return; }
+                // Buscar georefIdProvincia por nombre
+                const prov = PROVINCIAS.find(p => p.nombre?.toLowerCase() === provNombre.toLowerCase());
+                const provId = prov?.georefId || null;
+                // Filtrar municipios por georefIdProvincia
+                const muns = MUNICIPIOS.filter(m => m.georefIdProvincia === provId);
+                muns.forEach(m => {
+                    const o = document.createElement('option');
+                    o.value = m.nombre; o.textContent = m.nombre;
+                    selMun.appendChild(o);
+                });
+            }
+
+            function cargarCiudades(){
+                lat.value = ''; lon.value = '';
+                resetSelect(selCiu, 'Seleccione una ciudad/localidad', false);
+                const munNombre = selMun.value;
+                if(!munNombre){ resetSelect(selCiu, 'Seleccione un municipio primero', true); return; }
+                // Buscar georefIdMunicipio por nombre
+                const mun = MUNICIPIOS.find(m => m.nombre?.toLowerCase() === munNombre.toLowerCase());
+                const munId = mun?.georefId || null;
+                const locs = CIUDADES.filter(c => c.georefIdMunicipio === munId);
+                locs.forEach(c => {
+                    const o = document.createElement('option');
+                    o.value = c.nombre; o.textContent = c.nombre;
+                    selCiu.appendChild(o);
+                });
+            }
+
+            function geocodificar(){
+                // Tomar lat/lon desde la ciudad seleccionada (centroide más preciso)
+                const provNombre = selProv.value;
+                const munNombre = selMun.value;
+                const ciuNombre = selCiu.value;
+                if(!provNombre || !munNombre || !ciuNombre){ lat.value=''; lon.value=''; return; }
+                const mun = MUNICIPIOS.find(m => m.nombre?.toLowerCase() === munNombre.toLowerCase());
+                const munId = mun?.georefId || null;
+                const cSel = CIUDADES.find(c => c.nombre?.toLowerCase() === ciuNombre.toLowerCase() && (c.georefIdMunicipio === munId));
+                if (cSel && (cSel.lat!=null && cSel.lon!=null)) {
+                    lat.value = cSel.lat;
+                    lon.value = cSel.lon;
+                } else {
+                    lat.value = '';
+                    lon.value = '';
+                }
+            }
+
+            selProv.addEventListener('change', cargarMunicipios);
+            selMun.addEventListener('change', cargarCiudades);
+            selCiu.addEventListener('change', geocodificar);
+
+            form.addEventListener('submit', async function(ev){
+                // Intento final de geocodificación antes de enviar (no bloquea)
+                if(!lat.value || !lon.value){ await geocodificar(); }
+            });
+
+            // =================== Gestión de archivos ===================
+            function rebuildInputFromSelected(){
+                const dt = new DataTransfer();
+                selectedFiles.forEach(f => dt.items.add(f));
+                inputFiles.files = dt.files;
+            }
+
+            function addFiles(newList){
+                const incoming = Array.from(newList);
+                // Evitar duplicados básicos por (name,size,lastModified)
+                incoming.forEach(f => {
+                    const exists = selectedFiles.some(sf => sf.name===f.name && sf.size===f.size && sf.lastModified===f.lastModified);
+                    if(!exists) selectedFiles.push(f);
+                });
+                rebuildInputFromSelected();
+                updateCountAndPreviews(selectedFiles);
+            }
+
+            function removeFileAt(index){
+                selectedFiles.splice(index, 1);
+                rebuildInputFromSelected();
+                updateCountAndPreviews(selectedFiles);
+            }
+
+            inputFiles.addEventListener('change', (e) => addFiles(e.target.files));
+
+            function humanSize(bytes){
+                if (bytes < 1024) return bytes + ' B';
+                const kb = bytes/1024; if (kb < 1024) return kb.toFixed(1)+' KB';
+                const mb = kb/1024; return mb.toFixed(1)+' MB';
+            }
+
+            function updateCountAndPreviews(files){
+                if (!fileCount || !previews) return;
+                fileCount.textContent = `${files.length} archivo${files.length!==1?'s':''} seleccionados`;
+                previews.innerHTML = '';
+
+                files.forEach((file, idx) => {
+                    const col = document.createElement('div');
+                    col.className = 'col-6 col-md-4 col-lg-3';
+
+                    const card = document.createElement('div');
+                    card.className = 'card shadow-sm';
+
+                    const ratio = document.createElement('div');
+                    ratio.className = 'ratio ratio-1x1';
+
+                    let mediaEl;
+                    if (file.type.startsWith('image/')) {
+                        mediaEl = document.createElement('img');
+                        mediaEl.className = 'w-100 h-100';
+                        mediaEl.style.objectFit = 'cover';
+                        const reader = new FileReader();
+                        reader.onload = e => mediaEl.src = e.target.result;
+                        reader.readAsDataURL(file);
+                    } else if (file.type.startsWith('video/')) {
+                        mediaEl = document.createElement('video');
+                        mediaEl.className = 'w-100 h-100';
+                        mediaEl.muted = true; mediaEl.playsInline = true; mediaEl.controls = false;
+                        const reader = new FileReader();
+                        reader.onload = e => mediaEl.src = e.target.result;
+                        reader.readAsDataURL(file);
+                    } else if (file.type.startsWith('audio/')) {
+                        mediaEl = document.createElement('div');
+                        mediaEl.className = 'd-flex align-items-center justify-content-center h-100 bg-light';
+                        mediaEl.innerHTML = '<i class="bi bi-music-note-beamed fs-1 text-secondary"></i>';
+                    } else {
+                        mediaEl = document.createElement('div');
+                        mediaEl.className = 'd-flex align-items-center justify-content-center h-100 bg-light';
+                        mediaEl.innerHTML = '<i class="bi bi-file-earmark fs-1 text-secondary"></i>';
+                    }
+
+                    ratio.appendChild(mediaEl);
+                    card.appendChild(ratio);
+
+                    const body = document.createElement('div');
+                    body.className = 'card-body p-2 d-flex justify-content-between align-items-center';
+
+                    const nameWrap = document.createElement('div');
+                    nameWrap.className = 'text-truncate';
+                    nameWrap.title = file.name + ' ('+humanSize(file.size)+')';
+                    nameWrap.textContent = file.name;
+
+                    const btns = document.createElement('div');
+
+                    const viewBtn = document.createElement('button');
+                    viewBtn.type = 'button';
+                    viewBtn.className = 'btn btn-sm btn-outline-secondary me-1';
+                    viewBtn.innerHTML = '<i class="bi bi-eye"></i>';
+                    viewBtn.addEventListener('click', () => openInModal(file));
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'btn btn-sm btn-outline-danger';
+                    delBtn.innerHTML = '<i class="bi bi-trash"></i>';
+                    delBtn.addEventListener('click', () => removeFileAt(idx));
+
+                    btns.appendChild(viewBtn);
+                    btns.appendChild(delBtn);
+
+                    body.appendChild(nameWrap);
+                    body.appendChild(btns);
+
+                    card.appendChild(body);
+                    col.appendChild(card);
+                    previews.appendChild(col);
+                });
+            }
+
+            function openInModal(file){
+                const modalBody = document.getElementById('modalBody');
+                if (!modalBody) return;
+                modalBody.innerHTML = '';
+                const reader = new FileReader();
+                reader.onload = e => {
+                    let el;
+                    if (file.type.startsWith('image/')) {
+                        el = document.createElement('img');
+                        el.src = e.target.result; el.className = 'img-fluid';
+                    } else if (file.type.startsWith('video/')) {
+                        el = document.createElement('video');
+                        el.src = e.target.result; el.controls = true; el.className = 'w-100';
+                    } else if (file.type.startsWith('audio/')) {
+                        el = document.createElement('audio');
+                        el.src = e.target.result; el.controls = true; el.className = 'w-100';
+                    } else {
+                        el = document.createElement('div');
+                        el.textContent = file.name;
+                    }
+                    modalBody.appendChild(el);
+                    const caption = document.createElement('div');
+                    caption.className = 'mt-3 text-muted';
+                    caption.textContent = file.name;
+                    modalBody.appendChild(caption);
+                    showModal();
+                };
+                reader.readAsDataURL(file);
+            }
+
+            // Init
+            cargarProvincias();
+        })();
+    </script>
 </div>
 </html>

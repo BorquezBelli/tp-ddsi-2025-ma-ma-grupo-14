@@ -23,7 +23,7 @@ public class SolicitudDeEliminacion {
     private String justificacion;
 
     @Column(name = "id_hecho", nullable = false)
-    private String idDeHecho; //todo consultar: falsa foreign key
+    private String idDeHecho;
 
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaYHoraDeCreacion;
@@ -42,7 +42,7 @@ public class SolicitudDeEliminacion {
     private Boolean esSpam;
 
     @ManyToOne
-    @JoinColumn(name = "fuente_proxy_id")
+    @JoinColumn(name = "fuente_proxy_id", referencedColumnName = "id")
     private Fuente fuenteProxy;
 
     public static SolicitudDeEliminacion of(String idHecho, String justificacion){

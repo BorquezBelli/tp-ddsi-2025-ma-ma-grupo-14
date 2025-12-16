@@ -3,6 +3,7 @@ package dds.ar.utn.agregador.models.entities.colecciones.criterios.impl;
 import dds.ar.utn.agregador.models.entities.colecciones.criterios.Criterio;
 import dds.ar.utn.agregador.models.entities.hechos.Hecho;
 import dds.ar.utn.agregador.models.entities.hechos.contenido.Ciudad;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -15,12 +16,15 @@ import lombok.*;
 public class CriterioCiudad extends Criterio {
 
     @ManyToOne
-    @JoinColumn(name = "ciudad_id")
+    @JoinColumn(name = "ciudad_id", referencedColumnName = "clave")
     private Ciudad ciudad;
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
-        return unHecho.getCiudad().equals(ciudad);
+        if (unHecho.getCiudad() != null){
+            return unHecho.getCiudad().equals(ciudad);
+        }
+        return false;
     }
 
     @Override

@@ -8,6 +8,7 @@ import dds.ar.utn.proxy.models.entities.Hecho;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -16,22 +17,25 @@ public class ConversorHechoADTO implements IConversorHechoADTO {
     @Override
     public HechoOutputDTO convertirHechoADTO(Hecho hecho){
         HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
+        hechoOutputDTO.setId(hecho.getIdSistema());
         hechoOutputDTO.setTitulo(hecho.getTitulo());
         hechoOutputDTO.setDescripcion(hecho.getDescripcion());
         hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre_desnormalizado());
         hechoOutputDTO.setLatitud(hecho.getLatitud());
         hechoOutputDTO.setLongitud(hecho.getLongitud());
-        hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
-        hechoOutputDTO.setFechaReporte(hecho.getFechaReporte());
-        hechoOutputDTO.setId(hecho.getIdSistema());
-        hechoOutputDTO.setIdProxy(hecho.getIdProxy());
+        hechoOutputDTO.setProvincia(hecho.getProvincia());
+        hechoOutputDTO.setMunicipio(hecho.getMunicipio());
+        hechoOutputDTO.setCiudad(hecho.getCiudad());
+        hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento().toString());
+        hechoOutputDTO.setFechaReporte(hecho.getFechaReporte().toString());
+        hechoOutputDTO.setContenidoMultimediaDTO(convertirMultimedia(hecho.getMultimedia()));
         hechoOutputDTO.setTipoDeOrigen(hecho.getOrigen());
-        hechoOutputDTO.setMultimedia(this.convertirMultimedia(hecho.getMultimedia()));
+        hechoOutputDTO.setIdProxy(hecho.getIdProxy());
         return hechoOutputDTO;
     }
 
-    private List<MultimediaDTO> convertirMultimedia(Set<ContenidoMultimedia> multimedias){
-        List<MultimediaDTO> multimediaDTOs = new ArrayList<>();
+    private Set<MultimediaDTO> convertirMultimedia(Set<ContenidoMultimedia> multimedias){
+        Set<MultimediaDTO> multimediaDTOs = new HashSet<>();
 
         multimedias.forEach(multimedia -> {
             MultimediaDTO multimediaDTO = new MultimediaDTO();

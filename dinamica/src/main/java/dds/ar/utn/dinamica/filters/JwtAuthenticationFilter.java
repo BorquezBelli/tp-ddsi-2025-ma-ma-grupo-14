@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -75,9 +76,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        String ctx = request.getContextPath();
-        String relative = (ctx != null && !ctx.isEmpty() && path.startsWith(ctx)) ? path.substring(ctx.length()) : path;
-        // No aplicar el filtro JWT a los endpoints públicos
-        return "/api/hechos/crear".equals(relative) || "/api/hechos/crear/".equals(relative);
+
+        AntPathMatcher matcher = new AntPathMatcher();
+
+        return matcher.match( "/api/hechos/crear", path);
     }
 }

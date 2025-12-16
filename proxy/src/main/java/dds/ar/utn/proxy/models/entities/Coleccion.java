@@ -31,7 +31,7 @@ public class Coleccion {
     @Column(name = "eliminada")
     private Boolean eliminada;
 
-    public static Coleccion of(String titulo, String descripcion, String handle) {
-        return builder().titulo(titulo).descripcion(descripcion).id(handle).eliminada(false).build();
+    public static Coleccion of(String titulo, String descripcion, String handle, String idMetamapa) {
+        return builder().titulo(titulo).descripcion(descripcion).id(handle).idMetamapa(idMetamapa).eliminada(false).build();
     }
 }

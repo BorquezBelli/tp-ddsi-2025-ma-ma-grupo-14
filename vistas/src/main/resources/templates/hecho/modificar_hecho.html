@@ -1,0 +1,324 @@
+<html th:replace="~{layout/base ::html}">
+<div th:fragment="contenido">
+    <div class="container mt-4">
+        <h2 class="mb-4">Modificar hecho</h2>
+
+        <form th:action="@{/hechos/modificado/{id}(id=${hecho.id})}"
+              th:object="${hecho}"
+              method="post"
+              onsubmit="return confirmarEnvio();"
+              class="needs-validation"
+              id="formHecho"
+              novalidate>
+
+            <input type="hidden" th:field="*{id}"/>
+            <input type="hidden" th:field="*{latitud}" id="latitud"/>
+            <input type="hidden" th:field="*{longitud}" id="longitud"/>
+            <input type="hidden" th:field="*{fechaReporte}"/>
+            <input type="hidden" th:field="*{idFuenteProxy}"/>
+            <input type="hidden" th:field="*{origen}"/>
+            <!--<input type="hidden" th:field="*{autorVisible}"/>-->
+            <input type="hidden" th:field="*{idContribuyente}"/>
+            <input type="hidden" th:field="*{esModificable}"/>
+
+            <!-- Hidden inputs para exponer los valores actuales del hecho al JS -->
+            <input type="hidden" id="hecho-provincia" th:value="${hecho.provincia}" />
+            <input type="hidden" id="hecho-municipio" th:value="${hecho.municipio}" />
+            <input type="hidden" id="hecho-ciudad" th:value="${hecho.ciudad}" />
+
+            <div class="row">
+                <div class="col-md-6">
+
+                    <div class="mb-3">
+                        <label for="titulo" class="form-label">
+                            <i class="bi bi-fonts"></i>
+                            Titulo
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               id="titulo"
+                               th:field="*{titulo}"
+                               required>
+                        <div class="invalid-feedback">
+                            El título es obligatorio.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="provincia" class="form-label">
+                            <i class="bi bi-geo-alt-fill"></i>
+                            Provincia <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select"
+                                id="provincia"
+                                name="provincia">
+                            <option value=""></option>
+                        </select>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label for="municipio" class="form-label">
+                            <i class="bi bi-building"></i>
+                            Municipio <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select"
+                                id="municipio"
+                                name="municipio"
+                                disabled>
+                            <option value=""></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ciudad" class="form-label">
+                            <i class="bi bi-geo-fill"></i>
+                            Ciudad <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select"
+                                id="ciudad"
+                                name="ciudad"
+                                disabled>
+                            <option value="" selected disabled></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="mb-3">
+                        <label for="fechaAcontecimiento" class="form-label">
+                            <i class="bi bi-calendar3"></i>
+                            Fecha de acontecimiento <span class="text-danger">*</span>
+                        </label>
+                        <input type="datetime-local"
+                               class="form-control"
+                               id="fechaAcontecimiento"
+                               name="fechaAcontecimiento"
+                               th:value="${hecho.fechaAcontecimiento}"
+                               required>
+                        <div class="invalid-feedback">
+                            Debe ingresar una fecha.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="categoria" class="form-label">
+                            <i class="bi bi-tag-fill"></i>
+                            Categoría <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select"
+                                id="categoria"
+                                th:field="*{categoria}"
+                                required>
+                            <option value="">Seleccione una categoría</option>
+                            <option th:each="c : ${categorias}"
+                                    th:value="${c}"
+                                    th:text="${c}">
+                            </option>
+                        </select>
+                        <div class="invalid-feedback">
+                            Debe seleccionar una categoría.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">
+                            <i class="bi bi-info-circle-fill"></i>
+                            Descripción <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control"
+                                  id="descripcion"
+                                  rows="5"
+                                  th:field="*{descripcion}"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div th:each="m, iter : ${hecho.contenidoMultimedia}">
+                <input type="hidden"
+                       th:name="'contenidoMultimedia[' + ${iter.index} + '].id'"
+                       th:value="${m.id}"/>
+                <input type="hidden"
+                       th:name="'contenidoMultimedia[' + ${iter.index} + '].nombre'"
+                       th:value="${m.nombre}"/>
+                <input type="hidden"
+                       th:name="'contenidoMultimedia[' + ${iter.index} + '].tipo'"
+                       th:value="${m.tipo}"/>
+                <input type="hidden"
+                       th:name="'contenidoMultimedia[' + ${iter.index} + '].path'"
+                       th:value="${m.path}"/>
+            </div>
+
+            <div class="mt-4 d-flex justify-content-center gap-3">
+                <button type="submit" class="btn btn-outline-primary">
+                    Enviar solicitud
+                </button>
+
+                <button type="button"
+                        class="btn btn-outline-danger"
+                        onclick="confirmarCancelacion(event)"
+                        aria-label="Cancelar">
+                    Cancelar
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <script type="application/json" id="json-provincias" th:utext="${provinciasJson}"></script>
+    <script type="application/json" id="json-municipios" th:utext="${municipiosJson}"></script>
+    <script type="application/json" id="json-ciudades" th:utext="${ciudadesJson}"></script>
+
+    <script th:inline="javascript">
+        (function(){
+            // Obtener datos desde los JSON embebidos
+            const PROVINCIAS = JSON.parse(document.getElementById('json-provincias')?.textContent || '[]');
+            const MUNICIPIOS = JSON.parse(document.getElementById('json-municipios')?.textContent || '[]');
+            const CIUDADES   = JSON.parse(document.getElementById('json-ciudades')?.textContent || '[]');
+
+            const selProv = document.getElementById('provincia');
+            const selMun  = document.getElementById('municipio');
+            const selCiu  = document.getElementById('ciudad');
+            const lat = document.getElementById('latitud');
+            const lon = document.getElementById('longitud');
+            const form = document.getElementById('formHecho');
+
+            function resetSelect(select, placeholder, disabled=true){
+                select.innerHTML = '';
+                const opt = document.createElement('option');
+                opt.value = ''; opt.disabled = true; opt.selected = true;
+                opt.textContent = placeholder;
+                select.appendChild(opt);
+                select.disabled = !!disabled;
+            }
+
+            function cargarProvincias(){
+                resetSelect(selProv, 'Seleccione una provincia', false);
+                PROVINCIAS.forEach(p => {
+                    const o = document.createElement('option');
+                    o.value = p.nombre; o.textContent = p.nombre;
+                    selProv.appendChild(o);
+                });
+            }
+
+            function cargarMunicipios(){
+                lat.value = ''; lon.value = '';
+                resetSelect(selMun, 'Seleccione un municipio', false);
+                resetSelect(selCiu, 'Seleccione un municipio primero');
+                const provNombre = selProv.value;
+                if(!provNombre){ resetSelect(selMun, 'Seleccione una provincia primero', true); return; }
+                const prov = PROVINCIAS.find(p => p.nombre?.toLowerCase() === provNombre.toLowerCase());
+                const provId = prov?.georefId || null;
+                const muns = MUNICIPIOS.filter(m => m.georefIdProvincia === provId);
+                muns.forEach(m => {
+                    const o = document.createElement('option');
+                    o.value = m.nombre; o.textContent = m.nombre;
+                    selMun.appendChild(o);
+                });
+            }
+
+            function cargarCiudades(){
+                lat.value = ''; lon.value = '';
+                resetSelect(selCiu, 'Seleccione una ciudad/localidad', false);
+                const munNombre = selMun.value;
+                if(!munNombre){ resetSelect(selCiu, 'Seleccione un municipio primero', true); return; }
+                const mun = MUNICIPIOS.find(m => m.nombre?.toLowerCase() === munNombre.toLowerCase());
+                const munId = mun?.georefId || null;
+                const locs = CIUDADES.filter(c => c.georefIdMunicipio === munId);
+                locs.forEach(c => {
+                    const o = document.createElement('option');
+                    o.value = c.nombre; o.textContent = c.nombre;
+                    selCiu.appendChild(o);
+                });
+            }
+
+            function geocodificar(){
+                const provNombre = selProv.value;
+                const munNombre = selMun.value;
+                const ciuNombre = selCiu.value;
+                if(!provNombre || !munNombre || !ciuNombre){ lat.value=''; lon.value=''; return; }
+                const mun = MUNICIPIOS.find(m => m.nombre?.toLowerCase() === munNombre.toLowerCase());
+                const munId = mun?.georefId || null;
+                const cSel = CIUDADES.find(c => c.nombre?.toLowerCase() === ciuNombre.toLowerCase() && (c.georefIdMunicipio === munId));
+                if (cSel && (cSel.lat!=null && cSel.lon!=null)) {
+                    lat.value = cSel.lat;
+                    lon.value = cSel.lon;
+                } else {
+                    lat.value = '';
+                    lon.value = '';
+                }
+            }
+
+            selProv.addEventListener('change', cargarMunicipios);
+            selMun.addEventListener('change', cargarCiudades);
+            selCiu.addEventListener('change', geocodificar);
+
+            form.addEventListener('submit', async function(){
+                if(!lat.value || !lon.value){ await geocodificar(); }
+            });
+
+            // Inicializar
+            cargarProvincias();
+
+            // ----- APLICAR SELECCIÓN DESDE DTO SI HAY VALORES -----
+            try {
+                // Crear hidden inputs en el DOM si no existen (se usan para exponer valores del DTO)
+                // Si el servidor ya los inyectó, estos IDs devolverán el valor correcto.
+                const hechoProv = document.getElementById('hecho-provincia')?.value?.trim() || '';
+                const hechoMun  = document.getElementById('hecho-municipio')?.value?.trim() || '';
+                const hechoCiu  = document.getElementById('hecho-ciudad')?.value?.trim() || '';
+
+                function selectOptionByText(selectEl, text){
+                    if (!selectEl || !text) return false;
+                    const tgt = Array.from(selectEl.options).find(o => o.textContent?.trim().toLowerCase() === text.toLowerCase());
+                    if (tgt) { selectEl.value = tgt.value; selectEl.disabled = false; return true; }
+                    return false;
+                }
+
+                if (hechoProv) {
+                    // Intentar seleccionar la provincia; si se selecciona, cargar municipios y seguir
+                    const okProv = selectOptionByText(selProv, hechoProv);
+                    if (okProv) {
+                        // Cargar municipios y luego seleccionar municipio y ciudades si corresponden
+                        cargarMunicipios();
+                        if (hechoMun) {
+                            const okMun = selectOptionByText(selMun, hechoMun);
+                            if (okMun) {
+                                cargarCiudades();
+                                if (hechoCiu) {
+                                    selectOptionByText(selCiu, hechoCiu);
+                                    // actualizar lat/lon según la ciudad seleccionada
+                                    geocodificar();
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch(e) { /* Silenciar errores no críticos */ }
+
+        })();
+    </script>
+
+    <script>
+        function confirmarEnvio() {
+            const form = document.querySelector("form");
+
+            if (!form.checkValidity()) {
+                form.classList.add("was-validated");
+                return false;
+            }
+
+            return confirm("¿Está seguro de que desea enviar la solicitud de modificación?");
+        }
+        function confirmarCancelacion(event) {
+            event.preventDefault();
+
+            const confirmar = confirm("¿Está seguro de que desea cancelar? Se perderán los cambios.");
+
+            if (confirmar) {
+                window.location.href = "[[@{/hechos/contribuyente}]]";
+            }
+        }
+    </script>
+</div>
+</html>

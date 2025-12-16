@@ -10,7 +10,7 @@ import java.util.List;
 
 @Data
 public class HechoInputDTO {
-    private Long id;
+    private String id;
     private String titulo;
     private String descripcion;
     private String categoria;
@@ -19,5 +19,8 @@ public class HechoInputDTO {
     private List<MultimediaDTO> multimedia;
     private Long idContribuyente; //si es null, es anonimo
     private Boolean eliminado;
-    private LocalDateTime fechaAcontecimiento;
+    private LocalDateTime fechaAcontecimiento;//debería creo que sea un string
+    private String provincia;
+    private String municipio;
+    private String ciudad;
 }

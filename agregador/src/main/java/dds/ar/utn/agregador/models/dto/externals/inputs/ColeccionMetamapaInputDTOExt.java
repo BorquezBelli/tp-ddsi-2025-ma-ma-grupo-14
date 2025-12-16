@@ -7,7 +7,10 @@ import java.util.List;
 
 @Data
 public class ColeccionMetamapaInputDTOExt {
-    private String id;
+
+    //revisado
+
+    private String handle;
     private String titulo;
     private String descripcion;
 

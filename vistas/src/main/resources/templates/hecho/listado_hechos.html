@@ -1,17 +1,35 @@
 <!--  REUTILIZABLE por LISTADO DE HECHOS y NAVEGAR COLECCION -->
 
 <div th:fragment="listado_hechos" class="container">
+
+    <div th:if="${mensajeArchivoSubido}" class="alert alert-success">
+        <p th:text="${mensajeArchivoSubido}"></p>
+    </div>
+
+    <div th:if="${mensajeExito}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${mensajeExito}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div th:if="${mensajeError}" class="alert alert-danger">
+        <span th:text="${mensajeError}"></span>
+    </div>
+
+
     <div class="row">
 
         <!-- Filtros  -->
         <div class="col-12 col-lg-3">
             <div class="row ">
                 <div class="col-6 col-lg-12 filtros pt-4">
-                    <button type="button" th:href="@{/hechos/nuevo}" class="btn btn-outline-danger mb-4">Subir hecho</button>
+
+                    <a href="/hechos/cargar" class="btn btn-outline-primary mb-4" onclick="confirmarSalida(event)"> Subir Hecho </a>
+
                     <!-- Botón para ir al formulario de subir un hecho  -->
                     <!-- Definimos la URL del formulario con th:with -->
-                    <div th:with="formAction=${coleccionId == null} ? '/hechos' : '/navegar/${coleccionId}'">
+                    <div th:with="formAction=${coleccionId == null} ? '/hechos' : ('/colecciones/navegar/' + ${coleccionId})">
                         <form th:action="@{${formAction}}" method="GET">
+
                             <!-- Categoría -->
                             <div class="mb-2">
                                 <label for="categoria" class="form-label">
@@ -29,8 +47,7 @@
                                     <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Provincia
                                 </label>
                                 <select class="form-control" id="provincia" name="provincia">
-                                    <option value="">Todas</option>
-                                    <option th:each="provincia : ${provincias}" th:value="${provincia}" th:text="${provincia}" th:selected="${filtroProvincia == provincia}"></option>
+                                    <option value=""></option>
                                 </select>
                             </div>
 
@@ -39,9 +56,8 @@
                                 <label for="municipio" class="form-label">
                                     <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Municipio
                                 </label>
-                                <select class="form-control" id="municipio" name="municipio" th:disabled="${#strings.isEmpty(filtroProvincia)}">
-                                    <option value="">Todas</option>
-                                    <option th:each="municipio : ${municipios}" th:value="${municipio}" th:text="${municipio}" th:selected="${filtroMunicipio == municipio}"></option>
+                                <select class="form-control" id="municipio" name="municipio" disabled>
+                                    <option value=""></option>
                                 </select>
                             </div>
 
@@ -50,11 +66,11 @@
                                 <label for="ciudad" class="form-label">
                                     <i class="bi bi-geo-alt-fill me-2 text-danger"></i> Ciudad
                                 </label>
-                                <select class="form-control" id="ciudad" name="ciudad" th:disabled="${#strings.isEmpty(filtroMunicipio)}">
-                                    <option value="">Todas</option>
-                                    <option th:each="ciudad : ${ciudades}" th:value="${ciudad}" th:text="${ciudad}" th:selected="${filtroCiudad == ciudad}"></option>
+                                <select class="form-control" id="ciudad" name="ciudad" disabled>
+                                    <option value=""></option>
                                 </select>
                             </div>
+
 
                             <!-- Fecha mínima -->
                             <div class="mb-2">
@@ -102,28 +118,51 @@
                             <!-- Modo de navegación (solo para colecciones) -->
                             <div class="mb-2" th:if="${coleccionId != null}">
                                 <label class="form-label">Modo de navegación</label>
+
                                 <div class="d-flex align-items-center justify-content-between mb-2">
                                     <label class="form-check-label d-flex align-items-center mb-0" for="irrestricta">
                                         <i class="bi bi-slash-circle me-2 text-danger"></i> Irrestricta
                                     </label>
-                                    <input class="form-check-input ms-2" type="radio" name="modoDeNavegacion" id="irrestricta" value="IRRESTRICTO" th:checked="${modoDeNavegacion == 'IRRESTRICTO'}">
+                                    <input class="form-check-input ms-2"
+                                           type="radio"
+                                           name="modoDeNavegacion"
+                                           id="irrestricta"
+                                           value="IRRESTRICTA"
+                                           th:checked="${modoDeNavegacion == null or modoDeNavegacion == '' ? false : modoDeNavegacion == 'IRRESTRICTA'}">
                                 </div>
+
                                 <div class="d-flex align-items-center justify-content-between mb-2">
                                     <label class="form-check-label d-flex align-items-center mb-0" for="curada">
                                         <i class="bi bi-shield me-2 text-danger"></i> Curada
                                     </label>
-                                    <input class="form-check-input ms-2" type="radio" name="modoDeNavegacion" id="curada" value="CURADO" th:checked="${modoDeNavegacion == 'CURADO'}">
+                                    <input class="form-check-input ms-2"
+                                           type="radio"
+                                           name="modoDeNavegacion"
+                                           id="curada"
+                                           value="CURADA"
+                                           th:checked="${modoDeNavegacion == null or modoDeNavegacion == '' ? true : modoDeNavegacion == 'CURADA'}">
                                 </div>
                             </div>
 
                             <input type="hidden" name="page" value="1">
                             <!-- Botón para aplicar filtros -->
-                            <button type="submit" class="btn btn-danger mt-4">Aplicar filtros</button>
+                            <button type="submit" class="btn btn-outline-primary mt-4">Aplicar filtros</button>
                         </form>
                     </div>
                 </div>
             </div>
         </div>
+
+        <style>
+            .card.hover-shadow {
+                transition: all 0.3s ease;
+            }
+
+            .card.hover-shadow:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            }
+        </style>
 
         <!-- Hechos -->
         <div class="col-12 col-lg-9">
@@ -132,7 +171,7 @@
                 <!-- Cajita de cada hecho -->
                 <div class="col" th:each="hecho : ${hechos}">
                     <!-- Enlace envolviendo la card -->
-                    <a th:href="@{'/hechos/' + ${hecho.id}}" class="text-decoration-none text-dark">
+                    <a th:href="@{/hechos/{id}(id=${hecho.id}, idFuenteProxy=${hecho.idFuenteProxy})}" class="text-decoration-none text-dark">
                         <div class="card mb-3 hover-shadow" style="max-width: 560px; max-height: 700px; cursor: pointer;">
                             <div class="card-title rounded-1">
                                 <h5 class="tituloHecho pt-1 ps-2" th:text="${hecho.titulo}"></h5>
@@ -167,11 +206,11 @@
                                         </div>
                                         <div>
                                             <p class="subCategorias"><i class="bi bi-calendar-fill iconos-categorias"></i> Fecha carga</p>
-                                            <p class="valorSubCategorias" th:text="${hecho.fecha_carga}"></p>
+                                            <p class="valorSubCategorias" th:text="${hecho.fechaCarga}"></p>
                                         </div>
                                         <div>
                                             <p class="subCategorias"><i class="bi bi-calendar2-plus-fill iconos-categorias"></i> Fecha acontecimiento</p>
-                                            <p class="valorSubCategorias" th:text="${hecho.fecha_acontecimiento}"></p>
+                                            <p class="valorSubCategorias" th:text="${hecho.fechaAcontecimiento}"></p>
                                         </div>
                                         <div>
                                             <p class="subCategorias"><i class="bi bi-database-fill iconos-categorias"></i> Origen</p>
@@ -187,19 +226,19 @@
         </div>
 
         <!-- Paginación -->
-        <div th:with="baseUrl=${coleccionId == null} ? '/hechos' : '/navegar/${coleccionId}'">
+        <div th:with="baseUrl=${coleccionId == null} ? '/hechos' : ('/colecciones/navegar/' + ${coleccionId})">
             <ul th:if="${totalDePaginas > 1}" class="pagination justify-content-center mt-4">
                 <li class="page-item" th:classappend="${filtroPage == 1} ? 'disabled'">
-                    <a class="page-link" th:href="@{${baseUrl}(page=1,categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}">Primera</a>
+                    <a class="page-link" th:href="@{${baseUrl}(page=1,categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null },idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}">Primera</a>
                 </li>
                 <li class="page-item disabled" th:if="${filtroPage > 3}">
                     <a class="page-link">...</a>
                 </li>
                 <li class="page-item" th:if="${filtroPage > 1}">
-                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage - 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage - 1}">i-1</a>
+                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage - 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null },idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage - 1}">i-1</a>
                 </li>
                 <li class="page-item active" th:if="${filtroPage > 1 and filtroPage < totalDePaginas}">
-                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage}">i</a>
+                    <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null },idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage}">i</a>
                 </li>
                 <li class="page-item" th:if="${filtroPage < totalDePaginas}">
                     <a class="page-link" th:href="@{${baseUrl}(page=${filtroPage + 1},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${filtroPage + 1}">i+1</a>
@@ -208,95 +247,137 @@
                     <a class="page-link">...</a>
                 </li>
                 <li class="page-item" th:if="${totalDePaginas > 1}" th:classappend="${filtroPage == totalDePaginas} ? 'active'">
-                    <a class="page-link" th:href="@{${baseUrl}(page=${totalDePaginas},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null},idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${totalDePaginas}">Última</a>
+                    <a class="page-link" th:href="@{${baseUrl}(page=${totalDePaginas},categoria=${filtroCategoria},provincia=${filtroProvincia},municipio=${filtroMunicipio},ciudad=${filtroCiudad},fechaMinima=${filtroFechaMinima},fechaMaxima=${filtroFechaMaxima},fechaCargaMinima=${filtroFechaCargaMinima},fechaCargaMaxima=${filtroFechaCargaMaxima},origen=${filtroOrigen},modoDeNavegacion=${coleccionId != null ? modoDeNavegacion : null },idFuenteProxy=${coleccionId != null ? idFuenteProxy : null})}" th:text="${totalDePaginas}">Última</a>
                 </li>
             </ul>
         </div>
 
     </div>
 
-    <!-- === JS: Cascada GEOREF (Provincia -> Municipio -> Ciudad) === -->
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const selProvincia = document.getElementById("provincia");
-            const selMunicipio = document.getElementById("municipio");
-            const selCiudad    = document.getElementById("ciudad");
 
-            const reset = (el, placeholder) => { el.innerHTML = `<option value="">${placeholder}</option>`; };
+    <script type="application/json" id="json-provincias" th:utext="${provinciasJson}"></script>
+    <script type="application/json" id="json-municipios" th:utext="${municipiosJson}"></script>
+    <script type="application/json" id="json-ciudades" th:utext="${ciudadesJson}"></script>
 
-            // Estado inicial (por si la vista se renderiza sin provincia/municipio)
-            const init = () => {
-                if (!selProvincia.value) {
-                    reset(selMunicipio, "Todas");
-                    reset(selCiudad, "Todas");
-                    selMunicipio.disabled = true;
-                    selCiudad.disabled = true;
-                } else {
-                    selMunicipio.disabled = false;
-                    if (!selMunicipio.value) {
-                        reset(selCiudad, "Todas");
-                        selCiudad.disabled = true;
-                    } else {
-                        selCiudad.disabled = false;
-                    }
-                }
-            };
-            init();
 
-            selProvincia?.addEventListener("change", async () => {
-                const provincia = selProvincia.value;
-                reset(selMunicipio, "Todas");
-                reset(selCiudad, "Todas");
-                selCiudad.disabled = true;
+    <script th:inline="javascript">
 
-                if (!provincia) {
-                    selMunicipio.disabled = true;
-                    return;
-                }
+        const provincias = JSON.parse(/*[[${provinciasJson}]]*/ '[]');
+        const municipios = JSON.parse(/*[[${municipiosJson}]]*/ '[]');
+        const ciudades   = JSON.parse(/*[[${ciudadesJson}]]*/ '[]');
 
-                selMunicipio.disabled = true;
-                try {
-                    const r = await fetch(`/georef/municipios?provincia=${encodeURIComponent(provincia)}`);
-                    if (!r.ok) throw new Error("Error HTTP " + r.status);
-                    const data = await r.json(); // List<String>
-                    data.forEach(m => {
-                        const opt = document.createElement("option");
-                        opt.value = m; opt.textContent = m;
-                        selMunicipio.appendChild(opt);
-                    });
-                } catch (e) {
-                    console.error("Error cargando municipios:", e);
-                } finally {
-                    selMunicipio.disabled = false;
-                }
-            });
+        const provinciaSeleccionada = /*[[${filtroProvincia}]]*/ null;
+        const municipioSeleccionado = /*[[${filtroMunicipio}]]*/ null;
+        const ciudadSeleccionada    = /*[[${filtroCiudad}]]*/ null;
 
-            selMunicipio?.addEventListener("change", async () => {
-                const provincia = selProvincia.value;
-                const municipio = selMunicipio.value;
-                reset(selCiudad, "Todas");
+        const provinciaSelect = document.getElementById("provincia");
+        const municipioSelect = document.getElementById("municipio");
+        const ciudadSelect    = document.getElementById("ciudad");
 
-                if (!municipio) {
-                    selCiudad.disabled = true;
-                    return;
-                }
+        function resetSelect(select, disabled = false, label = "Todas") {
+            select.innerHTML = "";
+            const option = document.createElement("option");
+            option.value = "";
+            option.textContent = label;
+            option.selected = true;
+            select.appendChild(option);
+            select.disabled = disabled;
+        }
 
-                selCiudad.disabled = true;
-                try {
-                    const r = await fetch(`/georef/ciudades?provincia=${encodeURIComponent(provincia)}&municipio=${encodeURIComponent(municipio)}`);
-                    if (!r.ok) throw new Error("Error HTTP " + r.status);
-                    const data = await r.json(); // List<String>
-                    data.forEach(c => {
-                        const opt = document.createElement("option");
-                        opt.value = c; opt.textContent = c;
-                        selCiudad.appendChild(opt);
-                    });
-                } catch (e) {
-                    console.error("Error cargando ciudades:", e);
-                } finally {
-                    selCiudad.disabled = false;
-                }
-            });
+        function addOption(select, value, selectedValue) {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            if (value === selectedValue) {
+                option.selected = true;
+            }
+            select.appendChild(option);
+        }
+
+        function cargarProvincias() {
+            provincias.forEach(p =>
+                addOption(provinciaSelect, p.nombre, provinciaSeleccionada)
+            );
+        }
+
+        function cargarMunicipiosPorProvincia(nombreProvincia) {
+            resetSelect(municipioSelect, false);
+            resetSelect(ciudadSelect, true);
+
+            const provincia = provincias.find(p => p.nombre === nombreProvincia);
+            if (!provincia) return;
+
+            municipios
+                .filter(m => m.georefIdProvincia === provincia.georefId)
+                .forEach(m =>
+                    addOption(municipioSelect, m.nombre, municipioSeleccionado)
+                );
+        }
+
+        function cargarCiudadesPorMunicipio(nombreMunicipio) {
+            resetSelect(ciudadSelect, false);
+
+            const municipio = municipios.find(m => m.nombre === nombreMunicipio);
+            if (!municipio) return;
+
+            ciudades
+                .filter(c => c.georefIdMunicipio === municipio.georefId)
+                .forEach(c =>
+                    addOption(ciudadSelect, c.nombre, ciudadSeleccionada)
+                );
+        }
+
+
+        provinciaSelect.addEventListener("change", () => {
+            const provincia = provinciaSelect.value;
+
+            if (!provincia) {
+                resetSelect(municipioSelect, true);
+                resetSelect(ciudadSelect, true);
+                return;
+            }
+
+            cargarMunicipiosPorProvincia(provincia);
         });
+
+        municipioSelect.addEventListener("change", () => {
+            const municipio = municipioSelect.value;
+
+            if (!municipio) {
+                resetSelect(ciudadSelect, true);
+                return;
+            }
+
+            cargarCiudadesPorMunicipio(municipio);
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            resetSelect(provinciaSelect, false, "Todas");
+            resetSelect(municipioSelect, false, "Todas");
+            resetSelect(ciudadSelect, false, "Todas");
+
+            cargarProvincias();
+
+            if (provinciaSeleccionada) {
+                cargarMunicipiosPorProvincia(provinciaSeleccionada);
+            }
+
+            if (municipioSeleccionado) {
+                cargarCiudadesPorMunicipio(municipioSeleccionado);
+            }
+        });
+
+    </script>
+
+    <script>
+        function confirmarSalida(event) {
+            event.preventDefault();
+
+            const confirmar = confirm("¿Está seguro de que desea salir de la navegacion actual e ir a cargar un hecho?");
+
+            if (confirmar) {
+                window.location.href = "[[@{/hechos/cargar}]]";
+            }
+        }
     </script>
 </div>

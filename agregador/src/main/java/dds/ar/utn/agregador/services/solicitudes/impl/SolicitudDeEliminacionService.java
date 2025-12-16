@@ -56,22 +56,28 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     }
 
     @Override
-    public SolicitudOutputDTO crear(SolicitudInputDTO solicitudInputDTO) {
+    public Void crear(SolicitudInputDTO solicitudInputDTO) {
 
         String idHecho = solicitudInputDTO.getIdDeHecho();
         Long idFuenteProxy = solicitudInputDTO.getIdFuenteProxy();
-
-        if(solicitudInputDTO.getJustificacion().length() < LIMITE_VALIDEZ)
-            throw new SolicitudInvalidaException("La justificacion no es valida.");
+        System.out.println(
+                "Largo de la justificación recibida: " +
+                        (solicitudInputDTO.getJustificacion() != null
+                                ? solicitudInputDTO.getJustificacion().length()
+                                : "NULL")
+        );
 
         SolicitudDeEliminacion solicitudDeEliminacion = SolicitudDeEliminacion.of(
                 idHecho,
                 solicitudInputDTO.getJustificacion()
         );
 
-        if(this.detectorDeSpam.esSpam(solicitudInputDTO.getJustificacion())){
+        if(solicitudInputDTO.getJustificacion().length() < LIMITE_VALIDEZ){
+            solicitudDeEliminacion.setEsSpam(false);
+            solicitudDeEliminacion.evaluarSolicitud(Boolean.FALSE,"Rechazada automáticamente: debe superar los 500 caracteres");
+        }else if(this.detectorDeSpam.esSpam(solicitudInputDTO.getJustificacion())) {
             solicitudDeEliminacion.setEsSpam(true);
-            solicitudDeEliminacion.setEstado(EstadoDeSolicitud.RECHAZADA);
+            solicitudDeEliminacion.evaluarSolicitud(Boolean.FALSE,"Rechazada automáticamente: Spam detectado");
         }else{
             solicitudDeEliminacion.setEsSpam(false);
         }
@@ -93,8 +99,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
 
         solicitudDeEliminacionRepository.save(solicitudDeEliminacion);
 
-
-        return SolicitudOutputDTO.of(solicitudDeEliminacion);
+        return null;
 
     }
 
@@ -104,7 +109,7 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
         SolicitudDeEliminacion solicitud = solicitudDeEliminacionRepository.findSolicitudDeEliminacionById(id);
 
         if(solicitud == null){
-            throw new SolicitudInvalidaException(String.format("No existe el solicitud %d", id));
+            throw new SolicitudInvalidaException(String.format("No existe la solicitud %d", id));
         }
 
         Hecho hecho=null;
@@ -143,11 +148,11 @@ public class SolicitudDeEliminacionService implements ISolicitudDeEliminacionSer
     @Override
     public List<SolicitudEstadisticasDTO> informarSolicitudesDeEliminacion(String fechaLimiteActualizacion) {
 
-        LocalDateTime fecha = LocalDateTime.parse(fechaLimiteActualizacion, DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss"));
+        LocalDateTime fecha = normalizador.normalizarFecha(fechaLimiteActualizacion);
 
         List<SolicitudDeEliminacion> solicitudes = solicitudDeEliminacionRepository.findByFechaYHoraDeCreacionAfter(fecha);
 
-        return solicitudes.stream().map(SolicitudEstadisticasDTO::of).collect(Collectors.toList());
+        return solicitudes.stream().map(SolicitudEstadisticasDTO::of).toList();
     }
 
 }

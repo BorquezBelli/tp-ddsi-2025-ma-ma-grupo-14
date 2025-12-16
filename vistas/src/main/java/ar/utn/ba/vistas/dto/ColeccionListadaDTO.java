@@ -11,7 +11,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ColeccionListadaDTO {
     private String id;
-    private int idFuenteProxy;
+    private Integer idFuenteProxy;
     private String titulo;
     private String descripcion;
+    private int cantidadDeHechos;
 }

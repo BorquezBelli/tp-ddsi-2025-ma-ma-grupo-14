@@ -13,7 +13,20 @@ import java.util.List;
 @Setter
 @Entity
 @Table(name = "hechos")
-public class Hecho extends Persistente{
+public class Hecho {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private String id;
+
+    @Column(name = "activo")
+    private Boolean activo;
+
+    @Column(name = "fecha_creacion")
+    private LocalDate fechaCreacion;
+
+    @Column(name = "fecha_modificacion")
+    private LocalDateTime fechaModificacion;
 
     @Column(name= "titulo", nullable = false)
     private String titulo;
@@ -31,20 +44,28 @@ public class Hecho extends Persistente{
     @Column(name= "fecha_acontecimiento", nullable = false)
     private LocalDateTime fechaAcontecimiento;
 
-    @Column(name= "fecha_creacion", nullable = false)
-    private LocalDate fechaCreacion;
-
     @OneToMany(mappedBy = "hecho", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<ContenidoMultimedia> contenidoMultimedia = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "estado_hecho", nullable = false)
-    private EstadoHecho estado;
+    private estado estado;
 
     @Column(name = "modificado", nullable = false)
     private Boolean modificado;
 
+    @Column(name = "contribuyenteId")
+    private Long contribuyenteId;
+
+    @Column(name = "pendiente_modificacion")
+    private Boolean pendienteModificacion;
+/*
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contribuyente_id", nullable = true)
-    private Contribuyente contribuyente;
+    private Contribuyente contribuyente;*/
+
+    public Hecho() {
+        this.fechaCreacion = LocalDate.now();
+        this.activo = true;
+    }
 }

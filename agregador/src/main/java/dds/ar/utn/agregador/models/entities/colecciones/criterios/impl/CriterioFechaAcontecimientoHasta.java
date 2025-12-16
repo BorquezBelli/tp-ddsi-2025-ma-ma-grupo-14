@@ -17,12 +17,16 @@ import java.time.LocalDateTime;
 @Entity  @DiscriminatorValue("fecha_acontecimiento_hasta")
 public class CriterioFechaAcontecimientoHasta extends Criterio {
 
-    @Column(name = "fecha_acontecimiento")
+    @Column(name = "fecha_acontecimiento_hasta")
     private LocalDateTime fechaAcontecimiento;
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho) {
-        return fechaAcontecimiento.isAfter(unHecho.getFechaAcontecimiento());
+        if (unHecho.getFechaAcontecimiento() != null){
+            return fechaAcontecimiento.isAfter(unHecho.getFechaAcontecimiento());
+        }
+        return false;
+
     }
 
     @Override

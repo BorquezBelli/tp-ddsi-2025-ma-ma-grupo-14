@@ -26,47 +26,47 @@ import java.util.Set;
 @Table(name="hechos")
 public class Hecho {
 
-    @Id
+    @Id @Column(name ="id")
     private String id;
 
-    @Column(name = "titulo", nullable = false)
+    @Column(name = "titulo")
     private String titulo;
 
-    @Column(name = "descripcion", columnDefinition = "TEXT")
+    @Column(name = "descripcion",columnDefinition = "TEXT")
     private String descripcion;
 
-    @Column(name = "fecha_acontecimiento", nullable = false)
+    @Column(name = "fecha_acontecimiento" )
     private LocalDateTime fechaAcontecimiento;
 
-    @Column(name = "fecha_reporte", nullable = false)
+    @Column(name = "fecha_reporte")
     private LocalDateTime fechaReporte;
 
-    @Column(name = "eliminado", nullable = false)
+    @Column(name = "eliminado")
     private Boolean eliminado;
 
-    @Column(name = "ultima_fecha_actualizacion", nullable = false)
+    @Column(name = "ultima_fecha_actualizacion")
     private LocalDateTime ultimaFechaActualizacion;
 
     @Column(name = "contribuyente")
-    private String contribuyente;
+    private Long contribuyente;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-    @JoinColumn(name = "categoria_clave", nullable = false)
+    @ManyToOne( cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "categoria_clave")
     private Categoria categoria;
 
     @Embedded
     private Coordenada coordenada;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-    @JoinColumn(name = "provincia_clave", nullable = false)
+    @ManyToOne( cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "provincia_clave")
     private Provincia provincia;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-    @JoinColumn(name = "municipio_clave", nullable = false)
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "municipio_clave")
     private Municipio municipio;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-    @JoinColumn(name = "ciudad_clave", nullable = false)
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "ciudad_clave")
     private Ciudad ciudad;
 
     @ElementCollection
@@ -78,20 +78,20 @@ public class Hecho {
     private Set<Etiqueta> etiquetas;
 
     @Enumerated(EnumType.STRING)
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "hecho_consenso", joinColumns = @JoinColumn(name = "hecho_id",referencedColumnName="id"))
     @Column(name = "consenso")
     private Set<Consenso> consensos;
 
     @Enumerated(EnumType.STRING)
-    @Column(name="tipo_de_origen",nullable = false)
+    @Column(name="tipo_de_origen")
     private TipoDeOrigen tipoDeOrigen;
 
     @ManyToOne
-    @JoinColumn(name = "fuente_id", nullable = false)
+    @JoinColumn(name = "fuente_id", referencedColumnName = "id")
     private Fuente fuente;
 
-    public static Hecho of(String titulo, String descripcion, Categoria categoria, Double latitud, Double longitud, LocalDateTime fechaAcontecimiento, Set<ContenidoMultimedia> multimedia, LocalDateTime fechaDeReporte, String contribuyente) {
+    public static Hecho of(String titulo, String descripcion, Categoria categoria, Double latitud, Double longitud, LocalDateTime fechaAcontecimiento, Set<ContenidoMultimedia> multimedia, LocalDateTime fechaDeReporte, Long contribuyente) {
         return builder()
                 .titulo(titulo)
                 .descripcion(descripcion)
@@ -103,7 +103,7 @@ public class Hecho {
                 .etiquetas(new HashSet<>())
                 .eliminado(false)
                 .contribuyente(contribuyente)
-        .build();
+                .build();
     }
 
     public void agregarEtiqueta(Etiqueta etiqueta) {
@@ -115,19 +115,31 @@ public class Hecho {
     }
 
     public void vaciarConsensos(){
-        consensos.clear();
+        if(!this.consensos.isEmpty()){
+            consensos.clear();
+        }
     }
 
 
     public Boolean cumple(Criterio criterio) {
-        return criterio.esCumplidoPor(this);
+        Boolean respuesta = criterio.esCumplidoPor(this);
+        return respuesta;
     }
 
     public Boolean cumpleConsensos(Set<Consenso> consensosNecesarios){
-        if(consensos == null || consensos.isEmpty())
+
+        if(consensosNecesarios == null || consensosNecesarios.isEmpty())
             return Boolean.TRUE;
+
+        if(consensos == null || consensos.isEmpty())
+            return Boolean.FALSE;
+
         return consensos.containsAll(consensosNecesarios);
     }
 
+    public Boolean cumpleCriterios(List<Criterio> criterios) {
+        Boolean respuesta = criterios.stream().allMatch(this::cumple);
+        return respuesta;
+    }
 
 }

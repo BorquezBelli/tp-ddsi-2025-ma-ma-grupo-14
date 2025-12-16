@@ -14,14 +14,14 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "provincias")
 public class Provincia {
-    @Id
+    @Id @Column(name="clave")
     private String clave;
     @Column(name="nombre",nullable = false)
     private String nombre;
-    public static Provincia of(String nombre, String clave) {
+    public static Provincia of(String clave, String nombre) {
         return Provincia.builder()
                 .nombre(nombre)
-                .nombre(clave)
+                .clave(clave)
                 .build();
     }
     public Boolean esLaMismaProvinciaQue(String otraClave) {

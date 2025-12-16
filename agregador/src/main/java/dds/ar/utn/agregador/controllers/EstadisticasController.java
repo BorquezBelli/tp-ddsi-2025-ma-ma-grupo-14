@@ -7,11 +7,12 @@ import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForColeccionSc
 import dds.ar.utn.agregador.services.colecciones.IColeccionServiceForEstadisticasController;
 import dds.ar.utn.agregador.services.hechos.IHechoServiceForEstadisticasController;
 import dds.ar.utn.agregador.services.solicitudes.ISolicitudDeEliminacionServiceForEstadisticasController;
+import jakarta.websocket.server.PathParam;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -27,18 +28,45 @@ public class EstadisticasController {
     @Autowired
     private ISolicitudDeEliminacionServiceForEstadisticasController solicitudDeEliminacionServiceForEstadisticasController;
 
-    @PostMapping("/hechos")
-    public List<HechoEstadisticasDTO> informarHechos(String fechaLimiteActualizacion){
-        return hechoServiceForEstadisticasController.informarHechos(fechaLimiteActualizacion);
+    // NO PROTEGER
+    @GetMapping("/hechos")
+    public List<HechoEstadisticasDTO> informarHechos(
+            @RequestParam String fechaLimiteActualizacion) {
+
+        List<HechoEstadisticasDTO> hechos = hechoServiceForEstadisticasController
+                .informarHechos(fechaLimiteActualizacion);
+
+        if (hechos != null && !hechos.isEmpty()) {
+            return hechos;
+        }
+        return new ArrayList<>();
     }
 
-    @PostMapping("/solicitudesDeEliminacion")
-    public List<SolicitudEstadisticasDTO> informarSolicitudes(String fechaLimiteActualizacion ){
-        return solicitudDeEliminacionServiceForEstadisticasController.informarSolicitudesDeEliminacion(fechaLimiteActualizacion);
+    // NO PROTEGER
+    @GetMapping("/solicitudesDeEliminacion")
+    public List<SolicitudEstadisticasDTO> informarSolicitudes(
+            @RequestParam String fechaLimiteActualizacion) {
+
+        List<SolicitudEstadisticasDTO> solicitudes = solicitudDeEliminacionServiceForEstadisticasController
+                .informarSolicitudesDeEliminacion(fechaLimiteActualizacion);
+
+        if (solicitudes != null && !solicitudes.isEmpty()) {
+            return solicitudes;
+        }
+        return new ArrayList<>();
+    }
+    // NO PROTEGER
+    @PostMapping("/colecciones")  // ← lo dejé como POST porque así lo tenías
+    public List<ColeccionEstadisticasDTO> informarColecciones(
+            @RequestParam String fechaLimiteCambioDeContenido) {
+
+        List<ColeccionEstadisticasDTO> colecciones = coleccionServiceForEstadisticasController
+                .informarColecciones(fechaLimiteCambioDeContenido);
+
+        if (colecciones != null && !colecciones.isEmpty()) {
+            return colecciones;
+        }
+        return new ArrayList<>();
     }
 
-    @PostMapping("/colecciones")
-    public List<ColeccionEstadisticasDTO> informarColecciones(String fechaLimiteCambioDeContenido){
-        return coleccionServiceForEstadisticasController.informarColecciones(fechaLimiteCambioDeContenido);
-    }
 }

@@ -9,18 +9,13 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
+
 import java.util.Set;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class CriteriosInputDTO {
-    private String titulo;
-    private String descripcion;
     private String categoria;
-    private Double latitud;
-    private Double longitud;
-    private Set<String> etiquetas;
     private String ciudad;
     private String municipio;
     private String provincia;

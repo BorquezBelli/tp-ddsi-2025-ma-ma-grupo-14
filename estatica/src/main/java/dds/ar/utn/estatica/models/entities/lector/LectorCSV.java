@@ -2,9 +2,11 @@ package dds.ar.utn.estatica.models.entities.lector;
 
 import dds.ar.utn.estatica.models.entities.Hecho;
 import dds.ar.utn.estatica.models.entities.Ubicacion;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,9 +36,9 @@ public class LectorCSV implements ILector {
         return camposAretornar;
     }
 
-    public List<Hecho> leerHechos(String direccionArchivo) {
+    public List<Hecho> leerHechos(MultipartFile archivo) {
         List<Hecho> hechosAretornar = new ArrayList<>();
-        try (Scanner scanner = new Scanner(new File(direccionArchivo))) {
+        try (Scanner scanner = new Scanner(archivo.getInputStream())) {
             scanner.nextLine();
             while (scanner.hasNextLine()) {
                 String lineaCSV = scanner.nextLine();
@@ -47,11 +49,12 @@ public class LectorCSV implements ILector {
                         .descripcion(hechosCSV.get(1))
                         .categoria(hechosCSV.get(2))
                         .ubicacion(new Ubicacion(Double.parseDouble(hechosCSV.get(3)),Double.parseDouble(hechosCSV.get(4))))
-                        .fecha(LocalDate.parse(hechosCSV.get(5),formatoFecha))
+                        .fechaAcontecimiento(LocalDate.parse(hechosCSV.get(5),formatoFecha))
+                        .fechaReporte(LocalDateTime.now())
                         .build();
                 hechosAretornar.add(hechoAgregado);
             }
-        } catch (FileNotFoundException e) { throw new RuntimeException(e); }
+        } catch (IOException e) { throw new RuntimeException(e); }
         return hechosAretornar;
     }
 }

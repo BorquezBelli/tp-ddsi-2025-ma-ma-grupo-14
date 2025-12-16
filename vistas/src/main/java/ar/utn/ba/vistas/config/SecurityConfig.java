@@ -7,8 +7,9 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.filter.HiddenHttpMethodFilter;
+
 
 @EnableMethodSecurity(prePostEnabled = true)
 @Configuration
@@ -21,6 +22,10 @@ public class SecurityConfig {
                 .build();
     }
 
+    @Bean
+    public HiddenHttpMethodFilter hiddenHttpMethodFilter() {
+        return new HiddenHttpMethodFilter();
+    }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -38,11 +43,14 @@ public class SecurityConfig {
                                 "/hechos/**",
                                 "/georef/**",
                                 "/colecciones/**",
+                                "/solicitudesDeEliminacion/**",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**",
                                 "/sign-up",
-                                "/multimedia/**"
+                                "/multimedia/**",
+                                "/estadisticas/**",
+                                "/crear"
                         ).permitAll()
                         // Ejemplo: Acceso a alumnos: ADMIN y DOCENTE
                         //.requestMatchers("/alumnos/**").hasAnyRole("ADMIN", "DOCENTE")
@@ -56,9 +64,13 @@ public class SecurityConfig {
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/iniciar-sesion?logout") // redirigir tras logout
+                        .logoutSuccessUrl("/iniciar-sesion?logout")
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .deleteCookies("JSESSIONID")
                         .permitAll()
                 )
+
                 .exceptionHandling(ex -> ex
                         // Usuario no autenticado → redirigir a login
                         .authenticationEntryPoint((request, response, authException) ->

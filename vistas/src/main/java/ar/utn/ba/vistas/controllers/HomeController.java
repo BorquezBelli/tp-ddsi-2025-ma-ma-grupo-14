@@ -8,18 +8,25 @@ import ar.utn.ba.vistas.exceptions.DuplicateUsernameException;
 import ar.utn.ba.vistas.exceptions.ValidationException;
 import ar.utn.ba.vistas.services.AuthenticationService;
 import ar.utn.ba.vistas.services.ServicioAgregador;
+import ar.utn.ba.vistas.utils.INormalizador;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 @Controller
@@ -31,15 +38,37 @@ public class HomeController {
     private ServicioAgregador servicioAgregador;
 
     @Autowired
+    private INormalizador normalizador;
+
+    @Autowired
     private AuthenticationService externalAuthService;
+
+
+
+    @GetMapping("/debug-auth")
+    @ResponseBody
+    public Object debugAuth() {
+        return SecurityContextHolder.getContext().getAuthentication();
+    }
 
     @GetMapping("/home")
     public String home(Model model, Authentication authentication) {
+
         List<HechoListadoDTO> hechosDestacados = servicioAgregador.obtenerHechosDestacados();
+        for(HechoListadoDTO hecho : hechosDestacados){
+            if(hecho.getFechaCarga() != null){
+                LocalDateTime fechaCarga = normalizador.normalizarFecha(hecho.getFechaCarga());
+                hecho.setFechaCarga(normalizador.enriquecerFecha(fechaCarga));
+            }
+            if(hecho.getFechaAcontecimiento() != null){
+                LocalDateTime fechaAcontecimiento = normalizador.normalizarFecha(hecho.getFechaAcontecimiento());
+                hecho.setFechaAcontecimiento(normalizador.enriquecerFecha(fechaAcontecimiento));
+            }
+        }
         List<ColeccionListadaDTO> coleccionesDestacadas = servicioAgregador.obtenerColeccionesDestacadas();
 
-        model.addAttribute("hechosDestacados", hechosDestacados);
-        model.addAttribute("coleccionesDestacadas", coleccionesDestacadas);
+        model.addAttribute("hechosDestacados", hechosDestacados != null ? hechosDestacados : Collections.emptyList());
+        model.addAttribute("coleccionesDestacadas", coleccionesDestacadas != null ? coleccionesDestacadas : Collections.emptyList());
 
         return "landing";
     }
@@ -50,7 +79,8 @@ public class HomeController {
     }
 
     @GetMapping("/informacion-legal")
-    public String informacionLegal() {
+    public String informacionLegal(Model model) {
+        model.addAttribute("titulo", "Información legal y privacidad");
         return "informacion_legal_privacidad";
     }
 

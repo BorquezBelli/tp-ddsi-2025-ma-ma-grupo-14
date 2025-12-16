@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -18,10 +19,17 @@ public class HechoDetalladoDTO {
     private String categoria;
     private Double latitud;
     private Double longitud;
+    private String provincia;
+    private String municipio;
+    private String ciudad;
+    //TODO: Rompe por "temporals format" Cambiar LAS FECHAS de string a LocalDateTime? Tambien hacerlo en el dto del back de dinamicas...
     private String fechaAcontecimiento;
-    private String fechaReporte;
-    private String fuente;
-    private String autorVisible;  // “Anónimo” o nombre
+    private String fechaReporte; //fecha de creacion
+    private List<HechoMultimediaDTO> contenidoMultimedia;
+    private String idFuenteProxy;
+    private String origen;
+    private String autorVisible;
     private Long idContribuyente; // puede ser null
-    private List<HechoMultimediaDTO> multimedia;
+    private Boolean esModificable;
+    private Boolean activo;
 }

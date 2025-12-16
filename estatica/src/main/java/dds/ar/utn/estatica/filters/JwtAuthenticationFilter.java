@@ -39,10 +39,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
             try {
+                List<SimpleGrantedAuthority> authorities = new ArrayList<>();
 
                 String username = JwtUtil.validarToken(token);
-
-                List<SimpleGrantedAuthority> authorities = new ArrayList<>();
 
                 authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
 
@@ -76,6 +75,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
         // No aplicar el filtro JWT solo a los endpoints públicos de autenticación
-        return path.equals("/api/hechos") || path.equals("/api/hechos/");
+        return path.equals("/api/hechos")
+                || path.equals("/api/hechos/{id}")
+                || path.equals("/api/hechos/actualizables")
+                || path.equals("/api/hechos/consenso");
+
     }
 }

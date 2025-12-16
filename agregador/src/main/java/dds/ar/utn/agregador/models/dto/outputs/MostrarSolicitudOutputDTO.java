@@ -12,16 +12,19 @@ import lombok.NoArgsConstructor;
 @Data
 public class MostrarSolicitudOutputDTO {
     private String idDeHecho;
-    private Long idFuenteProxy;
     private Long idDeSolicitud;
     private String estado;
 
+    //revisado
+
     public static MostrarSolicitudOutputDTO of(SolicitudDeEliminacion solicitud) {
+
         return builder()
                 .idDeHecho(solicitud.getIdDeHecho())
-                .idFuenteProxy(solicitud.getFuenteProxy().getId())
                 .idDeSolicitud(solicitud.getId())
                 .estado(solicitud.getEstado().toString())
                 .build();
+
+
     }
 }

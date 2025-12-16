@@ -17,12 +17,15 @@ import lombok.*;
 public class CriterioTipoDeOrigen extends Criterio {
 
     @Enumerated(EnumType.STRING)
-    @Column(name="tipo_de_origen")
+    @Column(name="tipo_de_origen", nullable = false)
     private TipoDeOrigen tipoDeOrigen;
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho){
-        return unHecho.getTipoDeOrigen().equals(tipoDeOrigen) ;
+        if(unHecho.getTipoDeOrigen() != null){
+            return unHecho.getTipoDeOrigen().equals(tipoDeOrigen) ;
+        }
+        return false;
     }
 
     @Override

@@ -20,5 +20,4 @@ public class Etiqueta {
         return builder().nombre(nombre).build();
     }
 
-    public boolean esLaMismaEtiquetaQue(Etiqueta etiqueta){return this.getNombre().equals(etiqueta.getNombre());}
 }

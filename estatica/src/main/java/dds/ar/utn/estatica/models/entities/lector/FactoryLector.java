@@ -1,15 +1,19 @@
 package dds.ar.utn.estatica.models.entities.lector;
 
-import java.io.File;
+import org.springframework.web.multipart.MultipartFile;
 
 public class FactoryLector {
-    public static ILector crearLector(String archivo) {
-        ILector lector = null;
-        String extension = archivo.substring(archivo.lastIndexOf('.'));
-        switch (extension) {
-            case ".csv": lector = new LectorCSV(); break;
-            default: throw new RuntimeException("No soportado todavia");
+    public static ILector crearLector(MultipartFile archivo) {
+        ILector lector;
+        String nombreArchivo = archivo.getOriginalFilename();
+        if (nombreArchivo != null) {
+            String extension = nombreArchivo.substring(nombreArchivo.lastIndexOf('.'));
+            switch (extension) {
+                case ".csv": lector = new LectorCSV(); break;
+                default: throw new RuntimeException("No soportado todavia");
+            }
+            return lector;
         }
-        return lector;
+        return null;
     }
 }

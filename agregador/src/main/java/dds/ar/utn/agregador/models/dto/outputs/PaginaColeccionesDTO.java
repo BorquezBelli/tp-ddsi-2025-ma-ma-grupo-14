@@ -12,14 +12,17 @@ import java.util.List;
 @Builder
 @Data
 public class PaginaColeccionesDTO {
+
+    //revisado
+
     private List<MostrarColeccionOutputDTO> colecciones;
-    private int paginaActual;
+    private int pagina;
     private int totalPaginas;
 
     public static PaginaColeccionesDTO of(List<MostrarColeccionOutputDTO> colecciones, int paginaActual, int totalPaginas) {
         return builder()
                 .colecciones(colecciones)
-                .paginaActual(paginaActual)
+                .pagina(paginaActual)
                 .totalPaginas(totalPaginas)
                 .build();
     }

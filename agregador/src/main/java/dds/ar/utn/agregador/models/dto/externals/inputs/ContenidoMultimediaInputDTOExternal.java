@@ -4,6 +4,9 @@ import lombok.Data;
 
 @Data
 public class ContenidoMultimediaInputDTOExternal {
-    private String tipoContenidoMultimedia;
+
+    //revisado
+
+    private String tipo;
     private String path;
 }

@@ -24,12 +24,15 @@ public class Hecho {
     @Column(name = "origen")
     private String origen;
 
-    @Column(name = "eliminado", nullable = false)
+    @Column(name = "eliminado")
     private Boolean eliminado;
+
+    @Column(name = "Enviado")
+    private Boolean enviado;
 
     //Datos que me llegan de las fuentes
     @Column(name = "id_en_fuente", nullable = false, unique = true)
-    private Long idEnFuente;
+    private String idEnFuente;
 
     @Column(name = "titulo")
     private String titulo;
@@ -48,11 +51,20 @@ public class Hecho {
     @Column(name = "longitud")
     private Double longitud;
 
+    @Column(name = "provincia")
+    private String provincia;
+
+    @Column(name = "municipio")
+    private String municipio;
+
+    @Column(name = "ciudad")
+    private String ciudad;
+
     @Column(name = "fecha_acontecimiento")
-    private String fechaAcontecimiento;
+    private LocalDateTime fechaAcontecimiento;
 
     @Column(name = "fecha_reporte")
-    private String fechaReporte;
+    private LocalDateTime fechaReporte;
 
     @ElementCollection
     @CollectionTable(name = "hecho_multimedia", joinColumns = @JoinColumn(name = "hecho_idSistema"))
@@ -63,32 +75,40 @@ public class Hecho {
 
 
 
-    public static Hecho of(Long idEnFuente,
-                           String titulo,
-                           String descripcion,
-                           Categoria categoria,
-                           Double latitud,
-                           Double longitud,
-                           String fechaAcontecimiento,
-                           String fechaReporte,
-                           Set<ContenidoMultimedia> multimedia,
-                           String origen,
-                           Long idProxy,
-                           Boolean eliminado){
-        return builder().
-                idEnFuente(idEnFuente).
-                titulo(titulo).
-                descripcion(descripcion).
-                categoria(categoria).
-                latitud(latitud).
-                longitud(longitud).
-                fechaAcontecimiento(fechaAcontecimiento).
-                fechaReporte(fechaReporte).
-                multimedia(multimedia).
-                eliminado(eliminado).
-                origen(origen).
-                idProxy(idProxy).
-                build();
+    public static Hecho of(
+            String idEnFuente,
+            String titulo,
+            String descripcion,
+            Categoria categoria,
+            Double latitud,
+            Double longitud,
+            String provincia,
+            String municipio,
+            String ciudad,
+            LocalDateTime fechaAcontecimiento,
+            LocalDateTime fechaReporte,
+            Set<ContenidoMultimedia> multimedia,
+            String origen,
+            Long idProxy
+    ){
+        return builder()
+                .idEnFuente(idEnFuente)
+                .titulo(titulo)
+                .descripcion(descripcion)
+                .categoria(categoria)
+                .latitud(latitud)
+                .longitud(longitud)
+                .provincia(provincia)
+                .municipio(municipio)
+                .ciudad(ciudad)
+                .fechaAcontecimiento(fechaAcontecimiento)
+                .fechaReporte(fechaReporte)
+                .multimedia(multimedia)
+                .origen(origen)
+                .idProxy(idProxy)
+                .eliminado(false)
+                .enviado(false)
+                .build();
     }
 
 

@@ -1,7 +1,8 @@
 package ar.utn.ba.vistas.services;
 
-import ar.utn.ba.vistas.dto.HechoDetalladoDTO;
+import ar.utn.ba.vistas.dto.*;
 import ar.utn.ba.vistas.services.internal.WebApiCallerService;
+import ar.utn.ba.vistas.services.storage.StoredMedia;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -9,6 +10,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class ServicioDinamica {
@@ -29,27 +36,105 @@ public class ServicioDinamica {
         this.objectMapper = objectMapper;
     }
 
-    public HechoDetalladoDTO crearHecho(HechoDetalladoDTO dto) {
+    public Void crearHecho(HechoDetalladoDTO dto, List<StoredMedia> media) {
         // Validaciones mínimas
         if (dto == null) throw new IllegalArgumentException("DTO nulo");
         if (dto.getTitulo() == null || dto.getTitulo().trim().isEmpty()) throw new IllegalArgumentException("Título requerido");
         if (dto.getCategoria() == null || dto.getCategoria().trim().isEmpty()) throw new IllegalArgumentException("Categoría requerida");
         if (dto.getFechaAcontecimiento() == null) throw new IllegalArgumentException("Fecha de acontecimiento requerida");
 
-        // DEBUG:
-        try {
-            String json = objectMapper.writeValueAsString(dto);
-            log.info("JSON enviado a Dinámicas POST {}/crear: {}", url, json);
-        } catch (JsonProcessingException e) {
-            log.warn("No se pudo serializar el DTO a JSON", e);
-        }
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("titulo", dto.getTitulo());
+        payload.put("descripcion", dto.getDescripcion());
+        payload.put("categoria", dto.getCategoria());
+        payload.put("latitud", dto.getLatitud());
+        payload.put("longitud", dto.getLongitud());
+        payload.put("provincia", dto.getProvincia());
+        payload.put("municipio", dto.getMunicipio());
+        payload.put("ciudad", dto.getCiudad());
+        payload.put("idContribuyente", dto.getIdContribuyente()); // puede ser null
+        payload.put("eliminado", Boolean.FALSE);
+        payload.put("fechaAcontecimiento", dto.getFechaAcontecimiento());
+        //payload.put("fechaReporte", LocalDate.now().toString());
 
-        HechoDetalladoDTO response = webApiCallerService.postNoAuth(url+"/crear", dto, HechoDetalladoDTO.class);
-        //HechoDetalladoDTO response = webApiCallerService.post(url+"/crear", dto, HechoDetalladoDTO.class);
+        // se usa un payload para el dto de dinamicas, o conviene hacer otro DTO?
+        List<Map<String, Object>> multimedia = (media == null ? List.<StoredMedia>of() : media)
+                .stream()
+                .map(m -> {
+                    Map<String, Object> mm = new HashMap<>();
+                    mm.put("tipo", m.getTipo());
+                    mm.put("path", m.getUrl());
+                    mm.put("nombre", m.getNombre());
+                    return mm;
+                })
+                .collect(Collectors.toList());
+        payload.put("multimedia", multimedia);
+
+
+
+        // Dinamicas retorna HechoOutputDTO
+        HechoDetalladoDTO response = webApiCallerService.postNoAuth(url+"/api/hechos/contribuyente/crear", payload, HechoDetalladoDTO.class);
         if (response == null) {
             throw new RuntimeException("Error al crear Hecho en el servicio de Dinámicas");
         }
-        return response;
+
+        // DEBUG
+        try {
+            String json = objectMapper.writeValueAsString(payload);
+            log.info("JSON enviado a Dinámicas POST {}/crear: {}", url, json);
+        } catch (JsonProcessingException e) {
+            log.warn("No se pudo serializar el payload a JSON", e);
+        }
+        return null;
     }
 
+    public List<HechoDetalladoDTO> obtenerHechosPorIdContribuyente(Long id) {
+        String endpoint = url + "/api/hechos/contribuyente/" + id;
+        return webApiCallerService.getList(endpoint, HechoDetalladoDTO.class);
+    }
+
+    public HechoDetalladoDTO obtenerHechoPorId(String id) {
+        String endpoint = url + "/api/hechos/" + id;// en el medio decía agregador
+        HechoDetalladoDTO hecho = webApiCallerService.get(endpoint, HechoDetalladoDTO.class);
+        return hecho;
+        //return webApiCallerService.get(endpoint, HechoDetalladoDTO.class);
+    }
+
+    public void enviarSolicitudEdicion(HechoDetalladoDTO hechoDetallado, String id){
+        //System.out.println("Va a hacer el webapicallerservice.post()");//llega a printear esto, entonces falla en webApiCallerService.post()
+        HechoModificadoDTO dto = mapToHechoModificadoDTO(id, hechoDetallado);
+        webApiCallerService.post(url+"/api/hechos/contribuyente/modificar/"+dto.getId(), dto,Void.class);
+    }
+
+    public List<SolicitudModificacionListadaDTO> pedirSolicitudesEdicion() {
+        return webApiCallerService.getList(url + "/api/hechos/admin/solicitudesDeEdicion", SolicitudModificacionListadaDTO.class);
+    }
+
+    public SolicitudModificacionDTO pedirSolicitudModificacion(Long id){
+        return webApiCallerService.get(url+"/api/hechos/admin/solicitudesDeEdicion/" + id, SolicitudModificacionDTO.class);
+    }
+
+    public void evaluar(Long id, EvaluacionDeSolicitudEdicionDTO evaluacionDTO) {
+        webApiCallerService.put(url+"/api/hechos/admin/solicitudesDeEdicion/"+id,evaluacionDTO,Void.class);
+    }
+
+    /* MAPEOS */
+
+    private HechoModificadoDTO mapToHechoModificadoDTO(String id, HechoDetalladoDTO hechoForm) {
+        HechoModificadoDTO dto = new HechoModificadoDTO();
+        dto.setId(id);
+        dto.setTitulo(hechoForm.getTitulo());
+        dto.setDescripcion(hechoForm.getDescripcion());
+        dto.setCategoria(hechoForm.getCategoria());
+        dto.setLatitud(hechoForm.getLatitud());
+        dto.setLongitud(hechoForm.getLongitud());
+        dto.setProvincia(hechoForm.getProvincia());
+        dto.setMunicipio(hechoForm.getMunicipio());
+        dto.setCiudad(hechoForm.getCiudad());
+        dto.setIdContribuyente(hechoForm.getIdContribuyente());
+        dto.setEliminado(false);
+        dto.setFechaAcontecimiento(hechoForm.getFechaAcontecimiento());
+        dto.setMultimedia(hechoForm.getContenidoMultimedia());
+        return dto;
+    }
 }

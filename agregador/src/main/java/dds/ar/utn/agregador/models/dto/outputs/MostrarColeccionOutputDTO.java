@@ -12,17 +12,26 @@ import lombok.NoArgsConstructor;
 @Builder
 @Data
 public class MostrarColeccionOutputDTO {
+
+    //revisado
+
     private String id;
     private String titulo;
     private String descripcion;
     private Long idFuenteProxy;
 
     public static MostrarColeccionOutputDTO of(Coleccion coleccion) {
-        return builder()
+
+        MostrarColeccionOutputDTO dto =builder()
             .id(coleccion.getId())
             .titulo(coleccion.getTitulo())
             .descripcion(coleccion.getDescripcion())
-            .idFuenteProxy(coleccion.getFuenteProxyDeOrigen().getId()) //sera nulo para las fuentes de nuestro metamappa
             .build();
+
+        if(coleccion.getFuenteProxyDeOrigen() != null ){
+            dto.setIdFuenteProxy(coleccion.getFuenteProxyDeOrigen().getId());
+        }
+
+        return dto;
     }
 }

@@ -7,7 +7,7 @@ import java.util.List;
 
 @Data
 public class HechosResponseServiciosExternosDTO {
-    private List<HechoServiciosExternosDTO> hechosDTOS;
+    private List<HechoAPIDesastresInputDTO> hechosDTOS;
 }
 
 // Esto es lo que responde la API

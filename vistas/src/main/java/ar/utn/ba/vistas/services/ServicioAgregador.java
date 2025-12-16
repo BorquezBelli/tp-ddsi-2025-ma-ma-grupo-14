@@ -7,15 +7,12 @@ import ar.utn.ba.vistas.services.internal.WebApiCallerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
-import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 
-import java.net.URL;
 import java.util.List;
 import java.util.Optional;
 
@@ -47,10 +44,10 @@ public class ServicioAgregador {
                         .queryParamIfPresent("provincia", Optional.ofNullable(filtros.getProvincia()))
                         .queryParamIfPresent("municipio", Optional.ofNullable(filtros.getMunicipio()))
                         .queryParamIfPresent("ciudad", Optional.ofNullable(filtros.getCiudad()))
-                        .queryParamIfPresent("fechaMinima", Optional.ofNullable(filtros.getFechaMinima()))
-                        .queryParamIfPresent("fechaMaxima", Optional.ofNullable(filtros.getFechaMaxima()))
-                        .queryParamIfPresent("fechaCargaMinima", Optional.ofNullable(filtros.getFechaCargaMinima()))
-                        .queryParamIfPresent("fechaCargaMaxima", Optional.ofNullable(filtros.getFechaCargaMaxima()))
+                        .queryParamIfPresent("fechaAcontecimientoDesde", Optional.ofNullable(filtros.getFechaMinima()))
+                        .queryParamIfPresent("fechaAcontecimientoHasta", Optional.ofNullable(filtros.getFechaMaxima()))
+                        .queryParamIfPresent("fechaReporteDesde", Optional.ofNullable(filtros.getFechaCargaMinima()))
+                        .queryParamIfPresent("fechaReporteHasta", Optional.ofNullable(filtros.getFechaCargaMaxima()))
                         .queryParamIfPresent("origen", Optional.ofNullable(filtros.getOrigen()))
                         .queryParam("page", filtros.getPage()) // page es un int, no necesita Optional
                         .build())
@@ -60,42 +57,43 @@ public class ServicioAgregador {
         //esta bien que no se pida con autenticacion, ya que no se necesita autenticacion para ver hechos
     }
 
-    public ColeccionNavegadaDTO navegarColeccion(String id,Long idFuenteProxy,FiltrosHechosAux filtros) {
+    public PaginaDeHechos navegarColeccion(String id,Long idFuenteProxy, String modoDeNavegacion,FiltrosHechosAux filtros) {
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
 
-                        .path("/api/colecciones/{id}")
-                        .queryParamIfPresent("idFuenteProxy", Optional.ofNullable(idFuenteProxy))
+                        .path("/api/colecciones/{id}/hechos")
+                        .queryParam("modoDeNavegacion", modoDeNavegacion)
                         .queryParamIfPresent("categoria", Optional.ofNullable(filtros.getCategoria()))
                         .queryParamIfPresent("provincia", Optional.ofNullable(filtros.getProvincia()))
                         .queryParamIfPresent("municipio", Optional.ofNullable(filtros.getMunicipio()))
                         .queryParamIfPresent("ciudad", Optional.ofNullable(filtros.getCiudad()))
-                        .queryParamIfPresent("fechaMinima", Optional.ofNullable(filtros.getFechaMinima()))
-                        .queryParamIfPresent("fechaMaxima", Optional.ofNullable(filtros.getFechaMaxima()))
-                        .queryParamIfPresent("fechaCargaMinima", Optional.ofNullable(filtros.getFechaCargaMinima()))
-                        .queryParamIfPresent("fechaCargaMaxima", Optional.ofNullable(filtros.getFechaCargaMaxima()))
-                        .queryParamIfPresent("origen", Optional.ofNullable(filtros.getOrigen()))
+                        .queryParamIfPresent("fechaAcontecimientoDesde", Optional.ofNullable(filtros.getFechaMinima()))
+                        .queryParamIfPresent("fechaAcontecimientoHasta", Optional.ofNullable(filtros.getFechaMaxima()))
+                        .queryParamIfPresent("fechaReporteDesde", Optional.ofNullable(filtros.getFechaCargaMinima()))
+                        .queryParamIfPresent("fechaReporteHasta", Optional.ofNullable(filtros.getFechaCargaMaxima()))
+                        .queryParamIfPresent("tipoDeOrigen", Optional.ofNullable(filtros.getOrigen()))
+                        .queryParamIfPresent("idFuenteProxy", Optional.ofNullable(idFuenteProxy))
                         .queryParam("page", filtros.getPage()) // page es un int, no necesita Optional
                         .build(id)
                 )
                 .retrieve()
-                .bodyToMono(ColeccionNavegadaDTO.class)
+                .bodyToMono(PaginaDeHechos.class)
                 .block(); // Bloqueante para simplicidad, considera usar reactivo si es necesario
 
         //esta bien que no se pida con autenticacion, ya que no se necesita autenticacion para navegar coleccion
     }
 
     public FormularioColeccionDTO obtenerColeccion(String id) {
-        FormularioColeccionDTO respuesta = agregador.get()
-                                                    .uri(uriBuilder -> uriBuilder
-                                                            .path("/api/colecciones/{id}")
-                                                            .build(id))
-                                                    .retrieve()
-                                                    .bodyToMono(FormularioColeccionDTO.class)
-                                                    .block();
-        if(respuesta==null)
-            throw new NotFoundException("Coleccion", id);
-        return respuesta;
+
+        try {
+
+            String ruta = url + "/api/colecciones/" + id;
+            return webApiCallerService.get(ruta,FormularioColeccionDTO.class);
+        } catch (NotFoundException e) {
+            throw new NotFoundException("No se pudo encontrar la coleccion en el sistema.");
+        } catch (Exception e) {
+            throw new RuntimeException("Hubo un error inesperado al editar la colección", e);
+        }
     }
 
     public CategoriasDTO pedirCategorias() {
@@ -103,30 +101,6 @@ public class ServicioAgregador {
                 .uri("/api/categorias")
                 .retrieve()
                 .bodyToMono(CategoriasDTO.class)
-                .block();
-    }
-
-    public ProvinciasDTO pedirProvincias() {
-        return agregador.get()
-                .uri("/api/provincias")
-                .retrieve()
-                .bodyToMono(ProvinciasDTO.class)
-                .block();
-    }
-
-    public MunicipiosDTO pedirMunicipios() {
-        return agregador.get()
-                .uri("/api/municipios")
-                .retrieve()
-                .bodyToMono(MunicipiosDTO.class)
-                .block();
-    }
-
-    public CiudadesDTO pedirCiudades() {
-        return agregador.get()
-                .uri("/api/ciudades")
-                .retrieve()
-                .bodyToMono(CiudadesDTO.class)
                 .block();
     }
 
@@ -148,31 +122,16 @@ public class ServicioAgregador {
 
     public void crearColeccion(FormularioColeccionDTO formularioColeccionDTO) {
         try {
-            agregador
-                    .post()
-                    .uri("/api/colecciones")
-                    .bodyValue(formularioColeccionDTO)
-                    .retrieve()
-                    .toBodilessEntity()
-                    .block();
+            webApiCallerService.post(url+"/api/colecciones/new",formularioColeccionDTO,Void.class);
         } catch (Exception e) {
             throw new RuntimeException("Hubo un error inesperado al crear la colección.", e);
         }
     }
 
     public void actualizarColeccion(FormularioColeccionDTO formularioColeccionDTO) {
-        String id = formularioColeccionDTO.getIdDeColeccion();
+        String id = formularioColeccionDTO.getId();
         try {
-            agregador
-                    .put()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("/api/colecciones/{id}")
-                            .build(id)
-                    )
-                    .bodyValue(formularioColeccionDTO)
-                    .retrieve()
-                    .toBodilessEntity()
-                    .block();
+            webApiCallerService.put(url+"/api/colecciones/"+id,formularioColeccionDTO,Void.class);
         } catch (NotFoundException e) {
             throw new NotFoundException("No se pudo encontrar la coleccion en el sistema.");
         } catch (Exception e) {
@@ -180,18 +139,9 @@ public class ServicioAgregador {
         }
     }
 
-    public void eliminarColeccion(Long id) {
+    public void eliminarColeccion(String id) {
         try {
-            agregador
-                    .delete()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("/api/colecciones/{id}")
-                            .build(id)
-                    )
-                    .retrieve()
-                    .toBodilessEntity()
-                    .block();
-
+            webApiCallerService.delete(url+"/api/colecciones/"+id);
         } catch (NotFoundException e) {
             throw new NotFoundException("No se pudo encontrar la coleccion en el sistema.");
         } catch (Exception e) {
@@ -212,7 +162,7 @@ public class ServicioAgregador {
 
     public List<HechoReducidoMapaDTO> obtenerHechosReducidos(){
         return agregador.get()
-                .uri("/api/hechosReducidos") //TODO esta URL es la usada para el MOCK, despues hay q verlo bien en agregador
+                .uri("/api/hechos/reducidos")
                 .retrieve()
                 .bodyToFlux(HechoReducidoMapaDTO.class)
                 .collectList()
@@ -236,22 +186,21 @@ public class ServicioAgregador {
                 .bodyToMono(HechoDetalladoDTO.class)
                 .block();
 
-        // todo throw exception si no el agregador no devuelve el hecho
     }
 
-    public PaginaDeSolicitudesDTO mostrarSolicitudesPaginadas(int pagina){
+    public PaginaDeSolicitudesEliminacionDTO mostrarSolicitudesPaginadas(int pagina){
 
         String uri = UriComponentsBuilder.fromUriString(url)
                 .path("/api/solicitudesDeEliminacion")
-                .queryParam("page", pagina) // page es un int, no necesita Optional
+                .queryParam("pagina", pagina)
                 .build()
-                .toUriString(); // Convertir a String
+                .toUriString();
 
 
-        return webApiCallerService.get(uri, PaginaDeSolicitudesDTO.class); //peticion autenticada
+        return webApiCallerService.get(uri, PaginaDeSolicitudesEliminacionDTO.class); //peticion autenticada
     }
 
-    public SolicitudDTO evaluarSolicitud(Long id, Boolean evaluacion, String nombreEvaluador){
+    public SolicitudEliminacionDTO evaluarSolicitud(Long id, Boolean evaluacion, String nombreEvaluador){
 
         EvaluacionDeHechoDTO evaluacionDeHechoDTO = new EvaluacionDeHechoDTO();
         evaluacionDeHechoDTO.setEvaluacion(evaluacion);
@@ -260,9 +209,9 @@ public class ServicioAgregador {
         String uri = UriComponentsBuilder.fromUriString(url)
                 .path("/api/solicitudesDeEliminacion/"+id)
                 .build()
-                .toUriString(); // Convertir a String
+                .toUriString();
 
-        SolicitudDTO response = webApiCallerService.put(uri, evaluacionDeHechoDTO, SolicitudDTO.class);
+        SolicitudEliminacionDTO response = webApiCallerService.put(uri, evaluacionDeHechoDTO, SolicitudEliminacionDTO.class);
 
         if (response == null) {
             throw new RuntimeException("Error al evaluar solicitud de eliminación");
@@ -272,13 +221,13 @@ public class ServicioAgregador {
 
     }
 
-    public SolicitudDTO pedirSolicitud(Long id){
+    public SolicitudEliminacionDTO pedirSolicitud(Long id){
         try{
             String uri = UriComponentsBuilder.fromUriString(url)
                     .path("/api/solicitudesDeEliminacion/"+id)
                     .build()
                     .toUriString(); // Convertir a String
-            return webApiCallerService.get(uri, SolicitudDTO.class);
+            return webApiCallerService.get(uri, SolicitudEliminacionDTO.class);
         } catch (NotFoundException e) {
             throw new NotFoundException("No se pudo encontrar la solicitud en el sistema.");
         } catch (Exception e) {
@@ -303,25 +252,21 @@ public class ServicioAgregador {
         }
     }
 
-    public void crearSolicitudDeEliminacion(String idHecho, String justificacion) {
-        CrearSolicitudDTO solicitudDTO = new CrearSolicitudDTO(idHecho, justificacion);
+    public void crearSolicitudDeEliminacion(String idHecho, String justificacion, Long idFuenteProxy) {
+        CrearSolicitudEliminacionDTO solicitudDTO =
+                new CrearSolicitudEliminacionDTO(justificacion,idHecho, idFuenteProxy);
+
         try {
-            agregador
-                    .post()
-                    .uri("/api/solicitudesDeEliminacion")
-                    .bodyValue(solicitudDTO)
-                    .retrieve()
-                    .toBodilessEntity()
-                    .block();
-        }catch (Exception e) {
-            throw new RuntimeException("Hubo un error inesperado al crear la solicitud.", e);
+            webApiCallerService.postNoAuth(url + "/api/solicitudesDeEliminacion",solicitudDTO,String.class);
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage(), e);
         }
     }
+
 
     public List<HechoListadoDTO> obtenerHechosDestacados() {
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
-                        //todo parte del Agregador
                         .path("/api/hechos/destacados")
                         .build())
                 .retrieve()
@@ -333,7 +278,6 @@ public class ServicioAgregador {
     public List<ColeccionListadaDTO> obtenerColeccionesDestacadas() {
         return agregador.get()
                 .uri(uriBuilder -> uriBuilder
-                        //todo parte del Agregador
                         .path("/api/colecciones/destacadas")
                         .build())
                 .retrieve()
@@ -341,5 +285,4 @@ public class ServicioAgregador {
                 .collectList()
                 .block();
     }
-
 }

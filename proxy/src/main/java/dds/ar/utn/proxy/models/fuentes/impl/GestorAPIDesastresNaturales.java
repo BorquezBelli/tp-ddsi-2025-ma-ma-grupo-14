@@ -1,10 +1,11 @@
 package dds.ar.utn.proxy.models.fuentes.impl;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import dds.ar.utn.proxy.config.FuentesConfig;
 import  dds.ar.utn.proxy.models.conversores.IConversorDTOAHecho;
-import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoServiciosExternosDTO;
-import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechosResponseServiciosExternosDTO;
-import dds.ar.utn.proxy.models.entities.Hecho;
+import dds.ar.utn.proxy.models.conversores.IConversorDTOAPIaOutputDTO;
+import dds.ar.utn.proxy.models.dtos.external.servicioExternos.HechoAPIDesastresInputDTO;
+import dds.ar.utn.proxy.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.proxy.models.fuentes.IFuenteBase;
 
 import dds.ar.utn.proxy.models.repositories.IHechoRepository;
@@ -16,7 +17,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -30,6 +30,9 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
 
     @Autowired
     private IConversorDTOAHecho conversorDTOAHecho;
+    @Autowired
+    private IConversorDTOAPIaOutputDTO conversorDTOAPIaOutputDTO;
+
 
 
     public GestorAPIDesastresNaturales(
@@ -43,14 +46,15 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
     }
 
     @Override
-    public List<HechoServiciosExternosDTO> buscarTodosLosHechos() {
+    public List<HechoOutputDTO> buscarTodosLosHechos() {
         return fuentesConfig.getFuentes().stream()
                 .filter(fuente -> fuente.getTipo().equals("API_EXTERNA"))
                 .flatMap(this::procesarInstancia)
+                .map(hechoAPIDesastresInputDTO -> conversorDTOAPIaOutputDTO.convertirDTOAPIaOutputDTO(hechoAPIDesastresInputDTO))
                 .collect(Collectors.toList());
     }
 
-    private Stream<HechoServiciosExternosDTO> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
+    private Stream<HechoAPIDesastresInputDTO> procesarInstancia(FuentesConfig.FuenteConfig instancia) {
         try {
            return obtenerHechosDeAPI(instancia).stream()
                    .peek(hechoServiciosExternosDTO -> hechoServiciosExternosDTO.setOrigen("API_EXTERNA"));
@@ -63,8 +67,8 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
     /**
      * Trae TODOS los hechos de la API externa, paginando hasta last_page.
      */
-    private List<HechoServiciosExternosDTO> obtenerHechosDeAPI(FuentesConfig.FuenteConfig instancia) {
-        List<HechoServiciosExternosDTO> acumulado = new ArrayList<>();
+    private List<HechoAPIDesastresInputDTO> obtenerHechosDeAPI(FuentesConfig.FuenteConfig instancia) {
+        List<HechoAPIDesastresInputDTO> acumulado = new ArrayList<>();
         int page = 1;
         int perPage = 100; // máximo permitido por la API, Creo que se podria pedirle al a API que te lo pase asi no queda tan hardcodeado pero por ahroa lo dejo asi
         boolean hayMas = true;
@@ -80,6 +84,7 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
 
                 if (resp == null || resp.getData() == null || resp.getData().isEmpty()) {
                     hayMas = false;
+                    log.info("No hay mas paginas: la ultima fue {}",page);
                 } else {
                     acumulado.addAll(resp.getData());
                     hayMas = resp.getCurrentPage() < resp.getLastPage();
@@ -97,20 +102,22 @@ public class GestorAPIDesastresNaturales implements IFuenteBase {
     /**
      * DTO para mapear la respuesta paginada de la API externa.
      */
+
+    @Getter
     public static class PaginatedResponse {
-        private int current_page;
-        private int last_page;
+        @JsonProperty("current_page")
+        private int currentPage;
+
+        @JsonProperty("last_page")
+        private int lastPage;
+
+        @JsonProperty("next_page_url")
+        private String nextPageUrl;
+
         @Setter
-        @Getter
-        private List<HechoServiciosExternosDTO> data;
-
-        // getters y setters
-        public int getCurrentPage() { return current_page; }
-        public void setCurrentPage(int current_page) { this.current_page = current_page; }
-
-        public int getLastPage() { return last_page; }
-        public void setLastPage(int last_page) { this.last_page = last_page; }
+        private List<HechoAPIDesastresInputDTO> data;
 
     }
+
 
 }

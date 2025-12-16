@@ -1,0 +1,120 @@
+<!-- src/main/resources/templates/estadisticas/index.html -->
+<!DOCTYPE html>
+<html th:replace="~{layout/base :: html}">
+<head>
+    <title th:text="${titulo} + ' - MetaMapa'">Estadísticas - MetaMapa</title>
+</head>
+<body>
+<main th:fragment="contenido">
+    <div class="container my-5">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h1 class="display-5 fw-bold titulo mb-0">Estadísticas</h1>
+                <p class="text-muted mb-0">Panel con métricas del sistema</p>
+            </div>
+            <div>
+                <a th:href="@{/estadisticas/csv}" class="btn btn-outline-primary">
+                    <i class="bi bi-download me-1"></i> Descargar CSV
+                </a>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <form th:action="@{/estadisticas}" method="get" class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+                <label for="coleccionId" class="form-label fw-semibold">Colección</label>
+                <input type="text" class="form-control" id="coleccionId" name="coleccionId"
+                       placeholder="ID de colección"
+                       th:value="${coleccionId}">
+                <div class="form-text">Usado en “Provincia con más hechos de la colección”.</div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <label for="categoria" class="form-label fw-semibold">Categoría</label>
+                <input type="text" class="form-control" id="categoria" name="categoria"
+                       placeholder="Ej.: Incendio forestal"
+                       th:value="${categoria}">
+                <div class="form-text">Usado en “Provincia con más hechos de la categoría” y “Hora con más hechos de la categoría”.</div>
+            </div>
+
+            <div class="col-12 col-md-4 d-flex align-items-end">
+                <button class="btn btn-outline-primary w-100" type="submit">
+                    <i class="bi bi-arrow-repeat me-1"></i> Actualizar métricas
+                </button>
+            </div>
+        </form>
+
+        <!-- Cards -->
+        <div class="row g-4">
+
+            <!-- Top Provincia por Colección -->
+            <div class="col-12 col-lg-6">
+                <div class="card h-100 shadow-sm" style="background-color:#a1bdfc">
+                    <h2 class="card-title py-3 rounded text-white bg-primary m-0 text-center">
+                        Provincia con más hechos de la colección
+                    </h2>
+                    <div class="card-body text-center">
+                        <p class="display-6 fw-bold m-0" th:text="${topProvinciaColeccion}">—</p>
+                        <small class="text-muted d-block mt-2"
+                               th:text="'Colección: ' + (${coleccionId} ?: '—')">Colección: —</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Categoría -->
+            <div class="col-12 col-lg-6">
+                <div class="card h-100 text-center shadow-sm" style="background-color:#a1bdfc">
+                    <h2 class="card-title py-3 rounded text-white bg-primary m-0">
+                        Categoría con más hechos
+                    </h2>
+                    <div class="card-body">
+                        <p class="display-6 fw-bold m-0" th:text="${topCategoria}">—</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Provincia por Categoría -->
+            <div class="col-12 col-lg-6">
+                <div class="card h-100 text-center shadow-sm" style="background-color:#a1bdfc">
+                    <h2 class="card-title py-3 rounded text-white bg-primary m-0">
+                        Provincia con más hechos de la categoría
+                    </h2>
+                    <div class="card-body">
+                        <p class="display-6 fw-bold m-0" th:text="${topProvinciaCategoria}">—</p>
+                        <small class="text-muted d-block mt-2"
+                               th:text="'Categoría: ' + (${categoria} ?: '—')">Categoría: —</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Hora por Categoría -->
+            <div class="col-12 col-lg-6">
+                <div class="card h-100 text-center shadow-sm" style="background-color:#a1bdfc">
+                    <h2 class="card-title py-3 rounded text-white bg-primary m-0">
+                        Hora con más hechos de la categoría
+                    </h2>
+                    <div class="card-body">
+                        <p class="display-6 fw-bold m-0" th:text="${topHoraCategoria}">—</p>
+                        <small class="text-muted d-block mt-2"
+                               th:text="'Categoría: ' + (${categoria} ?: '—')">Categoría: —</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cantidad de solicitudes SPAM -->
+            <div class="col-12">
+                <div class="card h-100 text-center shadow-sm" style="background-color:#a1bdfc">
+                    <h2 class="card-title py-3 rounded text-white bg-primary m-0">
+                        Cantidad de solicitudes de eliminación (SPAM)
+                    </h2>
+                    <div class="card-body">
+                        <p class="display-6 fw-bold m-0" th:text="${cantidadSpam}">—</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+</body>
+</html>

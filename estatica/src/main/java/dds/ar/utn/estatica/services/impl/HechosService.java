@@ -3,35 +3,37 @@ package dds.ar.utn.estatica.services.impl;
 import dds.ar.utn.estatica.models.dtos.input.HechoInputDTO;
 import dds.ar.utn.estatica.models.dtos.output.HechoOutputDTO;
 import dds.ar.utn.estatica.models.entities.Hecho;
-import dds.ar.utn.estatica.models.entities.Ubicacion;
+import dds.ar.utn.estatica.models.entities.fuente.EstrategiaDeLecturaCSV;
+import dds.ar.utn.estatica.models.entities.fuente.Fuente;
 import dds.ar.utn.estatica.models.repositories.IHechosRepository;
 import dds.ar.utn.estatica.services.IHechosService;
+import dds.ar.utn.estatica.utils.INormalizador;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.DefaultResourceLoader;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
-import java.io.IOException;
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Scanner;
+import java.util.Objects;
 
 @Service
 public class HechosService implements IHechosService {
     @Autowired
     private IHechosRepository hechosRepository;
 
+    @Autowired
+    private INormalizador normalizador;
+
     @Override
     public List<HechoOutputDTO> buscarTodos() {
         List<Hecho> hechos = hechosRepository.findAll();
+        List<Hecho> hechosNuevos = hechos.stream().filter(hecho -> hecho.getNuevo().equals(Boolean.TRUE)).toList();
         for (Hecho hecho : hechos) {
-            hecho.setNuevo(false);
-            hechosRepository.save(hecho);
+            if(hecho.getNuevo()) {
+                hecho.setNuevo(false);
+                hechosRepository.save(hecho);
+            }
         }
-        return hechos
+        return hechosNuevos
                 .stream()
                 .filter(hecho -> hecho.getEliminado() == false)
                 .map(this::hechoOutputDTO)
@@ -40,52 +42,48 @@ public class HechosService implements IHechosService {
 
     @Override
     public Integer cargarArchivoCSV(MultipartFile archivo) {
-        Integer cuenta = 0;
-        String extension = archivo.getOriginalFilename().substring(archivo.getOriginalFilename().lastIndexOf('.'));
-        try (Scanner scanner = new Scanner(archivo.getInputStream())) {
-            scanner.nextLine();
-            while (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                cuenta++;
+        String nombreArchivo =  archivo.getOriginalFilename();
+            Fuente fuente = new Fuente();
+            fuente.setNombre(nombreArchivo.substring(0, nombreArchivo.lastIndexOf('.')));
+            fuente.setArchivo(archivo);
+            fuente.cambiarEstrategia(new EstrategiaDeLecturaCSV());
+            List<Hecho> leidos = fuente.leerArchivo();
+            for (Hecho h : leidos) {
+                h.setNuevo(true);
+                h.setEliminado(false);
+                hechosRepository.save(h);
             }
-        } catch (IOException e) { e.printStackTrace(); }
-        if (cuenta >= 10000 && extension.equalsIgnoreCase(".csv")) {
-            try {
-                ResourceLoader resourceLoader = new DefaultResourceLoader();
-                Resource classPathResource = resourceLoader.getResource("static.csvs");
-                File file = classPathResource.getFile();
-                String rutaCsvs = file.toPath().toString();
-                archivo.transferTo(new File(rutaCsvs));
-                return 0;
-            } catch (IOException e) { e.printStackTrace(); }
-        }
-        return 1;
+            return 0;
     }
 
     @Override
-    public HechoOutputDTO buscarPorId(Long id) {
+    public HechoOutputDTO buscarPorId(String id) {
         Hecho hecho = this.hechosRepository.findById(id).get();
         return this.hechoOutputDTO(hecho);
     }
 
     @Override
-    public HechoOutputDTO crear(HechoInputDTO hechoInputDTO) {
-        Hecho hecho = Hecho.builder()
-                .titulo(hechoInputDTO.getTitulo())
-                .descripcion(hechoInputDTO.getDescripcion())
-                .categoria(hechoInputDTO.getCategoria())
-                .ubicacion(new Ubicacion(hechoInputDTO.getLatitud(), hechoInputDTO.getLongitud()))
-                .fecha(LocalDate.parse(hechoInputDTO.getFecha()))
-                .build();
-        this.hechosRepository.save(hecho);
-        return this.hechoOutputDTO(hecho);
-    }
-
-    @Override
-    public void eliminar(Long id) {
+    public void eliminar(String id) {
         Hecho hecho = this.hechosRepository.findById(id).get();
             hecho.setEliminado(true);
             this.hechosRepository.save(hecho);
+    }
+
+    @Override
+    public Boolean evaluarConsenso(HechoInputDTO hechoConsenso) {
+        List<Hecho> hechos;
+        hechos = this.hechosRepository.findAll();
+        for (Hecho h : hechos) {
+            if (Objects.equals(normalizador.normalizar(h.getTitulo()),normalizador.normalizar( hechoConsenso.getTitulo())) &&
+                    //Objects.equals(normalizador.normalizar(h.getDescripcion()), normalizador.normalizar(hechoConsenso.getDescripcion())) && descomento para que no sea tan restrictivo
+                    Objects.equals(normalizador.normalizar(h.getCategoria()), normalizador.normalizar(hechoConsenso.getCategoria())) &&
+                    //( (hechoConsenso.getLatitud() == null) || h.getLatitud() == hechoConsenso.getLatitud() )&& limito para que sea menos restrictivo
+                    //( (hechoConsenso.getLongitud() == null) || h.getLongitud() == hechoConsenso.getLongitud() )&& limito para que sea menos restrictivo
+                    h.getFechaAcontecimiento().isEqual(normalizador.normalizarFecha(hechoConsenso.getFechaAcontecimiento()).toLocalDate())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
@@ -95,10 +93,10 @@ public class HechosService implements IHechosService {
                 .categoria(hecho.getCategoria())
                 .latitud(hecho.getLatitud())
                 .longitud(hecho.getLongitud())
-                .fecha(hecho.getFecha().toString())
+                .fechaAcontecimiento(hecho.getFechaAcontecimiento().toString())
+                .fechaReporte(hecho.getFechaReporte().toString())
                 .id(hecho.getId())
-                .tipoContenidoMultimedia(hecho.getTipoContenidoMultimedia().toString())
-                .path(hecho.getPath())
+                .tipoDeOrigen("DATASET")
                 .build();
     }
 }

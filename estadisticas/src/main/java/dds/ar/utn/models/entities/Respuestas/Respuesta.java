@@ -27,7 +27,7 @@ public class Respuesta {
     private String respuestaPregunta;
 
     @Column(name = "ColeccionId")
-    private String colecionId;
+    private String coleccionId;
 
     @Column(name = "CategoriaId")
     private String categoriaId;
@@ -36,7 +36,7 @@ public class Respuesta {
         return Respuesta.builder()
                 .tipoPregunta(tipoPregunta)
                 .respuestaPregunta(respuestaPregunta)
-                .colecionId(coleccionId)
+                .coleccionId(coleccionId)
                 .categoriaId(categoriaId)
                 .build();
     }

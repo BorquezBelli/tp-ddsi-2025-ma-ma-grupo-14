@@ -15,12 +15,16 @@ import lombok.*;
 public class CriterioCategoria  extends Criterio {
 
     @ManyToOne
-    @JoinColumn(name = "categoria_id")
+    @JoinColumn(name = "categoria_id", referencedColumnName = "clave" )
     private Categoria categoria;
 
     @Override
     public boolean esCumplidoPor(Hecho unHecho) {
-        return unHecho.getCategoria().equals(this.categoria);
+        if(unHecho.getCategoria() != null ){
+            return unHecho.getCategoria().equals(this.categoria);
+        }
+        return false;
+
     }
 
     @Override
